@@ -1,12 +1,15 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { asset } from "./assets";
+import cockpitUrl from "../models/packed/Cockpit.glb?url&inline";
 
-export function cockpit(
+export async function cockpit(
   rig: T.Group,
   scene: T.Scene,
   renderer: T.WebGLRenderer,
 ) {
+  const model = await asset(cockpitUrl);
   const mount = (p: T.Object3D, x: number, y: number, z: number, rx = 0) => {
     const m = new T.Group();
     p.add(m);
@@ -136,51 +139,22 @@ export function cockpit(
     mesh(p, new T.PlaneGeometry(w, h), material, x, y, z);
     return material;
   };
-  // Fascia curves around the binnacle and reaches the side window
-  box(base, vinyl, -0.37, -0.485, -0.977, 1.565, 0.38, 0.65, 0.097);
-  box(base, rubber, -0.37, -0.555, -0.908, 1.55, 0.25, 0.59, 0.064);
-  tube(
-    base,
-    hide,
-    0.014,
-    [-1.1, -0.289, -0.991],
-    [-0.43, -0.291, -1.052],
-    [0.32, -0.289, -0.997],
-  );
-  for (const s of [1, -1]) {
-    const x = -0.37 + s * 0.773;
-    tube(
-      base,
-      rubber,
-      0.055,
-      [x, -0.405, -1.063],
-      [x - s * 0.025, -0.216, -0.863],
-      [x - s * 0.08, 0.122, -0.445],
-      [x - s * 0.13, 0.219, -0.297],
-    );
-    tube(
-      base,
-      vinyl,
-      0.046,
-      [x, -0.405, -1.039],
-      [x - s * 0.025, -0.216, -0.829],
-      [x - s * 0.08, 0.122, -0.412],
-      [x - s * 0.13, 0.219, -0.264],
-    );
-    tube(
-      base,
-      hide,
-      0.04,
-      [x, -0.245, -0.983],
-      [x, -0.221, -0.534],
-      [x, -0.187, 0.65],
-    );
-    box(base, vinyl, x, -0.487, -0.06, 0.092, 0.553, 1.45, 0.04);
-    box(base, hide, x - s * 0.03, -0.333, -0.11, 0.091, 0.165, 1.13, 0.04);
-    box(base, trim, x - s * 0.048, -0.258, -0.229, 0.033, 0.011, 0.87);
-  }
-  box(base, hide, -0.37, 0.259, 0.28, 1.42, 0.122, 1.37, 0.05);
-  box(base, rubber, -0.37, 0.186, -0.395, 1.24, 0.037, 0.084, 0.015);
+  // Mount sculpted Blender Cockpit.glb (dashboard, cowl, binnacle, console, vents, pillars, stalks, Wheel).
+  model.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    const m = o.material;
+    if (m instanceof T.MeshStandardMaterial) {
+      m.emissive.setHex(0x000000);
+      m.emissiveIntensity = 0;
+    }
+  });
+  const wheelNode = model.getObjectByName("Wheel")!;
+  if (!wheelNode) throw new Error("Missing Wheel pivot in Cockpit.glb");
+  const wheelBaseQ = wheelNode.quaternion.clone();
+  const wheelTurnQ = new T.Quaternion();
+  const wheelAxis = new T.Vector3(0, 0, 1);
+  // Keep Wheel outside `base` hide toggle? Actually keep `model` inside `base` so rear mirror render hides dash cleanly!
+  base.add(model);
   // Side mirror and central rearview
   const target = new T.WebGLRenderTarget(512, 144);
   const view = new T.PerspectiveCamera(29, 512 / 144, 0.2, 360);
@@ -233,21 +207,8 @@ export function cockpit(
   box(rear, hide, 0, -0.047, 0.006, 0.036, 0.014, 0.018, 0.004);
   tube(rear, rubber, 0.010, [0, 0.008, -0.018], [0, 0.042, -0.072], [0, 0.092, -0.128]);
   box(rear, rubber, 0, 0.096, -0.132, 0.046, 0.026, 0.032, 0.006);
-  // Instrument hood
+  // Instrument gauge mount (hood & backing come from sculpted Cockpit.glb)
   const panel = mount(base, 0, -0.343, -0.699, -0.417);
-  box(panel, rubber, 0, 0, 0, 0.463, 0.218, 0.145, 0.06);
-  tube(
-    panel,
-    vinyl,
-    0.032,
-    [-0.235, -0.031, 0.073],
-    [-0.194, 0.066, 0.067],
-    [-0.135, 0.099, 0.061],
-    [0, 0.111, 0.057],
-    [0.135, 0.099, 0.061],
-    [0.194, 0.066, 0.067],
-    [0.235, -0.031, 0.073],
-  );
   const faces: T.MeshBasicMaterial[] = [];
   function dial(x: number, r: number, max: number, num: number, name: string) {
     const texture = paint(512, 512, (c) => {
@@ -359,46 +320,9 @@ export function cockpit(
     0.029,
   );
   let last = -99;
-  // Side vents
-  for (const x of [-0.642, 0.302]) {
-    const vent = mount(base, x, -0.37, -0.661, -0.37);
-    ring(vent, trim, 0, 0, 0.04, 0.052, 0.005);
-    ring(vent, rubber, 0, 0, 0.038, 0.045, 0.005);
-    mesh(vent, new T.CircleGeometry(0.044), rubber, 0, 0, 0.037);
-    for (let j = -3; j <= 3; j++)
-      box(
-        vent,
-        vinyl,
-        0,
-        j * 0.011,
-        0.043,
-        Math.sqrt(0.044 ** 2 - (j * 0.011) ** 2) * 2,
-        0.004,
-        0.013,
-        0.001,
-      );
-  }
+  // Center console runtime overlays (shell, vents, bezels & buttons come from sculpted Cockpit.glb)
   const console = mount(base, -0.418, -0.405, -0.61, -0.341);
   console.rotation.y = 0.175;
-  box(console, hide, 0, -0.103, -0.044, 0.295, 0.439, 0.165, 0.037);
-  box(console, trim, 0, -0.1, 0.031, 0.259, 0.405, 0.024, 0.012);
-  box(console, rubber, 0, -0.099, 0.041, 0.248, 0.393, 0.016);
-  for (let sign of [-1, 1]) {
-    for (let j = 0; j < 5; j++)
-      box(
-        console,
-        vinyl,
-        sign * 0.061,
-        0.028 + j * 0.013,
-        0.055,
-        0.109,
-        0.006,
-        0.019,
-        0.001,
-      );
-    box(console, trim, sign * 0.061, 0.054, 0.065, 0.024, 0.009, 0.013);
-  }
-  box(console, vinyl, 0, -0.016, 0.052, 0.215, 0.039, 0.019);
   box(console, ember, 0.085, -0.016, 0.063, 0.012, 0.006, 0.003);
   const lcd = screen(
     console,
@@ -423,91 +347,36 @@ export function cockpit(
   }
   knob(-0.089, -0.016, 0.016);
   for (let j = -3; j <= 3; j++) {
-    box(console, vinyl, j * 0.03, -0.052, 0.06, 0.026, 0.016, 0.013, 0.002);
-    box(console, ember, j * 0.03, -0.052, 0.067, 0.009, 0.001, 0.001, 0);
+    box(console, ember, j * 0.029, -0.054, 0.065, 0.009, 0.001, 0.001, 0);
   }
   for (let j = -1; j <= 1; j++) knob(j * 0.076, -0.11, 0.027);
   let wasSource = "";
   let wasClock = "";
   let wasRadio: boolean | undefined;
-  // Steering column, lever stalks, leather wheel with red inner stitching
-  tube(
-    base,
-    rubber,
-    0.037,
-    [0, -0.458, -0.687],
-    [0, -0.405, -0.578],
-    [0, -0.37, -0.473],
-  );
-  for (const s of [-1, 1]) {
-    tube(
-      base,
-      hide,
-      0.009,
-      [0, -0.372, -0.555],
-      [s * 0.122, -0.351, -0.542],
-      [s * 0.21, -0.335, -0.49],
-    );
-    tube(
-      base,
-      rubber,
-      0.015,
-      [s * 0.144, -0.348, -0.531],
-      [s * 0.17, -0.343, -0.515],
-      [s * 0.216, -0.334, -0.487],
-    );
-  }
-  const wheel = mount(rig, 0, -0.362, -0.493, -0.386);
-  ring(wheel, hide, 0, 0, 0, 0.178, 0.0167);
-  ring(wheel, stitch, 0, 0, 0.009, 0.164, 0.0008);
-  for (let i = 0; i < 3; i++) {
-    const spoke = mount(wheel, 0, 0, 0);
-    spoke.rotation.z = [-0.13, Math.PI + 0.13, -Math.PI / 2][i];
-    box(spoke, hide, 0.098, 0, -0.011, 0.146, 0.046, 0.030, 0.014);
-    box(spoke, trim, 0.114, 0, 0.004, 0.084, 0.028, 0.008, 0.004);
-    for (let j = 0; j < 2; j++)
-      mesh(
-        spoke,
-        new T.CircleGeometry(0.005 + j * 0.001, 16),
-        rubber,
-        0.105 + 0.022 * j,
-        0,
-        0.009,
-      );
-    box(spoke, hide, 0.172, 0, 0, 0.038, 0.068, 0.038, 0.018);
-  }
-  box(wheel, rubber, 0, 0, 0.003, 0.156, 0.124, 0.056, 0.027);
-  box(wheel, hide, 0, 0, 0.026, 0.138, 0.108, 0.026, 0.013);
-  ring(wheel, alloy, 0, 0.008, 0.041, 0.021, 0.0014);
-  for (let s of [-1, 1])
-    box(
-      wheel,
-      alloy,
-      s * 0.007,
-      0.008,
-      0.042,
-      0.005,
-      0.026,
-      0.003,
-      0.001,
-    ).rotation.z = s * 0.52;
-  // Batch static pieces in local coordinates
+  // Batch only runtime procedural mirror/knob/vent meshes (NOT the imported GLB!).
   function batch(group: T.Group) {
     group.updateWorldMatrix(true, true);
     const inv = group.matrixWorld.clone().invert(),
       parts = new Map<T.Material, T.BufferGeometry[]>();
+    const toRemove: T.Object3D[] = [];
     group.traverse((a) => {
       if (!(a instanceof T.Mesh)) return;
+      // Leave imported Cockpit.glb subtree untouched (preserves Wheel pivot & PBR materials).
+      let cur: T.Object3D | null = a;
+      while (cur) {
+        if (cur === model) return;
+        cur = cur.parent;
+      }
       let geo = a.geometry.index ? a.geometry.toNonIndexed() : a.geometry;
       geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, a.matrixWorld));
       if (!parts.has(a.material)) parts.set(a.material, []);
       parts.get(a.material)!.push(geo);
+      toRemove.push(a);
     });
-    group.clear();
+    for (const o of toRemove) o.removeFromParent();
     parts.forEach((g, m) => mesh(group, mergeGeometries(g), m));
   }
   batch(base);
-  batch(wheel);
   return (
     kmh: number,
     rpm: number,
@@ -547,7 +416,9 @@ export function cockpit(
     lcd.color.setScalar(brightness);
     speed(kmh);
     tach(rpm / 1000);
-    wheel.rotation.z = -steer * 2.42;
+    wheelNode.quaternion
+      .copy(wheelBaseQ)
+      .multiply(wheelTurnQ.setFromAxisAngle(wheelAxis, -steer * 2.42));
     if (last !== gear) {
       last = gear;
       gears.map!.dispose();
