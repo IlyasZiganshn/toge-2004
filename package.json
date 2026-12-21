@@ -1,12 +1,12 @@
 {
   "name": "toge-2004",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "vitest run src",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --base=./"
+    "build": "tsc --noEmit && vite build --base=./ && node portable.mjs"
   },
   "keywords": [],
   "author": "",

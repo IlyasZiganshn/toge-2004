@@ -33,6 +33,29 @@ export class Vehicle {
   boost = 0;
   throttle = 0;
   hits = 0;
+  engine = true;
+  toggleEngine() {
+    if (this.v > 0.35) return;
+    this.engine = !this.engine;
+    this.rpm = this.engine ? 1150 : 0;
+    this.v = this.lateral = this.yawRate = this.throttle = this.boost = 0;
+  }
+  rail = 0;
+  impact = 0;
+  // The bumper reaches the rail before the centre of mass.
+  clearance() {
+    const local = this.s % 640;
+    const bay =
+      this.x < 0
+        ? clamp(Math.min(local - 195, 253 - local) / 12, 0, 1) * 3.05
+        : 0;
+    return (
+      3.74 +
+      bay -
+      0.86 * Math.cos(this.yaw) -
+      1.98 * Math.abs(Math.sin(this.yaw))
+    );
+  }
   wheels = Array.from({ length: 4 }, () => ({
     load: 0,
     slipAngle: 0,
@@ -61,6 +84,8 @@ export class Vehicle {
     curvature: number,
     grade: number,
   ) {
+    this.impact *= Math.exp(-9 * dt);
+    if (!this.engine) return;
     const { v, lateral, yawRate } = this;
     const approach = (value: number, target: number, rate: number) =>
       value + (target - value) * (1 - Math.exp(-dt * rate));
@@ -179,15 +204,35 @@ export class Vehicle {
     );
     this.x +=
       dt * (this.v * Math.sin(this.yaw) + this.lateral * Math.cos(this.yaw));
-    if (Math.abs(this.x) > 3.05) {
+    const gap = this.clearance() - Math.abs(this.x);
+    if (gap < 0) {
       const side = Math.sign(this.x);
-      this.x = side * 3.03;
-      this.v *= 0.96 - 0.56 * Math.abs(Math.sin(this.yaw));
-      this.yaw = -side * 0.042;
-      this.yawRate = 0;
-      this.lateral = 0;
-      this.hits++;
-    }
+      const entering = this.rail !== side;
+      const normal = Math.max(
+        0,
+        side *
+          (this.v * Math.sin(this.yaw) + this.lateral * Math.cos(this.yaw)),
+      );
+      const incidence = Math.max(0, side * Math.sin(this.yaw));
+      this.x = side * this.clearance();
+      this.rail = side;
+      if (entering) {
+        this.hits++;
+        this.impact = Math.min(1, normal / 7);
+        this.v = Math.max(0, this.v - normal * (0.5 + incidence));
+        this.yawRate -= side * Math.min(0.55, normal * 0.13);
+      }
+      this.lateral -= side * normal * Math.cos(this.yaw) * (entering ? 1.1 : 1);
+      this.yawRate *= Math.exp(-6 * dt);
+      // Scrubbing the barrier consumes drive force. Steering out unloads the nose.
+      const away = Math.max(0, -this.steer * side);
+      const drag = (1.6 + incidence * 33 + normal * 0.65) * (1 - away);
+      this.v = Math.max(0, this.v - dt * drag);
+      if (!this.v && !v) {
+        this.s -= dt * progress;
+        this.yaw += curvature * dt * progress;
+      }
+    } else if (gap > 0.035) this.rail = 0;
     const compression = this.wheels.map((w) => w.travel);
     this.rollRate +=
       dt *

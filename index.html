@@ -22,9 +22,46 @@
           <button data-mode="free">Свободная поездка</button>
           <button data-mode="endless">Бесконечный маршрут</button>
           <button data-mode="sprint">Спринт <em>2 KM</em></button>
+          <button id="history">Журнал поездок</button>
+          <button id="music">Магнитола</button>
           <button id="options">Настройки</button>
         </nav>
+        <nav id="stereo" hidden>
+          <em id="track"></em>
+          <div class="pair">
+            <button id="previous">Назад ◂</button
+            ><button id="next">Следующая ▸</button>
+          </div>
+          <label
+            >Громкость <input id="volume" type="range" min="0" max="100"
+          /></label>
+          <button id="import">Мои записи</button
+          ><input type="file" id="files" accept="audio/*" multiple hidden />
+          <button class="close">В меню</button>
+        </nav>
+        <nav id="log" hidden>
+          <div class="pair">
+            <button id="trips">Поездки</button
+            ><button id="ranking">Рекорды</button>
+          </div>
+          <div class="columns">
+            <span>Заезд</span><span>Маршрут</span><span>Путь</span
+            ><span>Время</span><span>Удары</span>
+          </div>
+          <div id="rows"></div>
+          <button class="close">В меню</button>
+        </nav>
         <nav id="panel" hidden>
+          <label
+            >Высота посадки
+            <input id="seat" type="range" min="-6" max="7" step="1"
+          /></label>
+          <label
+            >Руль <input id="steering" type="range" min="50" max="150"
+          /></label>
+          <label
+            >Движение камеры <input id="motion" type="range" min="0" max="100"
+          /></label>
           <label
             >Поле зрения <input id="fov" type="range" min="50" max="80"
           /></label>
@@ -49,8 +86,8 @@
       </footer>
     </main>
     <div id="tips">
-      WASD - движение　 SPACE - ручник　 L - свет　 V - дворники　 M - радио　
-      ESC - меню
+      WASD - движение　 SPACE - ручник　 L - свет　 V - дворники　 M - радио　 [
+      ] - треки　 ESC - меню
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

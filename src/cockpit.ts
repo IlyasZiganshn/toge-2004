@@ -392,6 +392,7 @@ export function cockpit(
     box(console, ember, j * 0.03, -0.052, 0.067, 0.009, 0.001, 0.001, 0);
   }
   for (let j = -1; j <= 1; j++) knob(j * 0.076, -0.11, 0.027);
+  let wasSource = "";
   let wasClock = "";
   let wasRadio: boolean | undefined;
   // Steering column, lever stalks, leather wheel with red inner stitching
@@ -480,6 +481,8 @@ export function cockpit(
     night: boolean,
     radio: boolean,
     clock: string,
+    source: string,
+    title: string,
   ) => {
     if (frame++ % 3 === 0) {
       const saved = renderer.getRenderTarget();
@@ -507,7 +510,12 @@ export function cockpit(
         c.fillText(gear < 0 ? "R" : gear === 0 ? "N" : String(gear), 32, 51);
       });
     }
-    if (radio !== wasRadio || clock !== wasClock) {
+    if (
+      radio !== wasRadio ||
+      clock !== wasClock ||
+      source + title !== wasSource
+    ) {
+      wasSource = source + title;
       wasClock = clock;
       wasRadio = radio;
       lcd.map!.dispose();
@@ -520,9 +528,14 @@ export function cockpit(
         c.font = "bold 63px monospace";
         c.fillText(clock, 300, 86);
         c.font = "bold 44px monospace";
-        c.fillText(radio ? "FM  78.0" : "STANDBY", 19, 63);
+        c.fillText(radio ? source : "STANDBY", 19, 63);
         c.font = "24px monospace";
-        c.fillText("STEREO   EQ  01", 17, 100);
+        c.fillText(
+          radio ? title.slice(0, 17) : "STEREO   EQ  01",
+          17,
+          100,
+          262,
+        );
       });
     }
     for (const m of [hide, trim, vinyl, rubber])

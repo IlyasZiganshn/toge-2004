@@ -75,6 +75,10 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     earth = new T.MeshStandardMaterial({ color: 0x39402b, side: T.DoubleSide }),
     rail = new T.MeshStandardMaterial({ color: 0xd4d5cb, side: T.DoubleSide }),
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
+  const bayMap = map.clone();
+  bayMap.repeat.x = 0.26;
+  bayMap.offset.x = 0.12;
+  const bay = new T.MeshStandardMaterial({ map: bayMap });
   const chunks = new Map<number, T.Group>();
   function chunk(k: number) {
     let g = new T.Group();
@@ -170,8 +174,27 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             [-8, -0.02],
             [-3.5, 0],
           ],
-          asphalt,
+          bay,
         );
+        for (const h of [0.42, 0.78])
+          strip(
+            [
+              [-8.04, h - 0.04],
+              [-7.97, h + 0.04],
+            ],
+            rail,
+          );
+        const posts = new T.InstancedMesh(
+          new T.BoxGeometry(0.09, 0.9, 0.09),
+          rail,
+          32,
+        );
+        for (let i = 0; i < 32; i++) {
+          const p = point(k * 64 + 2 * i, -8.04);
+          p.y += 0.38;
+          posts.setMatrixAt(i, new T.Matrix4().setPosition(p));
+        }
+        g.add(posts);
         continue;
       }
       strip(
@@ -202,7 +225,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     chunks.set(k, g);
   }
   return (s: number, wet: number) => {
-    asphalt.roughness = 0.93 - 0.69 * wet;
+    bay.roughness = asphalt.roughness = 0.93 - 0.69 * wet;
     let k = Math.floor(s / 64);
     for (let [j, g] of chunks)
       if (j < k - 2 || j > k + 4) {

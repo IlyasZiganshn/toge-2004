@@ -174,3 +174,66 @@ footer {
     background: #02050a85;
   }
 }
+
+.pair {
+  display: flex;
+  gap: 2em;
+}
+#log,
+#stereo {
+  max-width: 88vw;
+  width: 540px;
+}
+#log {
+  background: linear-gradient(90deg, #080c12ad, #080c1266);
+  padding: 0 1em;
+}
+#track {
+  display: block;
+  font-size: 1.1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#rows {
+  overflow: auto;
+  max-height: 20vh;
+  min-height: 8vh;
+  font-size: 0.84em;
+}
+#rows div,
+.columns {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 0.6fr;
+  gap: 0.25em;
+  padding: 0.6em 0;
+  border-bottom: 1px solid #fff2;
+}
+.columns {
+  color: #ff765b;
+  font-size: 0.73em;
+}
+#rows div span:nth-child(n + 2) {
+  font-variant-numeric: tabular-nums;
+}
+#stereo label {
+  max-width: 335px;
+}
+@media (max-height: 620px) {
+  .brand {
+    margin-bottom: 3vh;
+    font-size: 10vh;
+  }
+  main {
+    overflow: auto;
+  }
+}
+@media (max-width: 580px) {
+  #log {
+    font-size: 14px;
+    padding: 0;
+  }
+  .columns {
+    font-size: 11px;
+  }
+}

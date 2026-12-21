@@ -1,3 +1,11 @@
-﻿# HANDOVER
+# Проверка 0.2
 
-См. README.md и KNOWN_ISSUES.md. Проверка на Windows с Microsoft Edge, Python 3.13, pip install playwright pillow в venv. Запустить npm run dev на порту 5173 и python views.py. Для production запустить npx vite preview на 4173, python qa.py http://localhost:4173/ и python sprint.py. Последний ускоряет время, держит W и проверяет сохранение результата. Файлы снимков перезаписываются. Следующая проверка - коллизии с ограждением, затем материалы и профилирование дневного леса.
+См. README.md. Node 24, Python 3.13 с pip install playwright pillow в venv, Edge. Выполнить npm ci, npm test, npm run build. Для автономной сборки python offline.py. Для остальных сценариев запустить npx vite preview на 4173. Команды из корня проекта:
+
+- python qa.py http://localhost:4173/ - короткий замер, запускать отдельно.
+- python sprint.py - ускоренный спринт с виртуальным геймпадом, восстановление записи, таблица.
+- python features.py - тестовое аудио, парковка, журнал, зажигание, контакт с отбойником.
+- python conditions.py - четыре фазы цикла через сохранённые состояния в отдельном профиле.
+- Для python views.py запустить npm run dev на 5173.
+
+Следом проверить продолжительный заезд, профиль памяти, дневной рельеф, переходы при стриминге, полноценную геометрию машины и растительности. Для упаковки python package_game.py после сборки и коммита.

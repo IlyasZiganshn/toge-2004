@@ -1,11 +1,14 @@
-﻿type Drop = { x: number; y: number; r: number; v: number; trail: number };
-export function glass(canvas: HTMLCanvasElement) {
+import type { PerspectiveCamera } from "three";
+type Drop = { x: number; y: number; r: number; v: number; trail: number };
+export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
   const c = canvas.getContext("2d")!;
   let drops: Drop[] = [],
     phase = 0,
     old = -0.075,
-    time = 0,
     wet = false;
+  const game = document.querySelector<HTMLCanvasElement>("#game")!;
+  const sample = document.createElement("canvas");
+  const lens = sample.getContext("2d", { alpha: false })!;
   const bead = document.createElement("canvas");
   bead.width = bead.height = 32;
   const b = bead.getContext("2d")!;
@@ -39,7 +42,7 @@ export function glass(canvas: HTMLCanvasElement) {
   }
   return (
     dt: number,
-    rain: boolean,
+    rain: number,
     wiper: number,
     speedKmh: number,
     steer: number,
@@ -50,34 +53,59 @@ export function glass(canvas: HTMLCanvasElement) {
       canvas.height = h;
       canvas.width = width;
     }
-    const w = (1000 * width) / h;
+    const w = 1800;
+    const f = 500 / Math.tan(((camera?.fov ?? 64) * Math.PI) / 360);
+    const zoom = f / 800;
+    const yaw = camera?.rotation.y ?? 0;
+    const center = (width * 500) / h;
+    // Project the glazing in driver coordinates, then crop the cabin trim.
+    const sx = center - f * Math.tan(yaw) * -1;
+    const offset = 900 + (center - sx) / zoom;
     c.setTransform(h / 1000, 0, 0, h / 1000, 0, 0);
-    c.clearRect(0, 0, w, 1000);
+    c.clearRect(0, 0, center * 2, 1000);
+    c.translate(sx, 500);
+    c.scale(zoom, zoom);
+    c.translate(-900, -500);
+    if (drops.length || rain) {
+      const sw = Math.round(2 * center * 0.28);
+      if (sample.width !== sw) {
+        sample.width = sw;
+        sample.height = 280;
+      }
+      // Capture the current WebGL backbuffer once, inverted like a short-focus lens.
+      lens.setTransform(-1, 0, 0, -1, sw, 280);
+      lens.drawImage(game, 0, 0, sw, 280);
+    }
     dt = Math.min(dt, 0.12);
-    time += dt;
+
     if (rain) {
-      if (!wet) for (let i = 0; i < 650; i++) spawn(w);
+      if (!wet) for (let i = 0; i < 650 * rain; i++) spawn(w);
       for (
-        let n = Math.floor(Math.random() + dt * (102 + speedKmh));
+        let n = Math.floor(Math.random() + dt * rain * (102 + speedKmh));
         n > 0 && drops.length < 2100;
         n--
       )
         spawn(w);
     }
-    wet = rain;
+    wet = rain > 0;
     phase += dt * (wiper === 2 ? 7 : 4.2);
     if (phase >= Math.PI * 2) phase -= Math.PI * 2;
     if (!wiper && phase < dt * 4.2 + 0.00001) phase = 0;
-    const angle = -0.075 + 0.825 * (1 - Math.cos(phase));
-    const pivots = [w * 0.49, w * 0.91];
+    const angle = -0.06 + 0.88 * (1 - Math.cos(phase));
+    const pivots = [543, 1140];
     c.save();
     c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(w, 0);
-    c.lineTo(w, 650);
-    c.quadraticCurveTo(w * 0.45, 582, 0, 655);
+    c.moveTo(-90, 89);
+    c.lineTo(1412, 89);
+    c.quadraticCurveTo(1300, 303, 1164, 600);
+    c.lineTo(-160, 600);
     c.closePath();
-    c.clip();
+    c.moveTo(214, 177);
+    c.lineTo(640, 207);
+    c.lineTo(640, 319);
+    c.lineTo(214, 301);
+    c.closePath();
+    c.clip("evenodd");
     const bins = new Map<number, Drop>();
     for (const d of drops) {
       const wind = speedKmh * 0.004;
@@ -106,19 +134,19 @@ export function glass(canvas: HTMLCanvasElement) {
       bins.set(key, d);
       for (const pivot of pivots) {
         const x = pivot - d.x,
-          y = 674 - d.y,
+          y = 621 - d.y,
           a = Math.atan2(y, x),
           r = Math.hypot(x, y);
         if (
-          r > 137 &&
-          r < 626 &&
+          r > 94 &&
+          r < 623 &&
           a >= Math.min(old, angle) - 0.009 &&
           a <= Math.max(old, angle) + 0.009
         ) {
           if (d.r > 3.4) {
             d.r *= 0.69;
             d.x = pivot - 628 * Math.cos(a);
-            d.y = 674 - 628 * Math.sin(a);
+            d.y = 621 - 626 * Math.sin(a);
           } else d.r = 0;
         }
       }
@@ -133,6 +161,28 @@ export function glass(canvas: HTMLCanvasElement) {
         c.stroke();
       }
       const r = d.r;
+      if (r > 2.55) {
+        const x = sample.width - (center + (d.x - offset) * zoom) * 0.28;
+        const y = 280 - (500 + (d.y - 500) * zoom) * 0.28;
+        const size = r * 3.6;
+        c.save();
+        c.globalAlpha = 0.77;
+        c.beginPath();
+        c.arc(d.x, d.y, r * 0.94, 0, Math.PI * 2);
+        c.clip();
+        c.drawImage(
+          sample,
+          x - size / 2,
+          y - size / 2,
+          size,
+          size,
+          d.x - r,
+          d.y - r,
+          2 * r,
+          2 * r,
+        );
+        c.restore();
+      }
       c.drawImage(
         bead,
         d.x - r,
@@ -142,37 +192,71 @@ export function glass(canvas: HTMLCanvasElement) {
       );
     }
     drops = drops.filter((d) => d.r > 0.45);
-    c.restore();
     old = angle;
-    if (!phase) return;
-    for (const x of pivots) {
-      c.save();
-      c.translate(x, 674);
-      c.rotate(angle);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-      for (let i = 0; i < 2; i++) {
-        c.strokeStyle = i ? "#343841" : "#08090c";
-        c.lineWidth = i ? 2 : 11;
+    if (phase)
+      for (const pivot of pivots) {
+        c.save();
+        c.translate(pivot, 621);
+        c.rotate(angle);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        function line(color: string, size: number, ...points: number[]) {
+          c.beginPath();
+          c.moveTo(-points[0], points[1]);
+          for (let i = 2; i < points.length; i += 2)
+            c.lineTo(-points[i], points[i + 1]);
+          c.lineWidth = size;
+          c.strokeStyle = color;
+          c.stroke();
+        }
+        // Flexible rubber lip, sprung frame and four pressure points.
+        line("#0b0c0e", 7, 94, 0, 622, 0);
+        line("#606873", 1, 96, -2, 620, -2);
+        for (const mid of [220, 508]) {
+          line(
+            "#0c0c10",
+            5,
+            mid - 79,
+            1,
+            mid - 23,
+            9,
+            mid + 24,
+            9,
+            mid + 79,
+            1,
+          );
+          line(
+            "#52555a",
+            1,
+            mid - 79,
+            0,
+            mid - 23,
+            7,
+            mid + 24,
+            7,
+            mid + 79,
+            0,
+          );
+        }
+        line("#0a0a10", 7, 217, 8, 290, 18, 410, 18, 510, 8);
+        line("#404147", 1.4, 217, 6, 290, 16, 410, 16, 510, 6);
+        line("#09090d", 13, 0, 0, 152, 32, 357, 17);
+        line("#232429", 6, 0, -2, 152, 30, 357, 15);
+        line("#55565d", 1, 0, -5, 152, 27, 357, 12);
+        line("#15161b", 18, 325, 15, 371, 15);
+        line("#67676c", 1.7, 325, 8, 371, 8);
+        c.fillStyle = "#51535a";
         c.beginPath();
-        c.moveTo(0, 0);
-        c.lineTo(-187, 21);
-        c.lineTo(-380, 6);
-        c.stroke();
-        c.lineWidth = i ? 1 : 7;
-        c.beginPath();
-        c.moveTo(-137, 0);
-        c.lineTo(-626, 0);
-        c.stroke();
-        c.lineWidth = i ? 1 : 5;
-        c.beginPath();
-        c.moveTo(-216, 0);
-        c.lineTo(-376, 9);
-        c.lineTo(-553, 0);
-        c.stroke();
-        c.translate(0, -2);
+        c.arc(-354, 15, 3.7, 0, Math.PI * 2);
+        c.fill();
+        if (rain) {
+          c.strokeStyle = "rgba(206,222,244,.12)";
+          c.beginPath();
+          c.arc(0, 0, 621, Math.PI - angle, Math.PI - angle + 0.35);
+          c.stroke();
+        }
+        c.restore();
       }
-      c.restore();
-    }
+    c.restore();
   };
 }

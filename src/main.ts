@@ -1,4 +1,7 @@
-﻿import "@fontsource/zen-kaku-gothic-new/700.css";
+import { climate } from "./climate";
+import { Radio } from "./radio";
+import { journal, record } from "./journal";
+import "@fontsource/zen-kaku-gothic-new/700.css";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/barlow-condensed/latin-600.css";
 import "./style.css";
@@ -21,14 +24,30 @@ await document.fonts.load(
   "峠群馬高崎温泉前橋榛名湖渋川山注意",
 );
 const prefs = JSON.parse(localStorage.toge || "{}");
-let seed = Math.abs(Number(url.get("seed") || prefs.seed || 2004)) % 1000000;
+const seed = Math.max(
+  1,
+  Math.min(
+    999999,
+    Math.trunc(Number(url.get("seed") || prefs.seed || 2004) || 2004),
+  ),
+);
 let weather = prefs.weather ?? 0,
   radio = prefs.radio ?? true,
   wiper = weather === 0 ? 1 : 0,
+  manualWiper = false,
   high = false;
 $("seed").value = String(seed);
 $("fov").value = prefs.fov || 64;
 $("quality").value = prefs.quality || 1;
+for (const [name, initial] of Object.entries({
+  seat: 0,
+  steering: 100,
+  motion: 100,
+})) {
+  $(name).value = prefs[name] ?? String(initial);
+  $(name).oninput = () => settings();
+}
+let hud = prefs.hud ?? true;
 const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
 const scene = new T.Scene(),
   rig = new T.Group(),
@@ -46,6 +65,10 @@ const beams = [-0.64, 0.64].map((x) => {
   rig.add(l, l.target);
   return l;
 });
+const dayFog = new T.Color(0x637f88),
+  goldFog = new T.Color(0xad8980),
+  mistFog = new T.Color(0xc8ced0),
+  amberSun = new T.Color(0xff8844);
 const fog = new T.FogExp2(0x122035, 0.012);
 scene.fog = fog;
 scene.background = fog.color;
@@ -53,7 +76,7 @@ const { point, angle, height } = route(seed),
   track = road(scene, point),
   env = world(scene, point),
   dash = cockpit(rig, scene, renderer),
-  rain = glass(document.querySelector("#glass")!);
+  rain = glass(document.querySelector("#glass")!, camera);
 const oncoming = traffic(scene, point, angle),
   ghost = await replay(scene, "ghost" + seed, point, angle);
 let sound: Sound | undefined,
@@ -64,6 +87,11 @@ let sound: Sound | undefined,
   lastSave = 0,
   tip = 0,
   wet = weather === 0 ? 1 : 0;
+if (url.get("qa") === "1")
+  Object.defineProperties(window, {
+    qaCar: { get: () => car },
+    qaAngle: { value: angle },
+  });
 const key = "drive" + seed,
   save = await get(key).catch(() => null);
 if (save) {
@@ -71,7 +99,65 @@ if (save) {
   ghost.restore(save.trace || []);
   mode = save.mode;
   time = save.time;
+  wet = save.wet ?? wet;
+  high = save.high ?? false;
+  manualWiper = save.manualWiper ?? false;
+  wiper = save.wiper ?? wiper;
 }
+let tripId = save?.tripId || (crypto.randomUUID?.() ?? String(Date.now())),
+  start = save?.start || 0;
+function logTrip(finished = false) {
+  if (mode)
+    record({
+      id: tripId,
+      mode,
+      seed,
+      meters: Math.min(mode === "sprint" ? 2000 : Infinity, car.s - start),
+      seconds: time,
+      hits: car.hits,
+      weather,
+      finished,
+    });
+}
+const deck = new Radio(() => {
+  deck.sync(paused, radio);
+  $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
+});
+await deck.restore();
+$("volume").value = String(deck.volume * 100);
+$("volume").oninput = () => {
+  deck.volume = +$("volume").value / 100;
+  deck.sync(paused, radio);
+};
+$("next").onclick = () => deck.next(1);
+$("previous").onclick = () => deck.next(-1);
+$("import").onclick = () => $("files").click();
+$("files").onchange = () => {
+  const files = $("files").files;
+  if (files?.length) {
+    radio = true;
+    void deck.load(files);
+    settings();
+  }
+};
+$("music").onclick = () => {
+  $("menu").hidden = true;
+  $("stereo").hidden = false;
+};
+$("history").onclick = () => {
+  $("menu").hidden = true;
+  $("log").hidden = false;
+  $("trips").click();
+};
+$("trips").onclick = () => void journal($("rows"), false, seed);
+$("ranking").onclick = () => void journal($("rows"), true, seed);
+function closePanel() {
+  for (const id of ["log", "stereo", "panel"]) $(id).hidden = true;
+  $("menu").hidden = false;
+}
+document
+  .querySelectorAll<HTMLButtonElement>(".close")
+  .forEach((b) => (b.onclick = closePanel));
 function settings() {
   renderer.setPixelRatio(+$("quality").value);
   renderer.setSize(innerWidth, innerHeight, false);
@@ -85,10 +171,15 @@ function settings() {
     "23:47   /   Ясная ночь",
     "06:05   /   Туман",
   ][weather];
-  $("radio").textContent = "FM 78.0   /   " + (radio ? "ON" : "OFF");
+  deck.sync(paused, radio);
+  $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
   localStorage.toge = JSON.stringify({
     weather,
     radio,
+    hud,
+    seat: $("seat").value,
+    motion: $("motion").value,
+    steering: $("steering").value,
     fov: $("fov").value,
     quality: $("quality").value,
     seed,
@@ -99,7 +190,8 @@ settings();
 $("weather").onclick = () => {
   weather = (weather + 1) % 5;
   wiper = weather === 0 ? 1 : 0;
-  wet = wiper;
+  manualWiper = false;
+
   settings();
 };
 $("radio").onclick = () => {
@@ -126,11 +218,24 @@ $("back").onclick = () => {
 };
 function persist() {
   if (mode)
-    void set(key, { car, mode, time, trace: ghost.snapshot() }).catch(() => {});
+    void set(key, {
+      car,
+      mode,
+      time,
+      tripId,
+      start,
+      wet,
+      high,
+      wiper,
+      manualWiper,
+      trace: ghost.snapshot(),
+    }).catch(() => {});
   lastSave = performance.now();
 }
 function menu() {
   paused = true;
+  deck.sync(true, radio);
+  logTrip();
   main.hidden = false;
   $("resume").hidden = !mode;
   $("record").textContent = localStorage[key]
@@ -146,6 +251,7 @@ menu();
 function go() {
   sound ??= new Sound();
   paused = false;
+  deck.sync(false, radio);
   main.hidden = true;
   tip = performance.now() + 6800;
 }
@@ -155,11 +261,16 @@ document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
     (b.onclick = () => {
       ghost.reset();
       splitUntil = 0;
+      high = false;
       mode = b.dataset.mode!;
+      manualWiper = false;
+      wet = +(weather === 0);
       car = new Vehicle();
       time = mode === "sprint" ? -3 : 0;
       if (mode !== "sprint")
         car.s = Math.max(0, Math.min(10000, Number(url.get("s")) || 0));
+      tripId = crypto.randomUUID?.() ?? String(Date.now());
+      start = car.s;
       go();
     }),
 );
@@ -168,13 +279,29 @@ onkeydown = (e) => {
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === "Escape") {
+    if (paused && $("menu").hidden) {
+      closePanel();
+      return;
+    }
     if (!paused) menu();
     else if (mode) go();
     return;
   }
   if (paused) return;
+  if (e.code === "KeyI" && mode !== "sprint") car.toggleEngine();
+  if (e.code === "KeyH") {
+    hud = !hud;
+    settings();
+  }
   if (e.code === "KeyL") high = !high;
-  if (e.code === "KeyV") wiper = (wiper + 1) % 3;
+  if (e.code === "KeyV") {
+    manualWiper = true;
+    wiper = (wiper + 1) % 3;
+  }
+  if (e.code === "BracketLeft" || e.code === "BracketRight") {
+    radio = true;
+    deck.next(e.code === "BracketRight" ? 1 : -1);
+  }
   if (e.code === "KeyM") $("radio").click();
   if (e.code === "KeyT") car.auto = !car.auto;
   if (e.code === "KeyE") car.shift(1);
@@ -202,16 +329,24 @@ let split = "",
 function frame(now: number) {
   let dt = Math.min(0.15, (now - prev) / 1000);
   prev = now;
-  const night = weather === 0 || weather === 3,
-    water = weather === 0;
-  wet = T.MathUtils.damp(wet, +water, 0.2, dt);
-  const pad = navigator.getGamepads()[0],
+  const {
+    night,
+    light,
+    dusk,
+    clock,
+    mist,
+    rain: water,
+  } = climate(weather, time, seed, mode === "endless");
+  if (!manualWiper) wiper = water > 0.04 ? 1 : 0;
+  wet = T.MathUtils.damp(wet, water, water > wet ? 0.25 : 0.045, dt);
+  const steering = +$("steering").value / 100;
+  const pad = navigator.getGamepads?.()[0],
     down = (a: string, b: string) => +(keys.has(a) || keys.has(b));
   let gas = Math.max(down("KeyW", "ArrowUp"), pad?.buttons[7]?.value || 0),
     brake = Math.max(down("KeyS", "ArrowDown"), pad?.buttons[6]?.value || 0),
     axis = pad?.axes[0] || 0,
     right =
-      Math.abs(axis) > 0.12
+      Math.abs(axis) > 0.035
         ? axis
         : down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft");
   if (!paused) {
@@ -225,7 +360,7 @@ function frame(now: number) {
           1 / 120,
           gas,
           brake,
-          right,
+          right * (car.rail ? 1 : steering),
           keys.has("Space"),
           wet,
           angle(s + 0.5) - angle(s - 0.5),
@@ -245,6 +380,7 @@ function frame(now: number) {
           time,
           +(localStorage[key] || Infinity),
         ).toFixed(2);
+        logTrip(true);
         mode = "";
         void set(key, null);
         menu();
@@ -253,37 +389,51 @@ function frame(now: number) {
         break;
       }
     }
-    if (now - lastSave > 3000) persist();
+    if (now - lastSave > 3000) {
+      persist();
+      logTrip();
+    }
     $("tips").style.opacity = now < tip ? "1" : "0";
   }
   let { s, x, v } = car;
   if (oncoming(s, x, paused ? 0 : dt, night)) {
     car.v *= 0.18;
     car.hits++;
+    car.impact = 1;
   }
   track(s, wet);
   env(s, night);
   rig.position.copy(point(s, x + 0.31));
-  rig.position.y += 1.19 + 0.003 * Math.sin(s * 2.2);
+  const motion = +$("motion").value / 100;
+  camera.position.y = +$("seat").value / 100;
+  rig.position.y += 1.19 + motion * 0.003 * Math.sin(s * 2.2);
   rig.rotation.set(
-    Math.atan(height(s + 0.5) - height(s - 0.5)) + car.pitch * 0.55,
+    Math.atan(height(s + 0.5) - height(s - 0.5)) +
+      motion * (car.pitch * 0.55 - car.impact * 0.026),
     -angle(s) - car.yaw,
-    car.roll * 0.5,
+    motion * car.roll * 0.5,
     "YXZ",
   );
   look = T.MathUtils.damp(look, paused ? 0 : target, 6, dt);
   camera.rotation.set(-0.105, look * -1.3, 0, "YXZ");
-  fog.color.set([0x142035, 0xa8cbe5, 0xe8a27d, 0x101828, 0xc8ced0][weather]);
-  fog.density = weather === 4 ? 0.035 : night ? 0.014 : 0.01;
+  fog.color
+    .set(0x101828)
+    .lerp(dayFog, light)
+    .lerp(goldFog, 0.6 * dusk)
+    .lerp(mistFog, mist);
+  fog.density = 0.01 + 0.002 * (1 - light) + 0.002 * water + 0.025 * mist;
   const tunnel = s % 640 > 448 && s % 640 < 576;
-  sun.intensity = tunnel ? 0.03 : night ? 0.07 : weather === 4 ? 0.45 : 2.15;
-  hemi.intensity = tunnel ? 0.58 : night ? 0.48 : 1.85;
-  sun.color.set(weather === 2 ? 0xff8844 : 0xffefd7);
+  sun.intensity = tunnel
+    ? 0.03
+    : (0.07 + 2.08 * light) * (1 - 0.78 * mist) * (1 - 0.45 * water);
+  hemi.intensity = tunnel ? 0.58 : 0.48 + 1.37 * light;
+  sun.color.set(0xffefd7).lerp(amberSun, dusk);
   beams.forEach((l) => {
-    l.intensity = night || tunnel ? (high ? 1850 : 870) : 0;
+    l.intensity =
+      (tunnel ? 1 : Math.max(mist, 1 - light)) * (high ? 1550 : 685);
     l.target.position.set(l.position.x * 2, -(high ? 1.05 : 1.65), -24);
   });
-  panorama(rig.position, weather);
+  panorama(rig.position, light, dusk, mist);
   dash(
     v * 3.6,
     car.rpm,
@@ -291,9 +441,20 @@ function frame(now: number) {
     car.steer,
     night,
     radio,
-    $("weather").textContent!.slice(0, 5),
+    clock,
+    deck.source,
+    deck.title,
   );
-  sound?.update(car.rpm, v * 3.6, gas, water, radio, paused);
+  sound?.update(
+    car.rpm,
+    v * 3.6,
+    gas,
+    water,
+    deck.update(sound, radio),
+    paused,
+    car.impact,
+    !!car.rail,
+  );
   renderer.render(scene, camera);
   rain(dt, water, wiper, v * 3.6, car.steer);
   $("hud").textContent = paused
@@ -307,8 +468,18 @@ function frame(now: number) {
         : "") +
       (high ? "   HIGH" : "") +
       (car.auto ? "" : "   MT");
+  if (!paused && !car.engine)
+    $("hud").textContent += "   I - запустить двигатель";
+  else if (!paused && car.rail && v < 1)
+    $("hud").textContent +=
+      car.rail === 1
+        ? "   A + W - отъехать влево"
+        : "   D + W - отъехать вправо";
+  else if (!paused && mode !== "sprint" && v < 0.35)
+    $("hud").textContent += "   I - заглушить двигатель";
   if (!paused && now < splitUntil) $("hud").textContent += "    " + split;
-  document.body.dataset.ready = "1";
+  $("hud").hidden = $("tips").hidden = !hud;
+  if (!document.body.dataset.ready) document.body.dataset.ready = "1";
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

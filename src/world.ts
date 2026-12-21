@@ -21,6 +21,9 @@ function crown(kind: number) {
   const r = rng(217 + kind);
   return paint(512, 768, (c) => {
     const cedar = kind === 0;
+    c.translate(256, 768);
+    c.scale(cedar ? 0.84 : 0.72, cedar ? 0.96 : 0.88);
+    c.translate(-256, -768);
     function branch(
       x: number,
       y: number,
@@ -297,6 +300,127 @@ export function world(
     }),
     64,
   );
+
+  // Diamond masonry, drainage ports, water stains and algae in shaded joints.
+  const masonry = paint(1024, 512, (c) => {
+    const random = rng(743);
+    const img = c.createImageData(1024, 512);
+    for (let x = 0; x < 1024; x++) {
+      const streak = Math.max(
+        0,
+        Math.sin(x * 0.079) + 0.4 * Math.cos(x * 0.147) + random() * 0.37,
+      );
+      for (let y = 0; y < 512; y++) {
+        const a = (x + y) % 128,
+          b = (x - y + 512) % 128;
+        const edge = Math.min(a, b, 128 - a, 128 - b);
+        const bevel =
+          edge < 4 ? -55 : edge < 10 ? (a < 10 || b > 118 ? 30 : -32) : 0;
+        const block = Math.sin(
+          Math.floor((x + y) / 128) * 16 + Math.floor((x - y) / 128) * 13,
+        );
+        const growth = Math.max(
+          0,
+          0.7 -
+            Math.min(y, 512 - y) / 136 +
+            random() * 0.26 +
+            0.18 * Math.sin(x * 0.067 + y * 0.02),
+        );
+        const value =
+          123 +
+          bevel +
+          random() * 49 -
+          24 +
+          block * 10 -
+          growth * 51 -
+          streak * 19 -
+          22 * Math.pow(y / 512, 3);
+        img.data.set(
+          [
+            value - 6 * growth,
+            value + 9 * growth,
+            value - 23 * growth - 5,
+            255,
+          ],
+          (y * 1024 + x) * 4,
+        );
+      }
+    }
+    c.putImageData(img, 0, 0);
+    for (let x = 64; x < 1024; x += 256) {
+      const y = x % 512 === 64 ? 192 : 320;
+      const run = c.createLinearGradient(x, y, x, 512);
+      run.addColorStop(0, "#2c341da6");
+      run.addColorStop(1, "#25301920");
+      c.fillStyle = run;
+      c.fillRect(x - 9, y, 18, 512 - y);
+      c.fillStyle = "#aba89f";
+      c.beginPath();
+      c.arc(x, y, 9, 0, 7);
+      c.fill();
+      c.fillStyle = "#212220";
+      c.beginPath();
+      c.arc(x, y - 1, 7, 0, 7);
+      c.fill();
+    }
+  });
+  masonry.wrapS = T.RepeatWrapping;
+  // Pool vertices for a continuous embankment swept along the route.
+  const wallGeometry = new T.BufferGeometry();
+  const wallPoints = new T.BufferAttribute(new Float32Array(8190 * 3), 3);
+  const wallUV = new T.BufferAttribute(new Float32Array(8190 * 2), 2);
+  wallGeometry.setAttribute("position", wallPoints);
+  wallGeometry.setAttribute("uv", wallUV);
+  const wall = new T.Mesh(
+    wallGeometry,
+    new T.MeshLambertMaterial({ map: masonry, side: T.DoubleSide }),
+  );
+  wall.frustumCulled = false;
+  scene.add(wall);
+  const shrub = batch(
+    tile,
+    new T.MeshLambertMaterial({
+      side: T.DoubleSide,
+      alphaTest: 0.41,
+      map: paint(512, 256, (c) => {
+        const r = rng(100);
+        for (let j = 0; j < 85; j++) {
+          const x = 69 + r() * 374,
+            y = 196 - j * 1.74 + Math.abs(256 - x) * 0.37 + r() * 22;
+          c.fillStyle = "#273a1c";
+          c.beginPath();
+          c.ellipse(x, y + 18, 45, 31, 0, 0, Math.PI * 2);
+          c.fill();
+          for (let l = 0; l < 120; l++) {
+            const angle = r() * Math.PI * 2,
+              rad = Math.sqrt(r());
+            const dy = Math.cos(angle) * rad,
+              dx = Math.sin(angle) * rad;
+            c.fillStyle =
+              "hsl(" +
+              (72 + r() * 52) +
+              " " +
+              (28 + r() * 31) +
+              "% " +
+              (17 + 13 * r() - dy * 12 + (256 - y) * 0.036) +
+              "%)";
+            c.beginPath();
+            c.ellipse(
+              x + dx * 55,
+              y + dy * 37,
+              6 + r() * 8,
+              2 + r() * 2,
+              dx * 0.9 + r() * 0.6,
+              0,
+              Math.PI * 2,
+            );
+            c.fill();
+          }
+        }
+      }),
+    }),
+    1600,
+  );
   let last = -Infinity,
     dark = false;
   return (s: number, night: boolean) => {
@@ -310,6 +434,14 @@ export function world(
       v.y += y;
       return v;
     };
+    let cursor = 0;
+    const top = (s: number) =>
+      3.7 + 0.64 * Math.sin(s * 0.062) + 0.47 * Math.sin(s * 0.094);
+    const vertex = (s: number, x: number, h: number, v: number) => {
+      const p = pos(s, x, h);
+      wallPoints.setXYZ(cursor, p.x, p.y, p.z);
+      wallUV.setXY(cursor++, s / 8, v);
+    };
     for (let i = start - 2; i <= start + 8; i++) {
       const k = ((i % 20) + 20) % 20,
         r = rng(i * 7919),
@@ -319,10 +451,96 @@ export function world(
       if (k >= 14 && k <= 17) continue;
       const town = k >= 10 && k <= 12,
         valley = k >= 4 && k <= 7;
+
+      const retaining = k <= 2 || (k >= 5 && k <= 8) || k === 13 || k >= 18;
+      const q = rng(i * 7901 + 122);
+      if (retaining) {
+        for (let b = a; b < a + 32; b += 2) {
+          const h = top(b),
+            end = top(b + 2);
+          const profile = [
+            [4.82, -0.22, 0],
+            [6.06, h, 1],
+            [6.48, h, 0.96],
+            [14, 3.18, 0.32],
+          ];
+          for (let j = 1; j < profile.length; j++) {
+            const [x, y, t] = profile[j - 1],
+              [u, v, z] = profile[j];
+            const y2 = j === 1 ? y : end,
+              v2 = j === 3 ? v : end;
+            vertex(b, x, y, t);
+            vertex(b + 2, x, y2, t);
+            vertex(b, u, v, z);
+            vertex(b, u, v, z);
+            vertex(b + 2, x, y2, t);
+            vertex(b + 2, u, v2, z);
+          }
+          const capA = pos(b, 6, h),
+            capB = pos(b + 2, 6, end),
+            d = capA.clone().sub(capB);
+          solid(
+            capA.lerp(capB, 0.5),
+            0.52,
+            0.18,
+            d.length() + 0.07,
+            Math.atan2(d.x, d.z),
+            0x717365,
+            0,
+            -Math.asin(d.y / d.length()),
+          );
+          shrub(
+            pos(b, 5.82 + q() * 0.68, h + 0.33),
+            3 + q() * 2,
+            1.2 + q() * 1.38,
+            1,
+            yaw + 1.15 + q() * 0.7,
+            q() > 0.5 ? 0xb4b985 : 0xffffff,
+          );
+          if (q() < 0.53)
+            shrub(
+              pos(b, 4.58, 0.24),
+              2 + q(),
+              0.7 + q() * 0.85,
+              1,
+              yaw + 1.5 + q() * 0.41,
+              0x9baf87,
+            );
+        }
+      }
       for (const side of [-1, 1]) {
+        if (!town && !(side < 0 && valley)) {
+          for (let j = 0; j < 23; j++) {
+            const b = a + (j * 32) / 23,
+              dist = side > 0 && retaining ? 7 + q() * 4 : 5.41 + q() * 2.21;
+            const base = side > 0 && retaining ? top(b) : 0;
+            shrub(
+              pos(b, dist * side, base + 0.49),
+              3 + q() * 2.2,
+              1.68 + q() * 1.75,
+              1,
+              yaw + q() * 2.4,
+              q() > 0.41 ? 0xb9c68d : 0x87a098,
+            );
+          }
+        }
+        if (side < 0 && valley)
+          for (let j = 0; j < 18; j++) {
+            const d = 11 + q() * 8;
+            shrub(
+              pos(a + (j * 32) / 18, -d, -(d - 8) * 0.6 + 0.7),
+              5 + q() * 3,
+              2 + q() * 3,
+              1,
+              yaw + q() * 2,
+              0x93b38a,
+            );
+          }
+
         if (!town)
           for (let j = 0; j < 62; j++) {
-            const x = side * (4.7 + r() * 19);
+            const x =
+              retaining && side > 0 ? 6.7 + r() * 17 : side * (4.7 + r() * 19);
             if (side < 0 && valley) continue;
             const h = (j % 4 === 0 ? 2.2 : 10) * (1 + r()),
               p = pos(
@@ -341,7 +559,7 @@ export function world(
           }
         for (let j = 0; j < 18; j++) {
           const b = a + (j * 32) / 18;
-          if (!town)
+          if (!town && !(side < 0 && (k === 6 || k === 7)))
             grass(
               pos(b, side * (4.3 + r()), 0.26),
               3,
@@ -363,7 +581,8 @@ export function world(
           }
         }
       }
-      const pole = (b: number, y: number) => pos(b, -4.83, y);
+      const poleX = (n: number) => (n >= 6 && n <= 8 ? -7.78 : -4.83);
+      const pole = (b: number, y: number) => pos(b, poleX(k), y);
       solid(pole(a, 4.5), 0.22, 9, 0.22, yaw, 0x726e63);
       solid(pole(a, 0.77), 0.24, 1.2, 0.24, yaw, 0x1b1c22);
       for (let j = 0; j < 4; j++)
@@ -371,10 +590,10 @@ export function world(
       for (const y of [6.9, 8.5])
         solid(pole(a, y), 2.5, 0.095, 0.11, yaw, 0x393632);
       for (const off of [-1, 0, 1, 2]) {
-        const x = -4.83 + (off === 2 ? -0.7 : off),
+        const x = poleX(k) + (off === 2 ? -0.7 : off),
           y = off === 2 ? 6.9 : 8.64;
         const u = pos(a, x, y),
-          v = pos(a + 32, x, y);
+          v = pos(a + 32, x + poleX(k + 1) - poleX(k), y);
         if (off !== 2) solid(u, 0.12, 0.24, 0.12, yaw, 0xc2c0af);
         let before = u;
         for (let j = 1; j <= 6; j++) {
@@ -395,21 +614,15 @@ export function world(
         }
       }
       if (i % 2 === 0 || town) {
-        solid(pos(a, -4, 5.9), 1.7, 0.1, 0.13, yaw, 0x5a574d);
-        lit(pos(a, -3.39, 5.81), 0.81, 0.12, 0.32, yaw, 0xffeba4);
-        if (night) glow(pos(a - 0.1, -3.4, 5.79), 6, 6, 1, yaw);
+        solid(pos(a, poleX(k) + 0.83, 5.9), 1.7, 0.1, 0.13, yaw, 0x5a574d);
+        lit(pos(a, poleX(k) + 1.44, 5.81), 0.81, 0.12, 0.32, yaw, 0xffeba4);
+        if (night) glow(pos(a - 0.1, poleX(k) + 1.43, 5.79), 6, 6, 1, yaw);
       }
       if (k === 6) {
-        const rest = pos(a + 9, -7.45, 0);
+        const axis = point(a + 9, 1).sub(point(a + 9, 0)),
+          yaw = Math.atan2(-axis.z, axis.x);
         const corner = (x: number, y: number, z: number) =>
-          rest
-            .clone()
-            .add(
-              new T.Vector3(x, y, z).applyAxisAngle(
-                new T.Vector3(0, 1, 0),
-                yaw,
-              ),
-            );
+          pos(a + 9 - z, -7.6 + x, y);
         solid(corner(0, 0.99, 0), 0.86, 1.98, 1.18, yaw, 0xbf2320);
         drinks(corner(0.45, 0.99, 0), 1.15, 1.94, 1, yaw + Math.PI / 2);
         for (const z of [-3, 3]) {
@@ -456,7 +669,7 @@ export function world(
         for (let j = 0; j < 4; j++) {
           const side = bend > 0 ? -1 : 1,
             b = a + j * 8;
-          if (j % 2) continue;
+          if (j % 2 || (side < 0 && (k === 6 || k === 7))) continue;
           solid(pos(b, 4.08 * side, 0.74), 0.06, 1.48, 0.06, yaw, 0x999999);
           curve(
             pos(b - 0.08, 4.08 * side, 1.52),
@@ -468,6 +681,22 @@ export function world(
             side > 0 ? Math.PI : 0,
           );
         }
+      if (valley || town) {
+        const valleyRng = rng(i * 301 + 2);
+        for (let j = 0; j < 24; j++) {
+          const d = 14 + valleyRng() * 11;
+          const h = 3 + (d - 14) * 0.44 + valleyRng() * 2;
+          const where = pos(a + (j * 32) / 24, -d, -(d - 8) * 0.6 + h * 0.42);
+          forest[1](
+            where,
+            h * 0.8,
+            h,
+            1,
+            yaw + 1.1 + valleyRng() * 0.7,
+            0x799780,
+          );
+        }
+      }
       if (valley && night)
         for (let j = 0; j < 110; j++) {
           const x = 22 + r() * 85;
@@ -581,6 +810,9 @@ export function world(
         );
       }
     }
+    wallGeometry.setDrawRange(0, cursor);
+    wallPoints.needsUpdate = wallUV.needsUpdate = true;
+    wallGeometry.computeVertexNormals();
     for (const m of batches) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;

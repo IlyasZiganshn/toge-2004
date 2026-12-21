@@ -1,3 +1,4 @@
+import { route } from "./road";
 import { it, expect } from "vitest";
 import { Vehicle } from "./vehicle";
 
@@ -42,8 +43,68 @@ it("steers right, loads left tires and rebounds off the rail", () => {
 });
 it("keeps finite state on an extended winding route", () => {
   const car = new Vehicle();
-  for (let i = 0; i < 180; i++)
-    run(car, 10, 1, 0, Math.sin(i), 0.8, i % 7 === 0, 0.02 * Math.cos(i));
+  for (let i = 0; i < 1800 * 120; i++) {
+    const k = 0.012 * Math.cos(i / 600);
+    const input =
+      (2.9 * k -
+        0.065 * (car.x + 1.65) -
+        0.72 * car.yaw -
+        0.105 * (car.yawRate - car.v * k)) /
+      (0.034 + 0.48 / (1 + 0.032 * car.v ** 2));
+    car.step(
+      1 / 120,
+      Math.max(0, Math.min(1, 0.12 + 0.4 * (12.5 - car.v))),
+      0,
+      input,
+      false,
+      0.8,
+      k,
+      0,
+    );
+  }
+  expect(car.hits).toBe(0);
   expect(car.s).toBeGreaterThan(10000);
   expect(Math.abs(car.x)).toBeLessThanOrEqual(3.05);
+});
+
+it("cannot finish the rainy Gunma sprint on throttle alone", () => {
+  const car = new Vehicle(),
+    { angle, height } = route(2004);
+  for (let i = 0; i < 180 * 120; i++) {
+    const s = car.s;
+    car.step(
+      1 / 120,
+      1,
+      0,
+      0,
+      false,
+      1,
+      angle(s + 0.5) - angle(s - 0.5),
+      height(s + 0.5) - height(s - 0.5),
+    );
+  }
+  expect(car.s).toBeLessThan(2000);
+  expect(car.v).toBe(0);
+  const stop = car.s;
+  run(car, 1);
+  expect(car.s).toBeCloseTo(stop);
+  const side = car.rail;
+  run(car, 3, 1, 0, -side, 1);
+  expect(car.s).toBeGreaterThan(stop + 2);
+  expect(car.rail).not.toBe(side);
+});
+it("allows pull-off and ignition only at rest", () => {
+  const car = new Vehicle();
+  car.s = 220;
+  car.x = -5.25;
+  car.toggleEngine();
+  run(car, 2);
+  expect(car.rpm).toBe(0);
+  expect(car.s).toBe(220);
+  car.toggleEngine();
+  run(car, 1);
+  car.toggleEngine();
+  expect(car.engine).toBe(true);
+  expect(car.v).toBeGreaterThan(1);
+  expect(car.hits).toBe(0);
 });

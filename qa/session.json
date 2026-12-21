@@ -16,9 +16,9 @@
     ]
   },
   "motion": {
-    "intervals": 98,
-    "elapsed_ms": 1976.6999999999998,
-    "raf_fps": 49.58,
+    "intervals": 103,
+    "elapsed_ms": 2004.7000000000003,
+    "raf_fps": 51.38,
     "median_frame_ms": 20.8
   }
 }
