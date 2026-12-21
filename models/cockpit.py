@@ -517,12 +517,32 @@ def build_cockpit():
     join_children_by_mat(None, None)
     join_children_by_mat(wheel_grp, wheel_grp)
 
-    # Export Cockpit.glb preserving the `Wheel` pivot node cleanly!
+    # Assign clean metric triplanar/box-projected UVs (TEXCOORD_0) for crisp PBR grain maps in Three.js.
+    uv_scale = 4.0  # 4 UV repeats per metre (~25 cm tile)
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH":
+            continue
+        me = o.data
+        uv_layer = me.uv_layers.new(name="UVMap")
+        verts = me.vertices
+        for poly in me.polygons:
+            n = poly.normal
+            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+            for li in poly.loop_indices:
+                v = verts[me.loops[li].vertex_index].co
+                if az >= ax and az >= ay:
+                    uv_layer.data[li].uv = (v.x * uv_scale, v.y * uv_scale)
+                elif ax >= ay:
+                    uv_layer.data[li].uv = (v.y * uv_scale, v.z * uv_scale)
+                else:
+                    uv_layer.data[li].uv = (v.x * uv_scale, v.z * uv_scale)
+
+    # Export Cockpit.glb preserving the `Wheel` pivot node and TEXCOORD_0 cleanly!
     bpy.ops.export_scene.gltf(
         filepath=str(out / "Cockpit.glb"),
         export_format="GLB",
         export_yup=True,
-        export_texcoords=False,
+        export_texcoords=True,
         export_animations=False,
     )
     raw = (out / "Cockpit.glb").read_bytes()

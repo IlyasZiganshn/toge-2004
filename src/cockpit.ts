@@ -139,13 +139,148 @@ export async function cockpit(
     mesh(p, new T.PlaneGeometry(w, h), material, x, y, z);
     return material;
   };
+  // Procedural seamless PBR micro-textures for authentic automotive vinyl, leather, perforated grip & brushed alloy.
+  const makeTile = (size: number, draw: (d: Uint8ClampedArray, size: number) => void, rx: number, ry: number) => {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = size;
+    const ctx = cv.getContext("2d")!;
+    const img = ctx.createImageData(size, size);
+    draw(img.data, size);
+    ctx.putImageData(img, 0, 0);
+    const t = new T.CanvasTexture(cv);
+    t.colorSpace = T.NoColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.anisotropy = 4;
+    return t;
+  };
+  const hash2 = (x: number, y: number, seed: number) => {
+    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  // Fine pebble automotive soft-touch dash vinyl (smooth organic bumps, matte valleys / slightly satin crowns)
+  const vinylBump = makeTile(256, (d, s) => {
+    for (let y = 0; y < s; y++) {
+      for (let x = 0; x < s; x++) {
+        const cx = x >> 2, cy = y >> 2;
+        const fx = (x & 3) / 4 - 0.5, fy = (y & 3) / 4 - 0.5;
+        const cell = hash2(cx, cy, 17);
+        const fine = hash2(x, y, 31) * 0.25;
+        const dome = Math.max(0, 1 - Math.hypot(fx + (cell - 0.5) * 0.35, fy + (hash2(cx, cy, 43) - 0.5) * 0.35) * 2.1);
+        const v = Math.round(92 + dome * 120 + fine * 42);
+        const o = (y * s + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = Math.min(255, v);
+        d[o + 3] = 255;
+      }
+    }
+  }, 5, 5);
+  const vinylRough = makeTile(256, (d, s) => {
+    for (let y = 0; y < s; y++) {
+      for (let x = 0; x < s; x++) {
+        const n = hash2(x >> 2, y >> 2, 17) * 0.5 + hash2(x >> 4, y >> 4, 89) * 0.5;
+        const v = Math.round(178 + n * 48); // ~0.70..0.89 matte vinyl variation
+        const o = (y * s + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = v;
+        d[o + 3] = 255;
+      }
+    }
+  }, 5, 5);
+  // Supple leather grain with natural subtle wear creases
+  const leatherBump = makeTile(256, (d, s) => {
+    for (let y = 0; y < s; y++) {
+      for (let x = 0; x < s; x++) {
+        const wave = Math.sin(x * 0.19 + Math.sin(y * 0.11) * 2.2) * 0.5 + 0.5;
+        const cell = hash2(x >> 1, y >> 1, 53);
+        const v = Math.round(80 + wave * 68 + cell * 85);
+        const o = (y * s + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = Math.min(255, v);
+        d[o + 3] = 255;
+      }
+    }
+  }, 4, 4);
+  const leatherRough = makeTile(256, (d, s) => {
+    for (let y = 0; y < s; y++) {
+      for (let x = 0; x < s; x++) {
+        const sheen = hash2(x >> 3, y >> 3, 71);
+        const fine = hash2(x, y, 101);
+        const v = Math.round(118 + sheen * 52 + fine * 20); // ~0.46..0.74 supple leather
+        const o = (y * s + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = v;
+        d[o + 3] = 255;
+      }
+    }
+  }, 4, 4);
+  // Dimpled perforated steering wheel leather
+  const perfBump = makeTile(128, (d, s) => {
+    for (let y = 0; y < s; y++) {
+      for (let x = 0; x < s; x++) {
+        const px = ((x + (y & 8 ? 4 : 0)) % 8) - 4;
+        const py = (y % 8) - 4;
+        const dist = Math.hypot(px, py);
+        const dimple = dist < 2.1 ? dist / 2.1 : 1.0;
+        const v = Math.round(dimple * (185 + hash2(x, y, 29) * 45));
+        const o = (y * s + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = Math.min(255, v);
+        d[o + 3] = 255;
+      }
+    }
+  }, 6, 6);
+  // Brushed satin aluminum hairline streaks
+  const brushedBump = makeTile(256, (d, s) => {
+    for (let y = 0; y < s; y++) {
+      const row = hash2(0, y, 131);
+      for (let x = 0; x < s; x++) {
+        const v = Math.round(108 + row * 92 + hash2(x >> 3, y, 149) * 32);
+        const o = (y * s + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = Math.min(255, v);
+        d[o + 3] = 255;
+      }
+    }
+  }, 3, 3);
+  const brushedRough = makeTile(256, (d, s) => {
+    for (let y = 0; y < s; y++) {
+      const row = hash2(0, y, 163);
+      for (let x = 0; x < s; x++) {
+        const v = Math.round(58 + row * 48); // ~0.23..0.42 brushed satin metal
+        const o = (y * s + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = v;
+        d[o + 3] = 255;
+      }
+    }
+  }, 3, 3);
+
   // Mount sculpted Blender Cockpit.glb (dashboard, cowl, binnacle, console, vents, pillars, stalks, Wheel).
   model.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
     const m = o.material;
-    if (m instanceof T.MeshStandardMaterial) {
-      m.emissive.setHex(0x000000);
-      m.emissiveIntensity = 0;
+    if (!(m instanceof T.MeshStandardMaterial)) return;
+    m.emissive.setHex(0x000000);
+    m.emissiveIntensity = 0;
+    if (m.name === "DashVinyl" || m.name === "DashUpper") {
+      m.bumpMap = vinylBump;
+      m.bumpScale = m.name === "DashVinyl" ? 0.0014 : 0.0011;
+      m.roughnessMap = vinylRough;
+      m.roughness = m.name === "DashVinyl" ? 0.96 : 1.0;
+    } else if (m.name === "SportLeather") {
+      m.bumpMap = leatherBump;
+      m.bumpScale = 0.0013;
+      m.roughnessMap = leatherRough;
+      m.roughness = 0.95;
+    } else if (m.name === "PerfLeather") {
+      m.bumpMap = perfBump;
+      m.bumpScale = 0.0022;
+      m.roughnessMap = leatherRough;
+      m.roughness = 1.0;
+    } else if (m.name === "SoftRubber") {
+      m.bumpMap = vinylBump;
+      m.bumpScale = 0.00075;
+      m.roughness = 0.88;
+    } else if (m.name === "BrushedAlloy" || m.name === "SatinTrim") {
+      m.bumpMap = brushedBump;
+      m.bumpScale = 0.00055;
+      m.roughnessMap = brushedRough;
+      m.roughness = 1.0;
     }
   });
   const wheelNode = model.getObjectByName("Wheel")!;
