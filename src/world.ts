@@ -1,0 +1,589 @@
+import * as T from "three";
+type Context = CanvasRenderingContext2D;
+function rng(n: number) {
+  return () => {
+    n = (Math.imul(1664525, n) + 1013904223) | 0;
+    return (n >>> 0) / 4294967296;
+  };
+}
+function paint(width: number, height: number, draw: (c: Context) => void) {
+  const a = document.createElement("canvas");
+  a.width = width;
+  a.height = height;
+  draw(a.getContext("2d")!);
+  const tex = new T.CanvasTexture(a);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+// Branch to twig to leaf. Darker leaves at the bottom of each cluster.
+function crown(kind: number) {
+  const r = rng(217 + kind);
+  return paint(512, 768, (c) => {
+    const cedar = kind === 0;
+    function branch(
+      x: number,
+      y: number,
+      angle: number,
+      length: number,
+      depth: number,
+    ) {
+      const u = x + Math.sin(angle) * length,
+        v = y - Math.cos(angle) * length;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(u, v);
+      c.lineWidth = depth * depth * 0.63;
+      c.strokeStyle = depth > 3 ? "#493d32" : "#31311e";
+      c.stroke();
+      if (depth > 1) {
+        const a = cedar ? 0.6 : 1.05;
+        for (let j = -1; j <= 1; j++) {
+          branch(
+            u,
+            v,
+            angle * 0.77 + a * (j * 0.74 + r() * 0.5 - 0.25),
+            length * (0.52 + 0.31 * r()),
+            depth - 1,
+          );
+        }
+      } else {
+        const w = cedar ? 28 : 42;
+        for (let i = 0; i < 108; i++) {
+          const t = r() * Math.PI * 2,
+            s = Math.sqrt(r()),
+            dy = Math.cos(t) * s;
+          c.fillStyle =
+            "hsl(" +
+            (cedar ? 138 + r() * 19 : 79 + r() * 42) +
+            ", " +
+            (28 + r() * 30) +
+            "%, " +
+            (13 + 12 * r() + (1 - dy) * 7 - v * 0.009) +
+            "%)";
+          c.beginPath();
+          c.ellipse(
+            u + Math.sin(t) * w * s,
+            v + dy * w * 0.79,
+            3 + r() * 9,
+            2 + r() * 3,
+            r() * Math.PI,
+            0,
+            Math.PI * 2,
+          );
+          c.fill();
+        }
+      }
+    }
+    if (cedar) {
+      c.fillStyle = "#443930";
+      c.beginPath();
+      c.moveTo(241, 768);
+      c.lineTo(255, 38);
+      c.lineTo(272, 768);
+      c.fill();
+      for (let i = 0; i < 40; i++) {
+        const y = 535 - i * 12;
+        branch(256, y, (i % 2 ? 1 : -1) * (1 + r() * 0.96), 9 + y * 0.13, 3);
+      }
+    } else {
+      branch(256, 770, 0, 218, 5);
+      for (let j = 0; j < 6; j++)
+        branch(256, 518 - r() * 180, r() * 1.7 - 0.85, 89, 4);
+    }
+  });
+}
+export function world(
+  scene: T.Scene,
+  point: (s: number, x: number) => T.Vector3,
+) {
+  const tile = new T.PlaneGeometry(),
+    cube = new T.BoxGeometry();
+  const obj = new T.Object3D(),
+    color = new T.Color();
+  const batches: T.InstancedMesh[] = [];
+  const batch = (geo: T.BufferGeometry, material: T.Material, max = 1200) => {
+    const mesh = new T.InstancedMesh(geo, material, max);
+    mesh.frustumCulled = false;
+    batches.push(mesh);
+    scene.add(mesh);
+    return (
+      p: T.Vector3,
+      w: number,
+      h: number,
+      d: number,
+      yaw: number,
+      shade = 0xffffff,
+      roll = 0,
+      pitch = 0,
+    ) => {
+      if (mesh.count >= max) return;
+      obj.position.copy(p);
+      obj.scale.set(w, h, d);
+      obj.rotation.set(pitch, yaw, roll, "YXZ");
+      obj.updateMatrix();
+      mesh.setMatrixAt(mesh.count, obj.matrix);
+      mesh.setColorAt(mesh.count++, color.setHex(shade));
+    };
+  };
+  const solid = batch(cube, new T.MeshLambertMaterial(), 4800);
+  const lit = batch(cube, new T.MeshBasicMaterial(), 1400);
+  const forest = [0, 1].map((k) =>
+    batch(
+      tile,
+      new T.MeshLambertMaterial({
+        map: crown(k),
+        side: T.DoubleSide,
+        alphaTest: 0.44,
+      }),
+      2000,
+    ),
+  );
+  const grass = batch(
+    tile,
+    new T.MeshLambertMaterial({
+      side: T.DoubleSide,
+      alphaTest: 0.42,
+      map: paint(512, 128, (c) => {
+        const r = rng(1);
+        for (let i = 0; i < 640; i++) {
+          const x = r() * 512,
+            y = r() * 112;
+          c.fillStyle =
+            "hsl(" + (72 + r() * 48) + ",40%," + (17 + r() * 25) + "%)";
+          c.beginPath();
+          c.moveTo(x, 128);
+          c.lineTo(x + r() * 90 - 45, y);
+          c.lineTo(x + 7, 128);
+          c.fill();
+        }
+      }),
+    }),
+  );
+  const panel = (map: T.Texture) =>
+    batch(tile, new T.MeshBasicMaterial({ map, alphaTest: 0.45 }), 64);
+  const sign = panel(
+    paint(1024, 448, (c) => {
+      c.fillStyle = "#124799";
+      c.fillRect(0, 0, 1024, 448);
+      c.strokeStyle = c.fillStyle = "white";
+      c.lineWidth = 7;
+      c.strokeRect(10, 10, 1004, 428);
+      c.textAlign = "center";
+      c.font = 'bold 82px "Zen Kaku Gothic New",sans-serif';
+      c.fillText("榛名湖", 505, 104);
+      c.fillText("高 崎", 196, 275);
+      c.fillText("渋 川", 828, 275);
+      c.font = "bold 41px Arial";
+      c.fillText("Lake Haruna", 505, 157);
+      c.fillText("Takasaki", 196, 339);
+      c.fillText("Shibukawa", 828, 339);
+      c.lineWidth = 18;
+      c.beginPath();
+      c.moveTo(505, 412);
+      c.lineTo(505, 192);
+      c.moveTo(470, 229);
+      c.lineTo(505, 192);
+      c.lineTo(540, 229);
+      c.moveTo(343, 292);
+      c.lineTo(666, 292);
+      c.moveTo(380, 255);
+      c.lineTo(343, 292);
+      c.lineTo(380, 329);
+      c.moveTo(629, 255);
+      c.lineTo(666, 292);
+      c.lineTo(629, 329);
+      c.stroke();
+    }),
+  );
+  const limit = panel(
+    paint(256, 256, (c) => {
+      c.fillStyle = "#dc301e";
+      c.beginPath();
+      c.arc(128, 128, 126, 0, 7);
+      c.fill();
+      c.fillStyle = "white";
+      c.beginPath();
+      c.arc(128, 128, 104, 0, 7);
+      c.fill();
+      c.fillStyle = "#104591";
+      c.textAlign = "center";
+      c.font = "bold 137px Arial";
+      c.fillText("40", 128, 175);
+    }),
+  );
+  const curve = panel(
+    paint(128, 160, (c) => {
+      c.fillStyle = "#ffb211";
+      c.fillRect(0, 0, 128, 160);
+      c.fillStyle = "#1b1812";
+      c.beginPath();
+      c.moveTo(0, 12);
+      c.lineTo(55, 12);
+      c.lineTo(126, 80);
+      c.lineTo(55, 148);
+      c.lineTo(0, 148);
+      c.lineTo(69, 80);
+      c.fill();
+    }),
+  );
+  const mirror = panel(
+    paint(256, 256, (c) => {
+      c.fillStyle = "#f56612";
+      c.beginPath();
+      c.arc(128, 128, 127, 0, 7);
+      c.fill();
+      const g = c.createRadialGradient(113, 115, 10, 129, 126, 123);
+      g.addColorStop(0, "#bfc6cf");
+      g.addColorStop(0.48, "#5b6b78");
+      g.addColorStop(0.86, "#333735");
+      g.addColorStop(1, "#070609");
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(128, 128, 111, 0, 7);
+      c.fill();
+      c.fillStyle = "#ffffff80";
+      c.beginPath();
+      c.ellipse(81, 70, 38, 9, -0.63, 0, 7);
+      c.fill();
+    }),
+  );
+  const drinks = panel(
+    paint(256, 512, (c) => {
+      const r = rng(16);
+      c.fillStyle = "#c42022";
+      c.fillRect(0, 0, 256, 512);
+      c.fillStyle = "white";
+      c.fillRect(9, 12, 238, 264);
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < 9; i++) {
+          const x = 16 + i * 25,
+            y = 30 + j * 86;
+          c.fillStyle = ["#da4730", "#39aacc", "#6270ae", "#76ac28", "#edb35a"][
+            Math.floor(r() * 5)
+          ];
+          c.fillRect(x, y, 17, 46);
+          c.fillStyle = "#fff";
+          c.fillRect(x, y + 18, 16, 8);
+          c.fillStyle = "#555";
+          c.fillRect(x + 4, y - 4, 9, 4);
+          c.fillRect(x, y + 51, 17, 6);
+        }
+      c.fillStyle = "white";
+      c.font = "bold italic 30px Arial";
+      c.fillText("Soda!", 12, 328);
+      c.fillStyle = "#272425";
+      c.fillRect(165, 291, 77, 69);
+      c.fillRect(21, 408, 214, 62);
+      c.fillStyle = "#ffff74";
+      c.fillRect(177, 302, 41, 10);
+    }),
+  );
+  const glow = batch(
+    tile,
+    new T.MeshBasicMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      map: paint(128, 128, (c) => {
+        const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, "#ffffffee");
+        g.addColorStop(0.12, "#ffdf9960");
+        g.addColorStop(0.48, "#ffc87919");
+        g.addColorStop(1, "#ffab6d00");
+        c.fillStyle = g;
+        c.fillRect(0, 0, 128, 128);
+      }),
+    }),
+    64,
+  );
+  let last = -Infinity,
+    dark = false;
+  return (s: number, night: boolean) => {
+    const start = Math.floor(s / 32);
+    if (start === last && dark === night) return;
+    dark = night;
+    last = start;
+    for (const m of batches) m.count = 0;
+    const pos = (a: number, x: number, y: number) => {
+      const v = point(a, x);
+      v.y += y;
+      return v;
+    };
+    for (let i = start - 2; i <= start + 8; i++) {
+      const k = ((i % 20) + 20) % 20,
+        r = rng(i * 7919),
+        a = i * 32;
+      const tangent = point(a, 1).sub(point(a, 0)),
+        yaw = Math.atan2(-tangent.z, tangent.x);
+      if (k >= 14 && k <= 17) continue;
+      const town = k >= 10 && k <= 12,
+        valley = k >= 4 && k <= 7;
+      for (const side of [-1, 1]) {
+        if (!town)
+          for (let j = 0; j < 62; j++) {
+            const x = side * (4.7 + r() * 19);
+            if (side < 0 && valley) continue;
+            const h = (j % 4 === 0 ? 2.2 : 10) * (1 + r()),
+              p = pos(
+                a + r() * 32,
+                x,
+                h * 0.5 - 0.65 + side * Math.max(0, Math.abs(x) - 8) * 0.6,
+              );
+            const tree = forest[h < 6 || r() < 0.39 ? 1 : 0],
+              angle = yaw + r() * 1.5;
+            const width = h * (0.43 + r() * 0.36),
+              shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
+            if (i - start > 3 && j % 2) continue;
+            tree(p, width, h, 1, angle, shade);
+            if (i - start <= 2)
+              tree(p, width, h, 1, angle - Math.PI / 2, shade);
+          }
+        for (let j = 0; j < 18; j++) {
+          const b = a + (j * 32) / 18;
+          if (!town)
+            grass(
+              pos(b, side * (4.3 + r()), 0.26),
+              3,
+              0.6 + r() * 0.53,
+              1,
+              yaw + 1.5 + r() * 0.64,
+            );
+          if (j % 6 === 0 && !(side < 0 && (k === 6 || k === 7))) {
+            const p = pos(b, side * 3.93, 0.51);
+            solid(p, 0.083, 1.02, 0.083, yaw, 0xe5e2da);
+            lit(
+              p.add(new T.Vector3(0, 0.42, 0)),
+              0.107,
+              0.12,
+              0.103,
+              yaw,
+              side > 0 ? 0xff9433 : 0xfffada,
+            );
+          }
+        }
+      }
+      const pole = (b: number, y: number) => pos(b, -4.83, y);
+      solid(pole(a, 4.5), 0.22, 9, 0.22, yaw, 0x726e63);
+      solid(pole(a, 0.77), 0.24, 1.2, 0.24, yaw, 0x1b1c22);
+      for (let j = 0; j < 4; j++)
+        solid(pole(a, 0.27 + j * 0.31), 0.25, 0.12, 0.25, yaw, 0xf6a722);
+      for (const y of [6.9, 8.5])
+        solid(pole(a, y), 2.5, 0.095, 0.11, yaw, 0x393632);
+      for (const off of [-1, 0, 1, 2]) {
+        const x = -4.83 + (off === 2 ? -0.7 : off),
+          y = off === 2 ? 6.9 : 8.64;
+        const u = pos(a, x, y),
+          v = pos(a + 32, x, y);
+        if (off !== 2) solid(u, 0.12, 0.24, 0.12, yaw, 0xc2c0af);
+        let before = u;
+        for (let j = 1; j <= 6; j++) {
+          const after = u.clone().lerp(v, j / 6);
+          after.y -= Math.sin((j * Math.PI) / 6) * (off === 2 ? 1.2 : 0.78);
+          const delta = before.clone().sub(after);
+          solid(
+            before.clone().lerp(after, 0.5),
+            0.034,
+            0.034,
+            delta.length() + 0.01,
+            Math.atan2(delta.x, delta.z),
+            0x171516,
+            0,
+            -Math.asin(delta.y / delta.length()),
+          );
+          before = after;
+        }
+      }
+      if (i % 2 === 0 || town) {
+        solid(pos(a, -4, 5.9), 1.7, 0.1, 0.13, yaw, 0x5a574d);
+        lit(pos(a, -3.39, 5.81), 0.81, 0.12, 0.32, yaw, 0xffeba4);
+        if (night) glow(pos(a - 0.1, -3.4, 5.79), 6, 6, 1, yaw);
+      }
+      if (k === 6) {
+        const rest = pos(a + 9, -7.45, 0);
+        const corner = (x: number, y: number, z: number) =>
+          rest
+            .clone()
+            .add(
+              new T.Vector3(x, y, z).applyAxisAngle(
+                new T.Vector3(0, 1, 0),
+                yaw,
+              ),
+            );
+        solid(corner(0, 0.99, 0), 0.86, 1.98, 1.18, yaw, 0xbf2320);
+        drinks(corner(0.45, 0.99, 0), 1.15, 1.94, 1, yaw + Math.PI / 2);
+        for (const z of [-3, 3]) {
+          for (const dz of [-0.77, 0.77])
+            solid(corner(0, 0.2, z + dz), 0.5, 0.5, 0.09, yaw, 0x483727);
+          for (const dx of [-0.2, 0, 0.2])
+            solid(corner(dx, 0.48, z), 0.17, 0.08, 1.94, yaw, 0xa16e44);
+        }
+      }
+      if (k === 0) {
+        const dir = point(a + 24, 1).sub(point(a + 24, 0)),
+          yaw = Math.atan2(-dir.z, dir.x);
+
+        solid(pos(a + 24, -4.18, 3.15), 0.19, 6.3, 0.19, yaw, 0x878986);
+        for (const y of [5.23, 6.28])
+          solid(pos(a + 24, -1.8, y), 4.83, 0.12, 0.12, yaw, 0x878986);
+        sign(
+          pos(a + 23.84, -1.52, 5.82),
+          4.3,
+          1.88,
+          1,
+          yaw,
+          night ? 0xb7c8da : 0xffffff,
+        );
+      }
+      if (k % 4 === 0) {
+        solid(pos(a + 10, -4.04, 1.35), 0.075, 2.7, 0.075, yaw, 0xb3b5ba);
+        limit(pos(a + 9.91, -4.04, 2.5), 0.78, 0.78, 1, yaw);
+        solid(pos(a + 17, 4.1, 1.52), 0.087, 3.04, 0.087, yaw, 0xff6010);
+        mirror(
+          pos(a + 16.86, 4.1, 2.93),
+          0.96,
+          0.96,
+          1,
+          yaw - 0.32,
+          night ? 0xcaa58c : 0xffffff,
+        );
+      }
+      const bend = point(a + 16, 0)
+        .sub(point(a, 0))
+        .normalize()
+        .dot(tangent);
+      if (!town && Math.abs(bend) > 0.118)
+        for (let j = 0; j < 4; j++) {
+          const side = bend > 0 ? -1 : 1,
+            b = a + j * 8;
+          if (j % 2) continue;
+          solid(pos(b, 4.08 * side, 0.74), 0.06, 1.48, 0.06, yaw, 0x999999);
+          curve(
+            pos(b - 0.08, 4.08 * side, 1.52),
+            0.6,
+            0.78,
+            1,
+            yaw,
+            night ? 0xdbba92 : 0xffffff,
+            side > 0 ? Math.PI : 0,
+          );
+        }
+      if (valley && night)
+        for (let j = 0; j < 110; j++) {
+          const x = 22 + r() * 85;
+          lit(
+            pos(a + r() * 32, -x, 2 - (x - 8) * 0.55),
+            0.48 + r(),
+            0.45,
+            0.62,
+            yaw,
+            r() < 0.59 ? 0xffb054 : 0xffedba,
+          );
+        }
+      if (town) {
+        for (let j = 0; j < 2; j++) {
+          const b = a + 8 + j * 16,
+            side = r() > 0.4 ? 1 : -1;
+          const u = point(b, side * 8),
+            axis = point(b, 1).sub(point(b, 0)).normalize();
+          const heading = Math.atan2(-axis.z, axis.x) - (side * Math.PI) / 2;
+          const at = (x: number, y: number, z: number) =>
+            u
+              .clone()
+              .add(
+                new T.Vector3(x, y, z).applyAxisAngle(
+                  new T.Vector3(0, 1, 0),
+                  heading,
+                ),
+              );
+          const floors = r() < 0.6 ? 2 : 1,
+            w = 7 + r() * 5;
+          solid(at(0, -0.4, 0), w, 0.97, 5, heading, 0x615d58);
+          for (let f = 0; f < floors; f++) {
+            const y = f * 2.86,
+              span = w - f * 1.7;
+            solid(
+              at(0, y + 1.42, -0.45 * f),
+              span,
+              2.85,
+              5 - 0.9 * f,
+              heading,
+              j ? 0xb6a48b : 0xe4dfd1,
+            );
+            for (const h of [-1, 1]) {
+              solid(
+                at(0, y + 3.33, h * 1.5),
+                span + 1,
+                0.22,
+                3.26,
+                heading,
+                0x303742,
+                0,
+                h * 0.32,
+              );
+              for (let l = 0; l < span; l += 0.42)
+                solid(
+                  at(l - span * 0.5, y + 3.46, h * 1.5),
+                  0.065,
+                  0.08,
+                  3.26,
+                  heading,
+                  0x424852,
+                  0,
+                  h * 0.32,
+                );
+            }
+            const z = 2.52 - 0.9 * f;
+            for (let t = -1; t <= 1; t++) {
+              const x = t * span * 0.315;
+              solid(at(x, y + 1.42, z), 1.96, 1.65, 0.15, heading, 0x312920);
+              for (let l = -1; l <= 1; l++) {
+                const p = at(x + l * 0.6, y + 1.42, z + 0.097);
+                if (night && r() > 0.36)
+                  lit(p, 0.54, 1.44, 0.03, heading, 0xffd890);
+                else solid(p, 0.54, 1.44, 0.03, heading, 0x37414a);
+              }
+              solid(
+                at(x, y + 2.4, z + 0.31),
+                2.3,
+                0.1,
+                0.83,
+                heading,
+                0x463736,
+              );
+            }
+            if (f) {
+              for (let l = 0; l < span; l += 0.24)
+                solid(
+                  at(l - span / 2, y + 0.5, z + 1),
+                  0.04,
+                  1,
+                  0.045,
+                  heading,
+                  0x3f3d36,
+                );
+              solid(at(0, y + 1, z + 1), span, 0.065, 0.06, heading, 0x453f3a);
+            }
+          }
+        }
+        solid(pos(a, -5.3, 0.99), 1.18, 1.98, 0.86, yaw + 1, 0xb92418);
+        drinks(
+          pos(a, -5.3, 0.99).add(
+            new T.Vector3(0.38, 0, 0.25).applyAxisAngle(
+              new T.Vector3(0, 1, 0),
+              yaw,
+            ),
+          ),
+          1.15,
+          1.94,
+          1,
+          yaw + 1,
+        );
+      }
+    }
+    for (const m of batches) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+  };
+}

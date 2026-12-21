@@ -1,0 +1,209 @@
+const clamp = (n: number, min: number, max: number) =>
+  Math.max(min, Math.min(n, max));
+const ratios = [0, 3.32, 2.02, 1.39, 1, 0.78, 0.65];
+const mass = 1320,
+  g = 9.81,
+  wheelbase = 2.55,
+  front = 1.19,
+  rear = wheelbase - front,
+  track = 1.53,
+  height = 0.49;
+const radius = 0.318,
+  finalDrive = 4.08;
+
+/** Road-relative dynamics. SI units, positive lateral motion to the right. */
+export class Vehicle {
+  s = 0;
+  x = -1.65;
+  v = 0;
+  yaw = 0;
+  steer = 0;
+  rpm = 860;
+  gear = 1;
+  roll = 0;
+  pitch = 0;
+  lateral = 0;
+  yawRate = 0;
+  ax = 0;
+  ay = 0;
+  rollRate = 0;
+  pitchRate = 0;
+  auto = true;
+  shiftTime = 0;
+  boost = 0;
+  throttle = 0;
+  hits = 0;
+  wheels = Array.from({ length: 4 }, () => ({
+    load: 0,
+    slipAngle: 0,
+    slipRatio: 0,
+    travel: 0,
+    velocity: 0,
+  }));
+  shift(direction: 1 | -1) {
+    if (this.shiftTime > 0) return;
+    const next = clamp(this.gear + direction, 1, 6);
+    if (
+      next === this.gear ||
+      (this.v * ratios[next] * finalDrive * 30) / (Math.PI * radius) > 7800
+    )
+      return;
+    this.gear = next;
+    this.shiftTime = 0.21;
+  }
+  step(
+    dt: number,
+    gas: number,
+    brake: number,
+    right: number,
+    hand: boolean,
+    wet: number,
+    curvature: number,
+    grade: number,
+  ) {
+    const { v, lateral, yawRate } = this;
+    const approach = (value: number, target: number, rate: number) =>
+      value + (target - value) * (1 - Math.exp(-dt * rate));
+    this.steer = approach(
+      this.steer,
+      clamp(right, -1, 1),
+      right * this.steer > 0 ? 5 : 9,
+    );
+    const delta = this.steer * (0.034 + 0.48 / (1 + 0.032 * v * v));
+    this.throttle = approach(this.throttle, gas, gas > this.throttle ? 8 : 13);
+    this.boost = approach(
+      this.boost,
+      this.throttle * clamp((this.rpm - 1550) / 2200, 0, 1),
+      this.throttle > 0.5 ? 2.8 : 7,
+    );
+    this.shiftTime = Math.max(0, this.shiftTime - dt);
+    if (this.auto) {
+      if (this.rpm > 6500) this.shift(1);
+      else if (this.rpm < 2150) this.shift(-1);
+    }
+    const reduction = (ratios[this.gear] * finalDrive) / radius;
+    const locked = (v * reduction * 30) / Math.PI;
+    this.rpm = approach(
+      this.rpm,
+      Math.max(860 + this.throttle * 1150, locked),
+      15,
+    );
+    const torque =
+      (158 +
+        42 * Math.sin(Math.PI * clamp((this.rpm - 950) / 7000, 0, 1)) +
+        this.boost * 74) *
+      clamp((7650 - this.rpm) / 300, 0, 1);
+    const drive =
+      this.shiftTime > 0 ? 0 : torque * this.throttle * reduction * 0.87;
+    const mu = 1.08 - wet * (0.29 + 0.23 * clamp((v - 23) / 20, 0, 1));
+    let fx = 0,
+      fy = 0,
+      moment = 0;
+    for (let i = 0; i < 4; i++) {
+      const tire = this.wheels[i],
+        fore = i < 2,
+        side = i % 2 ? 1 : -1;
+      const arm = fore ? front : -rear;
+      const staticLoad = (mass * g * (fore ? rear : front)) / (2 * wheelbase);
+      const load = Math.max(
+        150,
+        staticLoad +
+          mass *
+            height *
+            (((fore ? -1 : 1) * this.ax) / wheelbase -
+              (side * this.ay) / track) *
+            0.5,
+      );
+      tire.load = load;
+      const bump =
+        0.005 * Math.sin((this.s + arm) * 1.9 + side) * Math.min(1, v / 8);
+      tire.velocity +=
+        dt *
+        ((load -
+          staticLoad +
+          32000 * bump -
+          32000 * tire.travel -
+          3000 * tire.velocity) /
+          105);
+      tire.travel = clamp(tire.travel + tire.velocity * dt, -0.1, 0.1);
+      const limit = load * mu * (1 - 0.08 * (load / staticLoad - 1));
+      const requested =
+        (fore ? 0 : drive / 2) -
+        brake * mass * 5.35 * (fore ? 0.63 : 0.37) -
+        (hand && !fore ? limit * 2 : 0);
+      const longitudinal = clamp(requested, -limit, limit);
+      tire.slipRatio = (requested / limit) * 0.12;
+      tire.slipAngle =
+        (fore ? delta : 0) -
+        Math.atan2(
+          lateral + arm * yawRate,
+          Math.max(3, v - (side * yawRate * track) / 2),
+        );
+      const reserve = Math.sqrt(
+        Math.max(hand && !fore ? 0.01 : 0.12, 1 - (longitudinal / limit) ** 2),
+      );
+      const cornering =
+        limit *
+        reserve *
+        Math.sin(1.42 * Math.atan(((fore ? 8.3 : 9.6) * tire.slipAngle) / mu)) *
+        Math.min(1, v / 2);
+      fx += longitudinal - (fore ? cornering * Math.sin(delta) : 0);
+      fy += cornering;
+      moment += arm * cornering;
+    }
+    const drag =
+      0.4 * v * v +
+      mass * (0.13 + 0.022 * v * (1 - this.throttle)) * Math.min(1, v);
+    const accel = (fx - drag) / mass - g * grade;
+    this.ax = approach(this.ax, accel, 12);
+    this.ay = approach(this.ay, fy / mass, 12);
+    this.v = clamp(v + dt * (accel + lateral * yawRate), 0, 78);
+    this.lateral =
+      (lateral + dt * (fy / mass - v * yawRate)) * Math.min(1, this.v / 2);
+    this.yawRate =
+      clamp(
+        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.4 : 1.7)),
+        -1.75,
+        1.75,
+      ) * Math.min(1, this.v / 2);
+    const progress = Math.max(
+      0,
+      (this.v * Math.cos(this.yaw) - this.lateral * Math.sin(this.yaw)) /
+        (1 - this.x * curvature),
+    );
+    this.s += dt * progress;
+    this.yaw = clamp(
+      this.yaw + dt * (this.yawRate - curvature * progress),
+      -1.3,
+      1.3,
+    );
+    this.x +=
+      dt * (this.v * Math.sin(this.yaw) + this.lateral * Math.cos(this.yaw));
+    if (Math.abs(this.x) > 3.05) {
+      const side = Math.sign(this.x);
+      this.x = side * 3.03;
+      this.v *= 0.96 - 0.56 * Math.abs(Math.sin(this.yaw));
+      this.yaw = -side * 0.042;
+      this.yawRate = 0;
+      this.lateral = 0;
+      this.hits++;
+    }
+    const compression = this.wheels.map((w) => w.travel);
+    this.rollRate +=
+      dt *
+      (130 *
+        ((compression[0] - compression[1] + compression[2] - compression[3]) /
+          (2 * track) -
+          this.roll) -
+        16 * this.rollRate);
+    this.pitchRate +=
+      dt *
+      (110 *
+        ((compression[2] + compression[3] - compression[0] - compression[1]) /
+          (2 * wheelbase) -
+          this.pitch) -
+        15 * this.pitchRate);
+    this.roll += this.rollRate * dt;
+    this.pitch += this.pitchRate * dt;
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "url": "http://localhost:4173/",
+  "errors": [],
+  "screenshots": [
+    "menu",
+    "motion",
+    "day"
+  ],
+  "browser": "159.0.4402.72",
+  "device": {
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)",
+    "drawingBuffer": [
+      1920,
+      1080
+    ]
+  },
+  "motion": {
+    "intervals": 98,
+    "elapsed_ms": 1976.6999999999998,
+    "raf_fps": 49.58,
+    "median_frame_ms": 20.8
+  }
+}

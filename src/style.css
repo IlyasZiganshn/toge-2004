@@ -1,0 +1,176 @@
+﻿* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #080c11;
+  color: #fffaf0;
+  font: 15px Arial;
+  overflow: hidden;
+}
+canvas,
+main {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+main {
+  background:
+    linear-gradient(90deg, #03070dec, transparent 66%),
+    linear-gradient(0deg, #030609ac, transparent 24%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5vh 6vw;
+  font-family: "Zen Kaku Gothic New", sans-serif;
+}
+header,
+footer,
+.brand,
+label,
+nav button {
+  display: flex;
+  align-items: center;
+}
+header,
+footer,
+#hud,
+#tips {
+  font:
+    600 clamp(13px, 1.2vw, 20px) "Barlow Condensed",
+    "Zen Kaku Gothic New",
+    sans-serif;
+  letter-spacing: 2px;
+}
+header,
+#record {
+  justify-content: space-between;
+}
+i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #ff4937;
+  border-radius: 50%;
+  margin-right: 12px;
+}
+.brand {
+  font:
+    italic 800 min(8vw, 12vh)/0.84 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -0.025em;
+  gap: 0.16em;
+  margin-bottom: 7vh;
+}
+strong {
+  font: 700 1em/1 "Zen Kaku Gothic New";
+  background: #da3226;
+  padding: 0 0.09em 0.15em;
+  transform: skew(-8deg);
+  color: white;
+}
+small {
+  display: block;
+  font-size: 0.35em;
+  letter-spacing: 0.26em;
+  margin-top: 0.2em;
+}
+button,
+input,
+select {
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+nav {
+  font-size: clamp(17px, 2.6vh, 30px);
+  width: max-content;
+}
+nav button,
+label {
+  height: 6vh;
+  min-height: 32px;
+  gap: 16px;
+}
+nav button {
+  color: #d4d3d1;
+  transition: 0.2s;
+}
+nav button:before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: #ffffff60;
+  transition: 0.2s;
+}
+nav button:focus:before,
+nav button:hover:before {
+  background: #ff4a36;
+  width: 42px;
+}
+button:hover,
+button:focus {
+  color: #fff;
+  outline: none;
+  text-shadow: 0 0 12px #fff8;
+}
+em {
+  font: 600 14px "Barlow Condensed";
+  color: #ff7052;
+  letter-spacing: 2px;
+}
+input,
+select {
+  margin-left: auto;
+  background: #161b23;
+  padding: 3px;
+  accent-color: #e33;
+}
+footer {
+  gap: 4vw;
+  border-top: 1px solid #ffffff40;
+  padding-top: 3vh;
+}
+#record {
+  margin-left: auto;
+}
+#full {
+  font-size: 28px;
+}
+#tips,
+#hud {
+  position: absolute;
+  text-shadow: 0 1px 5px black;
+  pointer-events: none;
+}
+#tips {
+  bottom: 4%;
+  width: 100%;
+  text-align: center;
+  letter-spacing: 1px;
+  opacity: 0;
+  transition: 0.5s;
+}
+#hud {
+  top: 4%;
+  left: 5%;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-aspect-ratio: 1) {
+  .brand {
+    font-size: 15vw;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+  main {
+    background: #02050a85;
+  }
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="icon" href="data:," /><title>峠 TŌGE 2004</title>
+  <body>
+    <canvas id="game"></canvas><canvas id="glass"></canvas>
+    <div id="hud"></div>
+    <main>
+      <header>
+        <span><i></i> 群馬県　 /　 GUNMA　 36° 29' N</span
+        ><button id="full" title="Полный экран">⛶</button>
+      </header>
+      <section>
+        <div class="brand">
+          <strong>峠</strong>
+          <div>TŌGE<small>2 0 0 4</small></div>
+        </div>
+        <nav id="menu">
+          <button id="resume" hidden>Продолжить</button>
+          <button data-mode="free">Свободная поездка</button>
+          <button data-mode="endless">Бесконечный маршрут</button>
+          <button data-mode="sprint">Спринт <em>2 KM</em></button>
+          <button id="options">Настройки</button>
+        </nav>
+        <nav id="panel" hidden>
+          <label
+            >Поле зрения <input id="fov" type="range" min="50" max="80"
+          /></label>
+          <label
+            >Рендер
+            <select id="quality">
+              <option value=".65">Low</option>
+              <option value=".85">Medium</option>
+              <option value="1">High</option>
+              <option value="1.5">Ultra</option>
+            </select></label
+          >
+          <label
+            >Маршрут <input id="seed" type="number" min="1" max="999999"
+          /></label>
+          <button id="back">Назад</button>
+        </nav>
+      </section>
+      <footer>
+        <button id="weather"></button><button id="radio"></button
+        ><span id="record"></span>
+      </footer>
+    </main>
+    <div id="tips">
+      WASD - движение　 SPACE - ручник　 L - свет　 V - дворники　 M - радио　
+      ESC - меню
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

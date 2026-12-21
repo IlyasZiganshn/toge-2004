@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+dist/
+small.jpg
+qa/ref.jpg
+qa/modes.jpg
+qa/drive.jpg
+qa/brake.jpg
+qa/sprint*.jpg

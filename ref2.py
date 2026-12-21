@@ -1,0 +1,31 @@
+﻿from playwright.sync_api import sync_playwright
+from PIL import Image
+p=sync_playwright().start()
+b=p.chromium.launch(channel='msedge',args=['--enable-unsafe-swiftshader'])
+t=b.new_page(viewport=dict(width=1280,height=720),ignore_https_errors=True)
+def shot(n):
+ t.screenshot(path='qa/'+n+'.jpg')
+ Image.open('qa/'+n+'.jpg').resize((640,360)).save('small.jpg')
+t.goto('https://imperatoranton.github.io/severny-les/minus-34.html#rally=E1E0C212',wait_until='domcontentloaded')
+t.wait_for_timeout(3500)
+shot('ref')
+print(t.locator('body').inner_text()[:700])
+
+t.get_by_text('Ехать без имени',exact=True).click()
+t.wait_for_timeout(1200)
+shot('modes')
+print(t.locator('body').inner_text()[:900])
+t.mouse.click(960,390)
+t.wait_for_timeout(1500)
+print(t.locator("body").inner_text()[:600])
+t.keyboard.down('w')
+t.wait_for_timeout(7000)
+t.keyboard.down('d')
+t.wait_for_timeout(800)
+shot('sprint')
+t.keyboard.up('w')
+t.keyboard.up('d')
+t.keyboard.down('s')
+t.wait_for_timeout(1400)
+shot('sprint2')
+
