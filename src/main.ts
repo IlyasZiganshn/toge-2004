@@ -373,7 +373,21 @@ function syncStereo() {
   const enabled=radio&&!deck.pausedByUser;
   $("radio").textContent=deck.source+"   /   "+(enabled?"ON":"OFF");
   $("btnMute").textContent=enabled?"🔊":"🔇";
-  $("playPause").textContent=tr(enabled?"pauseTrack":"playTrack");
+  $("miniTitle").textContent=deck.title;
+  $("miniTitle").title=deck.title;
+  $("miniPlay").textContent=enabled?"Ⅱ":"▶";
+  $("miniVol").value=String(Math.round(deck.volume*100));
+  $("playPause").textContent=enabled?"Ⅱ":"▶";
+  $("sourceLabel").textContent=deck.source+"   /   "+(enabled?"PLAY":"PAUSE");
+  $("volNum").textContent=String(Math.round(deck.volume*100));
+  $("repeat").setAttribute("aria-pressed",String(deck.mediaElement.loop));
+  $("seekRow").hidden=!deck.isExternal;
+  for(const [id,label] of Object.entries({playPause:tr(enabled?"pauseTrack":"playTrack"),previous:tr("previous"),next:tr("next"),seekBar:tr("seek")})){
+    const mirror = ({previous:"miniPrev",next:"miniNext",playPause:"miniPlay"} as Record<string,string>)[id];
+    if(mirror)$(mirror).setAttribute("aria-label",label);
+    $(id).title=label;
+    $(id).setAttribute("aria-label",label);
+  }
   $("cdTools").hidden=!deck.isExternal;
   $("shuffle").setAttribute("aria-pressed",String(deck.shuffle));
   $("shuffle").disabled=deck.playlistNames.length<2;
@@ -420,6 +434,7 @@ function renderPlaylist() {
   names.forEach((label, idx) => {
     const b = document.createElement("button");
     b.textContent = label;
+    b.title = label;
     if (deck.station === idx) b.className = "active";
     b.onclick = () => {
       unlockSound();
@@ -429,6 +444,8 @@ function renderPlaylist() {
     };
     box.append(b);
   });
+  const active=box.querySelector<HTMLElement>(".active");
+  if(active)box.scrollTop=active.offsetTop-box.clientHeight/2+active.clientHeight/2;
 }
 function fmtTime(sec: number) {
   if (!isFinite(sec) || sec <= 0) return "0:00";
@@ -509,6 +526,29 @@ function changeTrack(delta:number){
 }
 $("next").onclick=()=>changeTrack(1);
 $("previous").onclick=()=>changeTrack(-1);
+$("repeat").onclick=()=>deck.toggleRepeat();
+$("tone").addEventListener("toggle",()=>{
+  const panel=$("stereo");
+  panel.scrollTop=($("tone") as unknown as HTMLDetailsElement).open?panel.scrollHeight:0;
+});
+const meter = document.querySelector<HTMLCanvasElement>("#levels")!.getContext("2d")!;
+const bins = new Uint8Array(512);
+let lastMeter=0;
+function drawLevels(now:number){
+  if(!sound||$("stereo").hidden||now-lastMeter<50)return;
+  lastMeter=now;
+  sound.meter.getByteFrequencyData(bins);
+  meter.clearRect(0,0,180,72);
+  for(let i=0;i<18;i++){
+    const lo=Math.floor(1.38**i), hi=Math.max(lo+1,Math.floor(1.38**(i+1)));
+    let peak=0;
+    for(let j=lo;j<hi;j++)peak=Math.max(peak,bins[j]);
+    for(let r=0;r<12;r++){
+      meter.fillStyle=r<peak/22?"#ffb365":"#452e1d";
+      meter.fillRect(i*10,67-r*6,7,4);
+    }
+  }
+}
 $("shuffle").onclick=()=>deck.toggleShuffle();
 $("removeTrack").onclick=()=>void deck.removeCurrent();
 $("import").onclick = () => $("files").click();
@@ -525,6 +565,7 @@ $("files").onchange = () => {
 $("music").onclick = () => {
   $("menu").hidden = true;
   $("stereo").hidden = false;
+  renderPlaylist();
   unlockSound();
   syncStereo();
 };
@@ -618,6 +659,14 @@ $("full").onclick = $("btnFullHud").onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen();
+$("miniVol").oninput=()=>{
+  $("volume").value=$("miniVol").value;
+  $("volume").dispatchEvent(new Event("input"));
+};
+$("miniPlay").onclick=()=>$("playPause").click();
+$("miniPrev").onclick=()=>changeTrack(-1);
+$("miniNext").onclick=()=>changeTrack(1);
+$("miniToggle").onclick=()=>$("mini").hidden=!$("mini").hidden;
 $("btnMute").onclick=()=>$("radio").click();
 $("btnStats").onclick = () => {
   $("telemetryOn").checked = !$("telemetryOn").checked;
@@ -730,6 +779,14 @@ onkeydown = (e) => {
     return;
   }
   if (e.target instanceof HTMLInputElement && e.target.type === "text") return;
+  if (!$("stereo").hidden && e.code!=="Escape") {
+    if(e.code==="Space" && !(e.target instanceof HTMLButtonElement)){
+      e.preventDefault();
+      if(!e.repeat)$("playPause").click();
+    }
+    if(!e.repeat && (e.code==="BracketLeft" || e.code==="BracketRight"))changeTrack(e.code==="BracketLeft"?-1:1);
+    return;
+  }
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === "Escape") {
@@ -816,6 +873,7 @@ function frame(now: number) {
   const frameMs = Math.max(0.1, now - prev);
   let dt = Math.min(0.15, frameMs / 1000);
   prev = now;
+  drawLevels(now);
   fpsFrames++;
   if (frameMs > worstMs && !paused) worstMs = frameMs;
   if (now - fpsClock >= 500) {

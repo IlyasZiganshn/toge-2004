@@ -10,6 +10,8 @@
     <div id="pacenote" hidden><span id="paceArrow"></span><div><b id="paceDist"></b><small id="paceSpd"></small></div></div>
     <div id="topActions" hidden>
       <button id="btnRec" title="Запись видео (MP4/WebM)">●</button>
+      <button id="miniToggle" aria-label="♫ AOZORA">♫</button>
+      <div id="mini" hidden><span id="miniTitle"></span><button id="miniPrev">❙◀</button><button id="miniPlay">▶</button><button id="miniNext">▶❙</button><input type="range" min="0" max="100" id="miniVol" aria-label="VOL"></div>
       <button id="btnMute" title="Звук / Музыка">🔊</button>
       <button id="btnStats" title="Телеметрия">📊</button>
       <button id="btnFullHud" title="Полный экран">⛶</button>
@@ -59,13 +61,25 @@
           <p id="brief"></p>
           <button class="close" data-i18n="close"></button></nav>
         <nav id="stereo" hidden>
-          <div class="deckHead"><a href="./motor.txt" target="_blank" rel="noopener" style="color:inherit;font-size:10px">S2000 / Y Racing</a><span>AOZORA  DEH-2004</span><em id="track"></em></div>
-          <div class="deckTransport">
-            <button id="previous" data-i18n="previous">Назад ◂</button>
-            <button id="playPause" data-i18n="pausePlay">⏯</button>
-            <button id="next" data-i18n="next">Следующая ▸</button>
+          <div class="deckHead"><span>AOZORA &nbsp; DEH-2004</span><button class="close" data-i18n="close"></button></div>
+          <div class="lcd"><div><small id="sourceLabel"></small><div id="track" aria-live="polite"></div></div>
+            <canvas width="180" height="72" id="levels" aria-hidden="true"></canvas>
           </div>
-          <div class="seekRow"><span id="seekCur">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0" /><span id="seekDur">0:00</span></div>
+          <div class="seekRow" id="seekRow"><span id="seekCur">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0" /><span id="seekDur">0:00</span></div>
+          <div class="deckTransport">
+            <button id="previous">❙◀</button>
+            <button id="playPause"></button>
+            <button id="next">▶❙</button>
+            <label class="vol"><span data-i18n="volume"></span><input id="volume" type="range" min="0" max="100"><output id="volNum" for="volume"></output></label>
+          </div>
+          <div class="library"><span data-i18n="queue"></span><button id="import" data-i18n="import"></button></div>
+          <div id="playlistChips"></div>
+          <div id="cdTools" hidden>
+            <button id="shuffle" data-i18n="shuffle" aria-pressed="false"></button>
+            <button id="repeat" data-i18n="repeat" aria-pressed="false"></button>
+            <button id="removeTrack" data-i18n="removeTrack"></button>
+          </div>
+          <details id="tone"><summary data-i18n="tone"></summary>
           <div class="eqPresets">
             <button data-preset="flat">FLAT</button>
             <button data-preset="bass">BASS</button>
@@ -82,7 +96,7 @@
             <label><span>14k</span><input data-band="4" type="range" min="-10" max="10" step="0.5" value="0" /></label>
           </div>
           <div class="mixerGrid">
-            <label data-i18n="volume">Громкость <input id="volume" type="range" min="0" max="100" /></label>
+
             <label data-i18n="subwoofer">Сабвуфер <input id="sub" type="range" min="0" max="100" value="35" /></label>
             <label data-i18n="balance">Баланс L/R <input id="balance" type="range" min="-100" max="100" value="0" /></label>
             <label data-i18n="mixEngine">Двигатель <input id="mixEngine" type="range" min="0" max="100" value="85" /></label>
@@ -92,15 +106,8 @@
             <label data-i18n="mixAmbience">Окружение <input id="mixAmbience" type="range" min="0" max="100" value="80" /></label>
             <label data-i18n="mixMusic">Музыка <input id="mixMusic" type="range" min="0" max="100" value="90" /></label>
           </div>
-          <div id="playlistChips"></div>
-          <div id="cdTools" hidden>
-            <button id="shuffle" data-i18n="shuffle" aria-pressed="false"></button>
-            <button id="removeTrack" data-i18n="removeTrack"></button>
-          </div>
-          <div class="pair">
-            <button id="import" data-i18n="import">Мои записи</button>
-            <button class="close" data-i18n="close">В меню</button>
-          </div>
+          <a href="./motor.txt" target="_blank" rel="noopener">S2000 / Y Racing</a>
+          </details>
           <input type="file" id="files" accept="audio/*" multiple hidden />
         </nav>
         <nav id="log" hidden>

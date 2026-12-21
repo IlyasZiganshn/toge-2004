@@ -4,7 +4,7 @@ from math import sin
 import json,sys,wave
 from playwright.sync_api import sync_playwright
 from PIL import Image
-root=Path('qa')/'release132'
+root=Path('qa')/'release133'
 root.mkdir(parents=True,exist_ok=True)
 remote=len(sys.argv)>1
 url=sys.argv[1] if remote else Path("dist/Play.html").resolve().as_uri()
@@ -20,6 +20,7 @@ with sync_playwright() as p:
     t=b.new_page(viewport={"width":1440,"height":810},offline=not remote)
     t.set_default_timeout(12000)
     report={"errors":[],"target":url if remote else "dist/Play.html","edge":b.version}
+    t.on("requestfailed",lambda r: print(r.url[:110],r.failure))
     t.on("pageerror",lambda e:report['errors'].append(str(e)))
     t.on("console",lambda m:report['errors'].append(m.text[:180]) if m.type=="error" else None)
     t.add_init_script("""const original=AudioNode.prototype.connect;
@@ -33,7 +34,7 @@ with sync_playwright() as p:
     def shot(name):
         t.screenshot(path=str(root/(prefix+'-'+name+'.jpg')),quality=92)
     try:
-        t.goto(url+'?qa=1&release=132#route=2004&weather=0',timeout=55000)
+        t.goto(url+'?qa=1&release=133#route=2004&weather=0',timeout=55000)
         t.wait_for_selector("body[data-ready]",state="attached",timeout=30000)
         report['entry']=t.locator("script[src]").first.get_attribute("src")
         t.click("#music")
@@ -54,7 +55,17 @@ with sync_playwright() as p:
         t.click('#shuffle')
         t.click('#next')
         assert "Akagi" in t.inner_text('#track')
+        t.click('#repeat')
+        assert t.get_attribute('#repeat','aria-pressed')=='true'
         shot("stereo")
+        t.set_viewport_size({"width":390,"height":844})
+        t.wait_for_timeout(450)
+        shot("phone")
+        t.click('#tone summary')
+        t.click('[data-preset=bass]')
+        shot('eq')
+        t.click('#tone summary')
+        t.set_viewport_size({"width":1440,"height":810})
         t.click('#removeTrack')
         assert "Haruna" in t.inner_text('#track')
         t.reload()
@@ -71,7 +82,18 @@ with sync_playwright() as p:
         t.wait_for_function("qaCar.s>9")
         t.keyboard.up("w")
         report['drive']=t.evaluate('({s:qaCar.s,mode:qaDrive.mode,hits:qaCar.hits,phase:qaWipers.phase})')
+        t.click('#miniToggle')
+        t.click('#miniPlay')
+        assert t.inner_text('#miniPlay')=='▶'
+        t.click('#miniPlay')
+        t.fill('#miniVol','55')
+        assert t.input_value('#volume')=='55'
+        t.click('#miniNext')
+        assert 'AFTER RAIN' in t.inner_text('#miniTitle')
+        t.click('#miniPrev')
+        assert 'Haruna' in t.inner_text('#miniTitle')
         shot('road')
+        t.click('#miniToggle')
         t.keyboard.press('v')
         t.keyboard.press('v')
         t.wait_for_function('qaWipers.phase===0 && qaWipers.mode===0')

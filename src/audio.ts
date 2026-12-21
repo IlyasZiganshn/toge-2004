@@ -44,6 +44,7 @@ export class Sound {
   private bus = this.ctx.createGain();
   private cabinFilter = this.ctx.createBiquadFilter();
   private recordDest = this.ctx.createMediaStreamDestination();
+  readonly meter = this.ctx.createAnalyser();
   private musicBus = this.ctx.createGain();
   private music = this.ctx.createGain();
   private musicEQNodes: BiquadFilterNode[] = [];
@@ -100,6 +101,8 @@ export class Sound {
     const stereoOutput = c.createGain();
     stereoOutput.gain.value = 0.64;
     head.connect(this.subFilter).connect(this.panner);
+    this.meter.fftSize = 1024;
+    stereoOutput.connect(this.meter);
     speakers(c, this.panner, stereoOutput);
     stereoOutput.connect(limiter);
     this.musicBus.gain.value = 0;

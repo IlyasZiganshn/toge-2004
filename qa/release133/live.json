@@ -1,0 +1,16 @@
+{
+  "errors": [],
+  "target": "https://ilyasziganshn.github.io/toge-2004/",
+  "edge": "159.0.4402.72",
+  "entry": "./assets/index-B9wHQv8a.js",
+  "fm": 0.04431608147173074,
+  "paused": 0.0006960890048663786,
+  "file": 0.06950460945930333,
+  "drive": {
+    "s": 9.137301492966433,
+    "mode": "free",
+    "hits": 0,
+    "phase": 4.782134692807896
+  },
+  "passed": true
+}

@@ -9,6 +9,11 @@ export class Radio {
   pausedByUser = false;
   shuffle = localStorage.getItem("stereo.shuffle")==="1";
   private recent:number[]=[];
+  toggleRepeat(){
+    this.player.loop=!this.player.loop;
+    localStorage.setItem("stereo.repeat",String(+this.player.loop));
+    this.refresh();
+  }
   toggleShuffle(){
     this.shuffle=!this.shuffle;
     this.recent=[];
@@ -30,6 +35,7 @@ export class Radio {
   active = false;
   private playRequested = false;
   constructor(private refresh: () => void) {
+    this.player.loop=localStorage.getItem("stereo.repeat")==="1";
     this.player.onended = () => this.next(1, false);
     this.player.onerror = () => {
       this.active = false;
@@ -134,7 +140,7 @@ export class Radio {
         this.player.removeAttribute("src");
     }
     this.active = readyToPlay && radio && !this.pausedByUser && this.isExternal;
-    this.notice(this.source + "   /   " + this.title + (this.pausedByUser || !radio ? " [PAUSE]" : ""));
+    this.notice(this.title);
     if (!this.active) {
       this.playRequested = false;
       this.player.pause();
