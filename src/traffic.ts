@@ -59,6 +59,7 @@ export async function traffic(
   scene: T.Scene,
   point: (s: number, x: number) => T.Vector3,
   angle: (s: number) => number,
+  onPass?: () => void,
 ) {
   const [coupeModel, keiModel] = await Promise.all([
     asset(coupeUrl),
@@ -100,6 +101,7 @@ export async function traffic(
   rigs[0].group.visible = true;
   let position = 90,
     hit = false,
+    passed = false,
     index = 0,
     active = 0,
     prev = 0;
@@ -107,6 +109,7 @@ export async function traffic(
     if (reset) {
       index = 0;
       active = 0;
+      passed = false;
       rigs[0].body?.color.setHex(rigs[0].colors[0]);
       rigs[0].group.visible = true;
       rigs[1].group.visible = false;
@@ -114,6 +117,7 @@ export async function traffic(
     if (reset || s < prev - 15) {
       position = s + 90;
       hit = false;
+      passed = false;
     }
     prev = s;
     const old = position - s;
@@ -126,6 +130,11 @@ export async function traffic(
       rig.body?.color.setHex(rig.colors[(index >> 1) % rig.colors.length]);
       position = s + 215 + (index % 4) * 32;
       hit = false;
+      passed = false;
+    }
+    if (!passed && dt > 0 && old > 0 && position - s <= 0) {
+      passed = true;
+      onPass?.();
     }
     const rig = rigs[active];
     const lane = 1.63;

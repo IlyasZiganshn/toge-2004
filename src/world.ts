@@ -133,7 +133,18 @@ export async function world(
   registerEmissive(drinksBase, 0.08, 1.05);
   registerEmissive(ramen, 0.1, 1.15);
   registerEmissive(houseBase, 0.02, 1.05);
-  registerEmissive(konbini, 0.12, 1.2);
+  registerEmissive(konbini, 0.1, 0.85);
+  // Tone down flat white interior box so the detailed storefront texture leads.
+  konbini.traverse((o) => {
+    if (
+      o instanceof T.Mesh &&
+      o.material instanceof T.MeshStandardMaterial &&
+      o.material.name === "Konbini Interior"
+    ) {
+      o.material.emissiveIntensity = 0.04;
+      o.material.color.setHex(0x283038);
+    }
+  });
   // Runtime lettering plane matching models/ramen.py comment (0, 3.22, 2.252), 4.80 x 0.74.
   const ramenSignTex = paint(1024, 160, (c) => {
     c.fillStyle = "#fff1cf";
@@ -203,6 +214,94 @@ export async function world(
   konbiniSign.position.set(0, 3.06, 2.608);
   konbini.add(konbiniSign);
   emissive.push({ mat: konbiniSignMat, day: 0.12, night: 0.9 });
+  // Detailed 2004 Japanese konbini storefront interior (coolers, shelves, magazines, counter).
+  const konbiniInnerTex = paint(1024, 256, (c) => {
+    const bg = c.createLinearGradient(0, 0, 0, 256);
+    bg.addColorStop(0, "#eef5ea");
+    bg.addColorStop(0.22, "#c8d0c4");
+    bg.addColorStop(0.65, "#8f8d82");
+    bg.addColorStop(1, "#4e504c");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 1024, 256);
+    // Overhead fluorescent strips.
+    c.fillStyle = "#f9fff6";
+    for (let x = 40; x < 980; x += 210) c.fillRect(x, 12, 145, 11);
+    // Multi-tier illuminated beverage coolers along back wall.
+    for (let bay = 0; bay < 5; bay++) {
+      const bx = 34 + bay * 124;
+      c.fillStyle = "#34424c";
+      c.fillRect(bx, 48, 112, 148);
+      const glow = c.createLinearGradient(0, 52, 0, 190);
+      glow.addColorStop(0, "#d9f3ff");
+      glow.addColorStop(1, "#9cc9da");
+      c.fillStyle = glow;
+      c.fillRect(bx + 5, 54, 102, 136);
+      const palette = ["#d83d32", "#2680b8", "#35a468", "#f0b636", "#f2ece0", "#684436"];
+      for (let row = 0; row < 4; row++) {
+        const ry = 66 + row * 31;
+        c.fillStyle = "#48545c";
+        c.fillRect(bx + 5, ry + 20, 102, 3);
+        for (let col = 0; col < 9; col++) {
+          c.fillStyle = palette[(bay * 3 + row * 5 + col) % palette.length];
+          c.fillRect(bx + 9 + col * 11, ry + 3, 7, 17);
+        }
+      }
+    }
+    // Warm checkout register & oden counter on right bay.
+    c.fillStyle = "#e8d2b0";
+    c.fillRect(676, 132, 312, 124);
+    c.fillStyle = "#3d332c";
+    c.fillRect(676, 132, 312, 10);
+    c.fillStyle = "#d9c298";
+    c.fillRect(720, 96, 86, 36); // warm food warmer case
+    c.fillStyle = "#ffdf9e";
+    c.fillRect(728, 103, 70, 22);
+    c.fillStyle = "#2b3036";
+    c.fillRect(838, 102, 46, 30); // POS register
+    // Low magazine rack against left storefront glass.
+    c.fillStyle = "#d4d0c4";
+    c.fillRect(24, 178, 368, 78);
+    const covers = ["#d6412d", "#2c68b2", "#f0c848", "#2d8f58", "#e8842c", "#c8467a", "#f2efe4"];
+    for (let m = 0; m < 13; m++) {
+      c.fillStyle = covers[m % covers.length];
+      c.fillRect(34 + m * 27, 186, 21, 32);
+      c.fillStyle = covers[(m + 3) % covers.length];
+      c.fillRect(34 + m * 27, 224, 21, 26);
+    }
+    // Mid-aisle snack gondola silhouette.
+    c.fillStyle = "#ece7db";
+    c.fillRect(420, 146, 220, 110);
+    for (let s = 0; s < 3; s++) {
+      for (let p = 0; p < 12; p++) {
+        c.fillStyle = covers[(s * 4 + p) % covers.length];
+        c.fillRect(428 + p * 17, 156 + s * 28, 13, 20);
+      }
+    }
+    // Subtle vertical glass sheen / reflection.
+    const sheen = c.createLinearGradient(0, 0, 1024, 256);
+    sheen.addColorStop(0, "rgba(255,255,255,0.08)");
+    sheen.addColorStop(0.35, "rgba(180,210,235,0.03)");
+    sheen.addColorStop(0.7, "rgba(255,244,216,0.10)");
+    sheen.addColorStop(1, "rgba(180,210,235,0.05)");
+    c.fillStyle = sheen;
+    c.fillRect(0, 0, 1024, 256);
+  });
+  const konbiniInnerMat = new T.MeshStandardMaterial({
+    color: new T.Color(0x5a6066),
+    map: konbiniInnerTex,
+    emissive: new T.Color(0xfff4df),
+    emissiveMap: konbiniInnerTex,
+    emissiveIntensity: 0.48,
+    roughness: 0.65,
+    metalness: 0.05,
+  });
+  const konbiniInner = new T.Mesh(
+    new T.PlaneGeometry(8.62, 2.24),
+    konbiniInnerMat,
+  );
+  konbiniInner.position.set(0, 1.32, 2.305);
+  konbini.add(konbiniInner);
+  emissive.push({ mat: konbiniInnerMat, day: 0.16, night: 0.56 });
   ramen.visible = false;
   konbini.visible = false;
   scene.add(ramen, konbini);

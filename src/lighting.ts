@@ -60,6 +60,48 @@ export function lighting(
     opticalPattern(false, true),
     opticalPattern(true, true),
   ];
+  // Lightweight additive volumetric light cones visible in night rain, mist, and tunnels.
+  const coneGeo = new T.ConeGeometry(3.8, 22, 18, 1, true);
+  coneGeo.translate(0, -11, 0);
+  coneGeo.rotateX(Math.PI / 2);
+  const coneMat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    side: T.DoubleSide,
+    uniforms: {
+      color: { value: new T.Color(0xffe6ba) },
+      opacity: { value: 0 },
+    },
+    vertexShader: `varying vec2 vUv; varying vec3 vNormal; varying vec3 vView;
+      void main(){
+        vUv=uv;
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        vNormal=normalize(normalMatrix*normal);
+        vView=normalize(-mv.xyz);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader: `uniform vec3 color; uniform float opacity;
+      varying vec2 vUv; varying vec3 vNormal; varying vec3 vView;
+      void main(){
+        float along=pow(vUv.y, 1.85);
+        float nearFade=smoothstep(0.98, 0.78, vUv.y);
+        float edge=pow(abs(dot(vNormal, vView)), 1.65);
+        gl_FragColor=vec4(color, opacity * along * nearFade * edge);
+      }`,
+  });
+  const cones = [-0.64, 0.64].map((side) => {
+    const m = new T.Mesh(coneGeo, coneMat);
+    m.position.set(side - 0.31, -0.58, -1.72);
+    m.rotation.x = -0.055;
+    m.frustumCulled = false;
+    rig.add(m);
+    return m;
+  });
+  // Soft warm cockpit bounce from the amber instrument cluster at night.
+  const dashGlow = new T.PointLight(0xff8438, 0, 0.92, 2);
+  dashGlow.position.set(0.0, -0.17, -0.50);
+  rig.add(dashGlow);
   const beams = [-0.64, 0.64].map((side) => {
     const lamp = new T.SpotLight(0xffefda, 0, 95, aperture, 0.38, 1.55);
     // Rig anchored at driver's eyes, 31 cm right of vehicle centre.
@@ -77,13 +119,31 @@ export function lighting(
     return { lamp, distance: -Infinity };
   });
   let lastCell = NaN;
-  return (s: number, level: number, high: boolean, fogLights: boolean,reset=false) => {
+  return (
+    s: number,
+    level: number,
+    high: boolean,
+    fogLights: boolean,
+    reset = false,
+    haze = 0,
+    volumetric = true,
+  ) => {
     const { gain, map } = patterns[+high + 2 * +fogLights];
     for (const lamp of beams) {
       lamp.intensity = level * gain;
       lamp.map = map;
       lamp.distance = high ? 142 : 95;
     }
+    const showVol = volumetric && level > 0.15;
+    coneMat.uniforms.opacity.value = showVol
+      ? Math.min(0.16, level * (0.04 + 0.11 * haze + (high ? 0.03 : 0)))
+      : 0;
+    coneMat.uniforms.color.value.setHex(fogLights && !high ? 0xffcb82 : 0xffe8c2);
+    for (const m of cones) {
+      m.visible = showVol;
+      m.scale.set(high ? 1.15 : 0.95, 0.72, high ? 1.35 : 0.92);
+    }
+    dashGlow.intensity = level * 0.14;
     const cell = Math.ceil((s - 18) / 32);
     if (reset||cell !== lastCell) {
       lastCell = cell;

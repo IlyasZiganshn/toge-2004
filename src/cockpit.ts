@@ -68,7 +68,7 @@ export function cockpit(
       bumpMap: depth ? grain : null,
       bumpScale: depth,
       emissive: color,
-      emissiveIntensity: 0.065,
+      emissiveIntensity: 0.018,
     });
   }
   const vinyl = finish(0x30313a, 0.65, 0.02, 0.00085),

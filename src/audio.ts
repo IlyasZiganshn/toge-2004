@@ -15,6 +15,9 @@ export class Sound {
   private road: GainNode;
   private drops: GainNode;
   private air: GainNode;
+  private cicada: GainNode;
+  private cricket: GainNode;
+  private exhaust: BiquadFilterNode;
   private next = 0;
   private tick = 0;
   constructor() {
@@ -27,7 +30,7 @@ export class Sound {
     limiter.threshold.value = -12;
     limiter.ratio.value = 5;
     this.bus.connect(limiter).connect(c.destination);
-    const exhaust = c.createBiquadFilter();
+    const exhaust = (this.exhaust = c.createBiquadFilter());
     exhaust.frequency.value = 540;
     exhaust.Q.value = 0.45;
     exhaust.connect(this.bus);
@@ -69,6 +72,8 @@ export class Sound {
     this.road = wash(160, 0.65);
     this.drops = wash(3100, 1.2);
     this.air = wash(720, 0.7);
+    this.cicada = wash(5600, 4.5);
+    this.cricket = wash(4300, 14);
   }
   private note(
     midi: number,
@@ -294,11 +299,15 @@ export class Sound {
     paused: boolean,
     impact: number,
     rail: boolean,
+    night = true,
+    tunnel = false,
   ) {
     const t = this.ctx.currentTime;
     const adjust = (p: AudioParam, value: number, lag = 0.065) =>
       p.setTargetAtTime(value, t, lag);
     adjust(this.bus.gain, paused ? 0 : 0.72);
+    adjust(this.exhaust.frequency, tunnel ? 880 : 540, 0.14);
+    adjust(this.exhaust.Q, tunnel ? 1.35 : 0.45, 0.14);
 
     if (this.tuned !== this.station) {
       // Leave the old notes connected to a fading bus until their scheduled stops.
@@ -344,7 +353,30 @@ export class Sound {
       0.12 * rain + Math.min(0.34, speedKmh ** 2 * 0.000009),
     );
     adjust(this.drops.gain, rain * (0.065 + 0.032 * Math.random()), 0.03);
+    // Subtle Japanese summer ambience: daytime cicadas, nighttime crickets, hushed in rain/tunnels.
+    const outdoor = tunnel ? 0.08 : Math.max(0.15, 1 - rain * 0.9);
+    const quietCar = Math.max(0.18, 1 - speedKmh / 110);
+    const cicadaPulse = 0.55 + 0.45 * Math.sin(t * 2.1);
+    const cricketPulse = Math.max(0, Math.sin(t * 14.5)) * (Math.sin(t * 1.4) > 0.15 ? 1 : 0.08);
+    adjust(this.cicada.gain, night ? 0 : 0.011 * outdoor * quietCar * cicadaPulse, 0.08);
+    adjust(this.cricket.gain, night ? 0.016 * outdoor * quietCar * cricketPulse : 0, 0.06);
     if (radio && !paused) this.sequence();
+  }
+  passBy(speedKmh: number) {
+    const t = this.ctx.currentTime,
+      src = this.ctx.createBufferSource(),
+      filter = this.ctx.createBiquadFilter(),
+      gain = this.ctx.createGain();
+    src.buffer = this.noise;
+    filter.type = "bandpass";
+    filter.Q.value = 1.1;
+    filter.frequency.setValueAtTime(1150, t);
+    filter.frequency.exponentialRampToValueAtTime(290, t + 0.65);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(Math.min(0.24, 0.09 + speedKmh * 0.0014), t + 0.24);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+    src.connect(filter).connect(gain).connect(this.bus);
+    src.start(t, Math.random() * 2, 0.75);
   }
   indicator(on: boolean) {
     const t = this.ctx.currentTime,

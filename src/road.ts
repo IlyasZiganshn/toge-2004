@@ -244,11 +244,68 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   }
   const asphalt = material(surface),
     shoulder = material(pavement(true));
+  // Layered mossy mountain soil, rock strata and fallen cedar litter for embankments.
+  const bankColor = document.createElement("canvas");
+  bankColor.width = bankColor.height = 512;
+  const bc = bankColor.getContext("2d")!;
+  const bankBump = document.createElement("canvas");
+  bankBump.width = bankBump.height = 512;
+  const bb = bankBump.getContext("2d")!;
+  {
+    let seed = 404;
+    const rng = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    bc.fillStyle = "#2b3320";
+    bc.fillRect(0, 0, 512, 512);
+    bb.fillStyle = "#808080";
+    bb.fillRect(0, 0, 512, 512);
+    // Broad organic moss and damp soil strata.
+    for (let i = 0; i < 420; i++) {
+      const x = rng() * 512, y = rng() * 512, rx = 14 + rng() * 52, ry = 8 + rng() * 28;
+      const pick = rng();
+      bc.fillStyle =
+        pick < 0.36 ? `rgba(54, 69, 36, ${0.22 + rng() * 0.22})` :
+        pick < 0.65 ? `rgba(38, 44, 28, ${0.25 + rng() * 0.22})` :
+        pick < 0.85 ? `rgba(68, 56, 40, ${0.2 + rng() * 0.2})` :
+                      `rgba(78, 82, 74, ${0.18 + rng() * 0.18})`;
+      bc.beginPath();
+      bc.ellipse(x, y, rx, ry, rng() * Math.PI, 0, Math.PI * 2);
+      bc.fill();
+      const v = Math.floor(85 + rng() * 90);
+      bb.fillStyle = `rgba(${v},${v},${v},0.22)`;
+      bb.beginPath();
+      bb.ellipse(x, y, rx * 0.9, ry * 0.9, rng() * Math.PI, 0, Math.PI * 2);
+      bb.fill();
+    }
+    // Fine pebbles, cedar needles, and damp grass blades.
+    for (let i = 0; i < 4500; i++) {
+      const x = rng() * 512, y = rng() * 512;
+      const isGrass = rng() < 0.62;
+      bc.fillStyle = isGrass
+        ? `hsla(${72 + rng() * 38}, ${26 + rng() * 28}%, ${15 + rng() * 14}%, 0.55)`
+        : `rgba(${56 + rng() * 44}, ${44 + rng() * 28}, ${30 + rng() * 22}, 0.5)`;
+      bc.fillRect(x, y, isGrass ? 1.5 : 2 + rng() * 2, isGrass ? 3 + rng() * 6 : 2);
+      const b = isGrass ? 170 : 120;
+      bb.fillStyle = `rgba(${b},${b},${b},0.3)`;
+      bb.fillRect(x, y, 2, isGrass ? 4 : 2);
+    }
+  }
+  const earthMap = new T.CanvasTexture(bankColor);
+  earthMap.colorSpace = T.SRGBColorSpace;
+  earthMap.wrapS = earthMap.wrapT = T.RepeatWrapping;
+  earthMap.repeat.set(2, 4);
+  earthMap.anisotropy = 4;
+  const earthBump = new T.CanvasTexture(bankBump);
+  earthBump.wrapS = earthBump.wrapT = T.RepeatWrapping;
+  earthBump.repeat.set(2, 4);
   const earth = new T.MeshStandardMaterial({
-      color: 0x39402b,
+      map: earthMap,
+      bumpMap: earthBump,
+      bumpScale: 0.14,
+      roughness: 0.95,
+      metalness: 0.0,
       side: T.DoubleSide,
     }),
-    rail = new T.MeshStandardMaterial({ color: 0xd4d5cb, side: T.DoubleSide }),
+    rail = new T.MeshStandardMaterial({ color: 0xd4d5cb, roughness: 0.42, metalness: 0.25, side: T.DoubleSide }),
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
   const bay = material(surface);
   const chunks = new Map<number, T.Group>();

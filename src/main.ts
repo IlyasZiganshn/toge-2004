@@ -66,11 +66,45 @@ $("hands").checked = prefs.hands ?? true;
 $("hands").onchange = () => settings();
 let hud = prefs.hud ?? true;
 const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 const scene = new T.Scene(),
   rig = new T.Group(),
   camera = new T.PerspectiveCamera(64, 1, 0.015, 530);
 scene.add(rig);
 rig.add(camera);
+const pmrem = new T.PMREMGenerator(renderer);
+function makeEnv(top: number, horizon: number, ground: number) {
+  const envScene = new T.Scene();
+  const geo = new T.SphereGeometry(20, 24, 12);
+  const mat = new T.ShaderMaterial({
+    side: T.BackSide,
+    uniforms: {
+      top: { value: new T.Color(top) },
+      horizon: { value: new T.Color(horizon) },
+      ground: { value: new T.Color(ground) },
+    },
+    vertexShader: `varying vec3 vPos; void main(){ vPos=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform vec3 top, horizon, ground; varying vec3 vPos;
+      void main(){
+        float y = vPos.y;
+        vec3 col = y > 0.0
+          ? mix(horizon, top, pow(clamp(y, 0.0, 1.0), 0.6))
+          : mix(horizon, ground, pow(clamp(-y, 0.0, 1.0), 0.45));
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+  envScene.add(new T.Mesh(geo, mat));
+  const rt = pmrem.fromScene(envScene, 0.04);
+  geo.dispose();
+  mat.dispose();
+  return rt.texture;
+}
+const envDay = makeEnv(0x6d9fd6, 0xdfe9ee, 0x3f4739);
+const envDusk = makeEnv(0x4b4f82, 0xe89b6e, 0x2c2726);
+const envNight = makeEnv(0x0c1428, 0x2b3850, 0x101318);
+scene.environment = envNight;
+scene.environmentIntensity = 0.72;
 const panorama = sky(scene);
 const hemi = new T.HemisphereLight(0xb6d7ff, 0x73645c),
   sun = new T.DirectionalLight(0xffe5c5);
@@ -97,7 +131,9 @@ let fogLights = false,
   cycle = 0,
   flashing = false,
   turned = false;
-const oncoming = await traffic(scene, point, angle),
+const oncoming = await traffic(scene, point, angle, () => {
+    if (!paused) sound?.passBy(car.v * 3.6);
+  }),
   ghost = await replay(scene, "ghost" + seed, point, angle);
 let sound: Sound | undefined,
   car = new Vehicle(),
@@ -506,10 +542,15 @@ function frame(now: number) {
     .lerp(mistFog, mist);
   fog.density = 0.01 + 0.002 * (1 - light) + 0.002 * water + 0.025 * mist;
   const tunnel = s % 640 > 448 && s % 640 < 576;
+  const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
+  if (scene.environment !== targetEnv) scene.environment = targetEnv;
+  const q = +$("quality").value;
+  scene.environmentIntensity = q < 0.8 ? 0.25 : tunnel ? 0.25 : 0.48 + 0.48 * light;
+  renderer.toneMappingExposure = tunnel ? 1.15 : 1.02 + 0.1 * light - 0.08 * mist;
   sun.intensity = tunnel
     ? 0.03
-    : (0.07 + 2.08 * light) * (1 - 0.78 * mist) * (1 - 0.45 * water);
-  hemi.intensity = tunnel ? 0.58 : 0.48 + 1.37 * light;
+    : (0.07 + 2.3 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
+  hemi.intensity = tunnel ? 0.52 : 0.44 + 1.18 * light;
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {
@@ -521,7 +562,17 @@ function frame(now: number) {
     flashing = blink;
     cycle = (cycle + dt) % 0.76;
   }
-  lamps(s, tunnel ? 1 : Math.max(mist, 1 - light), high,fogLights,resetGeometry);resetGeometry=false;
+  const volOn = +$("quality").value >= 0.95;
+  lamps(
+    s,
+    tunnel ? 1 : Math.max(mist, 1 - light),
+    high,
+    fogLights,
+    resetGeometry,
+    Math.max(mist, water * 0.7, tunnel ? 0.4 : 0),
+    volOn,
+  );
+  resetGeometry = false;
   const hand = keys.has("Space") && !paused;
   cabin(dt, car.gear, car.shiftTime, hand);
   arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake);
@@ -552,6 +603,8 @@ function frame(now: number) {
     paused,
     car.impact,
     !!car.rail,
+    night,
+    tunnel,
   );
   renderer.render(scene, camera);
   rain(dt, water, wiper, v * 3.6, car.steer);
