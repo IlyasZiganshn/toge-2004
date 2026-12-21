@@ -3,6 +3,7 @@ import { get, update } from "idb-keyval";
 type Entry = {
   id: string;
   mode: string;eventId?:string;
+  pilot?: string;
   seed: number;
   meters: number;
   seconds: number;
@@ -35,8 +36,9 @@ export async function journal(
   }
   rows.forEach((r, i) => {
     const line = document.createElement("div");
+    const name = tr(r.mode==="up"||r.mode==="down"||r.mode==="daily"?r.mode:r.mode==="sprint"?"sprint":r.mode==="endless"?"shortEndless":"shortFree");
     for (const value of [
-      ranked ? "#" + (i + 1) : tr(r.mode==="up"||r.mode==="down"||r.mode==="daily"?r.mode:r.mode==="sprint"?"sprint":r.mode==="endless"?"shortEndless":"shortFree"),
+      ranked ? "#" + (i + 1) + (r.pilot ? " " + r.pilot : "") : name + (r.pilot ? " · " + r.pilot : ""),
       String(r.seed),
       (r.meters / 1000).toFixed(2) + " "+tr("km"),
       r.seconds.toFixed(2) + " "+tr("sec"),

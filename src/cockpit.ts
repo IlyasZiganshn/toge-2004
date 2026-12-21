@@ -528,8 +528,9 @@ export async function cockpit(
     high: boolean,
     fog: boolean,
     signal: number,
+    mirrorsOn = true,
   ) => {
-    if (frame++ % 3 === 0) {
+    if (mirrorsOn && frame++ % 3 === 0) {
       const saved = renderer.getRenderTarget();
       base.visible = false;
       try {

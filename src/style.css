@@ -252,10 +252,10 @@ footer {
 .tools{display:flex;align-items:center;gap:2.2vw}
 .tools select{color:inherit;background:#0b101980;padding:.22em .4em;border:1px solid #fff3}
 .tools option{background:#10141c}
-#keys{font-size:.87em;display:grid;grid-template-columns:1fr 1fr;gap:1.8vh 3vw}
+#keys{font-size:.84em;display:grid;grid-template-columns:1fr 1fr;gap:0.8vh 3vw}
 #keys div{display:flex;align-items:center;gap:1em}
 kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5em;letter-spacing:.08em;color:#ffad73}
-#controls{background:linear-gradient(90deg,#03070d7a,#03070dc9);padding:1.4em 1.2em 0;max-height:50vh;overflow-y:auto}
+#controls{background:linear-gradient(90deg,#03070d7a,#03070dc9);padding:1em 1.2em .8em;max-height:58vh;overflow-y:auto}
 @media(max-width:780px){
  #keys{grid-template-columns:1fr}
  .tools{font-size:11px}
@@ -328,3 +328,18 @@ kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5
 #stereo .pair{margin-top:4px}
 #stereo .pair button{height:30px;min-height:28px;font-size:15px}
 @media(max-width:640px){.mixerGrid{grid-template-columns:1fr 1fr}}
+
+/* v1.3 rebindable keys, touch controls & profile */
+#keys button.bind{font:600 .95em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5.4em;padding:2px 8px;border:1px solid #ffad7355;color:#ffad73;text-align:center;height:auto;min-height:28px}
+#keys button.bind:before{display:none}
+#keys button.bind.wait{border-color:#ff4c3b;color:#fff;background:#ff4c3b30}
+#controls .pair{margin-top:8px}
+#controls .pair button{height:30px;min-height:28px;font-size:15px}
+#playerName{width:140px;background:#161b23;border:1px solid #ffffff30;color:#fff;padding:3px 7px;font:600 14px "Barlow Condensed","Zen Kaku Gothic New",sans-serif}
+#mirrorsOn,#touchOn{width:1.15em;height:1.15em}
+#panel .pair{margin-top:6px}
+#panel .pair button{height:36px;min-height:32px}
+#touchPad{position:absolute;inset:auto 0 13.5% 0;display:flex;justify-content:space-between;padding:0 3.5vw;pointer-events:none;z-index:4}
+.touchL,.touchR{display:flex;gap:12px;pointer-events:auto}
+#touchPad button{width:58px;height:58px;border-radius:50%;border:1.5px solid #ffffff66;background:#090d1488;color:#fff;font:700 18px "Barlow Condensed",sans-serif;touch-action:none;user-select:none}
+#touchPad button.active{background:#ff5a3688;border-color:#fff}

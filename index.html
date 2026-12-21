@@ -18,6 +18,10 @@
     <div id="gaugeCluster" hidden><span id="hudGear">1</span><b id="hudSpeed">0</b><small id="hudUnit" data-i18n="kmh">км/ч</small></div>
     <div id="driftBox" hidden><em data-i18n="drift">ЗАНОС</em><span id="driftVal">0° · 0.0 м</span></div>
     <div id="telemetry" hidden></div>
+    <div id="touchPad" hidden>
+      <div class="touchL"><button data-touch="left">◀</button><button data-touch="right">▶</button></div>
+      <div class="touchR"><button data-touch="handbrake">HB</button><button data-touch="brake">■</button><button data-touch="gas">▲</button></div>
+    </div>
     <main>
       <header>
         <span><i></i> 群馬県　 /　 GUNMA　 36° 29' N</span
@@ -99,7 +103,7 @@
           <div id="rows"></div>
           <button class="close" data-i18n="close">В меню</button>
         </nav>
-        <nav id="controls" hidden><div id="keys"></div><button class="close" data-i18n="close"></button></nav>
+        <nav id="controls" hidden><div id="keys"></div><div class="pair"><button id="resetKeys" data-i18n="resetKeys">Сброс клавиш</button><button class="close" data-i18n="close"></button></div></nav>
 <nav id="panel" hidden>
           <label data-i18n="hands">Руки водителя<input type="checkbox" id="hands" /></label>
           <label data-i18n="brightness"
@@ -155,10 +159,37 @@
               <option value="1.25">Ultra (125%)</option>
             </select></label
           >
+          <label data-i18n="pilot"
+            >Имя пилота <input id="playerName" type="text" maxlength="20" placeholder="Takumi"
+          /></label>
+          <label data-i18n="mirrorsOn"
+            >Зеркала (рендер) <input id="mirrorsOn" type="checkbox"
+          /></label>
+          <label data-i18n="touchOn"
+            >Сенсорные кнопки <input id="touchOn" type="checkbox"
+          /></label>
+          <label data-i18n="fpsCap"
+            >Лимит FPS
+            <select id="fpsCap">
+              <option value="0">Без лимита</option>
+              <option value="60">60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+            </select></label
+          >
+          <label data-i18n="padDeadzone"
+            >Мёртвая зона геймпада <input id="padDeadzone" type="range" min="0" max="25" value="5"
+          /></label>
+          <label data-i18n="padCurve"
+            >Кривая руля геймпада <input id="padCurve" type="range" min="60" max="220" value="120"
+          /></label>
           <label data-i18n="route"
             >Маршрут <input id="seed" type="number" min="1" max="999999"
           /></label>
-          <button id="back" data-i18n="back">Назад</button>
+          <div class="pair">
+            <button id="shareRoute" data-i18n="shareRoute">Скопировать ссылку</button>
+            <button id="back" data-i18n="back">Назад</button>
+          </div>
         </nav>
       </section>
       <footer>

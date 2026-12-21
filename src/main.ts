@@ -16,6 +16,14 @@ import { replay } from "./replay";
 import { createOptics } from "./optics";
 import { createCharm } from "./charm";
 import { createRecorder } from "./recorder";
+import {
+  DEFAULT_BINDS,
+  isActionDown,
+  loadBinds,
+  prettyKey,
+  saveBinds,
+  type Action,
+} from "./bindings";
 import * as T from "three";
 import { get, set } from "idb-keyval";
 import { Vehicle } from "./vehicle";
@@ -32,11 +40,58 @@ await document.fonts.load(
   "峠群馬高崎温泉前橋榛名湖渋川山注意らーめん中華そば手打ち食堂営業マート時間",
 );
 const prefs = JSON.parse(localStorage.toge || "{}");
+const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
+const binds = loadBinds();
+let rebindAction: Action | null = null;
+const touchState: Record<string, boolean> = {};
+function renderKeys() {
+  const host = $("keys");
+  host.replaceChildren();
+  const rows: [Action, Parameters<typeof tr>[0]][] = [
+    ["gas", "gas"],
+    ["brake", "brakePedal"],
+    ["left", "steerL"],
+    ["right", "steerR"],
+    ["handbrake", "brake"],
+    ["gearbox", "gearbox"],
+    ["shiftDown", "shiftDown"],
+    ["shiftUp", "shiftUp"],
+    ["engine", "engine"],
+    ["lights", "beam"],
+    ["fog", "fog"],
+    ["turnL", "turnL"],
+    ["hazards", "hazards"],
+    ["turnR", "turnR"],
+    ["wipers", "glass"],
+    ["radio", "song"],
+    ["hud", "hud"],
+  ];
+  for (const [act, key] of rows) {
+    const line = document.createElement("div");
+    const btn = document.createElement("button");
+    btn.className = "bind" + (rebindAction === act ? " wait" : "");
+    btn.textContent = rebindAction === act ? tr("pressKey") : prettyKey(binds[act]);
+    btn.onclick = () => {
+      rebindAction = rebindAction === act ? null : act;
+      renderKeys();
+    };
+    line.append(btn, tr(key));
+    host.append(line);
+  }
+}
+$("resetKeys").onclick = () => {
+  Object.assign(binds, DEFAULT_BINDS);
+  rebindAction = null;
+  saveBinds(binds);
+  renderKeys();
+};
 setLanguage(localStorage.language||"ru")
-$("help").onclick=()=>{$("menu").hidden=true;$("controls").hidden=false}
+renderKeys()
+$("help").onclick=()=>{renderKeys();$("menu").hidden=true;$("controls").hidden=false}
 $("language").onchange=()=>{
  localStorage.language=$("language").value
  setLanguage($("language").value)
+ renderKeys()
  settings()
  if(!$("log").hidden) $("trips").click()
  refreshResult()
@@ -45,10 +100,10 @@ const seed = Math.max(
   1,
   Math.min(
     999999,
-    Math.trunc(Number(url.get("seed") || prefs.seed || 2004) || 2004),
+    Math.trunc(Number(hashParams.get("route") || url.get("seed") || prefs.seed || 2004) || 2004),
   ),
 );
-let weather = prefs.weather ?? 0,
+let weather = Number(hashParams.get("weather") ?? prefs.weather ?? 0) % 5 || 0,
   radio = prefs.radio ?? true,
   wiper = weather === 0 ? 1 : 0,
   manualWiper = false,
@@ -56,6 +111,11 @@ let weather = prefs.weather ?? 0,
 $("seed").value = String(seed);
 $("fov").value = prefs.fov || 64;
 $("quality").value = prefs.quality || 1;
+$("fpsCap").value = String(prefs.fpsCap ?? 0);
+$("playerName").value = localStorage.togePlayer || "";
+$("playerName").oninput = () => {
+  localStorage.togePlayer = $("playerName").value.trim().slice(0, 20);
+};
 for (const [name, initial] of Object.entries({
   seat: 0,
   seatX: 0,
@@ -65,6 +125,8 @@ for (const [name, initial] of Object.entries({
   steering: 100,
   motion: 100,
   brightness: 100,
+  padDeadzone: 5,
+  padCurve: 120,
 })) {
   $(name).value = prefs[name] ?? String(initial);
   $(name).oninput = () => settings();
@@ -75,6 +137,38 @@ $("optics").checked = prefs.optics ?? true;
 $("optics").onchange = () => settings();
 $("telemetryOn").checked = prefs.telemetryOn ?? false;
 $("telemetryOn").onchange = () => settings();
+$("mirrorsOn").checked = prefs.mirrorsOn ?? true;
+$("mirrorsOn").onchange = () => settings();
+const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+$("touchOn").checked = prefs.touchOn ?? coarse;
+$("touchOn").onchange = () => settings();
+document.querySelectorAll<HTMLButtonElement>("[data-touch]").forEach((btn) => {
+  const act = btn.dataset.touch!;
+  const on = (e: Event) => {
+    e.preventDefault();
+    touchState[act] = true;
+    btn.classList.add("active");
+  };
+  const off = () => {
+    touchState[act] = false;
+    btn.classList.remove("active");
+  };
+  btn.addEventListener("pointerdown", on);
+  btn.addEventListener("pointerup", off);
+  btn.addEventListener("pointerleave", off);
+  btn.addEventListener("pointercancel", off);
+});
+$("shareRoute").onclick = async () => {
+  const link = `${location.origin}${location.pathname}#route=${Math.max(1, Math.min(999999, Math.round(+$("seed").value || seed)))}&weather=${weather}&mode=${mode || "free"}`;
+  try {
+    await navigator.clipboard.writeText(link);
+  } catch {
+    prompt(tr("shareRoute"), link);
+  }
+  const orig = tr("shareRoute");
+  $("shareRoute").textContent = tr("copied");
+  setTimeout(() => { $("shareRoute").textContent = orig; }, 1600);
+};
 let hud = prefs.hud ?? true;
 const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -213,6 +307,7 @@ function logTrip(finished = false) {
     record({
       id: tripId,
       mode,
+      pilot: localStorage.togePlayer || undefined,
       eventId:raceId(event),seed:event.seed,
       meters: Math.min(timed(mode) ? 2000 : Infinity, car.s - start),
       seconds: time,
@@ -397,6 +492,11 @@ function settings() {
     hands: $("hands").checked,
     optics: $("optics").checked,
     telemetryOn: $("telemetryOn").checked,
+    mirrorsOn: $("mirrorsOn").checked,
+    touchOn: $("touchOn").checked,
+    fpsCap: +$("fpsCap").value,
+    padDeadzone: $("padDeadzone").value,
+    padCurve: $("padCurve").value,
     brightness: $("brightness").value,
     seat: $("seat").value,
     seatX: $("seatX").value,
@@ -536,6 +636,17 @@ document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
 );
 const keys = new Set<string>();
 onkeydown = (e) => {
+  if (rebindAction) {
+    e.preventDefault();
+    if (e.code !== "Escape") {
+      binds[rebindAction] = e.code;
+      saveBinds(binds);
+    }
+    rebindAction = null;
+    renderKeys();
+    return;
+  }
+  if (e.target instanceof HTMLInputElement && e.target.type === "text") return;
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === "Escape") {
@@ -548,21 +659,21 @@ onkeydown = (e) => {
     return;
   }
   if (paused) return;
-  if (e.code === "KeyI" && !timed(mode)) car.toggleEngine();
-  if (e.code === "KeyH") {
+  if (e.code === binds.engine && !timed(mode)) car.toggleEngine();
+  if (e.code === binds.hud) {
     hud = !hud;
     settings();
   }
-  if (["KeyZ", "KeyX", "KeyC"].includes(e.code)) {
-    const direction = e.code === "KeyZ" ? -1 : e.code === "KeyC" ? 1 : 2;
+  if (e.code === binds.turnL || e.code === binds.hazards || e.code === binds.turnR) {
+    const direction = e.code === binds.turnL ? -1 : e.code === binds.turnR ? 1 : 2;
     signal = signal === direction ? 0 : direction;
     cycle = 0;
     turned = false;
     flashing = false;
   }
-  if (e.code === "KeyF") fogLights = !fogLights;
-  if (e.code === "KeyL") high = !high;
-  if (e.code === "KeyV") {
+  if (e.code === binds.fog) fogLights = !fogLights;
+  if (e.code === binds.lights) high = !high;
+  if (e.code === binds.wipers) {
     manualWiper = true;
     wiper = (wiper + 1) % 3;
   }
@@ -570,10 +681,10 @@ onkeydown = (e) => {
     radio = true;
     deck.next(e.code === "BracketRight" ? 1 : -1);
   }
-  if (e.code === "KeyM") $("radio").click();
-  if (e.code === "KeyT") car.auto = !car.auto;
-  if (e.code === "KeyE") car.shift(1);
-  if (e.code === "KeyQ") car.shift(-1);
+  if (e.code === binds.radio) $("radio").click();
+  if (e.code === binds.gearbox) car.auto = !car.auto;
+  if (e.code === binds.shiftUp) car.shift(1);
+  if (e.code === binds.shiftDown) car.shift(-1);
 };
 onkeyup = (e) => keys.delete(e.code);
 onblur = () => {
@@ -608,6 +719,11 @@ let split = "",
   fpsVal = 0,
   worstMs = 0;
 function frame(now: number) {
+  const cap = +$("fpsCap").value || 0;
+  if (cap > 0 && now - prev < 1000 / cap - 1.5) {
+    requestAnimationFrame(frame);
+    return;
+  }
   const frameMs = Math.max(0.1, now - prev);
   let dt = Math.min(0.15, frameMs / 1000);
   prev = now;
@@ -646,15 +762,30 @@ function frame(now: number) {
   if (!manualWiper) wiper = water > 0.04 ? 1 : 0;
   wet = T.MathUtils.damp(wet, water, water > wet ? 0.25 : 0.045, dt);
   const steering = +$("steering").value / 100;
-  const pad = navigator.getGamepads?.()[0],
-    down = (a: string, b: string) => +(keys.has(a) || keys.has(b));
-  let gas = Math.max(down("KeyW", "ArrowUp"), pad?.buttons[7]?.value || 0),
-    brake = Math.max(down("KeyS", "ArrowDown"), pad?.buttons[6]?.value || 0),
-    axis = pad?.axes[0] || 0,
+  const dz = (+$("padDeadzone").value || 0) / 100;
+  const curve = (+$("padCurve").value || 120) / 100;
+  const pad = navigator.getGamepads?.()[0];
+  const rawAxis = pad?.axes[0] || 0;
+  const absA = Math.abs(rawAxis);
+  const padSteer =
+    absA > dz
+      ? Math.sign(rawAxis) * Math.pow((absA - dz) / Math.max(0.01, 1 - dz), curve)
+      : 0;
+  const gas = Math.max(
+      +(isActionDown(keys, binds, "gas") || !!touchState.gas),
+      pad?.buttons[7]?.value || 0,
+    ),
+    brake = Math.max(
+      +(isActionDown(keys, binds, "brake") || !!touchState.brake),
+      pad?.buttons[6]?.value || 0,
+    ),
+    hb = isActionDown(keys, binds, "handbrake") || !!touchState.handbrake,
     right =
-      Math.abs(axis) > 0.035
-        ? axis
-        : down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft");
+      padSteer !== 0
+        ? padSteer
+        : +(isActionDown(keys, binds, "right") || !!touchState.right) -
+          +(isActionDown(keys, binds, "left") || !!touchState.left);
+  $("touchPad").hidden = paused || !$("touchOn").checked;
   if (!paused) {
     acc += dt;
     while (acc >= 1 / 120) {
@@ -667,7 +798,7 @@ function frame(now: number) {
           gas,
           brake,
           right * (car.rail ? 1 : steering),
-          keys.has("Space"),
+          hb,
           wet,
           angle(s + 0.5) - angle(s - 0.5),
           height(s + 0.5) - height(s - 0.5),
@@ -784,7 +915,7 @@ function frame(now: number) {
     volOn,
   );
   resetGeometry = false;
-  const hand = keys.has("Space") && !paused;
+  const hand = hb && !paused;
   cabin(dt, car.gear, car.shiftTime, hand);
   arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
@@ -805,6 +936,7 @@ function frame(now: number) {
     high,
     fogLights,
     flashing ? signal : 0,
+    $("mirrorsOn").checked,
   );
   sound?.update(
     car.rpm,
