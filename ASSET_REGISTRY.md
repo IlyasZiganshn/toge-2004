@@ -8,6 +8,9 @@
 - models/konbini.py -> Konbini.blend / Konbini.glb -> models/packed/Konbini.glb (14,532 байт) - круглосуточный магазин с подсветкой витрин и вывеской на канвасе.
 - models/coupe.py -> Coupe.blend / Coupe.glb -> models/packed/Coupe.glb (46,948 байт) - встречное спортивное купе начала 2000-х.
 - models/kei.py -> Kei.blend / Kei.glb -> models/packed/Kei.glb (29,836 байт) - встречный японский кей-кар с жёлтыми номерами.
+- models/trees.py -> Cedar.blend / Cedar.glb -> models/packed/Cedar.glb (9,856 байт) - 3D японский кедр (суги): ствол с AO и 9 ярусов горизонтальных ветвей под alpha-cutout хвою 512 x 512.
+- models/trees.py -> Broadleaf.blend / Broadleaf.glb -> models/packed/Broadleaf.glb (9,832 байт) - 3D лиственное дерево с разветвлённым стволом и 25 картами кроны под alpha-cutout листву 512 x 512.
+- models/trees.py -> Shrub3D.blend / Shrub3D.glb -> models/packed/Shrub3D.glb (3,216 байт) - 3D придорожный кустарник/папоротник из 6 изогнутых карт.
 
 Процедурные подсистемы: приборы и руль в cockpit.ts, руки водителя в driver.ts, дорога в road.ts, окружение и текстуры в world.ts, панорама в sky.ts, звук и музыка в audio.ts.
 

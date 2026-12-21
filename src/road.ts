@@ -379,7 +379,9 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       a.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
       a.setIndex(ix);
       a.computeVertexNormals();
-      g.add(new T.Mesh(a, mat));
+      const mesh = new T.Mesh(a, mat);
+      mesh.receiveShadow = mat === asphalt || mat === shoulder || mat === earth || mat === bay;
+      g.add(mesh);
     }
     strip(
       [

@@ -68,6 +68,8 @@ let hud = prefs.hud ?? true;
 const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFShadowMap;
 const scene = new T.Scene(),
   rig = new T.Group(),
   camera = new T.PerspectiveCamera(64, 1, 0.015, 530);
@@ -109,7 +111,15 @@ const panorama = sky(scene);
 const hemi = new T.HemisphereLight(0xb6d7ff, 0x73645c),
   sun = new T.DirectionalLight(0xffe5c5);
 sun.position.set(-25, 32, -14);
-scene.add(hemi, sun);
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.near = 2;
+sun.shadow.camera.far = 110;
+sun.shadow.camera.left = -36;
+sun.shadow.camera.right = 36;
+sun.shadow.camera.top = 36;
+sun.shadow.camera.bottom = -36;
+sun.shadow.bias = -0.0005;
+scene.add(hemi, sun, sun.target);
 const dayFog = new T.Color(0x637f88),
   goldFog = new T.Color(0xad8980),
   mistFog = new T.Color(0xc8ced0),
@@ -146,6 +156,7 @@ let sound: Sound | undefined,
 if (url.get("qa") === "1")
   Object.defineProperties(window, {
     qaCar: { get: () => car },
+    qaScene: { value: scene },
     qaAngle: { value: angle },
     qaTelemetry: {
       get: () => ({
@@ -550,6 +561,12 @@ function frame(now: number) {
   const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
   if (scene.environment !== targetEnv) scene.environment = targetEnv;
   const q = +$("quality").value;
+  const useShadows = !tunnel && light > 0.25 && q >= 0.85;
+  sun.castShadow = useShadows;
+  if (useShadows) {
+    sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
+    sun.target.position.copy(rig.position);
+  }
   scene.environmentIntensity = q < 0.8 ? 0.25 : tunnel ? 0.25 : 0.48 + 0.48 * light;
   renderer.toneMappingExposure = tunnel ? 1.15 : 1.02 + 0.1 * light - 0.08 * mist;
   sun.intensity = tunnel
