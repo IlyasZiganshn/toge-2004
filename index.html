@@ -9,6 +9,7 @@
     <div id="hud"></div>
     <div id="pacenote" hidden><span id="paceArrow"></span><div><b id="paceDist"></b><small id="paceSpd"></small></div></div>
     <div id="topActions" hidden>
+      <button id="btnRec" title="Запись видео (MP4/WebM)">●</button>
       <button id="btnMute" title="Звук / Музыка">🔊</button>
       <button id="btnStats" title="Телеметрия">📊</button>
       <button id="btnFullHud" title="Полный экран">⛶</button>
@@ -46,17 +47,45 @@
           <p id="brief"></p>
           <button class="close" data-i18n="close"></button></nav>
         <nav id="stereo" hidden>
-          <em id="track"></em>
-          <div class="pair">
-            <button id="previous" data-i18n="previous">Назад ◂</button
-            ><button id="next" data-i18n="next">Следующая ▸</button>
+          <div class="deckHead"><span>AOZORA  DEH-2004</span><em id="track"></em></div>
+          <div class="deckTransport">
+            <button id="previous" data-i18n="previous">Назад ◂</button>
+            <button id="playPause" data-i18n="pausePlay">⏯</button>
+            <button id="next" data-i18n="next">Следующая ▸</button>
           </div>
-          <label data-i18n="volume"
-            >Громкость <input id="volume" type="range" min="0" max="100"
-          /></label>
-          <button id="import" data-i18n="import">Мои записи</button
-          ><input type="file" id="files" accept="audio/*" multiple hidden />
-          <button class="close" data-i18n="close">В меню</button>
+          <div class="seekRow"><span id="seekCur">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0" /><span id="seekDur">0:00</span></div>
+          <div class="eqPresets">
+            <button data-preset="flat">FLAT</button>
+            <button data-preset="bass">BASS</button>
+            <button data-preset="club">CLUB</button>
+            <button data-preset="night">NIGHT</button>
+            <button data-preset="vocal">VOCAL</button>
+            <button data-preset="cabin">CABIN</button>
+          </div>
+          <div class="eqBands">
+            <label><span>60</span><input data-band="0" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>230</span><input data-band="1" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>910</span><input data-band="2" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>3.6k</span><input data-band="3" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>14k</span><input data-band="4" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+          </div>
+          <div class="mixerGrid">
+            <label data-i18n="volume">Громкость <input id="volume" type="range" min="0" max="100" /></label>
+            <label data-i18n="subwoofer">Сабвуфер <input id="sub" type="range" min="0" max="100" value="35" /></label>
+            <label data-i18n="balance">Баланс L/R <input id="balance" type="range" min="-100" max="100" value="0" /></label>
+            <label data-i18n="mixEngine">Двигатель <input id="mixEngine" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixExhaust">Выхлоп <input id="mixExhaust" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixTires">Шины / дорога <input id="mixTires" type="range" min="0" max="100" value="80" /></label>
+            <label data-i18n="mixRain">Дождь <input id="mixRain" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixAmbience">Окружение <input id="mixAmbience" type="range" min="0" max="100" value="80" /></label>
+            <label data-i18n="mixMusic">Музыка <input id="mixMusic" type="range" min="0" max="100" value="90" /></label>
+          </div>
+          <div id="playlistChips"></div>
+          <div class="pair">
+            <button id="import" data-i18n="import">Мои записи</button>
+            <button class="close" data-i18n="close">В меню</button>
+          </div>
+          <input type="file" id="files" accept="audio/*" multiple hidden />
         </nav>
         <nav id="log" hidden>
           <div class="pair">

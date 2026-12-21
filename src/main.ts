@@ -15,6 +15,7 @@ import { traffic } from "./traffic";
 import { replay } from "./replay";
 import { createOptics } from "./optics";
 import { createCharm } from "./charm";
+import { createRecorder } from "./recorder";
 import * as T from "three";
 import { get, set } from "idb-keyval";
 import { Vehicle } from "./vehicle";
@@ -22,7 +23,7 @@ import { route, road } from "./road";
 import { cockpit } from "./cockpit";
 import { world } from "./world";
 import { glass } from "./glass";
-import { Sound } from "./audio";
+import { Sound, EQ_PRESETS, type EQPreset } from "./audio";
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
 const main = document.querySelector("main")!,
   url = new URLSearchParams(location.search);
@@ -223,13 +224,124 @@ function logTrip(finished = false) {
 const deck = new Radio(() => {
   deck.sync(paused, radio);
   $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
+  renderPlaylist();
 });
+const audioPrefs = JSON.parse(localStorage.togeAudio || "{}");
+let eqPreset: EQPreset = audioPrefs.preset || "flat";
+let eqBands: number[] = Array.isArray(audioPrefs.eq) && audioPrefs.eq.length === 5
+  ? audioPrefs.eq
+  : [...EQ_PRESETS.flat];
+let subLevel = Number(audioPrefs.sub ?? 0.35);
+let balLevel = Number(audioPrefs.balance ?? 0);
+const mixerState = {
+  engine: Number(audioPrefs.engine ?? 0.85),
+  exhaust: Number(audioPrefs.exhaust ?? 0.85),
+  tires: Number(audioPrefs.tires ?? 0.8),
+  rain: Number(audioPrefs.rain ?? 0.85),
+  ambience: Number(audioPrefs.ambience ?? 0.8),
+  music: Number(audioPrefs.music ?? 0.9),
+};
+function syncAudioPrefs() {
+  localStorage.togeAudio = JSON.stringify({
+    preset: eqPreset,
+    eq: eqBands,
+    sub: subLevel,
+    balance: balLevel,
+    ...mixerState,
+  });
+  if (sound) {
+    sound.applyEQ(eqBands, subLevel, balLevel);
+    Object.assign(sound.mixer, mixerState);
+  }
+  document.querySelectorAll<HTMLInputElement>("[data-band]").forEach((el) => {
+    el.value = String(eqBands[+el.dataset.band!]);
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.preset === eqPreset);
+  });
+}
+function renderPlaylist() {
+  const box = $("playlistChips");
+  box.replaceChildren();
+  const names = [
+    ...Sound.stations.map((n, i) => `FM ${i + 1}: ${n}`),
+    ...deck.playlistNames.map((n, i) => `CD ${String(i + 1).padStart(2, "0")}: ${n}`),
+  ];
+  names.forEach((label, idx) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    if (deck.station === idx) b.className = "active";
+    b.onclick = () => {
+      radio = true;
+      deck.select(idx);
+      settings();
+    };
+    box.append(b);
+  });
+}
+function fmtTime(sec: number) {
+  if (!isFinite(sec) || sec <= 0) return "0:00";
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
 await deck.restore();
 $("volume").value = String(deck.volume * 100);
 $("volume").oninput = () => {
   deck.volume = +$("volume").value / 100;
   deck.sync(paused, radio);
 };
+$("sub").value = String(subLevel * 100);
+$("sub").oninput = () => { subLevel = +$("sub").value / 100; syncAudioPrefs(); };
+$("balance").value = String(balLevel * 100);
+$("balance").oninput = () => { balLevel = +$("balance").value / 100; syncAudioPrefs(); };
+for (const [id, ch] of [
+  ["mixEngine", "engine"],
+  ["mixExhaust", "exhaust"],
+  ["mixTires", "tires"],
+  ["mixRain", "rain"],
+  ["mixAmbience", "ambience"],
+  ["mixMusic", "music"],
+] as const) {
+  $(id).value = String(mixerState[ch] * 100);
+  $(id).oninput = () => {
+    mixerState[ch] = +$(id).value / 100;
+    syncAudioPrefs();
+  };
+}
+document.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((btn) => {
+  btn.onclick = () => {
+    eqPreset = btn.dataset.preset as EQPreset;
+    eqBands = [...EQ_PRESETS[eqPreset]];
+    syncAudioPrefs();
+  };
+});
+document.querySelectorAll<HTMLInputElement>("[data-band]").forEach((el) => {
+  el.oninput = () => {
+    eqBands[+el.dataset.band!] = +el.value;
+    eqPreset = "flat";
+    syncAudioPrefs();
+  };
+});
+$("seekBar").oninput = () => deck.seek(+$("seekBar").value / 1000);
+$("playPause").onclick = () => deck.togglePause();
+syncAudioPrefs();
+renderPlaylist();
+const recorder = createRecorder(
+  $("game") as unknown as HTMLCanvasElement,
+  $("glass") as unknown as HTMLCanvasElement,
+  () => {
+    sound ??= new Sound();
+    syncAudioPrefs();
+    return sound.recordStream;
+  },
+  (st) => {
+    const b = $("btnRec");
+    b.classList.toggle("on", st.recording);
+    b.textContent = st.recording ? `● ${fmtTime(st.elapsed)}` : "●";
+  },
+);
+$("btnRec").hidden = !recorder.supported;
+$("btnRec").onclick = () => recorder.toggle();
 $("next").onclick = () => deck.next(1);
 $("previous").onclick = () => deck.next(-1);
 $("import").onclick = () => $("files").click();
@@ -379,7 +491,10 @@ function menu() {
 menu();
 let firstTipShown = !!localStorage.tipsSeen;
 function go() {
-  sound ??= new Sound();
+  if (!sound) {
+    sound = new Sound();
+    syncAudioPrefs();
+  }
   paused = false;
   deck.sync(false, radio);
   main.hidden = true;
@@ -502,6 +617,13 @@ function frame(now: number) {
     fpsVal = (fpsFrames * 1000) / (now - fpsClock);
     fpsFrames = 0;
     fpsClock = now;
+    if (!$("stereo").hidden) {
+      const p = deck.progress();
+      $("seekCur").textContent = fmtTime(p.cur);
+      $("seekDur").textContent = fmtTime(p.dur);
+      ($("seekBar") as HTMLInputElement).disabled = !deck.isExternal || p.dur <= 0;
+      if (p.dur > 0) $("seekBar").value = String(Math.round((p.cur / p.dur) * 1000));
+    }
     if ($("telemetryOn").checked && !paused) {
       const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
       const mb = mem ? (mem.usedJSHeapSize / 1048576).toFixed(1) + " MB" : "n/a";

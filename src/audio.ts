@@ -1,22 +1,59 @@
-/** Warm cabin-muffled four-cylinder engine, road/rain noise, subtle evening ambience and sequenced music. */
+/** Warm cabin-muffled four-cylinder engine, 5-band JDM stereo EQ, 6-channel mixer, panel rattle, and recorder tap. */
+export type EQPreset = "flat" | "bass" | "club" | "night" | "vocal" | "cabin";
+export const EQ_BANDS = [60, 230, 910, 3600, 14000] as const;
+export const EQ_PRESETS: Record<EQPreset, number[]> = {
+  flat: [0, 0, 0, 0, 0],
+  bass: [6, 3.5, 0, 0.5, 1.5],
+  club: [4.5, 2, -1, 2.5, 4],
+  night: [3, 1.5, -1.5, 1, 2],
+  vocal: [-1.5, 0, 3.5, 3, 1],
+  cabin: [2, 1, 0, -2, -3.5],
+};
+export type AudioMixer = {
+  engine: number;
+  exhaust: number;
+  tires: number;
+  rain: number;
+  ambience: number;
+  music: number;
+};
+
 export class Sound {
   static readonly stations = ["After Rain", "Lake Mist", "Redline"] as const;
   station = 0;
   volume = 0.65;
+  sub = 0.35;
+  balance = 0;
+  eq: number[] = [0, 0, 0, 0, 0];
+  mixer: AudioMixer = {
+    engine: 0.85,
+    exhaust: 0.85,
+    tires: 0.8,
+    rain: 0.85,
+    ambience: 0.8,
+    music: 0.9,
+  };
   private tuned = 0;
   private noise: AudioBuffer;
   private ctx = new AudioContext();
   private bus = this.ctx.createGain();
   private cabinFilter = this.ctx.createBiquadFilter();
+  private recordDest = this.ctx.createMediaStreamDestination();
+  private musicBus = this.ctx.createGain();
   private music = this.ctx.createGain();
-  private musicEQ = this.ctx.createBiquadFilter();
+  private musicEQNodes: BiquadFilterNode[] = [];
+  private subFilter = this.ctx.createBiquadFilter();
+  private panner = this.ctx.createStereoPanner();
+  private mediaAttached = false;
   private engineGain = this.ctx.createGain();
   private exhaust = this.ctx.createBiquadFilter();
+  private exhaustGain = this.ctx.createGain();
   private intake: GainNode;
   private layers: { tone: OscillatorNode; level: GainNode; order: number }[] =
     [];
   private scrape: GainNode;
   private bump: GainNode;
+  private rattle: GainNode;
   private road: GainNode;
   private drops: GainNode;
   private air: GainNode;
@@ -29,25 +66,41 @@ export class Sound {
     this.bus.gain.value = 0.001;
     // Gentle cabin lowpass so nothing sounds shrill or tinny.
     this.cabinFilter.type = "lowpass";
-    this.cabinFilter.frequency.value = 3400;
-    this.cabinFilter.Q.value = 0.5;
+    this.cabinFilter.frequency.value = 10500;
+    this.cabinFilter.Q.value = 0.45;
     const limiter = c.createDynamicsCompressor();
     limiter.threshold.value = -10;
     limiter.ratio.value = 4;
-    this.bus.connect(this.cabinFilter).connect(limiter).connect(c.destination);
+    this.bus.connect(this.cabinFilter).connect(limiter);
+    limiter.connect(c.destination);
+    limiter.connect(this.recordDest);
 
-    this.musicEQ.type = "lowpass";
-    this.musicEQ.frequency.value = 4200;
-    this.musicEQ.Q.value = 0.4;
+    // AOZORA 2004 stereo bus: synth + custom files -> 5-band graphic EQ -> sub shelf -> L/R balance -> cabin bus.
+    let head: AudioNode = this.musicBus;
+    for (let i = 0; i < EQ_BANDS.length; i++) {
+      const f = c.createBiquadFilter();
+      f.type = i === 0 ? "lowshelf" : i === EQ_BANDS.length - 1 ? "highshelf" : "peaking";
+      f.frequency.value = EQ_BANDS[i];
+      f.Q.value = i === 0 || i === EQ_BANDS.length - 1 ? 0.7 : 1.1;
+      f.gain.value = 0;
+      head.connect(f);
+      head = f;
+      this.musicEQNodes.push(f);
+    }
+    this.subFilter.type = "lowshelf";
+    this.subFilter.frequency.value = 85;
+    this.subFilter.gain.value = this.sub * 7;
+    head.connect(this.subFilter).connect(this.panner).connect(this.bus);
     this.music.gain.value = 0;
-    this.music.connect(this.musicEQ).connect(this.bus);
+    this.music.connect(this.musicBus);
 
     // Warm two-stage lowpass engine synth (no harsh raw sawtooth buzz).
     this.exhaust.type = "lowpass";
     this.exhaust.frequency.value = 360;
     this.exhaust.Q.value = 0.8;
     this.engineGain.gain.value = 0.65;
-    this.exhaust.connect(this.engineGain).connect(this.bus);
+    this.exhaustGain.gain.value = 0.85;
+    this.exhaust.connect(this.exhaustGain).connect(this.engineGain).connect(this.bus);
     for (const [order, wave] of [
       [0.5, "sine"],
       [1, "triangle"],
@@ -97,9 +150,34 @@ export class Sound {
     this.intake = wash("bandpass", 420, 1.1);
     this.scrape = wash("bandpass", 920, 1.6);
     this.bump = wash("lowpass", 120, 1.2);
+    this.rattle = wash("bandpass", 220, 3.2);
     this.road = wash("lowpass", 220, 0.7);
     this.drops = wash("bandpass", 1450, 0.75);
     this.air = wash("lowpass", 480, 0.6);
+  }
+  get recordStream() {
+    return this.recordDest.stream;
+  }
+  attachMedia(el: HTMLMediaElement) {
+    if (this.mediaAttached) return;
+    try {
+      const src = this.ctx.createMediaElementSource(el);
+      src.connect(this.musicBus);
+      this.mediaAttached = true;
+    } catch {
+      // Fallback: element continues playing directly if already captured.
+    }
+  }
+  applyEQ(bands: number[], sub: number, balance: number) {
+    this.eq = bands.slice(0, 5);
+    this.sub = Math.max(0, Math.min(1, sub));
+    this.balance = Math.max(-1, Math.min(1, balance));
+    const t = this.ctx.currentTime;
+    this.musicEQNodes.forEach((node, i) => {
+      node.gain.setTargetAtTime(Math.max(-10, Math.min(10, this.eq[i] || 0)), t, 0.04);
+    });
+    this.subFilter.gain.setTargetAtTime(this.sub * 7.5, t, 0.05);
+    this.panner.pan.setTargetAtTime(this.balance, t, 0.04);
   }
   private note(
     midi: number,
@@ -269,6 +347,9 @@ export class Sound {
     // Warm exhaust cutoff opens smoothly with RPM & throttle, thickens inside tunnels.
     const rev = Math.max(0, Math.min(1, rpm / 7500));
     const load = Math.max(0, Math.min(1, gas));
+    const m = this.mixer;
+    adjust(this.engineGain.gain, 0.78 * m.engine, 0.06);
+    adjust(this.exhaustGain.gain, 0.95 * m.exhaust, 0.06);
     adjust(this.exhaust.frequency, (tunnel ? 520 : 250) + rev * 420 + load * 260, 0.08);
     adjust(this.exhaust.Q, tunnel ? 1.6 : 0.75, 0.14);
 
@@ -276,16 +357,14 @@ export class Sound {
       this.music.gain.setTargetAtTime(0, t, 0.025);
       this.music = this.ctx.createGain();
       this.music.gain.value = 0;
-      this.music.connect(this.musicEQ);
+      this.music.connect(this.musicBus);
       this.tuned = this.station;
       this.next = t + 0.04;
       this.tick = 0;
     }
-    adjust(
-      this.music.gain,
-      radio && !paused ? 0.92 * Math.max(0, Math.min(1, this.volume)) : 0,
-      0.08,
-    );
+    const musicVol = Math.max(0, Math.min(1, this.volume)) * m.music;
+    adjust(this.musicBus.gain, radio && !paused ? musicVol : 0, 0.06);
+    adjust(this.music.gain, radio && !paused ? 0.92 : 0, 0.08);
     const speed = Math.abs(speedKmh);
     const layerWeights = [
       0.085,
@@ -298,15 +377,19 @@ export class Sound {
       adjust(tone.frequency, Math.max(16, (rpm / 60) * order), 0.032);
       adjust(level.gain, rpm > 0 ? layerWeights[i] : 0, 0.05);
     });
-    adjust(this.intake.gain, rpm > 0 ? 0.015 + 0.055 * load * rev : 0, 0.06);
+    adjust(this.intake.gain, rpm > 0 ? (0.015 + 0.055 * load * rev) * m.engine : 0, 0.06);
     adjust(this.bump.gain, impact * 0.95, 0.012);
-    adjust(this.scrape.gain, rail ? Math.min(0.14, speed * 0.004) : 0, 0.05);
-    adjust(this.road.gain, Math.min(0.32, speed * 0.0022) * (1 + 0.25 * rain), 0.08);
-    adjust(this.air.gain, (tunnel ? 0.05 : 0.04) * rain + Math.min(0.18, speed ** 2 * 0.0000045), 0.08);
+    // Subtle 2004 cabin trim rattle driven by heavy bass, high RPM, or road impact.
+    const bassRattle = radio && !paused ? Math.max(0, this.sub - 0.35) * musicVol * 0.035 : 0;
+    const rpmRattle = rev > 0.68 ? (rev - 0.68) * 0.032 * m.exhaust : 0;
+    adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045), 0.05);
+    adjust(this.scrape.gain, rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
+    adjust(this.road.gain, Math.min(0.32, speed * 0.0022) * (1 + 0.25 * rain) * m.tires, 0.08);
+    adjust(this.air.gain, ((tunnel ? 0.05 : 0.04) * rain + Math.min(0.18, speed ** 2 * 0.0000045)) * m.ambience, 0.08);
     // Steady cabin-muffled rain patter (no harsh per-frame Math.random crackling).
-    adjust(this.drops.gain, tunnel ? 0 : rain * 0.075, 0.12);
+    adjust(this.drops.gain, tunnel ? 0 : rain * 0.075 * m.rain, 0.12);
     // Subtle musical evening cricket chirp only when parked/slow at night outside tunnels.
-    if (!paused && night && !tunnel && rain < 0.2 && speed < 35 && t > this.cricketTimer) {
+    if (!paused && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
       this.cricketTimer = t + 2.4 + Math.random() * 2.2;
       for (let i = 0; i < 3; i++) {
         const start = t + i * 0.095;
@@ -314,7 +397,7 @@ export class Sound {
         o.type = "sine";
         o.frequency.setValueAtTime(3850, start);
         g.gain.setValueAtTime(0.0001, start);
-        g.gain.linearRampToValueAtTime(0.0045, start + 0.012);
+        g.gain.linearRampToValueAtTime(0.0045 * m.ambience, start + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, start + 0.065);
         o.connect(g).connect(this.bus);
         o.start(start);
