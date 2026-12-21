@@ -61,14 +61,10 @@ function crown(kind: number) {
           const t = r() * Math.PI * 2,
             s = Math.sqrt(r()),
             dy = Math.cos(t) * s;
-          c.fillStyle =
-            "hsl(" +
-            (cedar ? 138 + r() * 19 : 79 + r() * 42) +
-            ", " +
-            (28 + r() * 30) +
-            "%, " +
-            (13 + 12 * r() + (1 - dy) * 7 - v * 0.009) +
-            "%)";
+          const hue = cedar ? 122 + r() * 24 : 84 + r() * 36;
+          const sat = cedar ? 18 + r() * 20 : 20 + r() * 22;
+          const litVal = 11 + 11 * r() + (1 - dy) * 7 - v * 0.009;
+          c.fillStyle = "hsl(" + hue + ", " + sat + "%, " + litVal + "%)";
           c.beginPath();
           c.ellipse(
             u + Math.sin(t) * w * s,
@@ -84,12 +80,20 @@ function crown(kind: number) {
       }
     }
     if (cedar) {
-      c.fillStyle = "#443930";
+      c.fillStyle = "#3e3128";
       c.beginPath();
-      c.moveTo(241, 768);
+      c.moveTo(240, 768);
       c.lineTo(255, 38);
-      c.lineTo(272, 768);
+      c.lineTo(273, 768);
       c.fill();
+      c.strokeStyle = "#2b211a";
+      c.lineWidth = 2;
+      for (let k = 0; k < 6; k++) {
+        c.beginPath();
+        c.moveTo(246 + k * 4, 768);
+        c.lineTo(255 + (k - 2.5) * 0.4, 90);
+        c.stroke();
+      }
       for (let i = 0; i < 40; i++) {
         const y = 535 - i * 12;
         branch(256, y, (i % 2 ? 1 : -1) * (1 + r() * 0.96), 9 + y * 0.13, 3);
@@ -584,11 +588,11 @@ export async function world(
               dx = Math.sin(angle) * rad;
             c.fillStyle =
               "hsl(" +
-              (72 + r() * 52) +
+              (80 + r() * 44) +
               " " +
-              (28 + r() * 31) +
+              (19 + r() * 20) +
               "% " +
-              (17 + 13 * r() - dy * 12 + (256 - y) * 0.036) +
+              (14 + 10 * r() - dy * 10 + (256 - y) * 0.032) +
               "%)";
             c.beginPath();
             c.ellipse(

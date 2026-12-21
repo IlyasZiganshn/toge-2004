@@ -151,22 +151,22 @@ function pavement(gravel: boolean) {
         : 0.74 + 0.26 * Math.min(1, edge / 36);
       const base =
         (gravel
-          ? 93 + g * 64 + chip * 39 + b * 19
-          : 84 +
-            g * 48 +
-            chip * 14 +
-            14 * a +
-            b * 7 +
-            7 * line -
-            11 * track -
-            11 * repair -
-            23 * joint) * shade;
+          ? 74 + g * 50 + chip * 32 + b * 15
+          : 58 +
+            g * 32 +
+            chip * 16 +
+            6 * a +
+            b * 6 +
+            6 * line -
+            10 * track -
+            10 * repair -
+            26 * joint) * shade;
       const value =
-        (paint ? 204 + g * 38 + line * 12 + chip * 18 : base) * (1 - 0.48 * f);
-      rgb[k] = value + (gravel ? 6 : 0);
-      rgb[k + 1] = paint && orange ? value * 0.64 : value + 1;
+        (paint ? 186 + g * 28 + line * 10 + chip * 14 : base) * (1 - 0.52 * f);
+      rgb[k] = value + (gravel ? 5 : 0);
+      rgb[k + 1] = paint && orange ? value * 0.66 : value + 1;
       rgb[k + 2] =
-        paint && orange ? value * 0.16 : gravel ? value - 10 : value + 3;
+        paint && orange ? value * 0.17 : gravel ? value - 8 : value + 3;
       rgb[k + 3] = 255;
       z[i] =
         (g * 0.52 + chip * 0.47 + b * 0.35) * (gravel ? 2 : 1) -
@@ -304,8 +304,54 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       roughness: 0.95,
       metalness: 0.0,
       side: T.DoubleSide,
+    });
+  // Weathered galvanized Japanese W-beam steel guardrail (corrugation, zinc grain, road grime).
+  const railCanvas = document.createElement("canvas");
+  railCanvas.width = 128;
+  railCanvas.height = 256;
+  const rc = railCanvas.getContext("2d")!;
+  {
+    const g = rc.createLinearGradient(0, 0, 128, 0);
+    g.addColorStop(0.0, "#7c8186");
+    g.addColorStop(0.18, "#aeb4b8");
+    g.addColorStop(0.45, "#686d72");
+    g.addColorStop(0.55, "#686d72");
+    g.addColorStop(0.82, "#a9afb3");
+    g.addColorStop(1.0, "#64696e");
+    rc.fillStyle = g;
+    rc.fillRect(0, 0, 128, 256);
+    let s = 91;
+    const rn = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < 900; i++) {
+      const v = Math.floor(110 + rn() * 70);
+      rc.fillStyle = `rgba(${v},${v + 2},${v + 4},0.16)`;
+      rc.fillRect(rn() * 128, rn() * 256, 3 + rn() * 6, 3 + rn() * 8);
+    }
+    // Splice overlap seam and galvanized mounting bolts.
+    rc.fillStyle = "rgba(40,42,46,0.45)";
+    rc.fillRect(0, 126, 128, 3);
+    for (const bx of [22, 64, 106]) {
+      rc.fillStyle = "rgba(50,52,56,0.65)";
+      rc.beginPath();
+      rc.arc(bx, 120, 3.2, 0, Math.PI * 2);
+      rc.fill();
+    }
+    // Lower road-spray grime & subtle rust undertone.
+    const grime = rc.createLinearGradient(0, 0, 48, 0);
+    grime.addColorStop(0, "rgba(58,50,40,0.42)");
+    grime.addColorStop(1, "rgba(58,50,40,0)");
+    rc.fillStyle = grime;
+    rc.fillRect(0, 0, 48, 256);
+  }
+  const railMap = new T.CanvasTexture(railCanvas);
+  railMap.colorSpace = T.SRGBColorSpace;
+  railMap.wrapS = railMap.wrapT = T.RepeatWrapping;
+  const rail = new T.MeshStandardMaterial({
+      map: railMap,
+      roughness: 0.48,
+      metalness: 0.62,
+      side: T.DoubleSide,
     }),
-    rail = new T.MeshStandardMaterial({ color: 0xd4d5cb, roughness: 0.42, metalness: 0.25, side: T.DoubleSide }),
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
   const bay = material(surface);
   const chunks = new Map<number, T.Group>();

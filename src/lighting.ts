@@ -98,9 +98,9 @@ export function lighting(
     rig.add(m);
     return m;
   });
-  // Soft warm cockpit bounce from the amber instrument cluster at night.
-  const dashGlow = new T.PointLight(0xff8438, 0, 0.92, 2);
-  dashGlow.position.set(0.0, -0.17, -0.50);
+  // Restrained warm bounce right in front of the cluster (avoid washing out the A-pillar/doors).
+  const dashGlow = new T.PointLight(0xff8438, 0, 0.62, 2.2);
+  dashGlow.position.set(0.0, -0.22, -0.56);
   rig.add(dashGlow);
   const beams = [-0.64, 0.64].map((side) => {
     const lamp = new T.SpotLight(0xffefda, 0, 95, aperture, 0.38, 1.55);
@@ -134,16 +134,16 @@ export function lighting(
       lamp.map = map;
       lamp.distance = high ? 142 : 95;
     }
-    const showVol = volumetric && level > 0.15;
+    const showVol = volumetric && level > 0.25;
     coneMat.uniforms.opacity.value = showVol
-      ? Math.min(0.16, level * (0.04 + 0.11 * haze + (high ? 0.03 : 0)))
+      ? Math.min(0.095, level * (0.018 + 0.072 * haze + (high ? 0.02 : 0)))
       : 0;
     coneMat.uniforms.color.value.setHex(fogLights && !high ? 0xffcb82 : 0xffe8c2);
     for (const m of cones) {
       m.visible = showVol;
-      m.scale.set(high ? 1.15 : 0.95, 0.72, high ? 1.35 : 0.92);
+      m.scale.set(high ? 1.15 : 0.92, 0.68, high ? 1.32 : 0.88);
     }
-    dashGlow.intensity = level * 0.14;
+    dashGlow.intensity = level * 0.058;
     const cell = Math.ceil((s - 18) / 32);
     if (reset||cell !== lastCell) {
       lastCell = cell;

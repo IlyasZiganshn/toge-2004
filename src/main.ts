@@ -335,12 +335,17 @@ function menu() {
   persist();
 }
 menu();
+let firstTipShown = !!localStorage.tipsSeen;
 function go() {
   sound ??= new Sound();
   paused = false;
   deck.sync(false, radio);
   main.hidden = true;
-  tip = performance.now() + 6800;
+  if (!firstTipShown) {
+    firstTipShown = true;
+    localStorage.tipsSeen = "1";
+    tip = performance.now() + 4500;
+  } else tip = 0;
 }
 $("resume").onclick = go;
 document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(

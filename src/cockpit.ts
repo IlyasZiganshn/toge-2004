@@ -68,14 +68,14 @@ export function cockpit(
       bumpMap: depth ? grain : null,
       bumpScale: depth,
       emissive: color,
-      emissiveIntensity: 0.018,
+      emissiveIntensity: 0.0,
     });
   }
-  const vinyl = finish(0x30313a, 0.65, 0.02, 0.00085),
-    rubber = finish(0x11121a, 0.76),
-    hide = finish(0x22222a, 0.48, 0.05, 0.00042),
-    trim = finish(0x52535e, 0.34, 0.5, 0),
-    alloy = finish(0x9a9790, 0.26, 0.66, 0);
+  const vinyl = finish(0x22252b, 0.74, 0.02, 0.0011),
+    rubber = finish(0x101216, 0.84, 0.0, 0.00055),
+    hide = finish(0x191b20, 0.56, 0.06, 0.00072),
+    trim = finish(0x4b4f58, 0.30, 0.68, 0.0),
+    alloy = finish(0xa8acb2, 0.24, 0.82, 0.0);
   const lit = (color: number) =>
     new T.MeshBasicMaterial({ color, toneMapped: false });
   const ember = lit(0xff6324),
@@ -190,8 +190,8 @@ export function cockpit(
   let frame = 0;
   const glass = new T.MeshBasicMaterial({
     map: target.texture,
-    color: 0xb7c8ce,
-    toneMapped: false,
+    color: 0xaab8be,
+    toneMapped: true,
     fog: false,
   });
   // One rear panorama with separate mirrored UV windows.
@@ -215,25 +215,24 @@ export function cockpit(
       );
     return mesh(parent, plane, glass, x, y, z);
   }
-  box(
-    base,
-    rubber,
-    0.476,
-    -0.156,
-    -0.574,
-    0.226,
-    0.127,
-    0.115,
-    0.043,
-  ).rotation.y = -0.31;
-  mirror(base, 0.463, -0.151, -0.511, 0.19, 0.092, 0.49, 0.47).rotation.y =
-    -0.31;
+  // Sculpted right side mirror housing, sail mount stalk and recessed glass plane.
+  const sideMir = mount(base, 0.476, -0.156, -0.574, 0);
+  sideMir.rotation.y = -0.31;
+  box(sideMir, hide, 0, 0, 0, 0.228, 0.126, 0.095, 0.028);
+  box(sideMir, rubber, 0, 0, 0.041, 0.214, 0.112, 0.022, 0.014);
+  mirror(sideMir, 0, 0, 0.053, 0.192, 0.090, 0.49, 0.47);
+  // Mirror mounting stalk anchoring housing cleanly into the right door sail panel.
+  box(base, rubber, 0.375, -0.205, -0.605, 0.105, 0.058, 0.088, 0.018).rotation.set(0.15, -0.28, -0.32);
+  box(base, hide, 0.36, -0.218, -0.655, 0.055, 0.095, 0.125, 0.014).rotation.y = -0.18;
+  // Interior rearview mirror with recessed frame, lower day/night tab and windshield button mount.
   const rear = mount(base, -0.346, 0.124, -0.64, -0.066);
   rear.rotation.y = 0.21;
-  box(rear, rubber, 0, 0, 0, 0.284, 0.09, 0.043, 0.018);
-  mirror(rear, 0, 0, 0.023, 0.266, 0.075, 0.98, 0.76);
-  box(rear, hide, 0, -0.046, 0.009, 0.041, 0.013, 0.019);
-  tube(rear, rubber, 0.011, [0, 0, 0], [0, 0.025, -0.071], [0, 0.075, -0.133]);
+  box(rear, hide, 0, 0, -0.008, 0.286, 0.092, 0.036, 0.014);
+  box(rear, rubber, 0, 0, 0.010, 0.278, 0.084, 0.016, 0.010);
+  mirror(rear, 0, 0, 0.0195, 0.260, 0.068, 0.98, 0.76);
+  box(rear, hide, 0, -0.047, 0.006, 0.036, 0.014, 0.018, 0.004);
+  tube(rear, rubber, 0.010, [0, 0.008, -0.018], [0, 0.042, -0.072], [0, 0.092, -0.128]);
+  box(rear, rubber, 0, 0.096, -0.132, 0.046, 0.026, 0.032, 0.006);
   // Instrument hood
   const panel = mount(base, 0, -0.343, -0.699, -0.417);
   box(panel, rubber, 0, 0, 0, 0.463, 0.218, 0.145, 0.06);

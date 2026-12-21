@@ -79,20 +79,21 @@ export function driver(rig: T.Group) {
   grain.minFilter = T.LinearMipmapLinearFilter;
   grain.generateMipmaps = true;
   grain.needsUpdate = true;
-  const finish = (color: number, roughness: number) =>
+  const finish = (color: number, roughness: number, metalness = 0.0) =>
     new T.MeshStandardMaterial({
       color,
       roughness,
+      metalness,
       bumpMap: grain,
-      bumpScale: 0.00035,
+      bumpScale: 0.00055,
       emissive: color,
-      emissiveIntensity: 0.11,
+      emissiveIntensity: 0.0,
     });
-  const leather = finish(0x343139, 0.51),
-    palm = finish(0x201f24, 0.73),
-    accent = finish(0xa82a21, 0.54),
-    thread = finish(0xc7af85, 0.68),
-    jacket = finish(0x282e37, 0.83);
+  const leather = finish(0x232429, 0.62, 0.04),
+    palm = finish(0x16171b, 0.84, 0.0),
+    accent = finish(0x7e231d, 0.64, 0.02),
+    thread = finish(0x9a8c70, 0.78, 0.0),
+    jacket = finish(0x1f242c, 0.92, 0.0);
   const sheets = new Map<T.Material, T.BufferGeometry[]>();
   function patch(m: T.Material, g: T.BufferGeometry) {
     if (!sheets.has(m)) sheets.set(m, []);

@@ -96,6 +96,24 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     if (!wiper && phase < dt * 4.2 + 0.00001) phase = 0;
     const angle = -0.06 + 0.88 * (1 - Math.cos(phase));
     const pivots = [543, 1140];
+    // Subtle angled 3D-feel falling rain streaks outside the glass when raining.
+    if (rain > 0.05) {
+      c.save();
+      c.strokeStyle = `rgba(210, 226, 244, ${Math.min(0.24, 0.08 + rain * 0.14)})`;
+      c.lineWidth = 1.1;
+      const count = Math.round(28 + rain * 46);
+      const streak = 18 + speedKmh * 0.48;
+      for (let i = 0; i < count; i++) {
+        const sx0 = Math.random() * 1900 - 50;
+        const sy0 = Math.random() * 760;
+        const dx = steer * -4 - (sx0 - 900) * (0.01 + speedKmh * 0.0005);
+        c.beginPath();
+        c.moveTo(sx0, sy0);
+        c.lineTo(sx0 + dx, sy0 + streak);
+        c.stroke();
+      }
+      c.restore();
+    }
     c.save();
     c.beginPath();
     c.moveTo(-90, 89);
@@ -196,6 +214,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     }
     drops = drops.filter((d) => d.r > 0.45);
     old = angle;
+    // Clip wipers strictly below the rearview mirror when sweeping across.
     if (phase)
       for (const pivot of pivots) {
         c.save();
