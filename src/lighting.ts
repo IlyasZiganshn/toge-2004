@@ -13,7 +13,9 @@ function opticalPattern(high: boolean, fog: boolean) {
   const size = 256,
     scale = (Math.tan(aperture) * 2) / size;
   const pixels = new Uint8Array(size * size * 4);
-  const gain = high ? 1250 : 720;
+  // Preserve the full linear intensity range before quantizing to RGBA8.
+  // Each Gaussian is bounded by one, so this is a conservative upper bound.
+  const gain = 630 + 145 + (high ? 1760 : 0) + (fog ? 328 : 0);
   for (let j = 0; j < size; j++) {
     const y = (j + 0.5 - size / 2) * scale;
     for (let i = 0; i < size; i++) {
@@ -85,7 +87,7 @@ export function lighting(
       varying vec2 vUv; varying vec3 vNormal; varying vec3 vView;
       void main(){
         float along=pow(vUv.y, 1.85);
-        float nearFade=smoothstep(0.98, 0.78, vUv.y);
+        float nearFade=(1.0 - smoothstep(0.78, 0.98, vUv.y));
         float edge=pow(abs(dot(vNormal, vView)), 1.65);
         gl_FragColor=vec4(color, opacity * along * nearFade * edge);
       }`,
