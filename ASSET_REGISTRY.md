@@ -19,3 +19,23 @@
 Шрифты без правок из npm Fontsource: Zen Kaku Gothic New 700 (The Zen Project Authors, https://github.com/googlefonts/zen-kakugothic) и Barlow Condensed 600 / 800 italic (The Barlow Project Authors, https://github.com/jpt/barlow). Оба SIL OFL 1.1, полные тексты в public/zen.txt и public/barlow.txt.
 
 Музыка - оригинальный синтез After Rain, Lake Mist и Redline в audio.ts. Пользовательские аудиофайлы в архив не включены.
+
+
+## 1.3.2
+
+TŌGE 2004 - engine audio credits
+
+Honda S2000 - engine and exhaust sound
+Y Racing (YouTube), HONDA S2000 VTEC フル加速サウンド
+https://www.youtube.com/watch?v=aTd8viYxxnU
+https://commons.wikimedia.org/wiki/File:Honda_S2000_-_engine_and_exhaust_sound_(YouTube_aTd8viYxxnU).opus
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Changes - extracted segments, converted to mono, pitch stabilised, resampled, normalised, looped and mixed with synthesised harmonics.
+Redistribution requires credit, source and licence link and identification of modifications. No endorsement implied.
+
+Racing car engine sound loops - domasx2
+https://opengameart.org/content/racing-car-engine-sound-loops
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Original field recording via PDSounds. Used loop_0.wav only, normalised and crossfaded for low RPM. No attribution required.
+

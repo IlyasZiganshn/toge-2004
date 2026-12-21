@@ -4,7 +4,7 @@ from math import sin
 import json,sys,wave
 from playwright.sync_api import sync_playwright
 from PIL import Image
-root=Path('qa')/'release131'
+root=Path('qa')/'release132'
 root.mkdir(parents=True,exist_ok=True)
 remote=len(sys.argv)>1
 url=sys.argv[1] if remote else Path("dist/Play.html").resolve().as_uri()
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     def shot(name):
         t.screenshot(path=str(root/(prefix+'-'+name+'.jpg')),quality=92)
     try:
-        t.goto(url+'?qa=1&release=131#route=2004&weather=0',timeout=55000)
+        t.goto(url+'?qa=1&release=132#route=2004&weather=0',timeout=55000)
         t.wait_for_selector("body[data-ready]",state="attached",timeout=30000)
         report['entry']=t.locator("script[src]").first.get_attribute("src")
         t.click("#music")

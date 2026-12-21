@@ -12,7 +12,15 @@ const radius = 0.318,
   finalDrive = 4.08;
 
 /** Road-relative dynamics. SI units, positive lateral motion to the right. */
+export const shiftDuration = .46;
 export class Vehicle {
+  shiftRpm = 0;
+  previousGear = 1;
+  get clutch() {
+    const f = this.shiftTime / shiftDuration;
+    const u = clamp(Math.max(1 - f / .38, (f - .86) / .14), 0, 1);
+    return u*u*(3-2*u);
+  }
   s = 0;
   x = -2.0;
   v = 0;
@@ -73,7 +81,7 @@ export class Vehicle {
     if (this.shiftTime > 0) return;
     if (allowReverse && direction === -1 && this.gear === 1 && this.v < 0.8) {
       this.gear = 0;
-      this.shiftTime = 0.21;
+      this.shiftTime = shiftDuration;
       return;
     }
     const next = clamp(this.gear + direction, 1, 6);
@@ -82,8 +90,10 @@ export class Vehicle {
       (this.v * ratios[next] * finalDrive * 30) / (Math.PI * radius) > 7800
     )
       return;
+    this.previousGear = this.gear;
+    this.shiftRpm = this.rpm;
     this.gear = next;
-    this.shiftTime = 0.21;
+    this.shiftTime = shiftDuration;
   }
   step(
     dt: number,
@@ -120,6 +130,7 @@ export class Vehicle {
     const absV = Math.abs(v);
     const delta = this.steer * (0.026 + 0.31 / (1 + 0.018 * absV * absV));
     // Smooth automatic reverse engagement when holding brake at rest (and exit on gas).
+    this.shiftTime = Math.max(0, this.shiftTime - dt);
     if (this.gear === 0) {
       if (gas > 0.1 && this.v > -0.6) {
         this.gear = 1;
@@ -159,25 +170,22 @@ export class Vehicle {
       this.throttle * clamp((this.rpm - 1550) / 2200, 0, 1),
       this.throttle > 0.5 ? 2.8 : 7,
     );
-    this.shiftTime = Math.max(0, this.shiftTime - dt);
     if (this.auto) {
       if (this.rpm > 6500) this.shift(1, false);
       else if (this.rpm < 2150 && this.gear > 1) this.shift(-1, false);
     }
     const reduction = (ratios[this.gear] * finalDrive) / radius;
     const locked = (v * reduction * 30) / Math.PI;
-    this.rpm = approach(
-      this.rpm,
-      Math.max(860 + this.throttle * 1150, locked),
-      15,
-    );
+    const target = Math.max(860 + this.throttle * 480, locked + this.throttle * 760 * clamp(1 - v/7,0,1));
+    const u = clamp((1 - this.shiftTime / shiftDuration - .12) / .66, 0, 1);
+    this.rpm = approach(this.rpm, this.shiftRpm + (target-this.shiftRpm)*u*u*(3-2*u), 15);
     const torque =
       (158 +
         42 * Math.sin(Math.PI * clamp((this.rpm - 950) / 7000, 0, 1)) +
         this.boost * 74) *
       clamp((7650 - this.rpm) / 300, 0, 1);
     const drive =
-      this.shiftTime > 0 ? 0 : torque * this.throttle * reduction * 0.87;
+      this.clutch * torque * this.throttle * reduction * 0.87;
     const mu = 1.08 - wet * (0.29 + 0.23 * clamp((v - 23) / 20, 0, 1));
     let fx = 0,
       fy = 0,

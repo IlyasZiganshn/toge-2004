@@ -1,3 +1,4 @@
+import { assist } from "./assist";
 import {race,grade,raceId,timed,tokyoDate} from "./events"
 import {tr,setLanguage} from "./i18n"
 import { driver } from "./driver";
@@ -137,6 +138,8 @@ for (const [name, initial] of Object.entries({
   $(name).value = prefs[name] ?? String(initial);
   $(name).oninput = () => settings();
 }
+$("assist").checked = prefs.assist ?? true;
+$("assist").onchange = () => settings();
 $("hands").checked = prefs.hands ?? true;
 $("hands").onchange = () => settings();
 $("optics").checked = prefs.optics ?? true;
@@ -587,6 +590,7 @@ function settings() {
     lookPitch: $("lookPitch").value,
     horizon: $("horizon").value,
     motion: $("motion").value,
+    assist: $("assist").checked,
     steering: $("steering").value,
     fov: $("fov").value,
     quality: $("quality").value,
@@ -877,12 +881,16 @@ function frame(now: number) {
       time += 1 / 120;
       acc -= 1 / 120;
       let s = car.s;
+      const manual = right * (car.rail ? 1 : steering);
+      const control = $("assist").checked && !hb && !padSteer && !pad?.buttons[7]?.value
+        ? assist(car, angle, wet, manual, gas, brake, !timed(mode) && car.auto)
+        : {right:manual, gas, brake};
       if (time >= 0)
         car.step(
           1 / 120,
-          gas,
-          brake,
-          right * (car.rail ? 1 : steering),
+          control.gas,
+          control.brake,
+          control.right,
           hb,
           wet,
           angle(s + 0.5) - angle(s - 0.5),
@@ -951,7 +959,7 @@ function frame(now: number) {
   look = T.MathUtils.damp(look, paused ? 0 : target, 6, dt);
   pitch = T.MathUtils.damp(pitch, paused ? 0 : aim, 6, dt);
   camera.rotation.set(
-    -0.105 + (+$("lookPitch").value * Math.PI) / 180 + pitch * (pitch < 0 ? 0.89 : 0.34),
+    -0.153 + (+$("lookPitch").value * Math.PI) / 180 + pitch * (pitch < 0 ? 0.89 : 0.34),
     look * -1.58,
     0,
     "YXZ",
@@ -1002,8 +1010,8 @@ function frame(now: number) {
   );
   resetGeometry = false;
   const hand = hb && !paused;
-  cabin(dt, car.gear, car.shiftTime, hand);
-  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake);
+  const knob = cabin(dt, car.gear, car.shiftTime, hand, car.previousGear);
+  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake, knob, dt);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist, wetNight);
   dash(
@@ -1027,7 +1035,7 @@ function frame(now: number) {
   sound?.update(
     car.rpm,
     v * 3.6,
-    gas,
+    car.clutch * car.throttle,
     water,
     paused,
     car.impact,

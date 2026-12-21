@@ -59,6 +59,7 @@ const strings={
  copied:['Ссылка скопирована!','Link copied!','コピーしました'],
  resetKeys:['Сброс клавиш','Reset keys','初期設定に戻す'],
  pressKey:['Нажмите...','Press key...','キー入力...'],
+ assist:["Помощь в поворотах","Corner assist","コーナーアシスト"],
  steering:['Чувствительность руля','Steering sensitivity','ステアリング感度'],
  motion:['Движение камеры','Camera motion','視点の揺れ'],
  fov:['Поле зрения','Field of view','視野角'],

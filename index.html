@@ -59,7 +59,7 @@
           <p id="brief"></p>
           <button class="close" data-i18n="close"></button></nav>
         <nav id="stereo" hidden>
-          <div class="deckHead"><span>AOZORA  DEH-2004</span><em id="track"></em></div>
+          <div class="deckHead"><a href="./motor.txt" target="_blank" rel="noopener" style="color:inherit;font-size:10px">S2000 / Y Racing</a><span>AOZORA  DEH-2004</span><em id="track"></em></div>
           <div class="deckTransport">
             <button id="previous" data-i18n="previous">Назад ◂</button>
             <button id="playPause" data-i18n="pausePlay">⏯</button>
@@ -153,6 +153,7 @@
             >Телеметрия FPS
             <input id="telemetryOn" type="checkbox"
           /></label>
+          <label data-i18n="assist">Помощь в поворотах<input id="assist" type="checkbox"></label>
           <label data-i18n="steering"
             >Руль <input id="steering" type="range" min="50" max="150"
           /></label>
@@ -214,5 +215,6 @@
       ] - треки　 ESC - меню
     </div>
     <script type="module" src="/src/main.ts"></script>
+  
   </body>
 </html>

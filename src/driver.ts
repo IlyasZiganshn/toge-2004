@@ -1,3 +1,4 @@
+import { shiftDuration } from "./vehicle";
 ﻿import * as T from "three";
 import { asset } from "./assets";
 import driverUrl from "../models/packed/Driver.glb?url&inline";
@@ -98,8 +99,8 @@ export async function driver(rig: T.Group) {
     if (!(o instanceof T.Mesh)) return;
     const m = o.material;
     if (!(m instanceof T.MeshStandardMaterial)) return;
-    m.emissive.setHex(0x000000);
-    m.emissiveIntensity = 0;
+    m.emissive.setHex(0x472718);
+    m.emissiveIntensity = .085;
     m.bumpMap = grain;
     if (m.name === "GloveLeather") {
       m.bumpScale = 0.00085;
@@ -176,6 +177,7 @@ export async function driver(rig: T.Group) {
   );
   const hub = new T.Vector3(0, -0.362, -0.493);
   const axis = new T.Vector3(0, 0, 1);
+  const knob = new T.Vector3();
   const target = new T.Vector3();
   const rotation = new T.Quaternion();
   const shiftRotation = new T.Quaternion().setFromEuler(
@@ -194,8 +196,8 @@ export async function driver(rig: T.Group) {
     return (turn: number, reach: number, brake: boolean) => {
       const local = turn * side;
       // Release the trailing hand, lift over the rim and grip again on large turns.
-      const slip = T.MathUtils.smoothstep(Math.abs(turn), 1.04, 1.95);
-      const angle = (0.235 + local - Math.sign(local) * slip * 1.93) * side;
+      const slip = local > 0 ? T.MathUtils.smoothstep(local, .72, 1.46) : T.MathUtils.smoothstep(-local, 1.53, 2.35);
+      const angle = (0.51 + local - Math.sign(local) * slip * 1.93) * side;
       const lift = Math.sin(slip * Math.PI);
       hand.position
         .set(side * (0.178 + 0.037 * lift), 0, 0.058 * lift)
@@ -211,7 +213,9 @@ export async function driver(rig: T.Group) {
           brake ? -0.63 : -0.503,
           brake ? -0.155 : -0.31,
         );
+        if (!brake) target.copy(knob);
         hand.position.lerp(target, reach);
+        hand.position.z += .065 * Math.sin(Math.PI * reach);
         hand.quaternion.slerp(shiftRotation, reach);
       }
       arm.position
@@ -231,6 +235,8 @@ export async function driver(rig: T.Group) {
     handbrake: boolean,
     gas: number,
     footBrake: number,
+    selector: T.Vector3,
+    dt: number,
   ) => {
     root.visible = enabled;
     if (!enabled) return;
@@ -240,8 +246,10 @@ export async function driver(rig: T.Group) {
       0.23,
     );
     legs[1].position.z = -0.008 * (gas + footBrake);
-    brake = T.MathUtils.lerp(brake, handbrake ? 1 : 0, 0.2);
-    const travel = Math.sin(Math.PI * T.MathUtils.clamp(shift / 0.21, 0, 1));
+    knob.copy(selector);
+    brake = T.MathUtils.damp(brake, handbrake ? 1 : 0, 13, dt);
+    const phase = 1 - shift / shiftDuration;
+    const travel = T.MathUtils.smoothstep(phase,0,.32)*(1-T.MathUtils.smoothstep(phase,.68,1));
     for (const arm of arms)
       arm(-2.42 * steer, Math.max(travel, brake), brake > 0.1);
   };

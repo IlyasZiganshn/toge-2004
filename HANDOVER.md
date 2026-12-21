@@ -1,3 +1,7 @@
+## 1.3.2 - Gunma
+
+Версия 1.3.2 находится в release/gunma-131. Сборка через npm ci и npm run build. Семплы уже подготовлены. Для повторной обработки см. scripts/motor.py и public/motor.txt. Команда python scripts/ride.py run записывает в qa/release132 проверку с выключенной магнитолой. Последние три кадра используют остановленную симуляцию для проверки поз.
+
 ## 1.3.1 - Gunma
 
 Ветка release/gunma-131 основана на development/reference-quality @ 4b5b2d5. Сборка gh-pages @ dc8b161. Перед объединением сравнить изменения main в магнитоле. После npm ci, npm test и npm run build запустить python scripts/release_smoke.py с Playwright, Pillow и установленным Edge. Для проверки публикации передать URL первым аргументом.

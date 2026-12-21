@@ -1,3 +1,5 @@
+import { motor } from "./motor";
+import { speakers } from "./speakers";
 /** Warm cabin-muffled four-cylinder engine, 5-band JDM stereo EQ, 6-channel mixer, panel rattle, and recorder tap. */
 export type StereoSource = "off" | "fm" | "file";
 export type EQPreset = "flat" | "bass" | "club" | "night" | "vocal" | "cabin";
@@ -51,6 +53,7 @@ export class Sound {
   private engineGain = this.ctx.createGain();
   private exhaust = this.ctx.createBiquadFilter();
   private exhaustGain = this.ctx.createGain();
+  private recorded: ReturnType<typeof motor>;
   private intake: GainNode;
   private layers: { tone: OscillatorNode; level: GainNode; order: number }[] =
     [];
@@ -95,8 +98,10 @@ export class Sound {
     this.subFilter.gain.value = this.sub * 7;
     // Stereo may play while the drive is paused in the stereo panel.
     const stereoOutput = c.createGain();
-    stereoOutput.gain.value = 0.72;
-    head.connect(this.subFilter).connect(this.panner).connect(stereoOutput).connect(limiter);
+    stereoOutput.gain.value = 0.64;
+    head.connect(this.subFilter).connect(this.panner);
+    speakers(c, this.panner, stereoOutput);
+    stereoOutput.connect(limiter);
     this.musicBus.gain.value = 0;
     this.music.gain.value = 0;
     this.music.connect(this.musicBus);
@@ -107,19 +112,18 @@ export class Sound {
     this.exhaust.Q.value = 0.8;
     this.engineGain.gain.value = 0.65;
     this.exhaustGain.gain.value = 0.85;
-    this.exhaust.connect(this.exhaustGain).connect(this.engineGain).connect(this.bus);
-    for (const [order, wave] of [
-      [0.5, "sine"],
-      [1, "triangle"],
-      [1.008, "sine"],
-      [2, "triangle"],
-      [4, "sine"],
-    ] as const) {
-      const tone = c.createOscillator(),
-        level = c.createGain();
-      tone.type = wave;
+    this.exhaust.connect(this.exhaustGain).connect(this.bus);
+    this.engineGain.connect(this.bus);
+    this.recorded = motor(c, this.engineGain);
+    // Two firing events per crank revolution. Unequal pulses repeat over 720 degrees.
+    const pulse = c.createPeriodicWave(new Float32Array(13),
+      new Float32Array([0,.76,.61,.55,.44,.31,.27,.18,.14,.10,.07,.05,.03]));
+    for (const order of [2, 1, 3.5, 4, 6, 8]) {
+      const tone = c.createOscillator(), level = c.createGain();
+      if (order === 2) tone.setPeriodicWave(pulse);
+      else tone.type = order === 1 ? "triangle" : "sine";
       level.gain.value = 0;
-      tone.connect(level).connect(this.exhaust);
+      tone.connect(level).connect(order <= 2 ? this.exhaust : this.engineGain);
       tone.start();
       this.layers.push({ tone, level, order });
     }
@@ -205,7 +209,7 @@ export class Sound {
       t,
       0.045,
     );
-    this.music.gain.setTargetAtTime(source === "fm" ? 0.92 : 0, t, 0.06);
+    this.music.gain.setTargetAtTime(source === "fm" ? 1.65 : 0, t, 0.06);
   }
   applyEQ(bands: number[], sub: number, balance: number) {
     this.eq = bands.slice(0, 5);
@@ -393,25 +397,29 @@ export class Sound {
 
     const musicVol = this.volume * m.music;
     const speed = Math.abs(speedKmh);
+    const idle = Math.max(0, 1 - rpm / 2200);
+    const flutter = 1 + (.004 + .014 * idle) * Math.sin(t * 13) + .005 * Math.sin(t * 31);
+    this.recorded(rpm * flutter, load);
     const layerWeights = [
-      0.085,
-      0.068 + 0.055 * load,
-      0.042,
-      0.022 + 0.03 * rev * load,
-      0.008 * load * rev,
+      .21 + .20 * load + .07 * rev,
+      .036 + .035 * load,
+      .023 + .018 * rev,
+      .044 + .041 * load,
+      .052 + .026 * load - .025 * rev,
+      .026 + .024 * load + .031 * rev * load,
     ];
     this.layers.forEach(({ tone, level, order }, i) => {
-      adjust(tone.frequency, Math.max(16, (rpm / 60) * order), 0.032);
-      adjust(level.gain, rpm > 0 ? layerWeights[i] : 0, 0.05);
+      adjust(tone.frequency, Math.max(12, rpm * flutter * order / 60), .023);
+      adjust(level.gain, rpm > 0 ? .68 * layerWeights[i] : 0, .034);
     });
-    adjust(this.intake.gain, rpm > 0 ? (0.015 + 0.055 * load * rev) * m.engine : 0, 0.06);
+    adjust(this.intake.gain, rpm > 0 ? (.019 + .108 * load * rev) * m.engine : 0, .05);
     adjust(this.bump.gain, impact * 0.95, 0.012);
     // Subtle 2004 cabin trim rattle driven by heavy bass, high RPM, or road impact.
     const bassRattle = this.stereoSource !== "off" && !paused ? Math.max(0, this.sub - 0.35) * musicVol * 0.035 : 0;
     const rpmRattle = rev > 0.68 ? (rev - 0.68) * 0.032 * m.exhaust : 0;
     adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045), 0.05);
     adjust(this.scrape.gain, rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
-    adjust(this.road.gain, Math.min(0.32, speed * 0.0022) * (1 + 0.25 * rain) * m.tires, 0.08);
+    adjust(this.road.gain, Math.min(0.15, speed * 0.0011) * (1 + 0.25 * rain) * m.tires, 0.08);
     adjust(this.air.gain, ((tunnel ? 0.05 : 0.04) * rain + Math.min(0.18, speed ** 2 * 0.0000045)) * m.ambience, 0.08);
     // Steady cabin-muffled rain patter (no harsh per-frame Math.random crackling).
     adjust(this.drops.gain, tunnel ? 0 : rain * 0.075 * m.rain, 0.12);
