@@ -47,6 +47,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     wiper: number,
     speedKmh: number,
     steer: number,
+    sheltered = false,
   ) => {
     const h = Math.min(1440, Math.round(innerHeight * devicePixelRatio)),
       width = Math.round((innerWidth * h) / innerHeight);
@@ -81,7 +82,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     }
     dt = Math.min(dt, 0.12);
 
-    if (rain) {
+    if (rain && !sheltered) {
       if (!wet) for (let i = 0; i < 650 * rain; i++) spawn(w);
       for (
         let n = Math.floor(Math.random() + dt * rain * (102 + speedKmh));
@@ -90,14 +91,14 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
       )
         spawn(w);
     }
-    wet = rain > 0;
+    wet = rain > 0 && !sheltered;
     phase += dt * (wiper === 2 ? 7 : 4.2);
     if (phase >= Math.PI * 2) phase -= Math.PI * 2;
     if (!wiper && phase < dt * 4.2 + 0.00001) phase = 0;
     const angle = -0.06 + 0.88 * (1 - Math.cos(phase));
     const pivots = [543, 1140];
-    // Subtle angled 3D-feel falling rain streaks outside the glass when raining.
-    if (rain > 0.05) {
+    // Subtle angled 3D-feel falling rain streaks outside the glass when raining (none inside tunnels).
+    if (rain > 0.05 && !sheltered) {
       c.save();
       c.strokeStyle = `rgba(210, 226, 244, ${Math.min(0.24, 0.08 + rain * 0.14)})`;
       c.lineWidth = 1.1;

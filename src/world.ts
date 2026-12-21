@@ -671,10 +671,10 @@ export async function world(
           const h = top(b),
             end = top(b + 2);
           const profile = [
-            [4.82, -0.22, 0],
-            [6.06, h, 1],
-            [6.48, h, 0.96],
-            [14, 3.18, 0.32],
+            [5.42, -0.22, 0],
+            [6.66, h, 1],
+            [7.08, h, 0.96],
+            [14.6, 3.18, 0.32],
           ];
           for (let j = 1; j < profile.length; j++) {
             const [x, y, t] = profile[j - 1],
@@ -688,8 +688,8 @@ export async function world(
             vertex(b + 2, x, y2, t);
             vertex(b + 2, u, v2, z);
           }
-          const capA = pos(b, 6, h),
-            capB = pos(b + 2, 6, end),
+          const capA = pos(b, 6.6, h),
+            capB = pos(b + 2, 6.6, end),
             d = capA.clone().sub(capB);
           solid(
             capA.lerp(capB, 0.5),
@@ -702,7 +702,7 @@ export async function world(
             -Math.asin(d.y / d.length()),
           );
           shrub(
-            pos(b, 5.82 + q() * 0.68, h + 0.33),
+            pos(b, 6.42 + q() * 0.68, h + 0.33),
             3 + q() * 2,
             1.2 + q() * 1.38,
             1,
@@ -711,7 +711,7 @@ export async function world(
           );
           if (q() < 0.53)
             shrub(
-              pos(b, 4.58, 0.24),
+              pos(b, 5.18, 0.24),
               2 + q(),
               0.7 + q() * 0.85,
               1,
@@ -724,7 +724,7 @@ export async function world(
         if (!town && !(side < 0 && valley)) {
           for (let j = 0; j < 23; j++) {
             const b = a + (j * 32) / 23,
-              dist = side > 0 && retaining ? 7 + q() * 4 : 5.41 + q() * 2.21;
+              dist = side > 0 && retaining ? 7.6 + q() * 4 : 6.01 + q() * 2.21;
             const base = side > 0 && retaining ? top(b) : 0;
             shrub(
               pos(b, dist * side, base + 0.49),
@@ -778,7 +778,7 @@ export async function world(
         if (!town)
           for (let j = 0; j < 62; j++) {
             const x =
-              retaining && side > 0 ? 6.7 + r() * 17 : side * (4.7 + r() * 19);
+              retaining && side > 0 ? 7.3 + r() * 17 : side * (5.3 + r() * 19);
             if (side < 0 && valley) continue;
             const h = (j % 4 === 0 ? 2.2 : 10) * (1 + r()),
               p = pos(
@@ -799,14 +799,14 @@ export async function world(
           const b = a + (j * 32) / 18;
           if (!town && !(side < 0 && (k === 6 || k === 7)))
             grass(
-              pos(b, side * (4.3 + r()), 0.26),
+              pos(b, side * (4.9 + r()), 0.26),
               3,
               0.6 + r() * 0.53,
               1,
               yaw + 1.5 + r() * 0.64,
             );
           if (j % 6 === 0 && !(side < 0 && (k === 6 || k === 7))) {
-            const p = pos(b, side * 3.93, 0.51);
+            const p = pos(b, side * 4.55, 0.51);
             solid(p, 0.083, 1.02, 0.083, yaw, 0xe5e2da);
             lit(
               p.add(new T.Vector3(0, 0.42, 0)),
@@ -819,7 +819,7 @@ export async function world(
           }
         }
       }
-      const poleX = (n: number) => (n >= 6 && n <= 8 ? -7.78 : -4.83);
+      const poleX = (n: number) => (n >= 6 && n <= 8 ? -8.2 : -5.45);
       const pole = (b: number, y: number) => pos(b, poleX(k), y);
       solid(pole(a, 4.5), 0.22, 9, 0.22, yaw, 0x726e63);
       solid(pole(a, 0.77), 0.24, 1.2, 0.24, yaw, 0x1b1c22);
@@ -873,11 +873,11 @@ export async function world(
         const dir = point(a + 24, 1).sub(point(a + 24, 0)),
           yaw = Math.atan2(-dir.z, dir.x);
 
-        solid(pos(a + 24, -4.18, 3.15), 0.19, 6.3, 0.19, yaw, 0x878986);
+        solid(pos(a + 24, -4.78, 3.15), 0.19, 6.3, 0.19, yaw, 0x878986);
         for (const y of [5.23, 6.28])
-          solid(pos(a + 24, -1.8, y), 4.83, 0.12, 0.12, yaw, 0x878986);
+          solid(pos(a + 24, -2.4, y), 4.83, 0.12, 0.12, yaw, 0x878986);
         sign(
-          pos(a + 23.84, -1.52, 5.82),
+          pos(a + 23.84, -2.12, 5.82),
           4.3,
           1.88,
           1,
@@ -886,11 +886,11 @@ export async function world(
         );
       }
       if (k % 4 === 0) {
-        solid(pos(a + 10, -4.04, 1.35), 0.075, 2.7, 0.075, yaw, 0xb3b5ba);
-        limit(pos(a + 9.91, -4.04, 2.5), 0.78, 0.78, 1, yaw);
-        solid(pos(a + 17, 4.1, 1.52), 0.087, 3.04, 0.087, yaw, 0xff6010);
+        solid(pos(a + 10, -4.66, 1.35), 0.075, 2.7, 0.075, yaw, 0xb3b5ba);
+        limit(pos(a + 9.91, -4.66, 2.5), 0.78, 0.78, 1, yaw);
+        solid(pos(a + 17, 4.72, 1.52), 0.087, 3.04, 0.087, yaw, 0xff6010);
         mirror(
-          pos(a + 16.86, 4.1, 2.93),
+          pos(a + 16.86, 4.72, 2.93),
           0.96,
           0.96,
           1,
@@ -907,9 +907,9 @@ export async function world(
           const side = bend > 0 ? -1 : 1,
             b = a + j * 8;
           if (j % 2 || (side < 0 && (k === 6 || k === 7))) continue;
-          solid(pos(b, 4.08 * side, 0.74), 0.06, 1.48, 0.06, yaw, 0x999999);
+          solid(pos(b, 4.68 * side, 0.74), 0.06, 1.48, 0.06, yaw, 0x999999);
           curve(
-            pos(b - 0.08, 4.08 * side, 1.52),
+            pos(b - 0.08, 4.68 * side, 1.52),
             0.6,
             0.78,
             1,
@@ -953,24 +953,24 @@ export async function world(
           const roadYaw = Math.atan2(-axis.z, axis.x);
           if (k === 11 && j === 0) {
             const dinerYaw = roadYaw + Math.PI / 2;
-            ramen.position.copy(pos(b, -8.2, 0));
+            ramen.position.copy(pos(b, -8.8, 0));
             ramen.rotation.set(0, dinerYaw, 0);
             ramen.visible = true;
             // Deeper plinth footing so the storefront never overhangs the valley slope.
-            solid(pos(b, -8.2, -1.1), 7.6, 2.24, 4.1, dinerYaw, 0x5c5852);
+            solid(pos(b, -8.8, -1.1), 7.6, 2.24, 4.1, dinerYaw, 0x5c5852);
             continue;
           }
           if (k === 10 && j === 1) {
-            konbini.position.copy(pos(b, 8.4, 0));
+            konbini.position.copy(pos(b, 9.0, 0));
             konbini.rotation.set(0, roadYaw - Math.PI / 2, 0);
             konbini.visible = true;
             continue;
           }
           const side = j === 0 ? -1 : 1;
-          placeHouse(pos(b, side * 8.4, 0), roadYaw - (side * Math.PI) / 2);
+          placeHouse(pos(b, side * 9.0, 0), roadYaw - (side * Math.PI) / 2);
           continue;
         }
-        placeDrinks(pos(a + (k === 11 ? 2.8 : 2.2), -5.55, 0), yaw + 1);
+        placeDrinks(pos(a + (k === 11 ? 2.8 : 2.2), -6.15, 0), yaw + 1);
       }
     }
     wallGeometry.setDrawRange(0, cursor);

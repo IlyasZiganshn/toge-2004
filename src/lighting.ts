@@ -13,7 +13,7 @@ function opticalPattern(high: boolean, fog: boolean) {
   const size = 256,
     scale = (Math.tan(aperture) * 2) / size;
   const pixels = new Uint8Array(size * size * 4);
-  const gain = high ? 2650 : 1040;
+  const gain = high ? 1250 : 720;
   for (let j = 0; j < size; j++) {
     const y = (j + 0.5 - size / 2) * scale;
     for (let i = 0; i < size; i++) {
@@ -103,7 +103,7 @@ export function lighting(
   dashGlow.position.set(0.0, -0.22, -0.56);
   rig.add(dashGlow);
   const beams = [-0.64, 0.64].map((side) => {
-    const lamp = new T.SpotLight(0xffefda, 0, 95, aperture, 0.38, 1.55);
+    const lamp = new T.SpotLight(0xffefda, 0, 95, aperture, 0.56, 1.72);
     // Rig anchored at driver's eyes, 31 cm right of vehicle centre.
     lamp.position.set(side - 0.31, -0.55, -1.7);
     lamp.target.position.set(side * 1.42 - 0.31, -0.55, -25);
@@ -155,7 +155,7 @@ export function lighting(
           pool.distance = -Infinity;
           continue;
         }
-        const x = (k >= 6 && k <= 8 ? -7.78 : -4.83) + 1.44;
+        const x = (k >= 6 && k <= 8 ? -8.2 : -5.45) + 1.44;
         pool.distance = idx * 32;
         pool.lamp.position.copy(point(pool.distance, x));
         pool.lamp.position.y += 5.69;

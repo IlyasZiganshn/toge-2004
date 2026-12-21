@@ -348,8 +348,8 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   railMap.wrapS = railMap.wrapT = T.RepeatWrapping;
   const rail = new T.MeshStandardMaterial({
       map: railMap,
-      roughness: 0.48,
-      metalness: 0.62,
+      roughness: 0.58,
+      metalness: 0.36,
       side: T.DoubleSide,
     }),
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
@@ -383,47 +383,47 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     }
     strip(
       [
-        [-3.5, 0],
-        [3.5, 0],
+        [-4.1, 0],
+        [4.1, 0],
       ],
       asphalt,
     );
     strip(
       [
         [-27, -11.45],
-        [-8, -0.05],
-        [8, -0.05],
+        [-8.6, -0.05],
+        [8.6, -0.05],
         [26, 10.75],
       ],
       earth,
     );
     if (k % 10 === 7 || k % 10 === 8) {
       const arch = Array.from({ length: 21 }, (_, i) => [
-        -4.45 * Math.cos((i * Math.PI) / 20),
-        2.6 + 3.55 * Math.sin((i * Math.PI) / 20),
+        -5.05 * Math.cos((i * Math.PI) / 20),
+        2.6 + 3.85 * Math.sin((i * Math.PI) / 20),
       ]);
-      strip([[-4.45, 0], ...arch, [4.45, 0]], rail);
+      strip([[-5.05, 0], ...arch, [5.05, 0]], rail);
       strip(
         [
-          [-4.6, 0],
-          [-5, 7.2],
-          [5, 7.2],
-          [4.6, 0],
+          [-5.2, 0],
+          [-5.6, 7.6],
+          [5.6, 7.6],
+          [5.2, 0],
         ],
         earth,
       );
       for (const d of [-1, 1]) {
         strip(
           [
-            [4.41 * d, 0.9],
-            [4.41 * d, 1.07],
+            [5.01 * d, 0.9],
+            [5.01 * d, 1.07],
           ],
           amber,
         );
         strip(
           [
-            [3.19 * d, 4.95],
-            [2.98 * d, 5.11],
+            [3.62 * d, 5.25],
+            [3.41 * d, 5.41],
           ],
           amber,
         );
@@ -450,16 +450,16 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       if (d < 0 && k % 10 === 3) {
         strip(
           [
-            [-8, -0.02],
-            [-3.5, 0],
+            [-8.4, -0.02],
+            [-4.1, 0],
           ],
           bay,
         );
         for (const h of [0.42, 0.78])
           strip(
             [
-              [-8.04, h - 0.04],
-              [-7.97, h + 0.04],
+              [-8.44, h - 0.04],
+              [-8.37, h + 0.04],
             ],
             rail,
           );
@@ -469,7 +469,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
           32,
         );
         for (let i = 0; i < 32; i++) {
-          const p = point(k * 64 + 2 * i, -8.04);
+          const p = point(k * 64 + 2 * i, -8.44);
           p.y += 0.38;
           posts.setMatrixAt(i, new T.Matrix4().setPosition(p));
         }
@@ -477,17 +477,17 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         continue;
       }
       const verge = [
-        [3.5 * d, 0],
-        [4.9 * d, -0.04],
+        [4.1 * d, 0],
+        [5.4 * d, -0.04],
       ];
       strip(d === 1 ? verge : verge.reverse(), shoulder);
       strip(
         [
-          [3.8, 0.43],
-          [3.74, 0.49],
-          [3.8, 0.58],
-          [3.74, 0.68],
-          [3.8, 0.76],
+          [4.42, 0.43],
+          [4.36, 0.49],
+          [4.42, 0.58],
+          [4.36, 0.68],
+          [4.42, 0.76],
         ].map(([x, h]) => [x * d, h]),
         rail,
       );
@@ -498,7 +498,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
           16,
         );
         for (let i = 0; i < 16; i++) {
-          let p = point(k * 64 + i * 4, d * (n ? 3.74 : 3.85));
+          let p = point(k * 64 + i * 4, d * (n ? 4.36 : 4.47));
           p.y += n ? 0.83 : 0.4;
           a.setMatrixAt(i, new T.Matrix4().setPosition(p));
         }

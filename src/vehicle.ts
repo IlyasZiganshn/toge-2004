@@ -14,12 +14,13 @@ const radius = 0.318,
 /** Road-relative dynamics. SI units, positive lateral motion to the right. */
 export class Vehicle {
   s = 0;
-  x = -1.65;
+  x = -2.0;
   v = 0;
   yaw = 0;
   steer = 0;
   rpm = 860;
   gear = 1;
+  private reverseWait = 0;
   roll = 0;
   pitch = 0;
   lateral = 0;
@@ -52,7 +53,7 @@ export class Vehicle {
         ? clamp(Math.min(local - 195, 253 - local) / 12, 0, 1) * 3.05
         : 0;
     return (
-      3.74 +
+      4.36 +
       bay -
       0.86 * Math.cos(this.yaw) -
       1.98 * Math.abs(Math.sin(this.yaw))
@@ -65,8 +66,13 @@ export class Vehicle {
     travel: 0,
     velocity: 0,
   }));
-  shift(direction: 1 | -1) {
+  shift(direction: 1 | -1, allowReverse = true) {
     if (this.shiftTime > 0) return;
+    if (allowReverse && direction === -1 && this.gear === 1 && this.v < 0.8) {
+      this.gear = 0;
+      this.shiftTime = 0.21;
+      return;
+    }
     const next = clamp(this.gear + direction, 1, 6);
     if (
       next === this.gear ||
@@ -106,9 +112,44 @@ export class Vehicle {
     this.steer = approach(
       this.steer,
       clamp(right, -1, 1),
-      right * this.steer > 0 ? 5 : 9,
+      right * this.steer > 0 ? 2.8 : 7.5,
     );
-    const delta = this.steer * (0.034 + 0.48 / (1 + 0.032 * v * v));
+    const absV = Math.abs(v);
+    const delta = this.steer * (0.026 + 0.31 / (1 + 0.018 * absV * absV));
+    // Smooth automatic reverse engagement when holding brake at rest (and exit on gas).
+    if (this.gear === 0) {
+      if (gas > 0.1 && this.v > -0.6) {
+        this.gear = 1;
+        this.reverseWait = 0;
+      } else {
+        const revSpeed = approach(this.v, brake > 0.05 && !hand ? -11 * brake : 0, gas > 0.1 ? 8 : 3.2);
+        this.v = clamp(revSpeed, -11, 0);
+        this.throttle = approach(this.throttle, brake, 8);
+        this.rpm = approach(this.rpm, 920 + Math.abs(this.v) * 280, 12);
+        const revCurv = this.v * Math.sin(delta) / wheelbase;
+        this.yawRate = approach(this.yawRate, revCurv, 6);
+        const ds = Math.max(-this.s, this.v * Math.cos(this.yaw) * dt);
+        this.s += ds;
+        this.yaw = clamp(this.yaw + dt * (this.yawRate - curvature * (ds / dt)), -1.3, 1.3);
+        this.x += dt * this.v * Math.sin(this.yaw);
+        const revGap = this.clearance() - Math.abs(this.x);
+        if (revGap < 0) {
+          this.x = Math.sign(this.x) * this.clearance();
+          this.rail = Math.sign(this.x);
+          this.v *= 0.5;
+        } else if (revGap > 0.035) this.rail = 0;
+        this.pitch = approach(this.pitch, brake * 0.012, 6);
+        this.roll = approach(this.roll, 0, 6);
+        return;
+      }
+    } else if (v <= 0.08 && brake > 0.2 && gas < 0.05) {
+      this.reverseWait += dt;
+      if (this.reverseWait >= 0.35) {
+        this.gear = 0;
+        this.reverseWait = 0;
+        return;
+      }
+    } else this.reverseWait = 0;
     this.throttle = approach(this.throttle, gas, gas > this.throttle ? 8 : 13);
     this.boost = approach(
       this.boost,
@@ -117,8 +158,8 @@ export class Vehicle {
     );
     this.shiftTime = Math.max(0, this.shiftTime - dt);
     if (this.auto) {
-      if (this.rpm > 6500) this.shift(1);
-      else if (this.rpm < 2150) this.shift(-1);
+      if (this.rpm > 6500) this.shift(1, false);
+      else if (this.rpm < 2150 && this.gear > 1) this.shift(-1, false);
     }
     const reduction = (ratios[this.gear] * finalDrive) / radius;
     const locked = (v * reduction * 30) / Math.PI;
@@ -184,7 +225,7 @@ export class Vehicle {
       const cornering =
         limit *
         reserve *
-        Math.sin(1.42 * Math.atan(((fore ? 8.3 : 9.6) * tire.slipAngle) / mu)) *
+        Math.sin(1.42 * Math.atan(((fore ? 8.8 : 11.5) * tire.slipAngle) / mu)) *
         Math.min(1, v / 2);
       fx += longitudinal - (fore ? cornering * Math.sin(delta) : 0);
       fy += cornering;
@@ -201,9 +242,9 @@ export class Vehicle {
       (lateral + dt * (fy / mass - v * yawRate)) * Math.min(1, this.v / 2);
     this.yawRate =
       clamp(
-        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.4 : 1.7)),
-        -1.75,
-        1.75,
+        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.55 : 2.65)),
+        -1.55,
+        1.55,
       ) * Math.min(1, this.v / 2);
     const progress = Math.max(
       0,

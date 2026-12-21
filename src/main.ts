@@ -570,7 +570,7 @@ function frame(now: number) {
   const volOn = +$("quality").value >= 0.95;
   lamps(
     s,
-    tunnel ? 1 : Math.max(mist, 1 - light),
+    tunnel ? 0.62 : Math.max(mist, 1 - light),
     high,
     fogLights,
     resetGeometry,
@@ -612,7 +612,7 @@ function frame(now: number) {
     tunnel,
   );
   renderer.render(scene, camera);
-  rain(dt, water, wiper, v * 3.6, car.steer);
+  rain(dt, water, wiper, v * 3.6, car.steer, tunnel);
   $("hud").textContent = paused
     ? ""
     : (s / 1000).toFixed(2) +

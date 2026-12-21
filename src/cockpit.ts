@@ -463,21 +463,21 @@ export function cockpit(
   for (let i = 0; i < 3; i++) {
     const spoke = mount(wheel, 0, 0, 0);
     spoke.rotation.z = [-0.13, Math.PI + 0.13, -Math.PI / 2][i];
-    box(spoke, hide, 0.099, 0, -0.01, 0.149, 0.052, 0.032, 0.014);
-    box(spoke, trim, 0.115, 0, 0.005, 0.088, 0.036, 0.009, 0.004);
+    box(spoke, hide, 0.098, 0, -0.011, 0.146, 0.046, 0.030, 0.014);
+    box(spoke, trim, 0.114, 0, 0.004, 0.084, 0.028, 0.008, 0.004);
     for (let j = 0; j < 2; j++)
       mesh(
         spoke,
-        new T.CircleGeometry(0.006 + j * 0.001, 16),
+        new T.CircleGeometry(0.005 + j * 0.001, 16),
         rubber,
-        0.105 + 0.023 * j,
+        0.105 + 0.022 * j,
         0,
-        0.01,
+        0.009,
       );
-    box(spoke, hide, 0.174, 0, 0, 0.042, 0.074, 0.04, 0.018);
+    box(spoke, hide, 0.172, 0, 0, 0.038, 0.068, 0.038, 0.018);
   }
-  box(wheel, rubber, 0, 0, 0.003, 0.165, 0.134, 0.059, 0.029);
-  box(wheel, hide, 0, 0, 0.026, 0.144, 0.115, 0.027, 0.013);
+  box(wheel, rubber, 0, 0, 0.003, 0.156, 0.124, 0.056, 0.027);
+  box(wheel, hide, 0, 0, 0.026, 0.138, 0.108, 0.026, 0.013);
   ring(wheel, alloy, 0, 0.008, 0.041, 0.021, 0.0014);
   for (let s of [-1, 1])
     box(
@@ -557,7 +557,7 @@ export function cockpit(
         c.fillStyle = "#ff702b";
         c.font = "bold 52px monospace";
         c.textAlign = "center";
-        c.fillText(gear < 0 ? "R" : gear === 0 ? "N" : String(gear), 32, 51);
+        c.fillText(gear === 0 ? "R" : String(gear), 32, 51);
       });
     }
     if (
@@ -589,6 +589,6 @@ export function cockpit(
       });
     }
     for (const m of [hide, trim, vinyl, rubber])
-      m.emissiveIntensity = night ? 0.17 : 0.045;
+      m.emissiveIntensity = night ? 0.02 : 0.0;
   };
 }

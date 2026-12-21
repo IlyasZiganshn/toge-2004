@@ -137,7 +137,7 @@ export async function traffic(
       onPass?.();
     }
     const rig = rigs[active];
-    const lane = 1.63;
+    const lane = 2.02;
     rig.group.position.copy(point(position, lane));
     const slope = point(position - 1, lane).sub(point(position + 1, lane));
     rig.group.rotation.set(
