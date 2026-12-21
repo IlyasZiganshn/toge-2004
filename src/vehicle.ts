@@ -1,3 +1,4 @@
+import { contact } from "./contact";
 const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(n, max));
 const ratios = [0, 3.32, 2.02, 1.39, 1, 0.78, 0.65];
@@ -14,6 +15,20 @@ const radius = 0.318,
 /** Road-relative dynamics. SI units, positive lateral motion to the right. */
 export const shiftDuration = .46;
 export class Vehicle {
+  travelMeters = 0;
+  indicatedSpeed = 0;
+  indicatedRpm = 860;
+  shiftCooldown = 0;
+  get displayedGear(){
+    return this.shiftTime>shiftDuration*.5 ? this.previousGear : this.gear;
+  }
+  private updateInstruments(dt:number){
+    const speed=Math.hypot(this.v,this.lateral)*3.6;
+    this.travelMeters += dt*speed/3.6;
+    this.indicatedSpeed += (speed-this.indicatedSpeed)*(1-Math.exp(-dt*8.8));
+    this.indicatedRpm += (this.rpm-this.indicatedRpm)*(1-Math.exp(-dt*16));
+    if(speed<.1 && this.indicatedSpeed<.5)this.indicatedSpeed=0;
+  }
   shiftRpm = 0;
   previousGear = 1;
   get clutch() {
@@ -41,12 +56,16 @@ export class Vehicle {
   shiftTime = 0;
   boost = 0;
   throttle = 0;
+  brakePressure = 0;
+  get scrub(){
+    return Math.max(...this.wheels.map(w=>clamp((Math.hypot(w.slipRatio,w.slipAngle)-.085)*3,0,1)));
+  }
   hits = 0;
   fuel = 0.72;
   temp = 0.14;
   engine = true;
   toggleEngine() {
-    if (this.v > 0.35) return;
+    if (Math.abs(this.v) > 0.35) return;
     this.engine = !this.engine;
     this.rpm = this.engine ? 1150 : 0;
     this.v = this.lateral = this.yawRate = this.throttle = this.boost = 0;
@@ -69,6 +88,7 @@ export class Vehicle {
   }
   wheels = Array.from({ length: 4 }, () => ({
     load: 0,
+    omega: undefined as number|undefined,
     slipAngle: 0,
     slipRatio: 0,
     longitudinalForce: 0,
@@ -79,7 +99,9 @@ export class Vehicle {
   }));
   shift(direction: 1 | -1, allowReverse = true) {
     if (this.shiftTime > 0) return;
-    if (allowReverse && direction === -1 && this.gear === 1 && this.v < 0.8) {
+    if (this.gear===0 && this.v<-.25) return;
+    if (allowReverse && direction === -1 && this.gear === 1 && this.v < 0.15) {
+      this.previousGear = 1;
       this.gear = 0;
       this.shiftTime = shiftDuration;
       return;
@@ -90,6 +112,7 @@ export class Vehicle {
       (this.v * ratios[next] * finalDrive * 30) / (Math.PI * radius) > 7800
     )
       return;
+    this.shiftCooldown = shiftDuration+.43;
     this.previousGear = this.gear;
     this.shiftRpm = this.rpm;
     this.gear = next;
@@ -112,6 +135,7 @@ export class Vehicle {
         : 0.1 - this.temp) *
         dt) /
       (this.engine ? 155 : 450);
+    this.updateInstruments(dt);
     if (!this.engine) return;
     // Estimated litres per hour for the 55 litre tank. No fuel starvation in free drive.
     this.fuel = Math.max(
@@ -125,24 +149,39 @@ export class Vehicle {
     this.steer = approach(
       this.steer,
       clamp(right, -1, 1),
-      right * this.steer > 0 ? 2.8 : 7.5,
+      right * this.steer < 0 ? 15 : right === 0 ? 10 : 6.7,
     );
     const absV = Math.abs(v);
-    const delta = this.steer * (0.026 + 0.31 / (1 + 0.018 * absV * absV));
+    const sideSlip = Math.atan2(lateral, Math.max(3,absV));
+    const slipWeight = clamp((Math.abs(sideSlip)-.035)/.085,0,1)*(1-.85*this.brakePressure);
+    const counterLock = sideSlip*this.steer>0 ? Math.min(.29,Math.abs(sideSlip)*.95)*slipWeight : 0;
+    const delta = this.steer*(.032+.34/(1+.018*absV*absV)+counterLock);
     // Smooth automatic reverse engagement when holding brake at rest (and exit on gas).
     this.shiftTime = Math.max(0, this.shiftTime - dt);
+    this.shiftCooldown = Math.max(0,this.shiftCooldown-dt);
     if (this.gear === 0) {
-      if (gas > 0.1 && this.v > -0.6) {
+      if (gas > 0.1 && this.v > -0.12) {
+        this.previousGear = 0;
         this.gear = 1;
-        this.reverseWait = 0;
+        this.shiftTime = .24;
+        this.shiftRpm = this.rpm;
+        this.v = this.reverseWait = this.brakePressure = this.throttle = 0;
       } else {
-        const revSpeed = approach(this.v, brake > 0.05 && !hand ? -11 * brake : 0, gas > 0.1 ? 8 : 3.2);
-        this.v = clamp(revSpeed, -11, 0);
-        this.throttle = approach(this.throttle, brake, 8);
-        this.rpm = approach(this.rpm, 920 + Math.abs(this.v) * 280, 12);
+        const reverse = gas>0 || hand ? 0 : brake;
+        this.throttle = approach(this.throttle, reverse, 4);
+        const target = -5.2*reverse;
+        const rate = gas>0 || hand ? 6.5 : target<this.v ? 2.65*this.throttle : 1.65;
+        this.v += clamp(target-this.v,-rate*dt,rate*dt);
+        this.ax = approach(this.ax,(this.v-v)/dt,9);
+        this.rpm = approach(this.rpm, 860+this.throttle*470+Math.abs(this.v)*295,8);
+        this.yawRate *= Math.min(1,-this.v*3);
+        this.lateral=0;
+        for(const w of this.wheels){w.omega=0; w.slipRatio=w.slipAngle=0;}
         const revCurv = this.v * Math.sin(delta) / wheelbase;
         this.yawRate = approach(this.yawRate, revCurv, 6);
-        const ds = Math.max(-this.s, this.v * Math.cos(this.yaw) * dt);
+        // The streamed road also extends behind the starting position.
+        const ds = Math.max(-100-this.s, this.v*Math.cos(this.yaw)*dt);
+        if(this.s+ds<=-100)this.v=0;
         this.s += ds;
         this.yaw = clamp(this.yaw + dt * (this.yawRate - curvature * (ds / dt)), -1.3, 1.3);
         this.x += dt * this.v * Math.sin(this.yaw);
@@ -158,34 +197,50 @@ export class Vehicle {
       }
     } else if (v <= 0.08 && brake > 0.2 && gas < 0.05) {
       this.reverseWait += dt;
-      if (this.reverseWait >= 0.35) {
+      if (this.reverseWait >= 0.62) {
+        this.previousGear=this.gear;
+        this.shiftTime=shiftDuration;
+        this.v=this.throttle=0;
         this.gear = 0;
         this.reverseWait = 0;
         return;
       }
     } else this.reverseWait = 0;
-    this.throttle = approach(this.throttle, gas, gas > this.throttle ? 8 : 13);
+    this.brakePressure = approach(this.brakePressure,brake,brake>this.brakePressure?13:21);
+    this.throttle = approach(this.throttle, brake>.15 ? 0 : gas, gas > this.throttle ? 5.6 : 10);
     this.boost = approach(
       this.boost,
       this.throttle * clamp((this.rpm - 1550) / 2200, 0, 1),
       this.throttle > 0.5 ? 2.8 : 7,
     );
-    if (this.auto) {
-      if (this.rpm > 6500) this.shift(1, false);
-      else if (this.rpm < 2150 && this.gear > 1) this.shift(-1, false);
+    if (this.auto && this.shiftCooldown===0 && !hand && Math.abs(lateral)<2.5) {
+      const up = 3150+this.throttle*3550;
+      const down = 1240+this.throttle*1150;
+      const roadRpm = v*ratios[this.gear]*finalDrive*30/(Math.PI*radius);
+      if (roadRpm>up && this.rpm>up-180) this.shift(1,false);
+      else if (roadRpm<down && this.gear>1) this.shift(-1,false);
     }
-    const reduction = (ratios[this.gear] * finalDrive) / radius;
-    const locked = (v * reduction * 30) / Math.PI;
+    const ratio = ratios[this.gear];
+    const engagedRatio = this.shiftTime>shiftDuration*.86 && this.previousGear>0
+      ? ratios[this.previousGear] : ratio;
+    const reduction = engagedRatio*finalDrive/radius;
+    const axle = radius*((this.wheels[2].omega ?? v/radius)+(this.wheels[3].omega ?? v/radius))*.5;
+    const locked = Math.max(v*.82,axle)*ratio*finalDrive*30/(radius*Math.PI);
     const target = Math.max(860 + this.throttle * 480, locked + this.throttle * 760 * clamp(1 - v/7,0,1));
     const u = clamp((1 - this.shiftTime / shiftDuration - .12) / .66, 0, 1);
-    this.rpm = approach(this.rpm, this.shiftRpm + (target-this.shiftRpm)*u*u*(3-2*u), 15);
+    const revMatch = this.previousGear>this.gear ? 210*Math.sin(u*Math.PI) : 0;
+    this.rpm = approach(this.rpm,Math.min(7780,this.shiftRpm+(target-this.shiftRpm)*u*u*(3-2*u)+revMatch), 18);
     const torque =
       (158 +
         42 * Math.sin(Math.PI * clamp((this.rpm - 950) / 7000, 0, 1)) +
         this.boost * 74) *
       clamp((7650 - this.rpm) / 300, 0, 1);
-    const drive =
-      this.clutch * torque * this.throttle * reduction * 0.87;
+    const dragTorque = (12 + this.rpm*.0052)*(1-this.throttle)*clamp((locked-950)/700,0,1);
+    const launch = .58 + .42*clamp(v/12,0,1);
+    const coupling = Math.max(.33,1-Math.max(0,axle-v-1.5)*.21*clamp(1-v/9,0,1));
+    const drive = hand ? 0 : this.clutch * (torque*this.throttle*launch*coupling - dragTorque) * reduction * .87;
+    const inertia = 1.55+.095*(reduction*radius)**2*this.clutch*clamp((axle-v*.6)/3,0,1);
+    const diff = clamp(((this.wheels[2].omega??0)-(this.wheels[3].omega??0))*28,-570,570);
     const mu = 1.08 - wet * (0.29 + 0.23 * clamp((v - 23) / 20, 0, 1));
     let fx = 0,
       fy = 0,
@@ -218,38 +273,21 @@ export class Vehicle {
           105);
       tire.travel = clamp(tire.travel + tire.velocity * dt, -0.1, 0.1);
       const limit = load * mu * (1 - 0.08 * (load / staticLoad - 1));
-      const requested =
-        (fore ? 0 : drive / 2) -
-        brake * mass * 5.35 * (fore ? 0.63 : 0.37) -
-        (hand && !fore ? limit * 2 : 0);
-      const longitudinal = clamp(requested, -limit, limit);
-      tire.slipRatio = (requested / limit) * 0.12;
-      tire.slipAngle =
-        (fore ? delta : 0) -
-        Math.atan2(
-          lateral + arm * yawRate,
-          Math.max(3, v - (side * yawRate * track) / 2),
-        );
-      const cornering =
-        limit *
-        // A locked rear wheel under the handbrake keeps little directional grip.
-        (hand && !fore ? 0.10 : 1) *
-        Math.sin(1.42 * Math.atan(((fore ? 8.8 : 11.5) * tire.slipAngle) / mu)) *
-        Math.min(1, v / 2);
-      // Braking/drive and steering share a contact patch. Project combined demand
-      // back to the tire's friction circle instead of keeping lateral grip on
-      // top of a fully saturated longitudinal force.
-      const grip = limit / Math.max(limit, Math.hypot(longitudinal, cornering));
-      tire.gripLimit = limit;
-      tire.longitudinalForce = longitudinal * grip;
-      tire.corneringForce = cornering * grip;
-      fx += tire.longitudinalForce - (fore ? tire.corneringForce * Math.sin(delta) : 0);
-      fy += tire.corneringForce;
-      moment += arm * tire.corneringForce;
+      const steerAngle = fore ? Math.atan2(Math.tan(delta),1-side*track*Math.tan(delta)/(2*wheelbase)) : 0;
+      const sn = Math.sin(steerAngle), cs = Math.cos(steerAngle);
+      const longitudinal = v-side*yawRate*track*.5;
+      const transverse = lateral+arm*yawRate;
+      contact(tire,dt,radius,longitudinal*cs+transverse*sn,transverse*cs-longitudinal*sn,
+        limit,mu,fore?0:drive*.5+side*diff,this.brakePressure*mass*5.35*(fore?.63:.37),hand&&!fore,fore,inertia);
+      const tx = tire.longitudinalForce*cs-tire.corneringForce*sn;
+      const ty = tire.corneringForce*cs+tire.longitudinalForce*sn;
+      fx += tx;
+      fy += ty;
+      moment += arm*ty-side*track*.5*tx;
     }
     const drag =
       0.4 * v * v +
-      mass * (0.13 + 0.022 * v * (1 - this.throttle)) * Math.min(1, v);
+      mass * .14 * Math.min(1, v);
     const accel = (fx - drag) / mass - g * grade;
     this.ax = approach(this.ax, accel, 12);
     this.ay = approach(this.ay, fy / mass, 12);
@@ -258,7 +296,7 @@ export class Vehicle {
       (lateral + dt * (fy / mass - v * yawRate)) * Math.min(1, this.v / 2);
     this.yawRate =
       clamp(
-        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.55 : 2.65)),
+        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.45 : 1.55)),
         -1.55,
         1.55,
       ) * Math.min(1, this.v / 2);
@@ -297,6 +335,9 @@ export class Vehicle {
       this.yawRate *= Math.exp(-6 * dt);
       // Scrubbing the barrier consumes drive force. Steering out unloads the nose.
       const away = Math.max(0, -this.steer * side);
+      // At the front bumper, a sustained normal impulse also turns the chassis.
+      this.yawRate -= side*dt*away*Math.min(9,normal*5);
+      this.yaw *= Math.exp(-away*Math.min(3,v)*dt);
       const drag = (1.6 + incidence * 33 + normal * 0.65) * (1 - away);
       this.v = Math.max(0, this.v - dt * drag);
       if (!this.v && !v) {

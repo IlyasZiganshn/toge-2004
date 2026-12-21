@@ -138,7 +138,7 @@ for (const [name, initial] of Object.entries({
   $(name).value = prefs[name] ?? String(initial);
   $(name).oninput = () => settings();
 }
-$("assist").checked = prefs.assist ?? true;
+$("assist").checked = prefs.touringAssist ?? false;
 $("assist").onchange = () => settings();
 $("hands").checked = prefs.hands ?? true;
 $("hands").onchange = () => settings();
@@ -313,6 +313,7 @@ const key = "drive" + seed,
   save = await get(key).catch(() => null);
 if (save) {
   Object.assign(car, save.car);
+  car.travelMeters=save.car.travelMeters ?? Math.max(0,car.s-(save.start??0));
   ghost.restore(save.trace || []);
   mode = save.mode;
   time = save.time;
@@ -342,7 +343,7 @@ function logTrip(finished = false) {
       mode,
       pilot: localStorage.togePlayer || undefined,
       eventId:raceId(event),seed:event.seed,
-      meters: Math.min(timed(mode) ? 2000 : Infinity, car.s - start),
+      meters: timed(mode) ? Math.max(0,Math.min(2000,car.s-start)) : car.travelMeters,
       seconds: time,
       hits: car.hits,
       weather:currentWeather(),
@@ -631,7 +632,7 @@ function settings() {
     lookPitch: $("lookPitch").value,
     horizon: $("horizon").value,
     motion: $("motion").value,
-    assist: $("assist").checked,
+    touringAssist: $("assist").checked,
     steering: $("steering").value,
     fov: $("fov").value,
     quality: $("quality").value,
@@ -855,6 +856,7 @@ onmousemove = (e) => {
 onmouseup = () => {
   target = aim = 0;
 };
+let headX=0,headZ=0,driftLook=0;
 let prev = performance.now(),
   acc = 0;
 let split = "",
@@ -954,7 +956,7 @@ function frame(now: number) {
           angle(s + 0.5) - angle(s - 0.5),
           height(s + 0.5) - height(s - 0.5),
         );
-      if (timed(mode) && Math.floor(car.s / 500) > Math.floor(s / 500)) {
+      if (timed(mode) && car.s>=500 && Math.floor(car.s / 500) > Math.floor(s / 500)) {
         split =
           Math.floor(car.s / 500) * 500 + " M   /   " + time.toFixed(2) + " S";
         splitUntil = now + 4000;
@@ -993,10 +995,15 @@ function frame(now: number) {
   rig.position.copy(point(s, x + 0.31));
   const motion = +$("motion").value / 100;
   const hLock = +$("horizon").value / 100;
+  const headDt = paused ? 0 : dt;
+  headX = T.MathUtils.damp(headX,T.MathUtils.clamp(-car.ay*.004,-.038,.038),8,headDt);
+  headZ = T.MathUtils.damp(headZ,T.MathUtils.clamp(car.ax*.004,-.034,.025),9,headDt);
+  const velocityAngle = Math.atan2(car.lateral,Math.max(4,v));
+  driftLook = T.MathUtils.damp(driftLook,T.MathUtils.clamp(velocityAngle*.58,-.26,.26),7,headDt);
   camera.position.set(
-    +$("seatX").value / 100,
+    +$("seatX").value / 100 + motion*headX,
     +$("seat").value / 100,
-    +$("seatZ").value / 100,
+    +$("seatZ").value / 100 + motion*headZ,
   );
   // Subtle dynamic speed FOV (+0..+6.5 deg) for natural sense of speed.
   const baseFov = +$("fov").value;
@@ -1018,7 +1025,7 @@ function frame(now: number) {
   pitch = T.MathUtils.damp(pitch, paused ? 0 : aim, 6, dt);
   camera.rotation.set(
     -0.153 + (+$("lookPitch").value * Math.PI) / 180 + pitch * (pitch < 0 ? 0.89 : 0.34),
-    look * -1.58,
+    look * -1.58 - motion*driftLook,
     0,
     "YXZ",
   );
@@ -1073,9 +1080,9 @@ function frame(now: number) {
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist, wetNight);
   dash(
-    v * 3.6,
-    car.rpm,
-    car.gear,
+    car.indicatedSpeed,
+    car.indicatedRpm,
+    car.displayedGear,
     car.steer,
     night,
     radio&&!deck.pausedByUser,
@@ -1089,6 +1096,7 @@ function frame(now: number) {
     fogLights,
     flashing ? signal : 0,
     $("mirrorsOn").checked,
+    car.travelMeters,
   );
   sound?.update(
     car.rpm,
@@ -1100,6 +1108,8 @@ function frame(now: number) {
     !!car.rail,
     night,
     tunnel,
+    car.scrub,
+    car.clutch,
   );
   const bladesMoved = wipers.step(paused ? 0 : dt, wiper);
   optics.render(
@@ -1117,11 +1127,11 @@ function frame(now: number) {
   $("telemetry").hidden = paused || !$("telemetryOn").checked;
   $("tips").hidden = !hud;
   if (showHud) {
-    const kmh = Math.round(Math.abs(v) * 3.6);
+    const kmh = Math.round(car.indicatedSpeed);
     $("hudSpeed").textContent = String(kmh);
     const gearEl = $("hudGear");
-    gearEl.textContent = car.gear === 0 ? "R" : String(car.gear);
-    gearEl.className = car.gear === 0 ? "rev" : car.rpm > 6800 ? "red" : "";
+    gearEl.textContent = car.displayedGear === 0 ? "R" : String(car.displayedGear);
+    gearEl.className = car.displayedGear === 0 ? "rev" : car.rpm > 6800 ? "red" : "";
 
     // Upcoming curve pacenote predictor sampling curvature ahead (24..112 m)
     let bestD = 0, bestK = 0;
@@ -1161,7 +1171,7 @@ function frame(now: number) {
   }
   $("hud").textContent = paused
     ? ""
-    : (s / 1000).toFixed(2) +
+    : ((timed(mode)?Math.max(0,s):car.travelMeters) / 1000).toFixed(2) +
       " KM   " +
       (timed(mode)
         ? time < 0
@@ -1178,7 +1188,7 @@ function frame(now: number) {
       car.rail === 1
         ? "   A + W - "+tr("left")
         : "   D + W - "+tr("right");
-  else if (!paused && !timed(mode) && v < 0.35)
+  else if (!paused && !timed(mode) && Math.abs(v) < 0.35)
     $("hud").textContent += "   I - "+tr("stop");
   if(!paused&&timed(mode)&&mode!=="sprint")$("hud").textContent+="    "+tr(event.type)+" / "+event.seed
   if (!paused && now < splitUntil) $("hud").textContent += "    " + split;

@@ -20,6 +20,7 @@ export function assist(car: Vehicle, angle:(s:number)=>number, wet:number,
       const safe2 = (4.8-1.2*wet)/Math.max(.001,Math.abs(k(d)));
       target = Math.min(target,Math.sqrt(safe2+Math.max(0,d-v*.72)*7));
     }
+    gas = Math.min(gas, .57+Math.min(.43,Math.max(0,v-11)*.08));
     gas *= Math.max(0,Math.min(1,(target-v)*.58+.12));
     brake = Math.min(.58,Math.max(0,(v-target-.25)*.2));
   }

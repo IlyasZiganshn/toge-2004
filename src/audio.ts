@@ -58,6 +58,8 @@ export class Sound {
   private intake: GainNode;
   private layers: { tone: OscillatorNode; level: GainNode; order: number }[] =
     [];
+  private skid: GainNode;
+  private tread: GainNode;
   private scrape: GainNode;
   private bump: GainNode;
   private rattle: GainNode;
@@ -162,6 +164,8 @@ export class Sound {
       return gain;
     };
     this.intake = wash("bandpass", 420, 1.1);
+    this.skid = wash("bandpass", 1130, 7);
+    this.tread = wash("bandpass", 470, 2.2);
     this.scrape = wash("bandpass", 920, 1.6);
     this.bump = wash("lowpass", 120, 1.2);
     this.rattle = wash("bandpass", 220, 3.2);
@@ -384,6 +388,8 @@ export class Sound {
     rail: boolean,
     night = true,
     tunnel = false,
+    scrub = 0,
+    clutch = 1,
   ) {
     const t = this.ctx.currentTime;
     const adjust = (p: AudioParam, value: number, lag = 0.07) =>
@@ -420,7 +426,10 @@ export class Sound {
     // Subtle 2004 cabin trim rattle driven by heavy bass, high RPM, or road impact.
     const bassRattle = this.stereoSource !== "off" && !paused ? Math.max(0, this.sub - 0.35) * musicVol * 0.035 : 0;
     const rpmRattle = rev > 0.68 ? (rev - 0.68) * 0.032 * m.exhaust : 0;
-    adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045), 0.05);
+    adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045 + (1-clutch)*.018*m.engine), 0.05);
+    const traction = scrub * Math.min(1,speed/32) * m.tires;
+    adjust(this.skid.gain,traction*(.24-.16*rain),.043);
+    adjust(this.tread.gain,traction*(.09+.075*rain),.055);
     adjust(this.scrape.gain, rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
     adjust(this.road.gain, Math.min(0.15, speed * 0.0011) * (1 + 0.25 * rain) * m.tires, 0.08);
     adjust(this.air.gain, ((tunnel ? 0.05 : 0.04) * rain + Math.min(0.18, speed ** 2 * 0.0000045)) * m.ambience, 0.08);

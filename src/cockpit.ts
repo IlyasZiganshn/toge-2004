@@ -370,6 +370,8 @@ export async function cockpit(
   const dialLens = new T.MeshBasicMaterial({
     map: lensTexture, transparent: true, depthWrite: false, opacity: 0.4,
   });
+  let odometer = 48317;
+  let speedFace: T.CanvasTexture;
   function dial(x: number, r: number, max: number, num: number, name: string) {
     const texture = paint(512, 512, (c) => {
       c.translate(256, 256);
@@ -425,6 +427,7 @@ export async function cockpit(
         c.fillText("048317", 0, 154);
       }
     });
+    if (name==="km/h") speedFace = texture;
     ring(panel, gaugeBezel, x, 0, 0.077, r + 0.003, 0.003);
     ring(panel, gaugeSeat, x, 0, 0.081, r, 0.0022);
     mesh(
@@ -623,6 +626,7 @@ export async function cockpit(
     fog: boolean,
     signal: number,
     mirrorsOn = true,
+    distance = 0,
   ) => {
     if (mirrorsOn && frame++ % 3 === 0) {
       const saved = renderer.getRenderTarget();
@@ -647,6 +651,22 @@ export async function cockpit(
     lcd.color.setScalar(brightness);
     climateInk.color.setScalar(night ? .32 * brightness : .81);
     switchInk.color.setScalar(night ? .58 * brightness : .87);
+    const reading = 48317+Math.floor(distance/1000);
+    if (reading!==odometer) {
+      odometer=reading;
+      const c=(speedFace.image as HTMLCanvasElement).getContext("2d")!;
+      c.save();
+      c.setTransform(1,0,0,1,256,256);
+      c.fillStyle="#151713";
+      c.fillRect(-64,136,128,36);
+      c.fillStyle="#dedccb";
+      c.font="26px monospace";
+      c.textAlign="center";
+      c.textBaseline="middle";
+      c.fillText(String(reading%1000000).padStart(6,"0"),0,154);
+      c.restore();
+      speedFace.needsUpdate=true;
+    }
     speed(kmh);
     tach(rpm / 1000);
     wheelNode.quaternion

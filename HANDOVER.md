@@ -1,3 +1,7 @@
+## 1.4.0 - Gunma
+
+Для повторения проверки запустить npm ci, npm test, npm run build, затем python scripts/handling.py, для публикации передать URL сайта аргументом. Ключ настроек touringAssist заменяет assist, чтобы сбросить старую автоматическую помощь. Исходники находятся в release/gunma-131.
+
 ## 1.3.3 - AOZORA
 
 Для воспроизведения проверки магнитолы запустить python scripts/release_smoke.py после npm run build, второй раз с адресом сайта. Результаты в qa/release133. В scripts/ride.py необязательный второй аргумент задает URL, первый аргумент задает имя файла.
