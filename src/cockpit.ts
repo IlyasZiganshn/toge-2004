@@ -174,7 +174,7 @@ export async function cockpit(
         d[o + 3] = 255;
       }
     }
-  }, 5, 5);
+  }, 40, 40);
   const vinylRough = makeTile(256, (d, s) => {
     for (let y = 0; y < s; y++) {
       for (let x = 0; x < s; x++) {
@@ -185,7 +185,7 @@ export async function cockpit(
         d[o + 3] = 255;
       }
     }
-  }, 5, 5);
+  }, 40, 40);
   // Supple leather grain with natural subtle wear creases
   const leatherBump = makeTile(256, (d, s) => {
     for (let y = 0; y < s; y++) {
@@ -198,7 +198,7 @@ export async function cockpit(
         d[o + 3] = 255;
       }
     }
-  }, 4, 4);
+  }, 32, 32);
   const leatherRough = makeTile(256, (d, s) => {
     for (let y = 0; y < s; y++) {
       for (let x = 0; x < s; x++) {
@@ -210,7 +210,7 @@ export async function cockpit(
         d[o + 3] = 255;
       }
     }
-  }, 4, 4);
+  }, 32, 32);
   // Dimpled perforated steering wheel leather
   const perfBump = makeTile(128, (d, s) => {
     for (let y = 0; y < s; y++) {
@@ -225,7 +225,7 @@ export async function cockpit(
         d[o + 3] = 255;
       }
     }
-  }, 6, 6);
+  }, 48, 48);
   // Brushed satin aluminum hairline streaks
   const brushedBump = makeTile(256, (d, s) => {
     for (let y = 0; y < s; y++) {
@@ -237,7 +237,7 @@ export async function cockpit(
         d[o + 3] = 255;
       }
     }
-  }, 3, 3);
+  }, 24, 24);
   const brushedRough = makeTile(256, (d, s) => {
     for (let y = 0; y < s; y++) {
       const row = hash2(0, y, 163);
@@ -248,7 +248,7 @@ export async function cockpit(
         d[o + 3] = 255;
       }
     }
-  }, 3, 3);
+  }, 24, 24);
 
   // Mount sculpted Blender Cockpit.glb (dashboard, cowl, binnacle, console, vents, pillars, stalks, Wheel).
   model.traverse((o) => {

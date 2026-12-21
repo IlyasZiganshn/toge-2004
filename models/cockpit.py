@@ -517,25 +517,43 @@ def build_cockpit():
     join_children_by_mat(None, None)
     join_children_by_mat(wheel_grp, wheel_grp)
 
-    # Assign clean metric triplanar/box-projected UVs (TEXCOORD_0) for crisp PBR grain maps in Three.js.
-    uv_scale = 4.0  # 4 UV repeats per metre (~25 cm tile)
+    # Assign clean metric box-projected UVs strictly inside [0, 1] so Meshopt quantizes TEXCOORD_0 cleanly.
+    # Physical tile density is multiplied in Three.js via texture.repeat (8x), giving identical crisp micro-grain.
+    uv_scale = 0.5
     for o in bpy.context.scene.objects:
         if o.type != "MESH":
             continue
         me = o.data
         uv_layer = me.uv_layers.new(name="UVMap")
         verts = me.vertices
+        # Shift each object's UV bounds cleanly into [0, 1] range while preserving uniform metric scale
+        raw_uvs = {}
         for poly in me.polygons:
             n = poly.normal
             ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
             for li in poly.loop_indices:
                 v = verts[me.loops[li].vertex_index].co
                 if az >= ax and az >= ay:
-                    uv_layer.data[li].uv = (v.x * uv_scale, v.y * uv_scale)
+                    raw_uvs[li] = (v.x * uv_scale, v.y * uv_scale)
                 elif ax >= ay:
-                    uv_layer.data[li].uv = (v.y * uv_scale, v.z * uv_scale)
+                    raw_uvs[li] = (v.y * uv_scale, v.z * uv_scale)
                 else:
-                    uv_layer.data[li].uv = (v.x * uv_scale, v.z * uv_scale)
+                    raw_uvs[li] = (v.x * uv_scale, v.z * uv_scale)
+        us = [p[0] for p in raw_uvs.values()]
+        vs = [p[1] for p in raw_uvs.values()]
+        min_u, max_u = min(us), max(us)
+        min_v, max_v = min(vs), max(vs)
+        span_u = max(1e-5, max_u - min_u)
+        span_v = max(1e-5, max_v - min_v)
+        scale_u = 1.0 / max(1.0, span_u)
+        scale_v = 1.0 / max(1.0, span_v)
+        # Keep uniform isotropic scaling when clamping big objects into [0, 1]
+        s_iso = min(scale_u, scale_v)
+        for li, (u, v) in raw_uvs.items():
+            uv_layer.data[li].uv = (
+                max(0.0, min(1.0, (u - min_u) * s_iso)),
+                max(0.0, min(1.0, (v - min_v) * s_iso)),
+            )
 
     # Export Cockpit.glb preserving the `Wheel` pivot node and TEXCOORD_0 cleanly!
     bpy.ops.export_scene.gltf(

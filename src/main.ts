@@ -133,7 +133,7 @@ const { point, angle, height,configure } = route(seed),
   dash = await cockpit(rig, scene, renderer),
   rain = glass(document.querySelector("#glass")!, camera);
 const lamps = lighting(scene, rig, point),
-  arms = driver(rig),
+  arms = await driver(rig),
   cabin = await interior(rig);
 optimizeCabin(rig);
 let fogLights = false,

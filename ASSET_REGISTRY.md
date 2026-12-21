@@ -2,7 +2,8 @@
 
 Авторские процедурные и Blender-ресурсы проекта (сжаты Meshoptimizer через models/optimize.mjs и встроены через Vite ?url&inline):
 - models/interior.py -> Cabin.blend / Cabin.glb -> models/packed/Cabin.glb (197,696 байт) - салон, кресла, тоннель, селектор КПП, ручник и педали.
-- models/cockpit.py -> Cockpit.blend / Cockpit.glb -> models/packed/Cockpit.glb (523,916 байт) - скульптурное торпедо, козырек приборки, центральная консоль, воздуховоды, передние стойки, кожух колонки с рычажками и 3-спицевый руль (`Wheel`) с метрическими `TEXCOORD_0` UV под PBR-микрофактуры.
+- models/cockpit.py -> Cockpit.blend / Cockpit.glb -> models/packed/Cockpit.glb (443,428 байт) - скульптурное торпедо, козырек приборки, центральная консоль, воздуховоды, передние стойки, кожух колонки с рычажками и 3-спицевый руль (`Wheel`) с квантованными `[0, 1]` `TEXCOORD_0` UV под PBR-микрофактуры.
+- models/driver.py -> Driver.blend / Driver.glb -> models/packed/Driver.glb (60,676 байт) - скульптурные гоночные перчатки (`Glove`) с защитой костяшек, замшевым хватом, красным ремнем и рукава куртки (`Sleeve`) с UV.
 - models/drinks.py -> Drinks.blend / Drinks.glb -> models/packed/Drinks.glb (252,700 байт) - японский автомат Aozora с текстурным атласом этикеток (Pillow).
 - models/ramen.py -> Ramen.blend / Ramen.glb -> models/packed/Ramen.glb (141,752 байт) - придорожная закусочная с норен, фонарями и вертексной окраской; вывеска рисуется на канвасе.
 - models/house.py -> House.blend / House.glb -> models/packed/House.glb (41,860 байт) - двухэтажный жилой дом Гуммы с цоколем, черепичной крышей, балконом и водостоками.
