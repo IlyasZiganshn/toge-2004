@@ -1,3 +1,4 @@
+import {WaterFilm} from "./film";
 import { Vector3, type Group, type PerspectiveCamera } from "three";
 import { inBladeSweep, type Sweep } from "./wipers";
 type Drop = { x: number; y: number; r: number; v: number; trail: number };
@@ -7,6 +8,7 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
   let drops: Drop[] = [],
     refresh = 1,
     wet = false;
+  const film=new WaterFilm();
   const game = document.querySelector<HTMLCanvasElement>("#game")!;
   const projected = new Vector3();
   const previous = [
@@ -95,7 +97,7 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
     dt = Math.min(dt, 0.12);
 
     if (rain && !sheltered) {
-      if (!wet) for (let i = 0; i < 650 * rain; i++) spawn(w);
+      if (!wet && !haveBlades) for (let i = 0; i < 650 * rain; i++) spawn(w);
       for (
         let n = Math.floor(Math.random() + dt * rain * (102 + speedKmh));
         n > 0 && drops.length < 2100;
@@ -138,6 +140,8 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
     c.lineTo(202, 310);
     c.closePath();
     c.clip("evenodd");
+    film.step(dt,sweeps,sheltered?0:rain);
+    film.paint(c);
     // Subtle angled 3D-feel falling rain streaks strictly on the glazing (never over mirror or dash).
     if (rain > 0.05 && !sheltered) {
       c.save();
@@ -166,7 +170,7 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
     const bins = new Map<number, Drop>();
     for (const d of drops) {
       const wind = speedKmh * 0.004;
-      d.r -= dt * (rain ? 0.09 : 2.4);
+      d.r -= dt * (sheltered ? .53 : rain ? 0.09 : 2.4);
       if (d.r < 0.45) continue;
       d.v += dt * (Math.max(0, d.r - 4.4) * 64 * (1 - wind) - d.v * 4);
       d.y += dt * d.v;

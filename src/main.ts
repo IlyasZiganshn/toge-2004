@@ -348,7 +348,7 @@ function logTrip(finished = false) {
 }
 const deck = new Radio(() => {
   syncStereo();
-  $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
+
   renderPlaylist();
 });
 const audioPrefs = readPreferences(localStorage.togeAudio);
@@ -367,6 +367,13 @@ const mixerState = {
   music: Number(audioPrefs.music ?? 0.9),
 };
 function syncStereo() {
+  const enabled=radio&&!deck.pausedByUser;
+  $("radio").textContent=deck.source+"   /   "+(enabled?"ON":"OFF");
+  $("btnMute").textContent=enabled?"🔊":"🔇";
+  $("playPause").textContent=tr(enabled?"pauseTrack":"playTrack");
+  $("cdTools").hidden=!deck.isExternal;
+  $("shuffle").setAttribute("aria-pressed",String(deck.shuffle));
+  $("shuffle").disabled=deck.playlistNames.length<2;
   const audible = !!sound && (!paused || !$("stereo").hidden) && radio && !deck.pausedByUser;
   const routed = sound?.attachMedia(deck.mediaElement) ?? false;
   sound?.setStereo(Math.min(deck.station, 2), deck.volume,
@@ -491,8 +498,16 @@ const recorder = createRecorder(
 );
 $("btnRec").hidden = !recorder.supported;
 $("btnRec").onclick = () => recorder.toggle();
-$("next").onclick = () => deck.next(1);
-$("previous").onclick = () => deck.next(-1);
+function changeTrack(delta:number){
+  unlockSound();
+  radio=true;
+  deck.next(delta);
+  settings();
+}
+$("next").onclick=()=>changeTrack(1);
+$("previous").onclick=()=>changeTrack(-1);
+$("shuffle").onclick=()=>deck.toggleShuffle();
+$("removeTrack").onclick=()=>void deck.removeCurrent();
 $("import").onclick = () => $("files").click();
 $("files").onchange = () => {
   const files = $("files").files;
@@ -500,6 +515,7 @@ $("files").onchange = () => {
     unlockSound();
     radio = true;
     void deck.load(files);
+    $("files").value="";
     settings();
   }
 };
@@ -550,8 +566,8 @@ function settings() {
     "06:05   /   "+tr("mist"),
   ][currentWeather()];
   syncStereo();
-  $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
-  $("btnMute").textContent = radio ? "🔊" : "🔇";
+
+
   localStorage.toge = JSON.stringify({
     weather,
     radio,
@@ -588,7 +604,9 @@ $("weather").onclick = () => {
   settings();
 };
 $("radio").onclick = () => {
-  radio = !radio;
+  if(!paused||!$("stereo").hidden)unlockSound();
+  radio=!radio||deck.pausedByUser;
+  deck.pausedByUser=false;
   settings();
 };
 $("quality").onchange = $("fov").oninput = settings;
@@ -596,10 +614,7 @@ $("full").onclick = $("btnFullHud").onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen();
-$("btnMute").onclick = () => {
-  radio = !radio;
-  settings();
-};
+$("btnMute").onclick=()=>$("radio").click();
 $("btnStats").onclick = () => {
   $("telemetryOn").checked = !$("telemetryOn").checked;
   settings();
@@ -742,8 +757,7 @@ onkeydown = (e) => {
     wiper = (wiper + 1) % 3;
   }
   if (e.code === "BracketLeft" || e.code === "BracketRight") {
-    radio = true;
-    deck.next(e.code === "BracketRight" ? 1 : -1);
+    changeTrack(e.code === "BracketRight" ? 1 : -1);
   }
   if (e.code === binds.radio) $("radio").click();
   if (e.code === binds.gearbox) car.auto = !car.auto;
@@ -809,7 +823,7 @@ function frame(now: number) {
       $("seekCur").textContent = fmtTime(p.cur);
       $("seekDur").textContent = fmtTime(p.dur);
       ($("seekBar") as HTMLInputElement).disabled = !deck.isExternal || p.dur <= 0;
-      if (p.dur > 0) $("seekBar").value = String(Math.round((p.cur / p.dur) * 1000));
+      $("seekBar").value = String(deck.isExternal&&p.dur>0?Math.round((p.cur/p.dur)*1000):0);
     }
     if ($("telemetryOn").checked && !paused) {
       const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
@@ -998,7 +1012,7 @@ function frame(now: number) {
     car.gear,
     car.steer,
     night,
-    radio,
+    radio&&!deck.pausedByUser,
     clock,
     deck.source,
     deck.title,

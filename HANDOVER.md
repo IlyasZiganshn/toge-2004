@@ -1,3 +1,7 @@
+## 1.3.1 - Gunma
+
+Ветка release/gunma-131 основана на development/reference-quality @ 4b5b2d5. Сборка gh-pages @ dc8b161. Перед объединением сравнить изменения main в магнитоле. После npm ci, npm test и npm run build запустить python scripts/release_smoke.py с Playwright, Pillow и установленным Edge. Для проверки публикации передать URL первым аргументом.
+
 # TŌGE 2004 — handover: Gunma Review
 
 - Цель: законченная самостоятельная браузерная поездка по Японии 2004 года. Первый регион — Гумма.

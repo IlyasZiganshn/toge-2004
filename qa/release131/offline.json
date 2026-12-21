@@ -1,0 +1,16 @@
+{
+  "errors": [],
+  "target": "dist/Play.html",
+  "edge": "159.0.4402.72",
+  "entry": "./assets/portable.js",
+  "fm": 0.004899385672850252,
+  "paused": 0.0007092815324510599,
+  "file": 0.08340328417311213,
+  "drive": {
+    "s": 9.037486530970558,
+    "mode": "free",
+    "hits": 0,
+    "phase": 4.65361469283919
+  },
+  "passed": true
+}

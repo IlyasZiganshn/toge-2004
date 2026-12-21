@@ -382,3 +382,15 @@ kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5
   font: 600 1rem/1.35 system-ui, sans-serif;
 }
 #menu button:disabled { opacity: .46; cursor: not-allowed; }
+
+#playlistChips{max-height:90px;overflow:auto}
+#playlistChips button{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#cdTools{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#cdTools button{min-height:28px;height:auto;font-size:13px;gap:6px}
+#shuffle[aria-pressed=true]{color:#ffc178}
+#shuffle[aria-pressed=true]::before{background:#ffc178}
+
+body:not([data-ready]) main{pointer-events:none}
+body:not([data-ready]) nav,body:not([data-ready]) footer,body:not([data-ready]) header{visibility:hidden}
+body:not([data-ready]) .brand{animation:ignition 1s ease-in-out infinite alternate}
+@keyframes ignition{from{opacity:.5}to{opacity:1}}

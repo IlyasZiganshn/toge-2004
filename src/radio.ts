@@ -7,6 +7,23 @@ export class Radio {
   station = Number(localStorage.station) || 0;
   volume = Math.max(0, Math.min(1, Number(localStorage.volume ?? 0.75) || 0));
   pausedByUser = false;
+  shuffle = localStorage.getItem("stereo.shuffle")==="1";
+  private recent:number[]=[];
+  toggleShuffle(){
+    this.shuffle=!this.shuffle;
+    this.recent=[];
+    localStorage.setItem("stereo.shuffle",String(+this.shuffle));
+    this.refresh();
+  }
+  async removeCurrent(){
+    if(!this.isExternal)return;
+    this.playlist=this.playlist.filter((_,i)=>i!==this.station-3);
+    this.current=-1;
+    this.station=this.playlist.length?Math.min(this.station,this.playlist.length+2):0;
+    this.recent=[];
+    this.refresh();
+    try{await set("playlist",this.playlist)}catch{this.notice(tr("temporary"))}
+  }
   private player = new Audio();
   private playlist: File[] = [];
   private current = -1;
@@ -51,7 +68,7 @@ export class Radio {
   }
   async restore() {
     this.playlist = (await get("playlist").catch(() => [])) || [];
-    if (this.station >= 3 + this.playlist.length) this.station = 0;
+    if (!Number.isInteger(this.station)||this.station<0||this.station >= 3 + this.playlist.length) this.station = 0;
     this.refresh();
   }
   private notice(t: string) {
@@ -73,15 +90,28 @@ export class Radio {
   next(delta: number, manual = true) {
     if (manual) this.pausedByUser = false;
     const count = 3 + this.playlist.length;
-    this.station = (this.station + delta + count) % count;
+    const size=this.playlist.length;
+    if(this.shuffle && this.isExternal && size>1){
+      if(delta<0) this.station=this.recent.pop()??(3+(this.station-4+size)%size);
+      else{
+        this.recent.push(this.station);
+        if(this.recent.length>100)this.recent.shift();
+        this.station=3+(this.station-2+Math.floor(Math.random()*(size-1)))%size;
+      }
+    }else if(!manual&&this.isExternal){
+      this.station=3+(this.station-2)%size;
+      this.playRequested=false;
+    }else this.station = (this.station + delta + count) % count;
     this.refresh();
   }
   async load(files: FileList) {
     if (!files.length) return;
-    this.playlist = Array.from(files);
+    const first=this.playlist.length;
+    this.recent=[];
+    this.playlist.push(...Array.from(files));
     this.pausedByUser = false;
     this.current = -1;
-    this.station = 3;
+    this.station = 3+first;
     this.refresh();
     try {
       await set("playlist", this.playlist);
