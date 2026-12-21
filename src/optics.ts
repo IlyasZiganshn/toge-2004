@@ -40,7 +40,8 @@ const OpticalLensShader = {
     vec2 barrel(vec2 uv, float k) {
       vec2 c = uv * 2.0 - 1.0;
       float r2 = dot(c, c);
-      c *= 1.0 + k * r2;
+      // Overscan keeps curved corners from drawing a thick black frame.
+      c *= (1.0 + k * r2) / (1.0 + 2.0 * k);
       return c * 0.5 + 0.5;
     }
 
@@ -109,6 +110,15 @@ export function createOptics(
     0.45,
     0.92,
   );
+  // Bound the bloom input, not the rendered scene. Tiny reflective surfaces
+  // can reach high HDR values, but should not erase a whole lane after blur.
+  const bright = bloom.materialHighPassFilter;
+  bright.uniforms.bloomInputLimit = { value: 2.65 };
+  bright.uniforms.smoothWidth.value = 0.16;
+  bright.fragmentShader = bright.fragmentShader
+    .replace("uniform float smoothWidth;", "uniform float smoothWidth; uniform float bloomInputLimit;")
+    .replace("gl_FragColor = mix( outputColor, texel, alpha );",
+      "texel.rgb *= min(1.0, bloomInputLimit / max(v, 0.001)); gl_FragColor = mix( outputColor, texel, alpha );");
   composer.addPass(bloom);
   const lens = new ShaderPass(OpticalLensShader);
   composer.addPass(lens);
@@ -126,6 +136,7 @@ export function createOptics(
       time: number,
       night: boolean,
       speedKmh: number,
+      wetNight = 0,
     ) {
       renderer.info.reset();
       if (!enabled) {
@@ -135,12 +146,14 @@ export function createOptics(
         return;
       }
       const speedRatio = Math.min(1, speedKmh / 140);
-      bloom.strength = night ? 0.34 : 0.12;
-      bloom.threshold = night ? 0.80 : 1.04;
+      bloom.strength = night ? 0.23 - 0.07 * wetNight : 0.12;
+      bloom.threshold = night ? 1.05 + 0.10 * wetNight : 1.04;
+      bloom.radius = night ? 0.34 - 0.03 * wetNight : 0.45;
+      bright.uniforms.bloomInputLimit.value = night ? 3.25 - 0.60 * wetNight : 22;
       lens.uniforms.uTime.value = time;
       lens.uniforms.uAberration.value = 0.0012 + speedRatio * 0.0020;
       lens.uniforms.uVignette.value = night ? 0.38 : 0.22;
-      lens.uniforms.uGrain.value = night ? 0.013 : 0.006;
+      lens.uniforms.uGrain.value = night ? 0.008 : 0.006;
       lens.uniforms.uDistort.value = 0.022 + speedRatio * 0.016;
       composer.render();
     },

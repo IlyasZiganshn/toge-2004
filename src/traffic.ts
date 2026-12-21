@@ -1,5 +1,6 @@
 ﻿import * as T from "three";
 import { asset } from "./assets";
+import { trafficLampGlow } from "./night-balance";
 import coupeUrl from "../models/packed/Coupe.glb?url&inline";
 import keiUrl from "../models/packed/Kei.glb?url&inline";
 
@@ -49,7 +50,7 @@ function makeRig(
   for (const side of [-1, 1]) {
     const halo = new T.Sprite(haze);
     halo.position.set(side * haloX, haloY, haloZ);
-    halo.scale.set(3.8, 2.5, 1);
+    halo.scale.set(1.9, 1.24, 1);
     group.add(halo);
   }
   return { group, body, haze, lamp, head, tail, blink, colors };
@@ -147,7 +148,7 @@ export async function traffic(
       "YXZ",
     );
     rig.lamp.intensity = night ? 230 : 0;
-    rig.haze.opacity = night ? 1 : 0;
+    rig.haze.opacity = night ? trafficLampGlow(position - s) : 0;
     if (rig.head) {
       rig.head.color.setHex(night ? 0xfff7db : 0x919495);
       rig.head.emissiveIntensity = night ? 1.4 : 0;

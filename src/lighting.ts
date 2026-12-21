@@ -1,4 +1,5 @@
 import * as T from "three";
+import {poleLightColor} from "./night-balance";
 
 const aperture = 0.62;
 const smooth = T.MathUtils.smoothstep;
@@ -15,18 +16,18 @@ function opticalPattern(high: boolean, fog: boolean) {
   const pixels = new Uint8Array(size * size * 4);
   // Preserve the full linear intensity range before quantizing to RGBA8.
   // Each Gaussian is bounded by one, so this is a conservative upper bound.
-  const gain = 630 + 145 + (high ? 1760 : 0) + (fog ? 328 : 0);
+  const gain = 630 + 105 + (high ? 1760 : 0) + (fog ? 328 : 0);
   for (let j = 0; j < size; j++) {
     const y = (j + 0.5 - size / 2) * scale;
     for (let i = 0; i < size; i++) {
       const x = (i + 0.5 - size / 2) * scale;
       // Dipped beam: left shoulder kick-up and a low horizontal cutoff
       // across the lane of oncoming traffic.
-      const cutoff = -0.014 + Math.min(0.07, Math.max(0, -x) * 0.27);
+      const cutoff = -0.014 + Math.min(0.035, Math.max(0, -x) * 0.18);
       const shutter = 1 - 0.965 * smooth(y, cutoff - 0.012, cutoff + 0.012);
       const projector = peak(x + 0.025, 0.26) * peak(y + 0.036, 0.066);
       const spill = peak(x, 0.42) * peak(y + 0.072, 0.105);
-      const dipped = shutter * (630 * projector + 145 * spill);
+      const dipped = shutter * (630 * projector + 105 * spill);
       const main = high ? 1760 * peak(x, 0.22) * peak(y - 0.008, 0.075) : 0;
       const amber = fog
         ? 328 *
@@ -108,7 +109,7 @@ export function lighting(
     const lamp = new T.SpotLight(0xffefda, 0, 95, aperture, 0.56, 1.72);
     // Rig anchored at driver's eyes, 31 cm right of vehicle centre.
     lamp.position.set(side - 0.31, -0.55, -1.7);
-    lamp.target.position.set(side * 1.42 - 0.31, -0.55, -25);
+    lamp.target.position.set(side * 1.13 - 0.31, -0.55, -25);
     rig.add(lamp, lamp.target);
     return lamp;
   });
@@ -133,12 +134,13 @@ export function lighting(
     const { gain, map } = patterns[+high + 2 * +fogLights];
     for (const lamp of beams) {
       lamp.intensity = level * gain;
+      lamp.target.position.y = high ? -0.55 : -0.74;
       lamp.map = map;
       lamp.distance = high ? 142 : 95;
     }
     const showVol = volumetric && level > 0.25;
     coneMat.uniforms.opacity.value = showVol
-      ? Math.min(0.095, level * (0.018 + 0.072 * haze + (high ? 0.02 : 0)))
+      ? Math.min(0.058, level * (0.012 + 0.047 * haze + (high ? 0.012 : 0)))
       : 0;
     coneMat.uniforms.color.value.setHex(fogLights && !high ? 0xffcb82 : 0xffe8c2);
     for (const m of cones) {
@@ -159,6 +161,7 @@ export function lighting(
         }
         const x = (k >= 6 && k <= 8 ? -8.2 : -5.45) + 1.44;
         pool.distance = idx * 32;
+        pool.lamp.color.setHex(poleLightColor(idx));
         pool.lamp.position.copy(point(pool.distance, x));
         pool.lamp.position.y += 5.69;
         pool.lamp.target.position.copy(point(pool.distance, x + 1.65));
@@ -167,7 +170,7 @@ export function lighting(
     for (const pool of pools) {
       const d = pool.distance - s;
       pool.lamp.intensity =
-        level * 57 * smooth(d, -18, -7) * (1 - smooth(d, 30, 46));
+        level * 57 * smooth(d, -30, -12) * (1 - smooth(d, 49, 64));
     }
   };
 }

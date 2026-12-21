@@ -34,6 +34,7 @@ import { world } from "./world";
 import { glass } from "./glass";
 import { mountWipers } from "./wipers";
 import { readPreferences } from "./preferences";
+import { wetNightWeight } from "./night-balance";
 import { Sound, EQ_PRESETS, type EQPreset } from "./audio";
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
 const main = document.querySelector("main")!,
@@ -957,12 +958,13 @@ function frame(now: number) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
-  scene.environmentIntensity = q < 0.8 ? 0.25 : tunnel ? 0.25 : 0.48 + 0.48 * light;
+  const wetNight = wetNightWeight(light, water);
+  scene.environmentIntensity = q < 0.8 || tunnel ? 0.25 : 0.48 + 0.48 * light - 0.14 * wetNight;
   renderer.toneMappingExposure = tunnel ? 1.15 : 1.02 + 0.1 * light - 0.08 * mist;
   sun.intensity = tunnel
     ? 0.03
     : (0.07 + 2.3 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
-  hemi.intensity = tunnel ? 0.52 : 0.44 + 1.18 * light;
+  hemi.intensity = tunnel ? 0.52 : 0.44 + 1.18 * light - 0.12 * wetNight;
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {
@@ -989,7 +991,7 @@ function frame(now: number) {
   cabin(dt, car.gear, car.shiftTime, hand);
   arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
-  panorama(rig.position, light, dusk, mist);
+  panorama(rig.position, light, dusk, mist, wetNight);
   dash(
     v * 3.6,
     car.rpm,
@@ -1025,6 +1027,7 @@ function frame(now: number) {
     now / 1000,
     night,
     Math.abs(v) * 3.6,
+    wetNight,
   );
   rain(dt, water, v * 3.6, car.steer, tunnel, wipers.blades, bladesMoved);
   const showHud = hud && !paused;

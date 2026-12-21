@@ -6,6 +6,7 @@ export function sky(scene: T.Scene) {
     light: { value: 0 },
     haze: { value: 0 },
     sunset: { value: 0 },
+    wetNight: { value: 0 },
   };
   const dome = new T.Mesh(
     new T.CylinderGeometry(330, 330, 518, 160, 1, true),
@@ -16,12 +17,19 @@ export function sky(scene: T.Scene) {
       vertexShader: `varying vec2 vUv;
       void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `uniform sampler2D daylight,darkness;
-      uniform float light,haze,sunset;
+      uniform float light,haze,sunset,wetNight;
       varying vec2 vUv;
       void main(){
         vec3 sky=mix(texture2D(darkness,vUv).rgb,texture2D(daylight,vUv).rgb,light);
         float glow=exp(-8.*abs(vUv.y-.55))*sunset;
         sky=sky*vec3(1.,1.-.28*sunset,1.-.46*sunset)+glow*vec3(.42,.085,.008);
+        // Rain clouds veil stars and moon above the ridges, but leave valley
+        // windows and the far terrain below the skyline legible.
+        float az=vUv.x*6.2831853;
+        float aboveRidge=smoothstep(.50,.68,vUv.y);
+        float band=.54+.22*sin(az*3.+vUv.y*9.)+.12*sin(az*7.-vUv.y*17.);
+        vec3 cloud=mix(vec3(.008,.013,.023),vec3(.026,.033,.046),band);
+        sky=mix(sky,cloud,wetNight*aboveRidge*.90);
         gl_FragColor=vec4(mix(sky,vec3(.57,.60,.62),haze),1.);
         #include <colorspace_fragment>
       }`,
@@ -29,11 +37,12 @@ export function sky(scene: T.Scene) {
   );
   dome.renderOrder = 10;
   scene.add(dome);
-  return (p: T.Vector3, light: number, dusk: number, mist: number) => {
+  return (p: T.Vector3, light: number, dusk: number, mist: number, wetNight = 0) => {
     dome.position.copy(p);
     uniforms.light.value = light;
     uniforms.haze.value = mist * 0.86;
     uniforms.sunset.value = dusk;
+    uniforms.wetNight.value = wetNight;
   };
   function paint(w: number) {
     const canvas = document.createElement("canvas");

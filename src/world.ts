@@ -1,5 +1,6 @@
 import * as T from "three";
 import { asset } from "./assets";
+import { poleLightColor } from "./night-balance";
 import drinksUrl from "../models/packed/Drinks.glb?url&inline";
 import ramenUrl from "../models/packed/Ramen.glb?url&inline";
 import houseUrl from "../models/packed/House.glb?url&inline";
@@ -570,10 +571,10 @@ export async function world(
       blending: T.AdditiveBlending,
       map: paint(128, 128, (c) => {
         const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-        g.addColorStop(0, "#ffffffee");
-        g.addColorStop(0.12, "#ffdf9960");
-        g.addColorStop(0.48, "#ffc87919");
-        g.addColorStop(1, "#ffab6d00");
+        g.addColorStop(0, "#ffffff86");
+        g.addColorStop(0.16, "#ffffff3b");
+        g.addColorStop(0.52, "#ffffff12");
+        g.addColorStop(1, "#ffffff00");
         c.fillStyle = g;
         c.fillRect(0, 0, 128, 128);
       }),
@@ -937,8 +938,8 @@ export async function world(
       }
       if (i % 2 === 0 || town) {
         solid(pos(a, poleX(k) + 0.83, 5.9), 1.7, 0.1, 0.13, yaw, 0x5a574d);
-        lit(pos(a, poleX(k) + 1.44, 5.81), 0.81, 0.12, 0.32, yaw, 0xffeba4);
-        if (night) glow(pos(a - 0.1, poleX(k) + 1.43, 5.79), 6, 6, 1, yaw);
+        lit(pos(a, poleX(k) + 1.44, 5.81), 0.81, 0.12, 0.32, yaw, poleLightColor(i));
+        if (night) glow(pos(a - 0.1, poleX(k) + 1.43, 5.79), 2.4, 2.4, 1, yaw, poleLightColor(i));
       }
       if (k === 6) {
         const axis = point(a + 9, 1).sub(point(a + 9, 0)),
