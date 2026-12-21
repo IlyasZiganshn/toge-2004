@@ -13,6 +13,8 @@ import "./style.css";
 import { sky } from "./sky";
 import { traffic } from "./traffic";
 import { replay } from "./replay";
+import { createOptics } from "./optics";
+import { createCharm } from "./charm";
 import * as T from "three";
 import { get, set } from "idb-keyval";
 import { Vehicle } from "./vehicle";
@@ -55,6 +57,10 @@ $("fov").value = prefs.fov || 64;
 $("quality").value = prefs.quality || 1;
 for (const [name, initial] of Object.entries({
   seat: 0,
+  seatX: 0,
+  seatZ: 0,
+  lookPitch: 0,
+  horizon: 50,
   steering: 100,
   motion: 100,
   brightness: 100,
@@ -64,6 +70,10 @@ for (const [name, initial] of Object.entries({
 }
 $("hands").checked = prefs.hands ?? true;
 $("hands").onchange = () => settings();
+$("optics").checked = prefs.optics ?? true;
+$("optics").onchange = () => settings();
+$("telemetryOn").checked = prefs.telemetryOn ?? false;
+$("telemetryOn").onchange = () => settings();
 let hud = prefs.hud ?? true;
 const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -134,7 +144,9 @@ const { point, angle, height,configure } = route(seed),
   rain = glass(document.querySelector("#glass")!, camera);
 const lamps = lighting(scene, rig, point),
   arms = await driver(rig),
-  cabin = await interior(rig);
+  cabin = await interior(rig),
+  charm = createCharm(rig),
+  optics = createOptics(renderer, scene, camera);
 optimizeCabin(rig);
 let fogLights = false,
   signal = 0,
@@ -250,6 +262,7 @@ document
 function settings() {
   renderer.setPixelRatio(+$("quality").value);
   renderer.setSize(innerWidth, innerHeight, false);
+  optics.resize(innerWidth, innerHeight, +$("quality").value);
   camera.aspect = innerWidth / innerHeight;
   camera.fov = +$("fov").value;
   camera.updateProjectionMatrix();
@@ -264,13 +277,20 @@ function settings() {
   ][currentWeather()];
   deck.sync(paused, radio);
   $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
+  $("btnMute").textContent = radio ? "🔊" : "🔇";
   localStorage.toge = JSON.stringify({
     weather,
     radio,
     hud,
     hands: $("hands").checked,
+    optics: $("optics").checked,
+    telemetryOn: $("telemetryOn").checked,
     brightness: $("brightness").value,
     seat: $("seat").value,
+    seatX: $("seatX").value,
+    seatZ: $("seatZ").value,
+    lookPitch: $("lookPitch").value,
+    horizon: $("horizon").value,
     motion: $("motion").value,
     steering: $("steering").value,
     fov: $("fov").value,
@@ -293,10 +313,21 @@ $("radio").onclick = () => {
   settings();
 };
 $("quality").onchange = $("fov").oninput = settings;
-$("full").onclick = () =>
+$("full").onclick = $("btnFullHud").onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen();
+$("btnMute").onclick = () => {
+  radio = !radio;
+  settings();
+};
+$("btnStats").onclick = () => {
+  $("telemetryOn").checked = !$("telemetryOn").checked;
+  settings();
+};
+$("btnPause").onclick = () => {
+  if (!paused) menu();
+};
 $("options").onclick = () => {
   $("menu").hidden = true;
   $("panel").hidden = false;
@@ -455,10 +486,33 @@ onmouseup = () => {
 let prev = performance.now(),
   acc = 0;
 let split = "",
-  splitUntil = 0;
+  splitUntil = 0,
+  driftDist = 0,
+  fpsFrames = 0,
+  fpsClock = performance.now(),
+  fpsVal = 0,
+  worstMs = 0;
 function frame(now: number) {
-  let dt = Math.min(0.15, (now - prev) / 1000);
+  const frameMs = Math.max(0.1, now - prev);
+  let dt = Math.min(0.15, frameMs / 1000);
   prev = now;
+  fpsFrames++;
+  if (frameMs > worstMs && !paused) worstMs = frameMs;
+  if (now - fpsClock >= 500) {
+    fpsVal = (fpsFrames * 1000) / (now - fpsClock);
+    fpsFrames = 0;
+    fpsClock = now;
+    if ($("telemetryOn").checked && !paused) {
+      const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+      const mb = mem ? (mem.usedJSHeapSize / 1048576).toFixed(1) + " MB" : "n/a";
+      $("telemetry").textContent =
+        `FPS   ${fpsVal.toFixed(1)}\n` +
+        `FRAME ${frameMs.toFixed(1)} ms  (peak ${worstMs.toFixed(1)} ms)\n` +
+        `DRAW  ${optics.stats.calls} calls / ${(optics.stats.tris / 1000).toFixed(0)}k tris\n` +
+        `HEAP  ${mb}`;
+      worstMs *= 0.85;
+    }
+  }
   const {
     night,
     light,
@@ -534,19 +588,32 @@ function frame(now: number) {
   env(s,night,resetGeometry);
   rig.position.copy(point(s, x + 0.31));
   const motion = +$("motion").value / 100;
-  camera.position.y = +$("seat").value / 100;
+  const hLock = +$("horizon").value / 100;
+  camera.position.set(
+    +$("seatX").value / 100,
+    +$("seat").value / 100,
+    +$("seatZ").value / 100,
+  );
+  // Subtle dynamic speed FOV (+0..+6.5 deg) for natural sense of speed.
+  const baseFov = +$("fov").value;
+  const speedFov = baseFov + Math.min(6.5, (Math.abs(v) * 3.6) / 160 * 6.5) * (0.4 + 0.6 * motion);
+  if (Math.abs(camera.fov - speedFov) > 0.04) {
+    camera.fov = T.MathUtils.damp(camera.fov, speedFov, 4, dt);
+    camera.updateProjectionMatrix();
+  }
   rig.position.y += 1.19 + motion * 0.003 * Math.sin(s * 2.2);
+  const roadPitch = Math.atan(height(s + 0.5) - height(s - 0.5));
   rig.rotation.set(
-    Math.atan(height(s + 0.5) - height(s - 0.5)) +
+    roadPitch * (1 - hLock * 0.55) +
       motion * (car.pitch * 0.55 - car.impact * 0.026),
     -angle(s) - car.yaw,
-    motion * car.roll * 0.5,
+    motion * car.roll * 0.5 * (1 - hLock * 0.45),
     "YXZ",
   );
   look = T.MathUtils.damp(look, paused ? 0 : target, 6, dt);
   pitch = T.MathUtils.damp(pitch, paused ? 0 : aim, 6, dt);
   camera.rotation.set(
-    -0.105 + pitch * (pitch < 0 ? 0.89 : 0.34),
+    -0.105 + (+$("lookPitch").value * Math.PI) / 180 + pitch * (pitch < 0 ? 0.89 : 0.34),
     look * -1.58,
     0,
     "YXZ",
@@ -598,6 +665,7 @@ function frame(now: number) {
   const hand = keys.has("Space") && !paused;
   cabin(dt, car.gear, car.shiftTime, hand);
   arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake);
+  charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist);
   dash(
     v * 3.6,
@@ -628,8 +696,62 @@ function frame(now: number) {
     night,
     tunnel,
   );
-  renderer.render(scene, camera);
+  optics.render(
+    $("optics").checked && +$("quality").value >= 0.8,
+    now / 1000,
+    night,
+    Math.abs(v) * 3.6,
+  );
   rain(dt, water, wiper, v * 3.6, car.steer, tunnel);
+  const showHud = hud && !paused;
+  $("hud").hidden = !showHud;
+  $("topActions").hidden = !showHud;
+  $("gaugeCluster").hidden = !showHud;
+  $("telemetry").hidden = paused || !$("telemetryOn").checked;
+  $("tips").hidden = !hud;
+  if (showHud) {
+    const kmh = Math.round(Math.abs(v) * 3.6);
+    $("hudSpeed").textContent = String(kmh);
+    const gearEl = $("hudGear");
+    gearEl.textContent = car.gear === 0 ? "R" : String(car.gear);
+    gearEl.className = car.gear === 0 ? "rev" : car.rpm > 6800 ? "red" : "";
+
+    // Upcoming curve pacenote predictor sampling curvature ahead (24..112 m)
+    let bestD = 0, bestK = 0;
+    for (let d = 24; d <= 112; d += 8) {
+      const k = angle(s + d + 6) - angle(s + d - 6);
+      if (Math.abs(k) > Math.abs(bestK)) {
+        bestK = k;
+        bestD = d;
+      }
+    }
+    const pace = $("pacenote");
+    if (Math.abs(bestK) > 0.085) {
+      const sharp = Math.abs(bestK) > 0.28;
+      const warn = Math.abs(bestK) > 0.16;
+      const safeKmh = Math.max(35, Math.min(130, Math.round((28 / Math.sqrt(Math.abs(bestK))) / 5) * 5));
+      $("paceArrow").textContent = bestK > 0 ? (sharp ? "↱" : "↗") : (sharp ? "↰" : "↖");
+      $("paceDist").textContent = bestD + " " + tr("m");
+      $("paceSpd").textContent = "≈ " + safeKmh + " " + tr("kmh");
+      pace.className = sharp ? "sharp" : warn ? "warn" : "";
+      pace.hidden = false;
+    } else pace.hidden = true;
+
+    // Live drift angle & slide distance readout
+    const slipRad = Math.abs(Math.atan2(car.lateral, Math.max(2, Math.abs(v))));
+    const deg = Math.round((slipRad * 180) / Math.PI);
+    if (kmh > 18 && deg >= 6) {
+      driftDist += Math.abs(v) * dt;
+      $("driftVal").textContent = `${deg}° · ${driftDist.toFixed(1)} ${tr("m")}`;
+      $("driftBox").hidden = false;
+    } else {
+      driftDist = 0;
+      $("driftBox").hidden = true;
+    }
+  } else {
+    $("pacenote").hidden = true;
+    $("driftBox").hidden = true;
+  }
   $("hud").textContent = paused
     ? ""
     : (s / 1000).toFixed(2) +
@@ -653,7 +775,8 @@ function frame(now: number) {
     $("hud").textContent += "   I - "+tr("stop");
   if(!paused&&timed(mode)&&mode!=="sprint")$("hud").textContent+="    "+tr(event.type)+" / "+event.seed
   if (!paused && now < splitUntil) $("hud").textContent += "    " + split;
-  $("hud").hidden = $("tips").hidden = !hud;
+  $("hud").hidden = !showHud;
+  $("tips").hidden = !hud;
   if (!document.body.dataset.ready) document.body.dataset.ready = "1";
   requestAnimationFrame(frame);
 }

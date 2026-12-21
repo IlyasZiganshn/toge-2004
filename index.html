@@ -7,6 +7,16 @@
   <body>
     <canvas id="game"></canvas><canvas id="glass"></canvas>
     <div id="hud"></div>
+    <div id="pacenote" hidden><span id="paceArrow"></span><div><b id="paceDist"></b><small id="paceSpd"></small></div></div>
+    <div id="topActions" hidden>
+      <button id="btnMute" title="Звук / Музыка">🔊</button>
+      <button id="btnStats" title="Телеметрия">📊</button>
+      <button id="btnFullHud" title="Полный экран">⛶</button>
+      <button id="btnPause" title="Пауза">❚❚</button>
+    </div>
+    <div id="gaugeCluster" hidden><span id="hudGear">1</span><b id="hudSpeed">0</b><small id="hudUnit" data-i18n="kmh">км/ч</small></div>
+    <div id="driftBox" hidden><em data-i18n="drift">ЗАНОС</em><span id="driftVal">0° · 0.0 м</span></div>
+    <div id="telemetry" hidden></div>
     <main>
       <header>
         <span><i></i> 群馬県　 /　 GUNMA　 36° 29' N</span
@@ -73,6 +83,30 @@
           <label data-i18n="seat"
             >Высота посадки
             <input id="seat" type="range" min="-6" max="7" step="1"
+          /></label>
+          <label data-i18n="seatX"
+            >Посадка X (лево/право)
+            <input id="seatX" type="range" min="-8" max="8" step="1"
+          /></label>
+          <label data-i18n="seatZ"
+            >Посадка Z (ближе/дальше)
+            <input id="seatZ" type="range" min="-10" max="10" step="1"
+          /></label>
+          <label data-i18n="lookPitch"
+            >Наклон взгляда
+            <input id="lookPitch" type="range" min="-8" max="8" step="1"
+          /></label>
+          <label data-i18n="horizon"
+            >Стабилизация горизонта
+            <input id="horizon" type="range" min="0" max="100" step="5"
+          /></label>
+          <label data-i18n="optics"
+            >Оптика камеры (bloom/CA)
+            <input id="optics" type="checkbox"
+          /></label>
+          <label data-i18n="telemetryOn"
+            >Телеметрия FPS
+            <input id="telemetryOn" type="checkbox"
           /></label>
           <label data-i18n="steering"
             >Руль <input id="steering" type="range" min="50" max="150"

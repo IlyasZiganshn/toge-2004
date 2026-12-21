@@ -204,13 +204,13 @@ export async function cockpit(
       for (let x = 0; x < s; x++) {
         const sheen = hash2(x >> 3, y >> 3, 71);
         const fine = hash2(x, y, 101);
-        const v = Math.round(118 + sheen * 52 + fine * 20); // ~0.46..0.74 supple leather
+        const v = Math.round(126 + sheen * 44 + fine * 18); // ~0.49..0.74 supple leather
         const o = (y * s + x) * 4;
         d[o] = d[o + 1] = d[o + 2] = v;
         d[o + 3] = 255;
       }
     }
-  }, 32, 32);
+  }, 18, 18);
   // Dimpled perforated steering wheel leather
   const perfBump = makeTile(128, (d, s) => {
     for (let y = 0; y < s; y++) {
