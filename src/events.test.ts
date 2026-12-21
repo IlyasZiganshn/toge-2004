@@ -40,3 +40,12 @@ it.each(["up","down"] as const)("can complete %s with only public driving inputs
  expect(car.s).toBeGreaterThanOrEqual(2000)
  expect(car.hits).toBe(0)
 })
+
+it("keeps wet and dry Sprint records and ghost keys separate without rewriting legacy data",()=>{
+ const wet=raceId(race("sprint",2004,0))
+ const dry=raceId(race("sprint",2004,1))
+ expect(wet).toBe("sprint-2004-0")
+ expect(dry).toBe("sprint-2004-1")
+ expect(wet).not.toBe(dry)
+ expect(wet).not.toBe("2004")
+})

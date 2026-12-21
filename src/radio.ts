@@ -13,7 +13,7 @@ export class Radio {
   active = false;
   private playRequested = false;
   constructor(private refresh: () => void) {
-    this.player.onended = () => this.next(1);
+    this.player.onended = () => this.next(1, false);
     this.player.onerror = () => {
       this.active = false;
       this.station = 0;
@@ -70,7 +70,8 @@ export class Radio {
       ""
     );
   }
-  next(delta: number) {
+  next(delta: number, manual = true) {
+    if (manual) this.pausedByUser = false;
     const count = 3 + this.playlist.length;
     this.station = (this.station + delta + count) % count;
     this.refresh();
@@ -78,6 +79,7 @@ export class Radio {
   async load(files: FileList) {
     if (!files.length) return;
     this.playlist = Array.from(files);
+    this.pausedByUser = false;
     this.current = -1;
     this.station = 3;
     this.refresh();

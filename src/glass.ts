@@ -1,14 +1,19 @@
-import type { PerspectiveCamera } from "three";
+import { Vector3, type Group, type PerspectiveCamera } from "three";
+import { inBladeSweep, type Sweep } from "./wipers";
 type Drop = { x: number; y: number; r: number; v: number; trail: number };
 type Streak = { x: number; y: number; speed: number; length: number };
-export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
+export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig: Group) {
   const c = canvas.getContext("2d")!;
   let drops: Drop[] = [],
-    phase = 0,
-    old = -0.075,
     refresh = 1,
     wet = false;
   const game = document.querySelector<HTMLCanvasElement>("#game")!;
+  const projected = new Vector3();
+  const previous = [
+    { root: new Vector3(), tip: new Vector3() },
+    { root: new Vector3(), tip: new Vector3() },
+  ];
+  let haveBlades = false;
   const streaks: Streak[] = Array.from({ length: 72 }, () => ({
     x: Math.random() * 1640 - 95,
     y: Math.random() * 680 - 40,
@@ -51,10 +56,11 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
   return (
     dt: number,
     rain: number,
-    wiper: number,
     speedKmh: number,
     steer: number,
-    sheltered = false,
+    sheltered: boolean,
+    blades: readonly {root: Vector3; tip: Vector3}[],
+    bladesMoved: boolean,
   ) => {
     const h = Math.min(1440, Math.round(innerHeight * devicePixelRatio)),
       width = Math.round((innerWidth * h) / innerHeight);
@@ -63,13 +69,13 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
       canvas.width = width;
     }
     const w = 1800;
-    const f = 500 / Math.tan(((camera?.fov ?? 64) * Math.PI) / 360);
+    const f = 500 / Math.tan(((camera.fov) * Math.PI) / 360);
     const zoom = f / 800;
-    const yaw = camera?.rotation.y ?? 0;
+    const yaw = camera.rotation.y;
     const center = (width * 500) / h;
     // Project the glazing in driver coordinates, then crop the cabin trim.
     const sx = center + f * Math.tan(yaw);
-    const sy = 500 + f * Math.tan((camera?.rotation.x ?? -0.105) + 0.105);
+    const sy = 500 + f * Math.tan(camera.rotation.x + 0.105);
     c.setTransform(h / 1000, 0, 0, h / 1000, 0, 0);
     c.clearRect(0, 0, center * 2, 1000);
     c.translate(sx, sy);
@@ -98,12 +104,26 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
         spawn(w);
     }
     wet = rain > 0 && !sheltered;
-    if (wiper || phase > 0) {
-      phase += dt * (wiper === 2 ? 7 : 4.2);
-      if (phase >= Math.PI * 2) phase = wiper ? phase - Math.PI * 2 : 0;
+    // Both current and previous blade positions are projected using this frame's
+    // camera, so a head turn does not falsely sweep water off the glass.
+    const sweeps: Sweep[] = [];
+    if (bladesMoved && haveBlades && drops.length) {
+      camera.updateWorldMatrix(true, false);
+      const project = (point: Vector3) => {
+        projected.copy(point).applyMatrix4(rig.matrixWorld).project(camera);
+        return { x: 900 + (center * (projected.x + 1) - sx) / zoom,
+          y: 500 + (500 * (1 - projected.y) - sy) / zoom };
+      };
+      const projectBlade = (blade: {root: Vector3; tip: Vector3}) =>
+        ({root: project(blade.root), tip: project(blade.tip)});
+      for (const [i, blade] of blades.entries())
+        sweeps.push({from: projectBlade(previous[i]),to: projectBlade(blade)});
     }
-    const angle = -0.06 + 0.88 * (1 - Math.cos(phase));
-    const pivots = [543, 1140];
+    for (const [i, blade] of blades.entries()) {
+      previous[i].root.copy(blade.root);
+      previous[i].tip.copy(blade.tip);
+    }
+    haveBlades = true;
     c.save();
     c.beginPath();
     c.moveTo(-90, 89);
@@ -169,24 +189,9 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
         continue;
       }
       bins.set(key, d);
-      for (const pivot of pivots) {
-        const x = pivot - d.x,
-          y = 621 - d.y,
-          a = Math.atan2(y, x),
-          r = Math.hypot(x, y);
-        if (
-          angle !== old &&
-          r > 94 &&
-          r < 623 &&
-          a >= Math.min(old, angle) - 0.009 &&
-          a <= Math.max(old, angle) + 0.009
-        ) {
-          if (d.r > 3.4) {
-            d.r *= 0.69;
-            d.x = pivot - 628 * Math.cos(a);
-            d.y = 621 - 626 * Math.sin(a);
-          } else d.r = 0;
-        }
+      if (sweeps.some(sweep => inBladeSweep(sweep,d.x,d.y))) {
+        d.r = 0;
+        continue;
       }
       if (d.r <= 0 || d.y > 614 || d.x > 1420 || d.x < 0) continue;
       d.trail = Math.min(62, d.trail + d.v * dt);
@@ -226,83 +231,6 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
       );
     }
     drops = drops.filter((d) => d.r > 0.45);
-    const prevAngle = old;
-    old = angle;
-    // Clip wipers strictly below the rearview mirror when sweeping across.
-    if (phase)
-      for (const pivot of pivots) {
-        c.save();
-        c.translate(pivot, 621);
-        c.rotate(angle);
-        c.lineCap = "round";
-        c.lineJoin = "round";
-        function line(color: string, size: number, ...points: number[]) {
-          c.beginPath();
-          c.moveTo(-points[0], points[1]);
-          for (let i = 2; i < points.length; i += 2)
-            c.lineTo(-points[i], points[i + 1]);
-          c.lineWidth = size;
-          c.strokeStyle = color;
-          c.stroke();
-        }
-        // Flexible rubber lip, sprung frame and four pressure points.
-        line("#0b0c0e", 7, 94, 0, 622, 0);
-        line("#606873", 1, 96, -2, 620, -2);
-        for (const mid of [220, 508]) {
-          line(
-            "#0c0c10",
-            5,
-            mid - 79,
-            1,
-            mid - 23,
-            9,
-            mid + 24,
-            9,
-            mid + 79,
-            1,
-          );
-          line(
-            "#52555a",
-            1,
-            mid - 79,
-            0,
-            mid - 23,
-            7,
-            mid + 24,
-            7,
-            mid + 79,
-            0,
-          );
-        }
-        line("#0a0a10", 7, 217, 8, 290, 18, 410, 18, 510, 8);
-        line("#404147", 1.4, 217, 6, 290, 16, 410, 16, 510, 6);
-        line("#09090d", 13, 0, 0, 152, 32, 357, 17);
-        line("#232429", 6, 0, -2, 152, 30, 357, 15);
-        line("#55565d", 1, 0, -5, 152, 27, 357, 12);
-        line("#15161b", 18, 325, 15, 371, 15);
-        line("#67676c", 1.7, 325, 8, 371, 8);
-        c.fillStyle = "#51535a";
-        c.beginPath();
-        c.arc(-354, 15, 3.7, 0, Math.PI * 2);
-        c.fill();
-        if (rain && !sheltered) {
-          // Soft translucent water film left behind the sweeping rubber lip.
-          const film = Math.max(-0.22, Math.min(0.22, (angle - prevAngle) * 3.4));
-          if (Math.abs(film) > 0.01) {
-            c.strokeStyle = `rgba(195,216,238,${Math.min(0.085, Math.abs(film) * 0.35)})`;
-            c.lineWidth = 44;
-            c.beginPath();
-            c.arc(0, 0, 410, Math.PI, Math.PI - film * 1.15, film > 0);
-            c.stroke();
-            c.strokeStyle = "rgba(216,232,248,.11)";
-            c.lineWidth = 2;
-            c.beginPath();
-            c.arc(0, 0, 622, Math.PI, Math.PI - film * 1.35, film > 0);
-            c.stroke();
-          }
-        }
-        c.restore();
-      }
     c.restore();
   };
 }

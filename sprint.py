@@ -39,6 +39,7 @@ with sync_playwright() as p:
     assert t.evaluate("!!window.qaCar && typeof window.qaAngle==='function'"), 'Missing QA telemetry'
     t.evaluate("window.pilotActive=true")
     t.click('[data-mode=sprint]')
+    event_id=t.evaluate("qaDrive.eventId")
     t.wait_for_function("document.querySelector('#record').dataset.finished==='1'",timeout=420000)
     report=t.evaluate("""()=>{
        const {hits,s}=typeof qaCar==='function'?qaCar():qaCar
@@ -55,12 +56,12 @@ with sync_playwright() as p:
     t.reload()
     t.wait_for_selector('body[data-ready]',state='attached')
     assert t.locator('#record').inner_text().strip()
-    trace=t.evaluate("""()=>new Promise((resolve,reject)=>{
+    trace=t.evaluate("""eventId=>new Promise((resolve,reject)=>{
         const req=indexedDB.open('keyval-store')
         req.onerror=()=>reject(req.error)
         req.onsuccess=()=>{
           const db=req.result
-          const read=db.transaction('keyval').objectStore('keyval').get('ghost2004')
+          const read=db.transaction('keyval').objectStore('keyval').get('ghost'+eventId)
           read.onerror=()=>reject(read.error)
           read.onsuccess=()=>{
             const a=read.result||[]
@@ -68,7 +69,7 @@ with sync_playwright() as p:
             db.close()
           }
         }
-    })""")
+    })""",event_id)
     print(trace,flush=True)
     assert trace['length']>1000 and trace['end']>1997
     # Second start remains stationary so the best ghost moves into view.

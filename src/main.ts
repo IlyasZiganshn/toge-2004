@@ -32,6 +32,8 @@ import { route, road } from "./road";
 import { cockpit } from "./cockpit";
 import { world } from "./world";
 import { glass } from "./glass";
+import { mountWipers } from "./wipers";
+import { readPreferences } from "./preferences";
 import { Sound, EQ_PRESETS, type EQPreset } from "./audio";
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
 const main = document.querySelector("main")!,
@@ -40,7 +42,7 @@ await document.fonts.load(
   '700 30px "Zen Kaku Gothic New"',
   "峠群馬高崎温泉前橋榛名湖渋川山注意らーめん中華そば手打ち食堂営業マート時間",
 );
-const prefs = JSON.parse(localStorage.toge || "{}");
+const prefs = readPreferences(localStorage.toge);
 const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
 const binds = loadBinds();
 let rebindAction: Action | null = null;
@@ -260,7 +262,8 @@ const { point, angle, height,configure } = route(seed),
   track = road(scene, point),
   env = await world(scene, point),
   dash = await cockpit(rig, scene, renderer),
-  rain = glass(document.querySelector("#glass")!, camera);
+  rain = glass(document.querySelector("#glass")!, camera, rig),
+  wipers = mountWipers(rig);
 const lamps = lighting(scene, rig, point),
   arms = await driver(rig),
   cabin = await interior(rig),
@@ -288,6 +291,8 @@ if (url.get("qa") === "1")
   Object.defineProperties(window, {
     qaCar: { get: () => car },
     qaScene: { value: scene },
+    qaWipers: { get: () => ({ phase: wipers.phase, mode: wiper }) },
+    qaDrive: { get: () => ({ mode, eventId: raceId(event), weather: currentWeather(), seed: event.seed }) },
     qaAngle: { value: angle },
     qaTelemetry: {
       get: () => ({
@@ -345,7 +350,7 @@ const deck = new Radio(() => {
   $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
   renderPlaylist();
 });
-const audioPrefs = JSON.parse(localStorage.togeAudio || "{}");
+const audioPrefs = readPreferences(localStorage.togeAudio);
 let eqPreset: EQPreset = audioPrefs.preset || "flat";
 let eqBands: number[] = Array.isArray(audioPrefs.eq) && audioPrefs.eq.length === 5
   ? audioPrefs.eq
@@ -1014,13 +1019,14 @@ function frame(now: number) {
     night,
     tunnel,
   );
+  const bladesMoved = wipers.step(paused ? 0 : dt, wiper);
   optics.render(
     $("optics").checked && +$("quality").value >= 0.8,
     now / 1000,
     night,
     Math.abs(v) * 3.6,
   );
-  rain(dt, water, wiper, v * 3.6, car.steer, tunnel);
+  rain(dt, water, v * 3.6, car.steer, tunnel, wipers.blades, bladesMoved);
   const showHud = hud && !paused;
   $("hud").hidden = !showHud;
   $("topActions").hidden = !showHud;
