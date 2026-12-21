@@ -18,9 +18,17 @@
     <div id="gaugeCluster" hidden><span id="hudGear">1</span><b id="hudSpeed">0</b><small id="hudUnit" data-i18n="kmh">км/ч</small></div>
     <div id="driftBox" hidden><em data-i18n="drift">ЗАНОС</em><span id="driftVal">0° · 0.0 м</span></div>
     <div id="telemetry" hidden></div>
-    <div id="touchPad" hidden>
-      <div class="touchL"><button data-touch="left">◀</button><button data-touch="right">▶</button></div>
-      <div class="touchR"><button data-touch="handbrake">HB</button><button data-touch="brake">■</button><button data-touch="gas">▲</button></div>
+    <div id="touchPad" role="group" aria-labelledby="touchPadName" hidden>
+      <span id="touchPadName" class="sr-only" data-i18n="touchOn">Сенсорные кнопки</span>
+      <div class="touchL">
+        <button type="button" data-touch="left" aria-labelledby="touchLeft"><span aria-hidden="true">◀</span><span id="touchLeft" class="sr-only" data-i18n="steerL">Поворот влево</span></button>
+        <button type="button" data-touch="right" aria-labelledby="touchRight"><span aria-hidden="true">▶</span><span id="touchRight" class="sr-only" data-i18n="steerR">Поворот вправо</span></button>
+      </div>
+      <div class="touchR">
+        <button type="button" data-touch="handbrake" aria-labelledby="touchHandbrake"><span aria-hidden="true">HB</span><span id="touchHandbrake" data-i18n="brake">Ручной тормоз</span></button>
+        <button type="button" data-touch="brake" aria-labelledby="touchBrake"><span aria-hidden="true">■</span><span id="touchBrake" data-i18n="brakePedal">Тормоз</span></button>
+        <button type="button" data-touch="gas" aria-labelledby="touchGas"><span aria-hidden="true">▲</span><span id="touchGas" data-i18n="gas">Газ</span></button>
+      </div>
     </div>
     <main>
       <header>

@@ -14,6 +14,7 @@ import { sky } from "./sky";
 import { traffic } from "./traffic";
 import { replay } from "./replay";
 import { createOptics } from "./optics";
+import { pickScale, viewportChanged, type Viewport } from "./viewport";
 import { createCharm } from "./charm";
 import { createRecorder } from "./recorder";
 import {
@@ -110,7 +111,9 @@ let weather = Number(hashParams.get("weather") ?? prefs.weather ?? 0) % 5 || 0,
   high = false;
 $("seed").value = String(seed);
 $("fov").value = prefs.fov || 64;
-$("quality").value = prefs.quality || 1;
+const qualityControl = document.querySelector<HTMLSelectElement>("#quality")!;
+const qualityOptions = Array.from(qualityControl.options, option => option.value);
+qualityControl.value = pickScale(prefs.quality, qualityOptions);
 $("fpsCap").value = String(prefs.fpsCap ?? 0);
 $("playerName").value = localStorage.togePlayer || "";
 $("playerName").oninput = () => {
@@ -515,13 +518,22 @@ function closePanel() {
 document
   .querySelectorAll<HTMLButtonElement>(".close")
   .forEach((b) => (b.onclick = closePanel));
-function settings() {
-  renderer.setPixelRatio(+$("quality").value);
-  renderer.setSize(innerWidth, innerHeight, false);
-  optics.resize(innerWidth, innerHeight, +$("quality").value);
-  camera.aspect = innerWidth / innerHeight;
+let viewport: Viewport | undefined;
+function resizeView() {
+  qualityControl.value = pickScale(qualityControl.value, qualityOptions);
+  const next = { width: Math.max(1, innerWidth), height: Math.max(1, innerHeight),
+    scale: +qualityControl.value };
+  if (viewportChanged(viewport, next)) {
+    renderer.setDrawingBufferSize(next.width, next.height, next.scale);
+    optics.resize(next.width, next.height, next.scale);
+    viewport = next;
+  }
+  camera.aspect = next.width / next.height;
   camera.fov = +$("fov").value;
   camera.updateProjectionMatrix();
+}
+function settings() {
+  resizeView();
   brief()
   $("weather").disabled=timed(mode)
   $("weather").textContent = [
@@ -559,7 +571,7 @@ function settings() {
     seed,
   });
 }
-onresize = settings;
+window.addEventListener("resize", resizeView);
 settings();
 $("weather").onclick = () => {
   if(resultTime){resultTime=0;refreshResult()}
@@ -733,6 +745,13 @@ onkeydown = (e) => {
   if (e.code === binds.shiftDown) car.shift(-1);
 };
 onkeyup = (e) => keys.delete(e.code);
+function clearDriveInput() {
+  keys.clear();
+  for (const action of Object.keys(touchState)) touchState[action] = false;
+  document.querySelectorAll("[data-touch].active").forEach(button => button.classList.remove("active"));
+}
+window.addEventListener("blur", clearDriveInput);
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearDriveInput(); });
 onblur = () => {
   keys.clear();
   if (!paused) menu();

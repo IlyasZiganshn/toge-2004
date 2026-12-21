@@ -515,23 +515,70 @@ export async function cockpit(
     0.136,
     0.032,
   );
-  function knob(x: number, y: number, r: number) {
-    ring(console, trim, x, y, 0.064, r, 0.003);
-    mesh(
-      console,
-      new T.CylinderGeometry(r, r, 0.028, 32),
-      hide,
-      x,
-      y,
-      0.074,
-    ).rotation.x = Math.PI / 2;
-    box(console, ember, x, y + r * 0.72, 0.089, 0.002, 0.007, 0.002, 0);
+  // Original period console: a split air outlet, a safely recessed switch, and
+  // separate DIN audio / manual HVAC bays. These are cockpit trim, not UI controls.
+  const controlPlastic = finish(0x282a30, .69, .03, .00042);
+  const controlGrip = finish(0x323137, .61, .04, .00026);
+  const bezelEdge = finish(0x424147, .57, .12, .00018);
+  box(console, gaugeSeat, 0, .053, .060, .009, .062, .012, .002);
+  // Flat decal lies ahead of the hazard cap at Z=.062 without covering the LCD.
+  const hazardDecal = paint(96, 48, (c) => {
+    c.beginPath();
+    c.moveTo(48, 6); c.lineTo(69, 37); c.lineTo(27, 37); c.closePath();
+    c.strokeStyle = "#efb6a0";
+    c.lineWidth = 4;
+    c.stroke();
+  });
+  const faceInk = paint(768, 240, (c) => {
+    const centers = [132, 384, 636];
+    c.lineWidth = 4;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    for (const [j, cx] of centers.entries()) {
+      const cy = 130;
+      for (let i = 0; i <= 12; i++) {
+        const a = .78 * Math.PI + (i / 12) * 1.44 * Math.PI;
+        const major = i % 3 === 0;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(a) * (major ? 100 : 103), cy + Math.sin(a) * (major ? 86 : 89));
+        c.lineTo(cx + Math.cos(a) * 112, cy + Math.sin(a) * 97);
+        c.strokeStyle = j === 0 && i < 4 ? "#90a6c0" : j === 0 && i > 8 ? "#ca8266" : "#c4c2ae";
+        c.stroke();
+      }
+      c.fillStyle = "#c9c5b3";
+      c.font = "bold 20px Arial";
+      c.fillText(["TEMP", "FAN", "MODE"][j], cx, 226);
+    }
+  });
+  function decal(t: T.Texture, x: number, y: number, z: number, w: number, h: number) {
+    const ink = new T.MeshBasicMaterial({
+      map: t, transparent: true, alphaTest: .08, depthWrite: false, toneMapped: false,
+    });
+    mesh(console, new T.PlaneGeometry(w, h), ink, x, y, z);
+    return ink;
   }
-  knob(-0.089, -0.016, 0.016);
+  const switchInk = decal(hazardDecal, 0, .010, .0638, .019, .010);
+  const climateInk = decal(faceInk, 0, -.103, .0656, .231, .091);
+  function knob(x: number, y: number, r: number, audio = false) {
+    ring(console, bezelEdge, x, y, .064, r, .0022);
+    mesh(console, new T.CylinderGeometry(r * .923, r, .020, 28), controlPlastic,
+      x, y, .072).rotation.x = Math.PI / 2;
+    mesh(console, new T.CircleGeometry(r * .74, 28), controlGrip, x, y, .0826);
+    // Grip flutes are recessed visually between two shoulders, not flat artwork.
+    for (let i = 0; i < (audio ? 14 : 20); i++) {
+      const a = i * Math.PI * 2 / (audio ? 14 : 20);
+      const flute = box(console, controlGrip, x + Math.cos(a) * r * .906,
+        y + Math.sin(a) * r * .906, .074, r * .12, r * .13, .013, 0);
+      flute.rotation.z = a;
+    }
+    box(console, audio ? ember : marker, x, y + r * .56, .0838,
+      .0018, r * .33, .001, 0);
+  }
+  knob(-.089, -.016, .016, true);
   for (let j = -3; j <= 3; j++) {
-    box(console, ember, j * 0.029, -0.054, 0.065, 0.009, 0.001, 0.001, 0);
+    box(console, ember, j * .029, -.054, .065, .009, .001, .001, 0);
   }
-  for (let j = -1; j <= 1; j++) knob(j * 0.076, -0.11, 0.027);
+  for (let j = -1; j <= 1; j++) knob(j * .076, -.11, .026);
   let wasSource = "";
   let wasClock = "";
   let wasRadio: boolean | undefined;
@@ -598,6 +645,8 @@ export async function cockpit(
     for (const m of faces) m.color.copy(night ? nightInk : dayInk).multiplyScalar(brightness);
     gears.color.setScalar(brightness);
     lcd.color.setScalar(brightness);
+    climateInk.color.setScalar(night ? .32 * brightness : .81);
+    switchInk.color.setScalar(night ? .58 * brightness : .87);
     speed(kmh);
     tach(rpm / 1000);
     wheelNode.quaternion

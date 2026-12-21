@@ -132,3 +132,36 @@ it("updates fuel and coolant with engine state", () => {
   expect(car.temp).toBeLessThan(hot);
   expect(car.fuel).toBe(parked);
 });
+
+it("shares wet tire grip between cornering and heavy braking at 120 Hz", () => {
+  const straight = new Vehicle();
+  const turning = new Vehicle();
+  for (const car of [straight, turning]) {
+    car.v = 32;
+    car.gear = 4;
+    car.auto = false;
+    run(car, 0.125, 0, 1, 0, 1);
+  }
+  // Start on the same surface and at the same speed, then introduce steering
+  // demand without changing the brake pedal. No barrier should affect the test.
+  turning.steer = 0.85;
+  turning.lateral = 2.9;
+  straight.step(1 / 120, 0, 1, 0, false, 1, 0, 0);
+  turning.step(1 / 120, 0, 1, 1, false, 1, 0, 0);
+
+  const brakeDemand = (car: Vehicle) =>
+    car.wheels.reduce((sum, wheel) => sum - wheel.longitudinalForce, 0);
+  expect(brakeDemand(turning)).toBeLessThan(brakeDemand(straight) * 0.98);
+  expect(Math.abs(turning.ay)).toBeGreaterThan(0.25);
+  expect(turning.hits).toBe(0);
+  for (const tire of turning.wheels) {
+    const applied = Math.hypot(tire.longitudinalForce, tire.corneringForce);
+    expect(tire.gripLimit).toBeGreaterThan(0);
+    expect(applied).toBeLessThanOrEqual(tire.gripLimit + 1e-8);
+  }
+  expect(
+    turning.wheels.some((tire) =>
+      Math.hypot(tire.longitudinalForce, tire.corneringForce) > tire.gripLimit * 0.995,
+    ),
+  ).toBe(true);
+});

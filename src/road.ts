@@ -140,12 +140,15 @@ function pavement(gravel: boolean) {
         g + b * 0.21 + chip * 0.08 > -0.59
           ? 1
           : 0;
+      // Water collects in worn wheel paths and along the drainage edges. Use
+      // broad connected basins, rather than reflecting off individual stones.
+      const gutter = Math.max(0, 1 - edge / 76);
       const pool = gravel
         ? 0
-        : Math.min(
-            1,
-            Math.max(0, (a + 0.4 * b + 0.15 * chip + 0.23 * track - 0.4) * 3.1),
-          );
+        : Math.min(1, Math.max(
+            0,
+            (0.55 * a + 0.19 * b + 0.34 * track + 0.39 * gutter + 0.13 * joint - 0.17) * 1.65,
+          ));
       const shade = gravel
         ? 0.55 + 0.45 * Math.min(1, edge / 17)
         : 0.74 + 0.26 * Math.min(1, edge / 36);
@@ -177,7 +180,7 @@ function pavement(gravel: boolean) {
       packed[k] = 229 + g * 29 + chip * 12 - 24 * track - 31 * paint;
       packed[k + 1] = gravel
         ? 163 + chip * 32
-        : 95 + g * 28 + chip * 9 - 18 * track - 8 * repair - 48 * pool;
+        : 137 + g * 27 + chip * 9 - 14 * track - 8 * repair;
       packed[k + 2] = pool * 255;
       packed[k + 3] = paint * 255;
     }
@@ -225,9 +228,19 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             "#include <roughnessmap_fragment>",
             `
      vec4 aggregate=texture2D(roughnessMap,vRoughnessMapUv);
-     float retained=clamp(roadWet+aggregate.b*roadWet*(1.0-roadWet)*2.6,0.0,1.0);
-     float roughnessFactor=mix(aggregate.r,aggregate.g,retained);
-     diffuseColor.rgb*=1.0-retained*(1.0-aggregate.a)*(0.24+0.25*aggregate.b);
+     // Absolute longitudinal UV prevents the weather pattern resetting in
+     // each streamed strip. Incommensurate wavelengths conceal the 32m tile.
+     float travel = vRoughnessMapUv.y;
+     float macro = 0.5 + 0.24 * sin(travel * 2.31 + 0.6)
+                       + 0.20 * sin(travel * 0.87 + 1.3);
+     float saturation = smoothstep(0.0, 0.8, roadWet);
+     float film = roadWet * smoothstep(0.57, 0.92, aggregate.b * 0.78 + macro * 0.22
+                                                               + roadWet * 0.15);
+     film *= 1.0 - aggregate.a;
+     float roughnessFactor = mix(mix(aggregate.r, aggregate.g, saturation), 0.15, film);
+     float asphaltOnly = 1.0 - aggregate.a;
+     diffuseColor.rgb *= (1.0 + asphaltOnly * (macro - 0.5) * 0.13)
+                       * (1.0 - asphaltOnly * (saturation * 0.17 + film * 0.25));
     `,
           )
           .replace(
@@ -235,7 +248,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             T.ShaderChunk.normal_fragment_maps.replace(
               "mapN.xy *= normalScale;",
               `
-      mapN.xy *= normalScale * mix(0.81,0.47-0.41*aggregate.b,retained);
+      mapN.xy *= normalScale * mix(mix(0.85, 0.59, saturation), 0.17, film);
     `,
             ),
           );
@@ -369,8 +382,8 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
           pos.push(p.x, p.y + h, p.z);
           uv.push(
             mat === bay ? 0.12 + j * 0.26 : j,
-            i /
-              (mat === shoulder ? 8 : mat === asphalt || mat === bay ? 32 : 16),
+            (mat === asphalt || mat === bay || mat === shoulder ? k * 64 + i : i)
+              / (mat === shoulder ? 8 : mat === asphalt || mat === bay ? 32 : 16),
           );
           if (i && j) ix.push(n - m - 1, n - m, n, n - m - 1, n, n - 1);
         });

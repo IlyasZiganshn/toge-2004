@@ -424,13 +424,15 @@ export async function world(
     h: number,
     yaw: number,
     shade = 0xffffff,
+    depth = 1,
+    lean = 0,
   ) => {
     if (kind === 0) {
-      cedarBark(p, w, h, w, yaw, 0xffffff);
-      cedarLeaf(p, w, h, w, yaw, shade);
+      cedarBark(p, w, h, w * depth, yaw, 0xffffff, lean);
+      cedarLeaf(p, w, h, w * depth, yaw, shade, lean);
     } else {
-      broadBark(p, w, h, w, yaw, 0xffffff);
-      broadLeaf(p, w, h, w, yaw, shade);
+      broadBark(p, w, h, w * depth, yaw, 0xffffff, lean);
+      broadLeaf(p, w, h, w * depth, yaw, shade, lean);
     }
   };
   const grass = batch(
@@ -438,18 +440,36 @@ export async function world(
     new T.MeshLambertMaterial({
       side: T.DoubleSide,
       alphaTest: 0.42,
+      // The grass card is a scattering of separate tufts, not a continuous hedge.
       map: paint(512, 128, (c) => {
-        const r = rng(1);
-        for (let i = 0; i < 640; i++) {
-          const x = r() * 512,
-            y = r() * 112;
-          c.fillStyle =
-            "hsl(" + (72 + r() * 48) + ",40%," + (17 + r() * 25) + "%)";
-          c.beginPath();
-          c.moveTo(x, 128);
-          c.lineTo(x + r() * 90 - 45, y);
-          c.lineTo(x + 7, 128);
-          c.fill();
+        const r = rng(6041);
+        for (const center of [43, 117, 238, 302, 428, 480]) {
+          const width = 8 + 22 * r();
+          const scale = 0.62 + 0.38 * r();
+          for (let i = 0; i < 42; i++) {
+            const x = center + (r() - 0.5) * width * 2;
+            const spread = (x - center) * 1.44 + (r() - 0.5) * 27;
+            const high = (13 + Math.pow(r(), 1.5) * 112) * scale;
+            const blade = 0.65 + r() * 2.15;
+            const dry = r() < 0.13;
+            const g = c.createLinearGradient(x, 128, x + spread, 128 - high);
+            g.addColorStop(0, dry ? "#343225" : "#28321e");
+            g.addColorStop(0.58, dry ? "#776143" : "#4d5d33");
+            g.addColorStop(1, dry ? "#a29363" : "#728153");
+            c.fillStyle = g;
+            c.beginPath();
+            c.moveTo(x - blade, 128);
+            c.quadraticCurveTo(x + spread * 0.3, 128 - high * 0.56, x + spread, 128 - high);
+            c.quadraticCurveTo(x + spread * 0.45 + blade, 128 - high * 0.53, x + blade, 128);
+            c.closePath();
+            c.fill();
+            if (dry && high > 63) {
+              c.fillStyle = "#aa9668";
+              c.beginPath();
+              c.ellipse(x + spread, 130 - high, 1.05, 5 + r() * 3, spread * 0.014, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
         }
       }),
     }),
@@ -648,6 +668,8 @@ export async function world(
     }),
     1900,
   );
+  const forestGap = (s: number, side: number) =>
+    Math.cos(s * 0.061 + side * 1.2) + 0.35 * Math.sin(s * 0.096) > 0.66;
   let last = -Infinity,
     dark = false;
   return (s: number, night: boolean,reset=false) => {
@@ -814,34 +836,59 @@ export async function world(
             );
           }
 
-        if (!town)
-          for (let j = 0; j < 62; j++) {
-            const x =
-              retaining && side > 0 ? 8.6 + r() * 16.5 : side * (7.2 + r() * 18);
-            if (side < 0 && valley) continue;
-            const h = (j % 4 === 0 ? 5.2 : 12.2) * (1 + r() * 0.65),
-              p = pos(
-                a + r() * 32,
-                x,
-                -0.35 + side * Math.max(0, Math.abs(x) - 8) * 0.6,
-              );
-            const kind: 0 | 1 = h < 7.8 || r() < 0.34 ? 1 : 0,
-              angle = yaw + r() * Math.PI * 2;
-            const width = h * (kind === 0 ? 0.56 + r() * 0.16 : 0.64 + r() * 0.20),
-              shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
-            if (i - start > 3 && j % 2) continue;
-            placeTree(kind, p, width, h, angle, shade);
+        if (!town && !(side < 0 && valley)) {
+          // Distinct, contiguous patches of planted sugi and mixed deciduous woodland.
+          // Each tier has its own spacing and silhouette; forestry gaps stay open.
+          const forest = rng(i * 8317 + (side < 0 ? 193 : 801));
+          for (let j = 0; j < 56; j++) {
+            const layer = j < 12 ? 0 : j < 31 ? 1 : 2;
+            const row = layer === 0 ? j : layer === 1 ? j - 12 : j - 31;
+            const n = layer === 0 ? 12 : layer === 1 ? 19 : 25;
+            const b = a + ((row + 0.22 + forest() * 0.56) * 32) / n;
+            const hill = side > 0 && retaining;
+            const d = (hill ? 8.75 : 7.15) + layer * (hill ? 5.1 : 5.85)
+              + forest() * (layer === 0 ? 3.85 : 5.6);
+            const stand = Math.sin(b * 0.017 + side * 1.7) + 0.43 * Math.sin(b * 0.061);
+            const species = forest();
+            const kind: 0 | 1 = species < (layer === 0 ? 0.39 : stand > 0 ? 0.82 : 0.54) ? 0 : 1;
+            const stature = forest(),
+              widthRoll = forest(),
+              azimuth = yaw + forest() * Math.PI * 2,
+              variation = forest(),
+              depth = 0.8 + forest() * 0.4,
+              lean = (forest() - 0.5) * (kind === 0 ? 0.062 : 0.18);
+            if ((i - start > 3 && j % 2 > 0) ||
+                (layer === 0 && forestGap(b, side) && row % 3 !== 0)) continue;
+            const h = layer === 0
+              ? (kind === 0 ? 8.4 + stature * 6.5 : 3.8 + stature * 5.3)
+              : (kind === 0 ? 11.8 + stature * 8.6 : 7.0 + stature * 6.5);
+            const width = h * (kind === 0 ? 0.45 + widthRoll * 0.2 : 0.68 + widthRoll * 0.25);
+            const tint = layer === 2
+              ? (variation > 0.49 ? 0xc9d3c3 : 0xa6b8b5)
+              : (variation > 0.7 ? 0xf4f2d6 : variation > 0.3 ? 0xd5dfcb : 0xb5c8bc);
+            const slope = (dd: number) => side * Math.max(0, dd - 8.6) *
+              (side > 0 ? (10.75 + 0.05) / (26 - 8.6) : (11.45 - 0.05) / (27 - 8.6)) - 0.05;
+            const foot = hill && d < 14.6
+              ? Math.max(slope(d), T.MathUtils.lerp(top(b), 3.18, (d - 7.08) / (14.6 - 7.08)))
+              : slope(d);
+            placeTree(kind, pos(b, d * side, foot - 0.16), width, h, azimuth, tint, depth, lean);
           }
+        }
         for (let j = 0; j < 18; j++) {
           const b = a + (j * 32) / 18;
-          if (!town && !(side < 0 && (k === 6 || k === 7)))
-            grass(
-              pos(b, side * (4.9 + r()), 0.26),
-              3,
-              0.6 + r() * 0.53,
-              1,
-              yaw + 1.5 + r() * 0.64,
-            );
+          if (!town && !(side < 0 && (k === 6 || k === 7))) {
+            const shift = q();
+            const rooted = Math.sin(b * 0.43 + side * 2.4) + 0.6 * Math.sin(b * 0.17 - side);
+            const bx = b + (shift - 0.5) * 1.18;
+            const dx = 4.88 + q() * 0.94;
+            const tall = 0.53 + q() * 0.71;
+            const azimuth = yaw + 1.25 + q() * 1.12;
+            if (rooted > -0.22 || q() > 0.76) {
+              grass(pos(bx, side * dx, tall * 0.5 - 0.035),
+                2.22 + q() * 0.94, tall, 1, azimuth,
+                shift > 0.6 ? 0xd9d9bf : 0xc6d0b9, (q() - 0.5) * 0.25);
+            }
+          }
           if (j % 6 === 0 && !(side < 0 && (k === 6 || k === 7))) {
             const p = pos(b, side * 4.55, 0.51);
             solid(p, 0.083, 1.02, 0.083, yaw, 0xe5e2da);

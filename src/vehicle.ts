@@ -63,6 +63,9 @@ export class Vehicle {
     load: 0,
     slipAngle: 0,
     slipRatio: 0,
+    longitudinalForce: 0,
+    corneringForce: 0,
+    gripLimit: 0,
     travel: 0,
     velocity: 0,
   }));
@@ -219,17 +222,22 @@ export class Vehicle {
           lateral + arm * yawRate,
           Math.max(3, v - (side * yawRate * track) / 2),
         );
-      const reserve = Math.sqrt(
-        Math.max(hand && !fore ? 0.01 : 0.12, 1 - (longitudinal / limit) ** 2),
-      );
       const cornering =
         limit *
-        reserve *
+        // A locked rear wheel under the handbrake keeps little directional grip.
+        (hand && !fore ? 0.10 : 1) *
         Math.sin(1.42 * Math.atan(((fore ? 8.8 : 11.5) * tire.slipAngle) / mu)) *
         Math.min(1, v / 2);
-      fx += longitudinal - (fore ? cornering * Math.sin(delta) : 0);
-      fy += cornering;
-      moment += arm * cornering;
+      // Braking/drive and steering share a contact patch. Project combined demand
+      // back to the tire's friction circle instead of keeping lateral grip on
+      // top of a fully saturated longitudinal force.
+      const grip = limit / Math.max(limit, Math.hypot(longitudinal, cornering));
+      tire.gripLimit = limit;
+      tire.longitudinalForce = longitudinal * grip;
+      tire.corneringForce = cornering * grip;
+      fx += tire.longitudinalForce - (fore ? tire.corneringForce * Math.sin(delta) : 0);
+      fy += tire.corneringForce;
+      moment += arm * tire.corneringForce;
     }
     const drag =
       0.4 * v * v +
