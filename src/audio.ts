@@ -1,4 +1,5 @@
 /** Warm cabin-muffled four-cylinder engine, 5-band JDM stereo EQ, 6-channel mixer, panel rattle, and recorder tap. */
+export type StereoSource = "off" | "fm" | "file";
 export type EQPreset = "flat" | "bass" | "club" | "night" | "vocal" | "cabin";
 export const EQ_BANDS = [60, 230, 910, 3600, 14000] as const;
 export const EQ_PRESETS: Record<EQPreset, number[]> = {
@@ -34,6 +35,8 @@ export class Sound {
     music: 0.9,
   };
   private tuned = 0;
+  private stereoSource: StereoSource = "off";
+  private stereoTimer?: number;
   private noise: AudioBuffer;
   private ctx = new AudioContext();
   private bus = this.ctx.createGain();
@@ -62,7 +65,7 @@ export class Sound {
   private cricketTimer = 0;
   constructor() {
     const c = this.ctx;
-    void c.resume();
+    this.resume();
     this.bus.gain.value = 0.001;
     // Gentle cabin lowpass so nothing sounds shrill or tinny.
     this.cabinFilter.type = "lowpass";
@@ -90,7 +93,11 @@ export class Sound {
     this.subFilter.type = "lowshelf";
     this.subFilter.frequency.value = 85;
     this.subFilter.gain.value = this.sub * 7;
-    head.connect(this.subFilter).connect(this.panner).connect(this.bus);
+    // Stereo may play while the drive is paused in the stereo panel.
+    const stereoOutput = c.createGain();
+    stereoOutput.gain.value = 0.72;
+    head.connect(this.subFilter).connect(this.panner).connect(stereoOutput).connect(limiter);
+    this.musicBus.gain.value = 0;
     this.music.gain.value = 0;
     this.music.connect(this.musicBus);
 
@@ -158,15 +165,47 @@ export class Sound {
   get recordStream() {
     return this.recordDest.stream;
   }
+  resume() {
+    if (this.ctx.state !== "running") void this.ctx.resume().catch(() => {});
+  }
   attachMedia(el: HTMLMediaElement) {
-    if (this.mediaAttached) return;
+    if (this.mediaAttached) return true;
     try {
-      const src = this.ctx.createMediaElementSource(el);
-      src.connect(this.musicBus);
+      this.ctx.createMediaElementSource(el).connect(this.musicBus);
       this.mediaAttached = true;
     } catch {
-      // Fallback: element continues playing directly if already captured.
+      // If Web Audio cannot capture the player, use direct element playback.
     }
+    return this.mediaAttached;
+  }
+  setStereo(station: number, volume: number, source: StereoSource) {
+    const t = this.ctx.currentTime;
+    const changed = this.stereoSource !== source || this.tuned !== station;
+    this.station = station;
+    this.volume = volume;
+    this.stereoSource = source;
+    if (changed) {
+      if (this.stereoTimer !== undefined) window.clearInterval(this.stereoTimer);
+      this.stereoTimer = undefined;
+      this.music.gain.setTargetAtTime(0, t, 0.025);
+      this.music = this.ctx.createGain();
+      this.music.gain.value = 0;
+      this.music.connect(this.musicBus);
+      this.tuned = station;
+      this.next = t + 0.035;
+      this.tick = 0;
+      if (source === "fm") {
+        this.sequence();
+        // Do not starve the music if a costly WebGL frame misses the audio lookahead.
+        this.stereoTimer = window.setInterval(() => this.sequence(), 80);
+      }
+    }
+    this.musicBus.gain.setTargetAtTime(
+      source === "off" ? 0 : Math.max(0, Math.min(1, volume)) * this.mixer.music,
+      t,
+      0.045,
+    );
+    this.music.gain.setTargetAtTime(source === "fm" ? 0.92 : 0, t, 0.06);
   }
   applyEQ(bands: number[], sub: number, balance: number) {
     this.eq = bands.slice(0, 5);
@@ -333,7 +372,6 @@ export class Sound {
     speedKmh: number,
     gas: number,
     rain: number,
-    radio: boolean,
     paused: boolean,
     impact: number,
     rail: boolean,
@@ -353,18 +391,7 @@ export class Sound {
     adjust(this.exhaust.frequency, (tunnel ? 520 : 250) + rev * 420 + load * 260, 0.08);
     adjust(this.exhaust.Q, tunnel ? 1.6 : 0.75, 0.14);
 
-    if (this.tuned !== this.station) {
-      this.music.gain.setTargetAtTime(0, t, 0.025);
-      this.music = this.ctx.createGain();
-      this.music.gain.value = 0;
-      this.music.connect(this.musicBus);
-      this.tuned = this.station;
-      this.next = t + 0.04;
-      this.tick = 0;
-    }
-    const musicVol = Math.max(0, Math.min(1, this.volume)) * m.music;
-    adjust(this.musicBus.gain, radio && !paused ? musicVol : 0, 0.06);
-    adjust(this.music.gain, radio && !paused ? 0.92 : 0, 0.08);
+    const musicVol = this.volume * m.music;
     const speed = Math.abs(speedKmh);
     const layerWeights = [
       0.085,
@@ -380,7 +407,7 @@ export class Sound {
     adjust(this.intake.gain, rpm > 0 ? (0.015 + 0.055 * load * rev) * m.engine : 0, 0.06);
     adjust(this.bump.gain, impact * 0.95, 0.012);
     // Subtle 2004 cabin trim rattle driven by heavy bass, high RPM, or road impact.
-    const bassRattle = radio && !paused ? Math.max(0, this.sub - 0.35) * musicVol * 0.035 : 0;
+    const bassRattle = this.stereoSource !== "off" && !paused ? Math.max(0, this.sub - 0.35) * musicVol * 0.035 : 0;
     const rpmRattle = rev > 0.68 ? (rev - 0.68) * 0.032 * m.exhaust : 0;
     adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045), 0.05);
     adjust(this.scrape.gain, rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
@@ -404,7 +431,6 @@ export class Sound {
         o.stop(start + 0.07);
       }
     }
-    if (radio && !paused) this.sequence();
   }
   passBy(speedKmh: number) {
     const t = this.ctx.currentTime,

@@ -343,3 +343,15 @@ kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5
 .touchL,.touchR{display:flex;gap:12px;pointer-events:auto}
 #touchPad button{width:58px;height:58px;border-radius:50%;border:1.5px solid #ffffff66;background:#090d1488;color:#fff;font:700 18px "Barlow Condensed",sans-serif;touch-action:none;user-select:none}
 #touchPad button.active{background:#ff5a3688;border-color:#fff}
+
+/* Leave a readable message rather than a drive button that cannot start. */
+#render-error {
+  margin: 0 0 .85rem;
+  max-width: 34ch;
+  padding: .8rem 1rem;
+  background: #211a19;
+  color: #fff3df;
+  border-left: .2rem solid #edb272;
+  font: 600 1rem/1.35 system-ui, sans-serif;
+}
+#menu button:disabled { opacity: .46; cursor: not-allowed; }

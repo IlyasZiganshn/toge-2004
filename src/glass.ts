@@ -1,5 +1,6 @@
 import type { PerspectiveCamera } from "three";
 type Drop = { x: number; y: number; r: number; v: number; trail: number };
+type Streak = { x: number; y: number; speed: number; length: number };
 export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
   const c = canvas.getContext("2d")!;
   let drops: Drop[] = [],
@@ -8,6 +9,12 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     refresh = 1,
     wet = false;
   const game = document.querySelector<HTMLCanvasElement>("#game")!;
+  const streaks: Streak[] = Array.from({ length: 72 }, () => ({
+    x: Math.random() * 1640 - 95,
+    y: Math.random() * 680 - 40,
+    speed: 0.55 + Math.random() * 0.85,
+    length: 0.5 + Math.random() * 0.9,
+  }));
   const sample = document.createElement("canvas");
   const lens = sample.getContext("2d", { alpha: false })!;
   const bead = document.createElement("canvas");
@@ -15,20 +22,20 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
   const b = bead.getContext("2d")!;
   const shine = b.createRadialGradient(16, 15, 2, 16, 16, 15);
   shine.addColorStop(0, "rgba(147,175,205,.04)");
-  shine.addColorStop(0.68, "rgba(34,42,55,.27)");
-  shine.addColorStop(0.9, "rgba(0,0,8,.55)");
+  shine.addColorStop(0.68, "rgba(34,42,55,.16)");
+  shine.addColorStop(0.9, "rgba(0,0,8,.39)");
   shine.addColorStop(1, "rgba(95,126,157,.2)");
   b.fillStyle = shine;
   b.beginPath();
   b.arc(16, 16, 15, 0, 7);
   b.fill();
-  b.strokeStyle = "rgba(216,239,255,.81)";
+  b.strokeStyle = "rgba(216,231,241,.52)";
   b.lineCap = "round";
   b.lineWidth = 2.8;
   b.beginPath();
   b.arc(16, 16, 12, 1, 2.08);
   b.stroke();
-  b.fillStyle = "#fff7";
+  b.fillStyle = "rgba(241,245,249,.25)";
   b.beginPath();
   b.arc(10, 8, 2, 0, 7);
   b.fill();
@@ -61,23 +68,22 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     const yaw = camera?.rotation.y ?? 0;
     const center = (width * 500) / h;
     // Project the glazing in driver coordinates, then crop the cabin trim.
-    const sx = center - f * Math.tan(yaw) * -1;
-    const offset = 900 + (center - sx) / zoom;
+    const sx = center + f * Math.tan(yaw);
+    const sy = 500 + f * Math.tan((camera?.rotation.x ?? -0.105) + 0.105);
     c.setTransform(h / 1000, 0, 0, h / 1000, 0, 0);
     c.clearRect(0, 0, center * 2, 1000);
-    c.translate(sx, 500 + f * Math.tan((camera?.rotation.x ?? -0.105) + 0.105));
+    c.translate(sx, sy);
     c.scale(zoom, zoom);
     c.translate(-900, -500);
     refresh += dt;
     if ((drops.length || rain) && refresh >= 1 / 16) {
       refresh = 0;
-      const sw = Math.round(2 * center * 0.28);
-      if (sample.width !== sw) {
+      const sw = Math.max(1, Math.round(2 * center * 0.28));
+      if (sample.width !== sw || sample.height !== 280) {
         sample.width = sw;
         sample.height = 280;
       }
-      // Capture the current WebGL backbuffer once, inverted like a short-focus lens.
-      lens.setTransform(-1, 0, 0, -1, sw, 280);
+      // Cache once per update. Invert about the bead locally, not the full viewport.
       lens.drawImage(game, 0, 0, sw, 280);
     }
     dt = Math.min(dt, 0.12);
@@ -92,9 +98,10 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
         spawn(w);
     }
     wet = rain > 0 && !sheltered;
-    phase += dt * (wiper === 2 ? 7 : 4.2);
-    if (phase >= Math.PI * 2) phase -= Math.PI * 2;
-    if (!wiper && phase < dt * 4.2 + 0.00001) phase = 0;
+    if (wiper || phase > 0) {
+      phase += dt * (wiper === 2 ? 7 : 4.2);
+      if (phase >= Math.PI * 2) phase = wiper ? phase - Math.PI * 2 : 0;
+    }
     const angle = -0.06 + 0.88 * (1 - Math.cos(phase));
     const pivots = [543, 1140];
     c.save();
@@ -115,16 +122,23 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     if (rain > 0.05 && !sheltered) {
       c.save();
       c.strokeStyle = `rgba(210, 226, 244, ${Math.min(0.24, 0.08 + rain * 0.14)})`;
-      c.lineWidth = 1.1;
-      const count = Math.round(28 + rain * 46);
-      const streak = 18 + speedKmh * 0.48;
+      c.lineWidth = 0.85;
+      const count = Math.round(19 + rain * 47);
       for (let i = 0; i < count; i++) {
-        const sx0 = Math.random() * 1600 - 80;
-        const sy0 = Math.random() * 640;
-        const dx = steer * -4 - (sx0 - 900) * (0.01 + speedKmh * 0.0005);
+        const { speed, length } = streaks[i];
+        const streak = streaks[i];
+        const fall = 520 + speedKmh * 5;
+        const drift = (streak.x - 900) * (0.38 + speedKmh * 0.007) + steer * 145;
+        streak.y += fall * speed * dt;
+        streak.x += drift * dt;
+        if (streak.y > 630 || streak.x < -160 || streak.x > 1510) {
+          streak.y = -28;
+          streak.x = Math.random() * 1580 - 100;
+        }
+        const tail = (19 + speedKmh * 0.38) * length;
         c.beginPath();
-        c.moveTo(sx0, sy0);
-        c.lineTo(sx0 + dx, sy0 + streak);
+        c.moveTo(streak.x, streak.y);
+        c.lineTo(streak.x - drift * tail / fall, streak.y - tail);
         c.stroke();
       }
       c.restore();
@@ -161,6 +175,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
           a = Math.atan2(y, x),
           r = Math.hypot(x, y);
         if (
+          angle !== old &&
           r > 94 &&
           r < 623 &&
           a >= Math.min(old, angle) - 0.009 &&
@@ -185,26 +200,22 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
       }
       const r = d.r;
       if (r > 2.55) {
-        const x = sample.width - (center + (d.x - offset) * zoom) * 0.28;
-        const y = 280 - (500 + (d.y - 500) * zoom) * 0.28;
-        const size = r * 3.6;
-        c.save();
-        c.globalAlpha = 0.77;
-        c.beginPath();
-        c.arc(d.x, d.y, r * 0.94, 0, Math.PI * 2);
-        c.clip();
-        c.drawImage(
-          sample,
-          x - size / 2,
-          y - size / 2,
-          size,
-          size,
-          d.x - r,
-          d.y - r,
-          2 * r,
-          2 * r,
-        );
-        c.restore();
+        const x = (sx + (d.x - 900) * zoom) * 0.28;
+        const y = (sy + (d.y - 500) * zoom) * 0.28;
+        const size = Math.min(r * 1.65, sample.width, sample.height);
+        if (x >= 0 && y >= 0 && x < sample.width && y < sample.height) {
+          const left = Math.max(0, Math.min(sample.width - size, x - size / 2));
+          const top = Math.max(0, Math.min(sample.height - size, y - size / 2));
+          c.save();
+          c.translate(d.x, d.y);
+          c.beginPath();
+          c.ellipse(0, 0, r * 0.94, r * (0.94 + Math.min(0.35, d.v * 0.004)), 0, 0, Math.PI * 2);
+          c.clip();
+          c.scale(-1, -1);
+          c.globalAlpha = 0.65;
+          c.drawImage(sample, left, top, size, size, -r, -r, 2 * r, 2 * r);
+          c.restore();
+        }
       }
       c.drawImage(
         bead,

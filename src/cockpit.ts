@@ -344,46 +344,89 @@ export async function cockpit(
   box(rear, rubber, 0, 0.096, -0.132, 0.046, 0.026, 0.032, 0.006);
   // Instrument gauge mount (hood & backing come from sculpted Cockpit.glb)
   const panel = mount(base, 0, -0.343, -0.699, -0.417);
+  // Physical separation between the molded dashboard, the anti-glare surround,
+  // and the two recessed instrument faces. Only the markings are backlit.
+  const clusterSurround = finish(0x1c2125, 0.83, 0, 0.00026);
+  const gaugeBezel = finish(0x3b3b3d, 0.67, 0.15, 0);
+  const gaugeSeat = finish(0x111416, 0.95, 0, 0);
+  const panelTrim = box(panel, clusterSurround, 0, -0.008, 0.064, 0.453, 0.165, 0.020, 0.010);
+  panelTrim.name = "Instrument cassette surround";
   const faces: T.MeshBasicMaterial[] = [];
+  const dayInk = new T.Color(0xecf0eb);
+  const nightInk = new T.Color(0xffa45d);
+  const lensTexture = paint(256, 256, (c) => {
+    const curtain = c.createLinearGradient(40, 25, 172, 218);
+    curtain.addColorStop(0, "rgba(186,213,231,.36)");
+    curtain.addColorStop(.33, "rgba(198,221,235,.03)");
+    curtain.addColorStop(.56, "rgba(198,221,235,0)");
+    c.fillStyle = curtain;
+    c.fillRect(0, 0, 256, 256);
+    c.beginPath();
+    c.ellipse(128, 128, 116, 116, -0.2, 3.25, 5.33);
+    c.strokeStyle = "rgba(230,239,244,.18)";
+    c.lineWidth = 2.6;
+    c.stroke();
+  });
+  const dialLens = new T.MeshBasicMaterial({
+    map: lensTexture, transparent: true, depthWrite: false, opacity: 0.4,
+  });
   function dial(x: number, r: number, max: number, num: number, name: string) {
     const texture = paint(512, 512, (c) => {
       c.translate(256, 256);
-      const bg = c.createRadialGradient(0, 0, 0, 0, 0, 260);
-      bg.addColorStop(0, "#26201d");
-      bg.addColorStop(0.64, "#100e0e");
-      bg.addColorStop(0.94, "#281a13");
-      bg.addColorStop(1, "#08080b");
+      const bg = c.createRadialGradient(0, 0, 24, 0, 0, 256);
+      bg.addColorStop(0, "#151717");
+      bg.addColorStop(.76, "#101111");
+      bg.addColorStop(1, "#080909");
       c.fillStyle = bg;
       c.fillRect(-256, -256, 512, 512);
-      c.font = "bold italic 37px Arial";
+      const tachometer = name === "x1000";
+      const auxiliary = max === 1;
+      const count = auxiliary ? 10 : num * 5;
+      const angle = (i: number) => (-0.8 + (i / count) * 1.6) * Math.PI;
+      c.beginPath();
+      c.arc(0, 0, 231, angle(0) - Math.PI / 2, angle(count) - Math.PI / 2);
+      c.strokeStyle = "#5e6464";
+      c.lineWidth = 2;
+      c.stroke();
+      if (tachometer) {
+        c.beginPath();
+        c.arc(0, 0, 218, angle(35) - Math.PI / 2, angle(count) - Math.PI / 2);
+        c.strokeStyle = "#bb4a35";
+        c.lineWidth = 15;
+        c.stroke();
+      }
+      c.font = auxiliary ? "bold 55px Arial" : "bold 35px Arial";
       c.textAlign = "center";
       c.textBaseline = "middle";
-      for (let i = 0; i <= num * 5; i++) {
-        const a = (-0.8 + (i / (num * 5)) * 1.6) * Math.PI;
-        c.fillStyle = name === "x1000" && i >= 35 ? "#ff3111" : "#ffb96a";
-        c.shadowColor = "#ff5600";
-        c.shadowBlur = 12;
+      for (let i = 0; i <= count; i++) {
+        const a = angle(i);
+        const major = i % 5 === 0;
+        c.fillStyle = tachometer && i >= 35 ? "#f77b6a" : major ? "#f3f0e3" : "#a7a9a3";
         c.save();
         c.rotate(a);
-        c.fillRect(i % 5 ? -2 : -4, -236, i % 5 ? 4 : 8, i % 5 ? 13 : 32);
+        c.fillRect(major ? -4 : -2, -231, major ? 8 : 4, major ? 32 : 15);
         c.restore();
-        if (i % 5 === 0)
-          c.fillText(
-            String(Math.round((i * max) / (num * 5))),
-            Math.sin(a) * 172,
-            -Math.cos(a) * 172,
-          );
+        if ((!auxiliary && major) || (auxiliary && (i === 0 || i === count))) {
+          const labels = name === "FUEL" ? ["E", "F"] : ["C", "H"];
+          c.fillText(auxiliary ? labels[i === 0 ? 0 : 1] : String((i * max) / count),
+            Math.sin(a) * 169, -Math.cos(a) * 169);
+        }
       }
-      c.fillStyle = "#ffa050";
-      c.font = "bold 25px Arial";
-      c.fillText(name, 0, 84);
-      if (r > 0.05) {
+      c.fillStyle = "#d9d8cd";
+      c.font = auxiliary ? "bold 46px Arial" : "bold 25px Arial";
+      c.fillText(tachometer ? "×1000 r/min" : name, 0, auxiliary ? 84 : 85);
+      if (name === "km/h") {
+        c.fillStyle = "#383b33";
+        c.fillRect(-69, 131, 138, 46);
+        c.fillStyle = "#151713";
+        c.fillRect(-64, 136, 128, 36);
+        c.fillStyle = "#dedccb";
         c.font = "26px monospace";
-        c.fillText(x > 0 ? "048317" : "TURBO", 0, 156);
+        c.fillText("048317", 0, 154);
       }
     });
-    ring(panel, trim, x, 0, 0.079, r + 0.002, 0.003);
-    ring(panel, rubber, x, 0, 0.081, r, 0.002);
+    ring(panel, gaugeBezel, x, 0, 0.077, r + 0.003, 0.003);
+    ring(panel, gaugeSeat, x, 0, 0.081, r, 0.0022);
     mesh(
       panel,
       new T.CircleGeometry(r, 64),
@@ -395,6 +438,7 @@ export async function cockpit(
       0,
       0.079,
     );
+    mesh(panel, new T.CircleGeometry(r * 0.98, 48), dialLens, x, 0, 0.087);
     const n = mount(rig, 0, 0, 0);
     n.position
       .set(x, 0, 0.083)
@@ -458,7 +502,10 @@ export async function cockpit(
   // Center console runtime overlays (shell, vents, bezels & buttons come from sculpted Cockpit.glb)
   const console = mount(base, -0.418, -0.405, -0.61, -0.341);
   console.rotation.y = 0.175;
-  box(console, ember, 0.085, -0.016, 0.063, 0.012, 0.006, 0.003);
+  const radioBezel = finish(0x292b2d, 0.54, 0.12, 0.0003);
+  box(console, radioBezel, 0, -0.026, 0.051, 0.217, 0.074, 0.018, 0.006);
+  box(console, gaugeSeat, 0.001, -0.016, 0.060, 0.142, 0.040, 0.003, 0.002);
+  box(console, ember, 0.085, -0.016, 0.065, 0.009, 0.004, 0.002);
   const lcd = screen(
     console,
     paint(512, 128, () => {}),
@@ -547,7 +594,8 @@ export async function cockpit(
     arrows[1].visible = signal > 0;
     lamps[0].visible = high;
     lamps[1].visible = fog;
-    for (const m of faces) m.color.setScalar(brightness);
+    dialLens.opacity = night ? .17 : .45;
+    for (const m of faces) m.color.copy(night ? nightInk : dayInk).multiplyScalar(brightness);
     gears.color.setScalar(brightness);
     lcd.color.setScalar(brightness);
     speed(kmh);

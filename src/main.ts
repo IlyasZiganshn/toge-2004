@@ -170,7 +170,28 @@ $("shareRoute").onclick = async () => {
   setTimeout(() => { $("shareRoute").textContent = orig; }, 1600);
 };
 let hud = prefs.hud ?? true;
-const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
+function startRenderer() {
+  const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
+  try {
+    return new T.WebGLRenderer({ canvas, antialias: true });
+  } catch (error) {
+    const message = {
+      ru: "Не удалось запустить 3D. Проверьте поддержку WebGL 2 и аппаратное ускорение в браузере, затем перезагрузите страницу.",
+      en: "Could not start 3D. Check WebGL 2 support and hardware acceleration, then reload the page.",
+      ja: "3D を起動できません。ブラウザで WebGL 2 とハードウェア アクセラレーションを確認し、ページを再読み込みしてください。",
+    };
+    const language = localStorage.language as keyof typeof message;
+    const alert = document.createElement("p");
+    alert.id = "render-error";
+    alert.setAttribute("role", "alert");
+    alert.textContent = message[language] ?? message.ru;
+    document.querySelector("#menu")?.prepend(alert);
+    for (const button of document.querySelectorAll<HTMLButtonElement>("#menu button"))
+      button.disabled = true;
+    throw error;
+  }
+}
+const renderer = startRenderer();
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
@@ -317,7 +338,7 @@ function logTrip(finished = false) {
     });
 }
 const deck = new Radio(() => {
-  deck.sync(paused, radio);
+  syncStereo();
   $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
   renderPlaylist();
 });
@@ -336,6 +357,20 @@ const mixerState = {
   ambience: Number(audioPrefs.ambience ?? 0.8),
   music: Number(audioPrefs.music ?? 0.9),
 };
+function syncStereo() {
+  const audible = !!sound && (!paused || !$("stereo").hidden) && radio && !deck.pausedByUser;
+  const routed = sound?.attachMedia(deck.mediaElement) ?? false;
+  sound?.setStereo(Math.min(deck.station, 2), deck.volume,
+    audible ? (deck.isExternal ? "file" : "fm") : "off");
+  deck.sync(!!sound && (!paused || !$("stereo").hidden), radio, routed, mixerState.music);
+}
+function unlockSound() {
+  if (!sound) {
+    sound = new Sound();
+    syncAudioPrefs();
+  }
+  sound.resume();
+}
 function syncAudioPrefs() {
   localStorage.togeAudio = JSON.stringify({
     preset: eqPreset,
@@ -347,6 +382,7 @@ function syncAudioPrefs() {
   if (sound) {
     sound.applyEQ(eqBands, subLevel, balLevel);
     Object.assign(sound.mixer, mixerState);
+    syncStereo();
   }
   document.querySelectorAll<HTMLInputElement>("[data-band]").forEach((el) => {
     el.value = String(eqBands[+el.dataset.band!]);
@@ -367,6 +403,7 @@ function renderPlaylist() {
     b.textContent = label;
     if (deck.station === idx) b.className = "active";
     b.onclick = () => {
+      unlockSound();
       radio = true;
       deck.select(idx);
       settings();
@@ -383,7 +420,7 @@ await deck.restore();
 $("volume").value = String(deck.volume * 100);
 $("volume").oninput = () => {
   deck.volume = +$("volume").value / 100;
-  deck.sync(paused, radio);
+  syncStereo();
 };
 $("sub").value = String(subLevel * 100);
 $("sub").oninput = () => { subLevel = +$("sub").value / 100; syncAudioPrefs(); };
@@ -418,16 +455,24 @@ document.querySelectorAll<HTMLInputElement>("[data-band]").forEach((el) => {
   };
 });
 $("seekBar").oninput = () => deck.seek(+$("seekBar").value / 1000);
-$("playPause").onclick = () => deck.togglePause();
+$("playPause").onclick = () => {
+  unlockSound();
+  if (!radio) {
+    radio = true;
+    deck.pausedByUser = false;
+    settings();
+  } else {
+    deck.togglePause();
+  }
+};
 syncAudioPrefs();
 renderPlaylist();
 const recorder = createRecorder(
   $("game") as unknown as HTMLCanvasElement,
   $("glass") as unknown as HTMLCanvasElement,
   () => {
-    sound ??= new Sound();
-    syncAudioPrefs();
-    return sound.recordStream;
+    unlockSound();
+    return sound!.recordStream;
   },
   (st) => {
     const b = $("btnRec");
@@ -443,6 +488,7 @@ $("import").onclick = () => $("files").click();
 $("files").onchange = () => {
   const files = $("files").files;
   if (files?.length) {
+    unlockSound();
     radio = true;
     void deck.load(files);
     settings();
@@ -451,6 +497,8 @@ $("files").onchange = () => {
 $("music").onclick = () => {
   $("menu").hidden = true;
   $("stereo").hidden = false;
+  unlockSound();
+  syncStereo();
 };
 $("history").onclick = () => {
   $("menu").hidden = true;
@@ -462,6 +510,7 @@ $("ranking").onclick = () => void journal($("rows"),true,event.seed,raceId(event
 function closePanel() {
   for (const id of ["log", "stereo", "panel","controls","events"]) $(id).hidden = true;
   $("menu").hidden = false;
+  syncStereo();
 }
 document
   .querySelectorAll<HTMLButtonElement>(".close")
@@ -482,7 +531,7 @@ function settings() {
     "23:47   /   "+tr("night"),
     "06:05   /   "+tr("mist"),
   ][currentWeather()];
-  deck.sync(paused, radio);
+  syncStereo();
   $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
   $("btnMute").textContent = radio ? "🔊" : "🔇";
   localStorage.toge = JSON.stringify({
@@ -577,7 +626,7 @@ function refreshResult(){
 }
 function menu() {
   paused = true;
-  settings();deck.sync(true, radio);
+  settings();
   logTrip();
   main.hidden = false;
   $("resume").hidden = !mode;
@@ -591,12 +640,9 @@ function menu() {
 menu();
 let firstTipShown = !!localStorage.tipsSeen;
 function go() {
-  if (!sound) {
-    sound = new Sound();
-    syncAudioPrefs();
-  }
+  unlockSound();
   paused = false;
-  deck.sync(false, radio);
+  syncStereo();
   main.hidden = true;
   if (!firstTipShown) {
     firstTipShown = true;
@@ -943,7 +989,6 @@ function frame(now: number) {
     v * 3.6,
     gas,
     water,
-    deck.update(sound, radio),
     paused,
     car.impact,
     !!car.rail,

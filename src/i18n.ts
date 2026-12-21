@@ -82,6 +82,7 @@ const strings={
  sec:['с','s','秒'],
  best:['Рекорд','Best','ベスト'],
  finish:['Финиш','Finish','ゴール'],
+ audioBlocked:['Воспроизведение не началось. Нажмите «Пуск».','Playback did not start. Press Play.','再生できませんでした。再生ボタンを押してください。'],
  unsupported:['Формат записи не поддерживается','Unsupported audio file','未対応の音声ファイルです'],
  temporary:['Записи доступны до закрытия страницы','Tracks are available only in this session','このセッションのみ再生できます'],
  help:['Управление','Controls','操作方法'],
