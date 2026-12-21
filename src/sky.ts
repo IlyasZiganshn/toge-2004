@@ -27,7 +27,7 @@ export function sky(scene: T.Scene) {
       }`,
     }),
   );
-  dome.renderOrder = -10;
+  dome.renderOrder = 10;
   scene.add(dome);
   return (p: T.Vector3, light: number, dusk: number, mist: number) => {
     dome.position.copy(p);

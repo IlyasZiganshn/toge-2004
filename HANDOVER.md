@@ -1,11 +1,14 @@
-# Проверка 0.2
+# Проверка 0.3
 
-См. README.md. Node 24, Python 3.13 с pip install playwright pillow в venv, Edge. Выполнить npm ci, npm test, npm run build. Для автономной сборки python offline.py. Для остальных сценариев запустить npx vite preview на 4173. Команды из корня проекта:
+Требования: Node 24, Python 3.13 с playwright и pillow в .venv (для пересборки моделей также bpy 5.3), Edge.
 
-- python qa.py http://localhost:4173/ - короткий замер, запускать отдельно.
-- python sprint.py - ускоренный спринт с виртуальным геймпадом, восстановление записи, таблица.
-- python features.py - тестовое аудио, парковка, журнал, зажигание, контакт с отбойником.
-- python conditions.py - четыре фазы цикла через сохранённые состояния в отдельном профиле.
-- Для python views.py запустить npm run dev на 5173.
-
-Следом проверить продолжительный заезд, профиль памяти, дневной рельеф, переходы при стриминге, полноценную геометрию машины и растительности. Для упаковки python package_game.py после сборки и коммита.
+Команды из корня проекта:
+- npm ci
+- npm run models - пересборка packed GLB (models/packed/*.glb) через Meshoptimizer.
+- npm test - тесты Vitest (14 тестов: climate, road, events, vehicle).
+- npm run build - проверка типов, сборка Vite и упаковка dist/Play.html.
+- python endurance.py - 30-минутный заезд в реальном времени в Edge на 1920 x 1080 с записью qa/endurance.json.
+- python sprint.py - ускоренный спринт с виртуальным геймпадом, восстановление записи и таблица рекордов.
+- python features.py - аудио, парковка, журнал, зажигание, контакт с отбойником.
+- python conditions.py - четыре фазы цикла через сохранённые состояния.
+- python package_game.py - упаковка после сборки и коммита.

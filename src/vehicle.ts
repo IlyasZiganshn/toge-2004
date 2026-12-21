@@ -33,6 +33,8 @@ export class Vehicle {
   boost = 0;
   throttle = 0;
   hits = 0;
+  fuel = 0.72;
+  temp = 0.14;
   engine = true;
   toggleEngine() {
     if (this.v > 0.35) return;
@@ -85,7 +87,19 @@ export class Vehicle {
     grade: number,
   ) {
     this.impact *= Math.exp(-9 * dt);
+    this.temp +=
+      ((this.engine
+        ? 0.58 + this.throttle * 0.12 - this.temp
+        : 0.1 - this.temp) *
+        dt) /
+      (this.engine ? 155 : 450);
     if (!this.engine) return;
+    // Estimated litres per hour for the 55 litre tank. No fuel starvation in free drive.
+    this.fuel = Math.max(
+      0,
+      this.fuel -
+        (((0.85 + this.throttle * (3 + this.rpm * 0.005)) / 55) * dt) / 3600,
+    );
     const { v, lateral, yawRate } = this;
     const approach = (value: number, target: number, rate: number) =>
       value + (target - value) * (1 - Math.exp(-dt * rate));

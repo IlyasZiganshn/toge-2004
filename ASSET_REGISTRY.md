@@ -1,7 +1,16 @@
 ﻿# ASSET_REGISTRY
 
-Авторские процедурные ресурсы проекта - салон и шкалы в cockpit.ts, дорога в road.ts, модели и текстуры окружения в world.ts, купе в traffic.ts, панорама в sky.ts, звук и мелодия в audio.ts. Генерируются при запуске. Сторонних записей и моделей нет.
+Авторские процедурные и Blender-ресурсы проекта (сжаты Meshoptimizer через models/optimize.mjs и встроены через Vite ?url&inline):
+- models/interior.py -> Cabin.blend / Cabin.glb -> models/packed/Cabin.glb (197,696 байт) - салон, кресла, тоннель, селектор КПП, ручник и педали.
+- models/drinks.py -> Drinks.blend / Drinks.glb -> models/packed/Drinks.glb (252,700 байт) - японский автомат Aozora с текстурным атласом этикеток (Pillow).
+- models/ramen.py -> Ramen.blend / Ramen.glb -> models/packed/Ramen.glb (141,752 байт) - придорожная закусочная с норен, фонарями и вертексной окраской; вывеска рисуется на канвасе.
+- models/house.py -> House.blend / House.glb -> models/packed/House.glb (41,860 байт) - двухэтажный жилой дом Гуммы с цоколем, черепичной крышей, балконом и водостоками.
+- models/konbini.py -> Konbini.blend / Konbini.glb -> models/packed/Konbini.glb (14,532 байт) - круглосуточный магазин с подсветкой витрин и вывеской на канвасе.
+- models/coupe.py -> Coupe.blend / Coupe.glb -> models/packed/Coupe.glb (46,948 байт) - встречное спортивное купе начала 2000-х.
+- models/kei.py -> Kei.blend / Kei.glb -> models/packed/Kei.glb (29,836 байт) - встречный японский кей-кар с жёлтыми номерами.
 
-Шрифты без правок из npm Fontsource. Zen Kaku Gothic New 700, The Zen Project Authors, https://github.com/googlefonts/zen-kakugothic . Barlow Condensed 600 и 800 italic, The Barlow Project Authors, https://github.com/jpt/barlow . Оба SIL OFL 1.1. Сохранять copyright и лицензию, не продавать отдельно. Полные тексты в public/zen.txt и public/barlow.txt.
+Процедурные подсистемы: приборы и руль в cockpit.ts, руки водителя в driver.ts, дорога в road.ts, окружение и текстуры в world.ts, панорама в sky.ts, звук и музыка в audio.ts.
 
-Музыка 0.2 - оригинальный синтез After Rain, Lake Mist и Redline в audio.ts. Пользовательские аудиофайлы в архив не включены.
+Шрифты без правок из npm Fontsource: Zen Kaku Gothic New 700 (The Zen Project Authors, https://github.com/googlefonts/zen-kakugothic) и Barlow Condensed 600 / 800 italic (The Barlow Project Authors, https://github.com/jpt/barlow). Оба SIL OFL 1.1, полные тексты в public/zen.txt и public/barlow.txt.
+
+Музыка - оригинальный синтез After Rain, Lake Mist и Redline в audio.ts. Пользовательские аудиофайлы в архив не включены.

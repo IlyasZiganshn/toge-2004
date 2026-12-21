@@ -39,6 +39,12 @@ export async function replay(
   scene.add(g);
   g.visible = false;
   return {
+    select(next:string){
+      if(next===key)return
+      key=next
+      best=[]
+      void get<Sample[]>(next).then(data=>{if(key===next)best=data||[]}).catch(()=>{})
+    },
     snapshot() {
       return trace;
     },

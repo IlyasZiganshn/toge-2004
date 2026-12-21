@@ -1,4 +1,5 @@
-﻿import { get, set } from "idb-keyval";
+import {tr} from "./i18n"
+import { get, set } from "idb-keyval";
 import type { Sound } from "./audio";
 const stations = ["FM  78.0", "FM  82.4", "FM  89.1"];
 const tracks = ["AFTER RAIN", "LAKE MIST", "REDLINE"];
@@ -15,7 +16,7 @@ export class Radio {
       this.active = false;
       this.station = 0;
       this.refresh();
-      this.notice("Формат записи не поддерживается");
+      this.notice(tr("unsupported"));
     };
   }
   async restore() {
@@ -53,7 +54,7 @@ export class Radio {
     try {
       await set("playlist", this.playlist);
     } catch {
-      this.notice("Записи доступны до закрытия страницы");
+      this.notice(tr("temporary"));
     }
   }
   sync(paused: boolean, radio: boolean) {

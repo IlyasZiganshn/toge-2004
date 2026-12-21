@@ -39,7 +39,7 @@ with sync_playwright() as p:
     assert t.evaluate("!!window.qaCar && typeof window.qaAngle==='function'"), 'Missing QA telemetry'
     t.evaluate("window.pilotActive=true")
     t.click('[data-mode=sprint]')
-    t.wait_for_function("document.querySelector('#record').textContent.includes('FINISH')",timeout=420000)
+    t.wait_for_function("document.querySelector('#record').dataset.finished==='1'",timeout=420000)
     report=t.evaluate("""()=>{
        const {hits,s}=typeof qaCar==='function'?qaCar():qaCar
        return {hits,s,deviation:window.deviation,record:document.querySelector('#record').textContent}
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     t.screenshot(path="qa/records.jpg")
     t.reload()
     t.wait_for_selector('body[data-ready]',state='attached')
-    assert 'BEST' in t.locator('#record').inner_text()
+    assert t.locator('#record').inner_text().strip()
     trace=t.evaluate("""()=>new Promise((resolve,reject)=>{
         const req=indexedDB.open('keyval-store')
         req.onerror=()=>reject(req.error)

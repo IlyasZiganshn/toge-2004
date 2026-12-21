@@ -237,3 +237,36 @@ footer {
     font-size: 11px;
   }
 }
+
+#panel {
+  max-height: 48vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 1.2em;
+}
+#hands {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.tools{display:flex;align-items:center;gap:2.2vw}
+.tools select{color:inherit;background:#0b101980;padding:.22em .4em;border:1px solid #fff3}
+.tools option{background:#10141c}
+#keys{font-size:.87em;display:grid;grid-template-columns:1fr 1fr;gap:1.8vh 3vw}
+#keys div{display:flex;align-items:center;gap:1em}
+kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5em;letter-spacing:.08em;color:#ffad73}
+#controls{background:linear-gradient(90deg,#03070d7a,#03070dc9);padding:1.4em 1.2em 0;max-height:50vh;overflow-y:auto}
+@media(max-width:780px){
+ #keys{grid-template-columns:1fr}
+ .tools{font-size:11px}
+ header>span{font-size:10px;letter-spacing:1px}
+ #panel{max-width:92vw;font-size:15px}
+ #panel input{max-width:30vw}
+}
+
+#brief{max-width:min(80vw,420px);font-size:.78em;line-height:1.5;color:#ddd;white-space:pre-line}
+#events{background:linear-gradient(90deg,#04061280,transparent)}
+#events button{width:100%}
+#events button em{margin-left:auto}
+#weather:disabled{cursor:default;color:#f5d7a9}
+#menu button{height:5.55vh}

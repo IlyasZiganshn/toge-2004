@@ -10,7 +10,8 @@
     <main>
       <header>
         <span><i></i> 群馬県　 /　 GUNMA　 36° 29' N</span
-        ><button id="full" title="Полный экран">⛶</button>
+        ><div class="tools"><button id="help" data-i18n="help"></button>
+<select id="language"><option value="ru">RU</option><option value="en">EN</option><option value="ja">日本語</option></select><button id="full" title="Полный экран">⛶</button></div>
       </header>
       <section>
         <div class="brand">
@@ -18,66 +19,83 @@
           <div>TŌGE<small>2 0 0 4</small></div>
         </div>
         <nav id="menu">
-          <button id="resume" hidden>Продолжить</button>
-          <button data-mode="free">Свободная поездка</button>
-          <button data-mode="endless">Бесконечный маршрут</button>
-          <button data-mode="sprint">Спринт <em>2 KM</em></button>
-          <button id="history">Журнал поездок</button>
-          <button id="music">Магнитола</button>
-          <button id="options">Настройки</button>
+          <button id="resume" data-i18n="resume" hidden>Продолжить</button>
+          <button data-mode="free" data-i18n="free">Свободная поездка</button>
+          <button data-mode="endless" data-i18n="endless">Бесконечный маршрут</button>
+          <button data-mode="sprint" data-i18n="sprint">Спринт <em>2 KM</em></button>
+          <button id="races">TŌGE <em data-i18n="challenges"></em></button>
+          <button id="history" data-i18n="history">Журнал поездок</button>
+          <button id="music" data-i18n="music">Магнитола</button>
+          <button id="options" data-i18n="options">Настройки</button>
         </nav>
+        <nav id="events" hidden>
+          <em>群馬　 /　 2.00 KM</em>
+          <button data-mode="up"><span data-i18n="up"></span><em>+134 M</em></button>
+          <button data-mode="down"><span data-i18n="down"></span><em>-134 M</em></button>
+          <button data-mode="daily"><span data-i18n="daily"></span><em id="dayId"></em></button>
+          <p id="brief"></p>
+          <button class="close" data-i18n="close"></button></nav>
         <nav id="stereo" hidden>
           <em id="track"></em>
           <div class="pair">
-            <button id="previous">Назад ◂</button
-            ><button id="next">Следующая ▸</button>
+            <button id="previous" data-i18n="previous">Назад ◂</button
+            ><button id="next" data-i18n="next">Следующая ▸</button>
           </div>
-          <label
+          <label data-i18n="volume"
             >Громкость <input id="volume" type="range" min="0" max="100"
           /></label>
-          <button id="import">Мои записи</button
+          <button id="import" data-i18n="import">Мои записи</button
           ><input type="file" id="files" accept="audio/*" multiple hidden />
-          <button class="close">В меню</button>
+          <button class="close" data-i18n="close">В меню</button>
         </nav>
         <nav id="log" hidden>
           <div class="pair">
-            <button id="trips">Поездки</button
-            ><button id="ranking">Рекорды</button>
+            <button id="trips" data-i18n="trips">Поездки</button
+            ><button id="ranking" data-i18n="ranking">Рекорды</button>
           </div>
           <div class="columns">
-            <span>Заезд</span><span>Маршрут</span><span>Путь</span
-            ><span>Время</span><span>Удары</span>
+            <span data-i18n="run">Заезд</span><span data-i18n="route">Маршрут</span><span data-i18n="distance">Путь</span
+            ><span data-i18n="time">Время</span><span data-i18n="impacts">Удары</span>
           </div>
           <div id="rows"></div>
-          <button class="close">В меню</button>
+          <button class="close" data-i18n="close">В меню</button>
         </nav>
-        <nav id="panel" hidden>
-          <label
+        <nav id="controls" hidden><div id="keys"></div><button class="close" data-i18n="close"></button></nav>
+<nav id="panel" hidden>
+          <label data-i18n="hands">Руки водителя<input type="checkbox" id="hands" /></label>
+          <label data-i18n="brightness"
+            >Подсветка приборов<input
+              type="range"
+              min="25"
+              max="160"
+              id="brightness"
+          /></label>
+          <label data-i18n="seat"
             >Высота посадки
             <input id="seat" type="range" min="-6" max="7" step="1"
           /></label>
-          <label
+          <label data-i18n="steering"
             >Руль <input id="steering" type="range" min="50" max="150"
           /></label>
-          <label
+          <label data-i18n="motion"
             >Движение камеры <input id="motion" type="range" min="0" max="100"
           /></label>
-          <label
+          <label data-i18n="fov"
             >Поле зрения <input id="fov" type="range" min="50" max="80"
           /></label>
-          <label
+          <label data-i18n="quality"
             >Рендер
             <select id="quality">
-              <option value=".65">Low</option>
-              <option value=".85">Medium</option>
-              <option value="1">High</option>
-              <option value="1.5">Ultra</option>
+              <option value=".65">65%</option>
+              <option value=".85">85%</option>
+              <option value="1">100%</option>
+              <option value="1.5">150%</option>
             </select></label
           >
-          <label
+          <label data-i18n="route"
             >Маршрут <input id="seed" type="number" min="1" max="999999"
           /></label>
-          <button id="back">Назад</button>
+          <button id="back" data-i18n="back">Назад</button>
         </nav>
       </section>
       <footer>
@@ -85,7 +103,7 @@
         ><span id="record"></span>
       </footer>
     </main>
-    <div id="tips">
+    <div id="tips" data-i18n="tips">
       WASD - движение　 SPACE - ручник　 L - свет　 V - дворники　 M - радио　 [
       ] - треки　 ESC - меню
     </div>

@@ -1,8 +1,15 @@
 import * as T from "three";
 const { sin, cos } = Math;
-export function route(seed: number) {
-  const phase = (seed % 97) / 17 + (seed - 2004) * 0.000071;
+import type {Profile} from './events'
+export function route(seed: number, profile:Profile="normal") {
+  let phase = (seed % 97) / 17 + (seed - 2004) * 0.000071;
   function angle(s: number) {
+    // Raised-cosine approach to opposing switchbacks. Keeping heading under
+    // 90 degrees ensures forward progress everywhere on the centre line.
+    if(profile!=="normal"){
+      const turn=s/102+phase+.19*sin(s/63)
+      return 1.34*Math.tanh(1.94*sin(turn))+.134*sin(s/29+.4*phase)
+    }
     return (
       0.66 * sin(s / 74 + phase) +
       0.36 * sin(s / 33) +
@@ -10,6 +17,8 @@ export function route(seed: number) {
     );
   }
   function height(s: number) {
+    if(profile!=="normal")return (profile==="up"?1:-1)*(.067*s+1.63*(sin(s*Math.PI/200+phase)-sin(phase))+.28*sin(s*Math.PI*3/200))
+
     return 4 * sin(s / 86) + 2 * cos(s / 49 + phase);
   }
   // Ring buffer with enough margin for the rear camera and streamed chunks.
@@ -30,55 +39,218 @@ export function route(seed: number) {
       p = pts[j % 2048].clone().lerp(pts[(j + 1) % 2048], s - Math.floor(s));
     return p.add(new T.Vector3(x * cos(a), height(s), x * sin(a)));
   }
-  return { angle, height, point };
+  return { angle, height, point, configure(next:number,kind:Profile){
+      if(next===seed&&kind===profile)return false
+      seed=next;profile=kind
+      phase=(seed%97)/17+(seed-2004)*.000071
+      end=0
+      pts[0].set(0,0,0)
+      return true
+    } };
+}
+
+// Power-of-two tile with periodic noise in road space.
+function pavement(gravel: boolean) {
+  const w = gravel ? 128 : 512,
+    h = gravel ? 512 : 2048,
+    size = w * h;
+  let seed = gravel ? 891 : 47;
+  function random() {
+    return (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  }
+  function field(dx: number, dy: number) {
+    const nx = w / dx,
+      ny = h / dy;
+    const arr = Float32Array.from({ length: nx * ny }, () => random() * 2 - 1);
+    const values = new Float32Array(size);
+    for (let y = 0; y < h; y++) {
+      const j = Math.floor(y / dy),
+        lo = j * nx,
+        hi = ((j + 1) % ny) * nx;
+      const ty = y / dy - j,
+        v = ty * ty * (3 - 2 * ty);
+      for (let x = 0; x < w; x++) {
+        const i = Math.floor(x / dx),
+          next = (i + 1) % nx;
+        const tx = x / dx - i,
+          u = tx * tx * (3 - 2 * tx);
+        values[y * w + x] =
+          ((1 - u) * arr[lo + i] + u * arr[lo + next]) * (1 - v) +
+          ((1 - u) * arr[hi + i] + u * arr[hi + next]) * v;
+      }
+    }
+    return values;
+  }
+  const basin = field(32, 64),
+    stain = field(8, 16),
+    chips = field(2, 2),
+    wear = field(4, 128);
+  const rgb = new Uint8ClampedArray(size * 4),
+    packed = new Uint8ClampedArray(size * 4),
+    norm = new Uint8ClampedArray(size * 4);
+  const z = new Float32Array(size);
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const c = canvas.getContext("2d")!;
+  if (!gravel) {
+    c.strokeStyle = "#fff";
+    for (let j = 0; j < 52; j++) {
+      let x = random() * w,
+        y = 128 + random() * (h - 300);
+      c.beginPath();
+      c.moveTo(x, y);
+      const bias = random() * 7 - 3.5;
+      for (let l = 0; l < 16; l++)
+        c.lineTo((x += bias + random() * 8 - 4), (y += random() * 10 - 1));
+      c.lineWidth = 0.55 + random() * 1.35;
+      c.stroke();
+    }
+  }
+  const crack = c.getImageData(0, 0, w, h).data;
+  for (let y = 0; y < h; y++) {
+    const drift = 3 * sin((y * 2 * Math.PI) / h) + sin((y * 12 * Math.PI) / h);
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x,
+        k = i * 4;
+      const g = random() - 0.5,
+        f = crack[k + 3] / 255;
+      const a = basin[i],
+        b = stain[i],
+        chip = chips[i],
+        line = wear[i];
+      const dx = Math.abs(x - 256);
+      const edge = Math.min(x, w - x);
+      const d = Math.abs(Math.abs(x - 256 - drift) - 128) - 54;
+      const track = gravel ? 0 : Math.max(0, 1 - Math.abs(d) / 20);
+      const seam =
+        Math.min(
+          Math.max(Math.abs(x - 347) - 39, Math.abs(y - 322) - 76),
+          Math.max(Math.abs(x - 159) - 59, Math.abs(y - 1512) - 18),
+          Math.max(Math.abs(x - 53) - 12, Math.abs(y - 943) - 140),
+        ) +
+        b * 2 +
+        chip;
+      const repair = !gravel && seam < 0 ? 1 : 0,
+        joint = gravel ? 0 : Math.max(0, 1 - Math.abs(seam) / 2);
+      const orange = dx + g + chip * 0.3 < 4.8;
+      const paint =
+        !gravel &&
+        (orange || Math.abs(dx - 224) + g + chip * 0.6 < 5.3) &&
+        g + b * 0.21 + chip * 0.08 > -0.59
+          ? 1
+          : 0;
+      const pool = gravel
+        ? 0
+        : Math.min(
+            1,
+            Math.max(0, (a + 0.4 * b + 0.15 * chip + 0.23 * track - 0.4) * 3.1),
+          );
+      const shade = gravel
+        ? 0.55 + 0.45 * Math.min(1, edge / 17)
+        : 0.74 + 0.26 * Math.min(1, edge / 36);
+      const base =
+        (gravel
+          ? 93 + g * 64 + chip * 39 + b * 19
+          : 84 +
+            g * 48 +
+            chip * 14 +
+            14 * a +
+            b * 7 +
+            7 * line -
+            11 * track -
+            11 * repair -
+            23 * joint) * shade;
+      const value =
+        (paint ? 204 + g * 38 + line * 12 + chip * 18 : base) * (1 - 0.48 * f);
+      rgb[k] = value + (gravel ? 6 : 0);
+      rgb[k + 1] = paint && orange ? value * 0.64 : value + 1;
+      rgb[k + 2] =
+        paint && orange ? value * 0.16 : gravel ? value - 10 : value + 3;
+      rgb[k + 3] = 255;
+      z[i] =
+        (g * 0.52 + chip * 0.47 + b * 0.35) * (gravel ? 2 : 1) -
+        f * 0.7 -
+        joint * 0.5 +
+        0.32 * paint;
+      // R/G dry and saturated roughness, B runoff retention, A paint.
+      packed[k] = 229 + g * 29 + chip * 12 - 24 * track - 31 * paint;
+      packed[k + 1] = gravel
+        ? 163 + chip * 32
+        : 95 + g * 28 + chip * 9 - 18 * track - 8 * repair - 48 * pool;
+      packed[k + 2] = pool * 255;
+      packed[k + 3] = paint * 255;
+    }
+  }
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const du =
+        z[y * w + ((x - 1) & (w - 1))] - z[y * w + ((x + 1) & (w - 1))];
+      const dv =
+        z[((y - 1) & (h - 1)) * w + x] - z[((y + 1) & (h - 1)) * w + x];
+      norm[4 * i] = 128 + du * 54;
+      norm[4 * i + 1] = 128 + dv * 54;
+      norm[4 * i + 2] = 255;
+      norm[4 * i + 3] = 255;
+    }
+  function texture(bytes: Uint8ClampedArray, srgb = false) {
+    const t = new T.DataTexture(new Uint8Array(bytes.buffer), w, h);
+    if (srgb) t.colorSpace = T.SRGBColorSpace;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.magFilter = T.LinearFilter;
+    t.generateMipmaps = true;
+    t.wrapT = T.RepeatWrapping;
+    t.anisotropy = 4;
+    t.needsUpdate = true;
+    return t;
+  }
+  return {
+    map: texture(rgb, true),
+    roughnessMap: texture(packed),
+    normalMap: texture(norm),
+  };
 }
 export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 1024;
-  const ctx = c.getContext("2d")!,
-    data = ctx.createImageData(512, 1024);
-  let r = 42;
-  function rnd() {
-    return (r = (r * 16807) % 2147483647) / 2147483647;
+  const moisture = { value: 0 };
+  const surface = pavement(false);
+  function material(maps: ReturnType<typeof pavement>) {
+    const m = new T.MeshStandardMaterial(maps);
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.roadWet = moisture;
+      shader.fragmentShader =
+        "uniform float roadWet;\n" +
+        shader.fragmentShader
+          .replace(
+            "#include <roughnessmap_fragment>",
+            `
+     vec4 aggregate=texture2D(roughnessMap,vRoughnessMapUv);
+     float retained=clamp(roadWet+aggregate.b*roadWet*(1.0-roadWet)*2.6,0.0,1.0);
+     float roughnessFactor=mix(aggregate.r,aggregate.g,retained);
+     diffuseColor.rgb*=1.0-retained*(1.0-aggregate.a)*(0.24+0.25*aggregate.b);
+    `,
+          )
+          .replace(
+            "#include <normal_fragment_maps>",
+            T.ShaderChunk.normal_fragment_maps.replace(
+              "mapN.xy *= normalScale;",
+              `
+      mapN.xy *= normalScale * mix(0.81,0.47-0.41*aggregate.b,retained);
+    `,
+            ),
+          );
+    };
+    return m;
   }
-  for (let i = 0; i < data.data.length; i += 4) {
-    let x = (i / 4) % 512,
-      y = Math.floor(i / 2048),
-      n =
-        54 +
-        rnd() * 52 +
-        7 * sin(x * 0.23 + sin(y * 0.013)) +
-        6 * cos(y * 0.06 + x * 0.012) -
-        14 * cos((x * Math.PI) / 64);
-    if (Math.abs(x - 256) < 4) n = 174 + rnd() * 65;
-    let line = Math.abs(x - 256) < 4;
-    if (Math.abs(Math.abs(x - 256) - 224) < 5) n += 130;
-    data.data.set([n, line ? n * 0.65 : n + 2, line ? 35 : n + 4, 255], i);
-  }
-  ctx.putImageData(data, 0, 0);
-  for (let i = 0; i < 26; i++) {
-    ctx.beginPath();
-    let x = rnd() * 512,
-      y = rnd() * 1024;
-    ctx.moveTo(x, y);
-    for (let j = 0; j < 15; j++)
-      ctx.lineTo((x += rnd() * 10 - 4), (y += rnd() * 8));
-    ctx.strokeStyle = "#14151a60";
-    ctx.stroke();
-  }
-  let map = new T.CanvasTexture(c);
-  map.wrapT = T.RepeatWrapping;
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 8;
-  let asphalt = new T.MeshStandardMaterial({ map }),
-    earth = new T.MeshStandardMaterial({ color: 0x39402b, side: T.DoubleSide }),
+  const asphalt = material(surface),
+    shoulder = material(pavement(true));
+  const earth = new T.MeshStandardMaterial({
+      color: 0x39402b,
+      side: T.DoubleSide,
+    }),
     rail = new T.MeshStandardMaterial({ color: 0xd4d5cb, side: T.DoubleSide }),
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
-  const bayMap = map.clone();
-  bayMap.repeat.x = 0.26;
-  bayMap.offset.x = 0.12;
-  const bay = new T.MeshStandardMaterial({ map: bayMap });
+  const bay = material(surface);
   const chunks = new Map<number, T.Group>();
   function chunk(k: number) {
     let g = new T.Group();
@@ -92,7 +264,11 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             n = pos.length / 3,
             m = profile.length;
           pos.push(p.x, p.y + h, p.z);
-          uv.push(j, i / 16);
+          uv.push(
+            mat === bay ? 0.12 + j * 0.26 : j,
+            i /
+              (mat === shoulder ? 8 : mat === asphalt || mat === bay ? 32 : 16),
+          );
           if (i && j) ix.push(n - m - 1, n - m, n, n - m - 1, n, n - 1);
         });
       let a = new T.BufferGeometry();
@@ -197,6 +373,11 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         g.add(posts);
         continue;
       }
+      const verge = [
+        [3.5 * d, 0],
+        [4.9 * d, -0.04],
+      ];
+      strip(d === 1 ? verge : verge.reverse(), shoulder);
       strip(
         [
           [3.8, 0.43],
@@ -224,11 +405,11 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     scene.add(g);
     chunks.set(k, g);
   }
-  return (s: number, wet: number) => {
-    bay.roughness = asphalt.roughness = 0.93 - 0.69 * wet;
+  return (s: number, wet: number,reset=false) => {
+    moisture.value = T.MathUtils.clamp(wet, 0, 1);
     let k = Math.floor(s / 64);
     for (let [j, g] of chunks)
-      if (j < k - 2 || j > k + 4) {
+      if (reset||j < k - 2 || j > k + 4) {
         scene.remove(g);
         g.children.forEach((a) => {
           (a as T.Mesh).geometry.dispose();

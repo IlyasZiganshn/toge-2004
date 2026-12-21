@@ -1,4 +1,9 @@
 import * as T from "three";
+import { asset } from "./assets";
+import drinksUrl from "../models/packed/Drinks.glb?url&inline";
+import ramenUrl from "../models/packed/Ramen.glb?url&inline";
+import houseUrl from "../models/packed/House.glb?url&inline";
+import konbiniUrl from "../models/packed/Konbini.glb?url&inline";
 type Context = CanvasRenderingContext2D;
 function rng(n: number) {
   return () => {
@@ -96,10 +101,123 @@ function crown(kind: number) {
     }
   });
 }
-export function world(
+export async function world(
   scene: T.Scene,
   point: (s: number, x: number) => T.Vector3,
 ) {
+  const [drinksBase, ramen, houseBase, konbini] = await Promise.all([
+    asset(drinksUrl),
+    asset(ramenUrl),
+    asset(houseUrl),
+    asset(konbiniUrl),
+  ]);
+  const emissive: { mat: T.MeshStandardMaterial; day: number; night: number }[] =
+    [];
+  const seen = new Set<T.Material>();
+  const registerEmissive = (root: T.Object3D, day: number, night: number) => {
+    root.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        if (
+          !(m instanceof T.MeshStandardMaterial) ||
+          seen.has(m) ||
+          (m.emissive.r === 0 && m.emissive.g === 0 && m.emissive.b === 0)
+        )
+          continue;
+        seen.add(m);
+        emissive.push({ mat: m, day, night });
+      }
+    });
+  };
+  registerEmissive(drinksBase, 0.08, 1.05);
+  registerEmissive(ramen, 0.1, 1.15);
+  registerEmissive(houseBase, 0.02, 1.05);
+  registerEmissive(konbini, 0.12, 1.2);
+  // Runtime lettering plane matching models/ramen.py comment (0, 3.22, 2.252), 4.80 x 0.74.
+  const ramenSignTex = paint(1024, 160, (c) => {
+    c.fillStyle = "#fff1cf";
+    c.fillRect(0, 0, 1024, 160);
+    c.strokeStyle = "#3a2518";
+    c.lineWidth = 10;
+    c.strokeRect(5, 5, 1014, 150);
+    c.fillStyle = "#b8231c";
+    c.fillRect(884, 24, 110, 112);
+    c.fillStyle = "#fff4df";
+    c.font = '700 44px "Zen Kaku Gothic New", sans-serif';
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("営", 939, 55);
+    c.fillText("業", 939, 106);
+    c.fillStyle = "#1d1815";
+    c.font = '700 52px "Zen Kaku Gothic New", sans-serif';
+    c.textAlign = "left";
+    c.fillText("手打ち中華そば", 44, 62);
+    c.fillStyle = "#b8231c";
+    c.font = '700 42px "Zen Kaku Gothic New", sans-serif';
+    c.fillText("らーめん食堂", 46, 119);
+  });
+  const ramenSignMat = new T.MeshStandardMaterial({
+    map: ramenSignTex,
+    emissive: new T.Color(0xfff0cc),
+    emissiveMap: ramenSignTex,
+    emissiveIntensity: 0.08,
+    roughness: 0.45,
+  });
+  const ramenSign = new T.Mesh(
+    new T.PlaneGeometry(4.8, 0.74),
+    ramenSignMat,
+  );
+  ramenSign.position.set(0, 3.22, 2.252);
+  ramen.add(ramenSign);
+  emissive.push({ mat: ramenSignMat, day: 0.08, night: 0.85 });
+  // Runtime lettering plane matching models/konbini.py (0, 3.06, 2.575), 8.2 x 0.72.
+  const konbiniSignTex = paint(1024, 96, (c) => {
+    c.fillStyle = "#fffdf7";
+    c.fillRect(0, 0, 1024, 96);
+    c.fillStyle = "#1c8658";
+    c.fillRect(0, 0, 1024, 12);
+    c.fillStyle = "#e07022";
+    c.fillRect(0, 84, 1024, 12);
+    c.fillStyle = "#166844";
+    c.font = '700 48px "Zen Kaku Gothic New", sans-serif';
+    c.textAlign = "left";
+    c.textBaseline = "middle";
+    c.fillText("榛名マート", 38, 49);
+    c.fillStyle = "#d85f14";
+    c.font = '700 36px "Zen Kaku Gothic New", sans-serif';
+    c.textAlign = "right";
+    c.fillText("24時間営業", 986, 49);
+  });
+  const konbiniSignMat = new T.MeshStandardMaterial({
+    map: konbiniSignTex,
+    emissive: new T.Color(0xfffaf0),
+    emissiveMap: konbiniSignTex,
+    emissiveIntensity: 0.14,
+    roughness: 0.4,
+  });
+  const konbiniSign = new T.Mesh(
+    new T.PlaneGeometry(8.2, 0.72),
+    konbiniSignMat,
+  );
+  konbiniSign.position.set(0, 3.06, 2.608);
+  konbini.add(konbiniSign);
+  emissive.push({ mat: konbiniSignMat, day: 0.12, night: 0.9 });
+  ramen.visible = false;
+  konbini.visible = false;
+  scene.add(ramen, konbini);
+  const housePool = Array.from({ length: 4 }, () => {
+    const g = houseBase.clone(true);
+    g.visible = false;
+    scene.add(g);
+    return g;
+  });
+  const drinksPool = Array.from({ length: 4 }, () => {
+    const g = drinksBase.clone(true);
+    g.visible = false;
+    scene.add(g);
+    return g;
+  });
   const tile = new T.PlaneGeometry(),
     cube = new T.BoxGeometry();
   const obj = new T.Object3D(),
@@ -139,7 +257,7 @@ export function world(
         side: T.DoubleSide,
         alphaTest: 0.44,
       }),
-      2000,
+      2400,
     ),
   );
   const grass = batch(
@@ -249,37 +367,6 @@ export function world(
       c.beginPath();
       c.ellipse(81, 70, 38, 9, -0.63, 0, 7);
       c.fill();
-    }),
-  );
-  const drinks = panel(
-    paint(256, 512, (c) => {
-      const r = rng(16);
-      c.fillStyle = "#c42022";
-      c.fillRect(0, 0, 256, 512);
-      c.fillStyle = "white";
-      c.fillRect(9, 12, 238, 264);
-      for (let j = 0; j < 3; j++)
-        for (let i = 0; i < 9; i++) {
-          const x = 16 + i * 25,
-            y = 30 + j * 86;
-          c.fillStyle = ["#da4730", "#39aacc", "#6270ae", "#76ac28", "#edb35a"][
-            Math.floor(r() * 5)
-          ];
-          c.fillRect(x, y, 17, 46);
-          c.fillStyle = "#fff";
-          c.fillRect(x, y + 18, 16, 8);
-          c.fillStyle = "#555";
-          c.fillRect(x + 4, y - 4, 9, 4);
-          c.fillRect(x, y + 51, 17, 6);
-        }
-      c.fillStyle = "white";
-      c.font = "bold italic 30px Arial";
-      c.fillText("Soda!", 12, 328);
-      c.fillStyle = "#272425";
-      c.fillRect(165, 291, 77, 69);
-      c.fillRect(21, 408, 214, 62);
-      c.fillStyle = "#ffff74";
-      c.fillRect(177, 302, 41, 10);
     }),
   );
   const glow = batch(
@@ -419,16 +506,38 @@ export function world(
         }
       }),
     }),
-    1600,
+    1900,
   );
   let last = -Infinity,
     dark = false;
-  return (s: number, night: boolean) => {
+  return (s: number, night: boolean,reset=false) => {
     const start = Math.floor(s / 32);
-    if (start === last && dark === night) return;
+    if (!reset && start === last && dark === night) return;
     dark = night;
     last = start;
     for (const m of batches) m.count = 0;
+    for (const item of emissive)
+      item.mat.emissiveIntensity = night ? item.night : item.day;
+    let drinksUsed = 0;
+    let housesUsed = 0;
+    for (const g of drinksPool) g.visible = false;
+    for (const g of housePool) g.visible = false;
+    ramen.visible = false;
+    konbini.visible = false;
+    const placeDrinks = (p: T.Vector3, rotY: number) => {
+      const g = drinksPool[drinksUsed++];
+      if (!g) return;
+      g.position.copy(p);
+      g.rotation.set(0, rotY, 0);
+      g.visible = true;
+    };
+    const placeHouse = (p: T.Vector3, rotY: number) => {
+      const g = housePool[housesUsed++];
+      if (!g) return;
+      g.position.copy(p);
+      g.rotation.set(0, rotY, 0);
+      g.visible = true;
+    };
     const pos = (a: number, x: number, y: number) => {
       const v = point(a, x);
       v.y += y;
@@ -524,6 +633,32 @@ export function world(
             );
           }
         }
+        if (town && side > 0) {
+          // Fill the upper embankment behind village houses so the hillside stays wooded.
+          for (let j = 0; j < 18; j++) {
+            const x = 12.6 + r() * 12.5,
+              h = (j % 4 === 0 ? 4.5 : 10.5) * (1 + r() * 0.7),
+              p = pos(a + r() * 32, x, h * 0.5 - 1.2 + Math.max(0, x - 8) * 0.6);
+            if (i - start > 3 && j % 2) continue;
+            const tree = forest[h < 7 || r() < 0.4 ? 1 : 0],
+              ang = yaw + r() * 1.5,
+              width = h * (0.48 + r() * 0.34),
+              shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
+            tree(p, width, h, 1, ang, shade);
+            if (i - start <= 2) tree(p, width, h, 1, ang - Math.PI / 2, shade);
+          }
+          for (let j = 0; j < 10; j++) {
+            const x = 11.4 + q() * 5.2;
+            shrub(
+              pos(a + (j * 32) / 10, x, Math.max(0, x - 8) * 0.6 + 0.5),
+              4.2 + q() * 2.2,
+              2.2 + q() * 1.6,
+              1,
+              yaw + q() * 2,
+              q() > 0.45 ? 0xb1be86 : 0x7e998c,
+            );
+          }
+        }
         if (side < 0 && valley)
           for (let j = 0; j < 18; j++) {
             const d = 11 + q() * 8;
@@ -546,7 +681,7 @@ export function world(
               p = pos(
                 a + r() * 32,
                 x,
-                h * 0.5 - 0.65 + side * Math.max(0, Math.abs(x) - 8) * 0.6,
+                h * 0.5 - 1.2 + side * Math.max(0, Math.abs(x) - 8) * 0.6,
               );
             const tree = forest[h < 6 || r() < 0.39 ? 1 : 0],
               angle = yaw + r() * 1.5;
@@ -623,8 +758,7 @@ export function world(
           yaw = Math.atan2(-axis.z, axis.x);
         const corner = (x: number, y: number, z: number) =>
           pos(a + 9 - z, -7.6 + x, y);
-        solid(corner(0, 0.99, 0), 0.86, 1.98, 1.18, yaw, 0xbf2320);
-        drinks(corner(0.45, 0.99, 0), 1.15, 1.94, 1, yaw + Math.PI / 2);
+        placeDrinks(corner(0, 0, 0), yaw + Math.PI / 2);
         for (const z of [-3, 3]) {
           for (const dz of [-0.77, 0.77])
             solid(corner(0, 0.2, z + dz), 0.5, 0.5, 0.09, yaw, 0x483727);
@@ -711,103 +845,29 @@ export function world(
         }
       if (town) {
         for (let j = 0; j < 2; j++) {
-          const b = a + 8 + j * 16,
-            side = r() > 0.4 ? 1 : -1;
-          const u = point(b, side * 8),
-            axis = point(b, 1).sub(point(b, 0)).normalize();
-          const heading = Math.atan2(-axis.z, axis.x) - (side * Math.PI) / 2;
-          const at = (x: number, y: number, z: number) =>
-            u
-              .clone()
-              .add(
-                new T.Vector3(x, y, z).applyAxisAngle(
-                  new T.Vector3(0, 1, 0),
-                  heading,
-                ),
-              );
-          const floors = r() < 0.6 ? 2 : 1,
-            w = 7 + r() * 5;
-          solid(at(0, -0.4, 0), w, 0.97, 5, heading, 0x615d58);
-          for (let f = 0; f < floors; f++) {
-            const y = f * 2.86,
-              span = w - f * 1.7;
-            solid(
-              at(0, y + 1.42, -0.45 * f),
-              span,
-              2.85,
-              5 - 0.9 * f,
-              heading,
-              j ? 0xb6a48b : 0xe4dfd1,
-            );
-            for (const h of [-1, 1]) {
-              solid(
-                at(0, y + 3.33, h * 1.5),
-                span + 1,
-                0.22,
-                3.26,
-                heading,
-                0x303742,
-                0,
-                h * 0.32,
-              );
-              for (let l = 0; l < span; l += 0.42)
-                solid(
-                  at(l - span * 0.5, y + 3.46, h * 1.5),
-                  0.065,
-                  0.08,
-                  3.26,
-                  heading,
-                  0x424852,
-                  0,
-                  h * 0.32,
-                );
-            }
-            const z = 2.52 - 0.9 * f;
-            for (let t = -1; t <= 1; t++) {
-              const x = t * span * 0.315;
-              solid(at(x, y + 1.42, z), 1.96, 1.65, 0.15, heading, 0x312920);
-              for (let l = -1; l <= 1; l++) {
-                const p = at(x + l * 0.6, y + 1.42, z + 0.097);
-                if (night && r() > 0.36)
-                  lit(p, 0.54, 1.44, 0.03, heading, 0xffd890);
-                else solid(p, 0.54, 1.44, 0.03, heading, 0x37414a);
-              }
-              solid(
-                at(x, y + 2.4, z + 0.31),
-                2.3,
-                0.1,
-                0.83,
-                heading,
-                0x463736,
-              );
-            }
-            if (f) {
-              for (let l = 0; l < span; l += 0.24)
-                solid(
-                  at(l - span / 2, y + 0.5, z + 1),
-                  0.04,
-                  1,
-                  0.045,
-                  heading,
-                  0x3f3d36,
-                );
-              solid(at(0, y + 1, z + 1), span, 0.065, 0.06, heading, 0x453f3a);
-            }
+          const b = a + 8 + j * 16;
+          const axis = point(b, 1).sub(point(b, 0));
+          const roadYaw = Math.atan2(-axis.z, axis.x);
+          if (k === 11 && j === 0) {
+            const dinerYaw = roadYaw + Math.PI / 2;
+            ramen.position.copy(pos(b, -8.2, 0));
+            ramen.rotation.set(0, dinerYaw, 0);
+            ramen.visible = true;
+            // Deeper plinth footing so the storefront never overhangs the valley slope.
+            solid(pos(b, -8.2, -1.1), 7.6, 2.24, 4.1, dinerYaw, 0x5c5852);
+            continue;
           }
+          if (k === 10 && j === 1) {
+            konbini.position.copy(pos(b, 8.4, 0));
+            konbini.rotation.set(0, roadYaw - Math.PI / 2, 0);
+            konbini.visible = true;
+            continue;
+          }
+          const side = j === 0 ? -1 : 1;
+          placeHouse(pos(b, side * 8.4, 0), roadYaw - (side * Math.PI) / 2);
+          continue;
         }
-        solid(pos(a, -5.3, 0.99), 1.18, 1.98, 0.86, yaw + 1, 0xb92418);
-        drinks(
-          pos(a, -5.3, 0.99).add(
-            new T.Vector3(0.38, 0, 0.25).applyAxisAngle(
-              new T.Vector3(0, 1, 0),
-              yaw,
-            ),
-          ),
-          1.15,
-          1.94,
-          1,
-          yaw + 1,
-        );
+        placeDrinks(pos(a + (k === 11 ? 2.8 : 2.2), -5.55, 0), yaw + 1);
       }
     }
     wallGeometry.setDrawRange(0, cursor);

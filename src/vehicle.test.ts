@@ -108,3 +108,18 @@ it("allows pull-off and ignition only at rest", () => {
   expect(car.v).toBeGreaterThan(1);
   expect(car.hits).toBe(0);
 });
+
+it("updates fuel and coolant with engine state", () => {
+  const car = new Vehicle(),
+    fuel = car.fuel,
+    temp = car.temp;
+  run(car, 120, 0);
+  expect(car.fuel).toBeLessThan(fuel);
+  expect(car.temp).toBeGreaterThan(temp);
+  car.toggleEngine();
+  const hot = car.temp,
+    parked = car.fuel;
+  run(car, 120, 0);
+  expect(car.temp).toBeLessThan(hot);
+  expect(car.fuel).toBe(parked);
+});

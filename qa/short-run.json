@@ -1,0 +1,31 @@
+{
+  "target": 12,
+  "rows": [
+    {
+      "time": 12.108333333333286,
+      "paused": false,
+      "textures": 32,
+      "geometries": 120,
+      "calls": 111,
+      "triangles": 143234,
+      "heap": 38989568,
+      "dist": 125.25497029866958,
+      "hits": 0,
+      "deviation": 0.11026128610120933,
+      "elapsed": 12.02,
+      "frames": 808,
+      "frameTime": 11999.9,
+      "fps": 67.33,
+      "p95": 20.9,
+      "worst": 131.59999999999945
+    }
+  ],
+  "errors": [],
+  "edge": "159.0.4402.72",
+  "device": [
+    "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    1920,
+    1080
+  ],
+  "fps": 67.33
+}

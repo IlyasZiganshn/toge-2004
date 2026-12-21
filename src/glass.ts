@@ -5,6 +5,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
   let drops: Drop[] = [],
     phase = 0,
     old = -0.075,
+    refresh = 1,
     wet = false;
   const game = document.querySelector<HTMLCanvasElement>("#game")!;
   const sample = document.createElement("canvas");
@@ -63,10 +64,12 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     const offset = 900 + (center - sx) / zoom;
     c.setTransform(h / 1000, 0, 0, h / 1000, 0, 0);
     c.clearRect(0, 0, center * 2, 1000);
-    c.translate(sx, 500);
+    c.translate(sx, 500 + f * Math.tan((camera?.rotation.x ?? -0.105) + 0.105));
     c.scale(zoom, zoom);
     c.translate(-900, -500);
-    if (drops.length || rain) {
+    refresh += dt;
+    if ((drops.length || rain) && refresh >= 1 / 16) {
+      refresh = 0;
       const sw = Math.round(2 * center * 0.28);
       if (sample.width !== sw) {
         sample.width = sw;
@@ -150,7 +153,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
           } else d.r = 0;
         }
       }
-      if (d.r <= 0) continue;
+      if (d.r <= 0 || d.y > 614 || d.x > 1420 || d.x < 0) continue;
       d.trail = Math.min(62, d.trail + d.v * dt);
       if (d.trail > 1) {
         c.strokeStyle = "rgba(171,205,228,.12)";

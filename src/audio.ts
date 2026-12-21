@@ -346,6 +346,19 @@ export class Sound {
     adjust(this.drops.gain, rain * (0.065 + 0.032 * Math.random()), 0.03);
     if (radio && !paused) this.sequence();
   }
+  indicator(on: boolean) {
+    const t = this.ctx.currentTime,
+      o = this.ctx.createOscillator(),
+      g = this.ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(on ? 1400 : 980, t);
+    o.frequency.exponentialRampToValueAtTime(290, t + 0.027);
+    g.gain.setValueAtTime(0.17, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+    o.connect(g).connect(this.bus);
+    o.start(t);
+    o.stop(t + 0.046);
+  }
   dispose() {
     void this.ctx.close();
   }

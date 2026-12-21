@@ -249,6 +249,7 @@ export function cockpit(
     [0.194, 0.066, 0.067],
     [0.235, -0.031, 0.073],
   );
+  const faces: T.MeshBasicMaterial[] = [];
   function dial(x: number, r: number, max: number, num: number, name: string) {
     const texture = paint(512, 512, (c) => {
       c.translate(256, 256);
@@ -291,7 +292,10 @@ export function cockpit(
     mesh(
       panel,
       new T.CircleGeometry(r, 64),
-      new T.MeshBasicMaterial({ map: texture, toneMapped: false }),
+      (faces[faces.length] = new T.MeshBasicMaterial({
+        map: texture,
+        toneMapped: false,
+      })),
       x,
       0,
       0.079,
@@ -312,13 +316,45 @@ export function cockpit(
   }
   const tach = dial(-0.084, 0.066, 9, 9, "x1000"),
     speed = dial(0.084, 0.066, 200, 10, "km/h");
-  dial(-0.187, 0.032, 1, 1, "FUEL")(0.72);
-  dial(0.187, 0.032, 1, 1, "TEMP")(0.42);
+  const fuelGauge = dial(-0.187, 0.032, 1, 1, "FUEL");
+  const temperature = dial(0.187, 0.032, 1, 1, "TEMP");
+  const telltales = mount(rig, 0, -0.343, -0.699, -0.417);
+  const lamps = [0x419eff, 0x74efa2].map((color, i) =>
+    mesh(
+      telltales,
+      new T.CircleGeometry(0.0038, 14),
+      new T.MeshBasicMaterial({ color }),
+      i ? 0.008 : -0.008,
+      0.044,
+      0.082,
+    ),
+  );
+
+  const arrows = [-1, 1].map((side) => {
+    const sign = new T.Shape();
+    sign.moveTo(-0.009, -0.0025);
+    sign.lineTo(0, -0.0025);
+    sign.lineTo(0, -0.006);
+    sign.lineTo(0.009, 0);
+    sign.lineTo(0, 0.006);
+    sign.lineTo(0, 0.0025);
+    sign.lineTo(-0.009, 0.0025);
+    const a = mesh(
+      telltales,
+      new T.ShapeGeometry(sign),
+      new T.MeshBasicMaterial({ color: 0x65ff91 }),
+      side * 0.029,
+      0.058,
+      0.084,
+    );
+    if (side < 0) a.rotation.z = Math.PI;
+    return a;
+  });
   const gears = screen(
     panel,
     paint(64, 64, () => {}),
     0,
-    0,
+    0.01,
     0.081,
     0.029,
     0.029,
@@ -399,9 +435,9 @@ export function cockpit(
   tube(
     base,
     rubber,
-    0.055,
-    [0, -0.346, -0.687],
-    [0, -0.361, -0.578],
+    0.037,
+    [0, -0.458, -0.687],
+    [0, -0.405, -0.578],
     [0, -0.37, -0.473],
   );
   for (const s of [-1, 1]) {
@@ -483,6 +519,12 @@ export function cockpit(
     clock: string,
     source: string,
     title: string,
+    fuel: number,
+    temp: number,
+    brightness: number,
+    high: boolean,
+    fog: boolean,
+    signal: number,
   ) => {
     if (frame++ % 3 === 0) {
       const saved = renderer.getRenderTarget();
@@ -495,6 +537,15 @@ export function cockpit(
         base.visible = true;
       }
     }
+    fuelGauge(fuel);
+    temperature(temp);
+    arrows[0].visible = signal === -1 || signal === 2;
+    arrows[1].visible = signal > 0;
+    lamps[0].visible = high;
+    lamps[1].visible = fog;
+    for (const m of faces) m.color.setScalar(brightness);
+    gears.color.setScalar(brightness);
+    lcd.color.setScalar(brightness);
     speed(kmh);
     tach(rpm / 1000);
     wheel.rotation.z = -steer * 2.42;
