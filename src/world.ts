@@ -1,3 +1,4 @@
+import { ridgeline } from "./ridgeline";
 import * as T from "three";
 import { asset } from "./assets";
 import { loadPBR } from "./pbr";
@@ -8,6 +9,13 @@ import konbiniUrl from "../models/packed/Konbini.glb?url&inline";
 import cedarUrl from "../models/packed/Cedar.glb?url&inline";
 import broadleafUrl from "../models/packed/Broadleaf.glb?url&inline";
 import shrub3dUrl from "../models/packed/Shrub3D.glb?url&inline";
+import sugiUrl from "../models/packed/SugiGrove.glb?url&inline";
+import fernUrl from "../models/packed/FernBank.glb?url&inline";
+import fernLeafUrl from "../models/botany/fern-scan.webp?url&inline";
+import fernNormalUrl from "../models/botany/fern-normal.webp?url&inline";
+import sugiOpenUrl from "../models/botany/sugi-open.webp?url&inline";
+import sugiDroopUrl from "../models/botany/sugi-droop.webp?url&inline";
+import broadleafUrlAtlas from "../models/botany/broadleaf.webp?url&inline";
 type Context = CanvasRenderingContext2D;
 function rng(n: number) {
   return () => {
@@ -25,93 +33,11 @@ function paint(width: number, height: number, draw: (c: Context) => void) {
   tex.anisotropy = 4;
   return tex;
 }
-// High-res botanical alpha-cutout sprays (512x512, delicate twig-to-needle/leaf with airy gaps).
-function sprayTex(kind: "cedar" | "broadleaf" | "shrub") {
-  const r = rng(kind === "cedar" ? 411 : kind === "broadleaf" ? 523 : 631);
-  const tex = paint(512, 512, (c) => {
-    const twig = (x: number, y: number, ang: number, len: number, depth: number) => {
-      const ex = x + Math.sin(ang) * len;
-      const ey = y - Math.cos(ang) * len;
-      c.strokeStyle = depth > 2 ? "#3d3024" : "#2f2c1f";
-      c.lineWidth = Math.max(1.2, depth * depth * 0.85);
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(ex, ey);
-      c.stroke();
-      if (depth > 1) {
-        const spread = kind === "cedar" ? 0.85 : 0.72;
-        for (let k = -1; k <= 1; k++) {
-          twig(ex, ey, ang * 0.78 + spread * (k * 0.72 + (r() - 0.5) * 0.35), len * (0.58 + r() * 0.24), depth - 1);
-        }
-      } else {
-        const count = kind === "cedar" ? 38 : 34;
-        const rad = kind === "cedar" ? 34 : 38;
-        for (let i = 0; i < count; i++) {
-          const a = r() * Math.PI * 2;
-          const d = Math.sqrt(r()) * rad;
-          const lx = ex + Math.sin(a) * d;
-          const ly = ey + Math.cos(a) * d * 0.85;
-          const hue = kind === "cedar" ? 116 + r() * 26 : kind === "broadleaf" ? 84 + r() * 36 : 82 + r() * 40;
-          const sat = 19 + r() * 20;
-          const litV = 14 + (1 - ly / 512) * 14 + r() * 11;
-          c.fillStyle = `hsl(${hue}, ${sat}%, ${litV}%)`;
-          c.beginPath();
-          const rw = kind === "cedar" ? 5 + r() * 9 : 6 + r() * 8;
-          const rh = kind === "cedar" ? 1.8 + r() * 2.2 : 2.6 + r() * 3.0;
-          c.ellipse(lx, ly, rw, rh, a + (r() - 0.5) * 0.6, 0, Math.PI * 2);
-          c.fill();
-        }
-      }
-    };
-    if (kind === "cedar") {
-      // Lush feathered Sugi bough filling cleanly across the central stem
-      c.strokeStyle = "#3a2e22";
-      c.lineWidth = 6;
-      c.beginPath();
-      c.moveTo(256, 512);
-      c.lineTo(256, 36);
-      c.stroke();
-      for (let i = 0; i < 12; i++) {
-        const y = 472 - i * 36;
-        const s = 1 - i * 0.062;
-        twig(256, y, -(0.85 + r() * 0.35), (84 + r() * 34) * s, 2);
-        twig(256, y - 8, 0.85 + r() * 0.35, (84 + r() * 34) * s, 2);
-        // Inner needle tufts along the spine so there's no hollow V gap
-        for (let k = 0; k < 24; k++) {
-          const lx = 256 + (r() - 0.5) * 140 * s;
-          const ly = y + (r() - 0.5) * 34;
-          const hue = 116 + r() * 26;
-          const sat = 19 + r() * 18;
-          const litV = 12 + (1 - ly / 512) * 13 + r() * 10;
-          c.fillStyle = `hsl(${hue}, ${sat}%, ${litV}%)`;
-          c.beginPath();
-          c.ellipse(lx, ly, 6 + r() * 8, 2 + r() * 2.2, (r() - 0.5) * 1.4, 0, Math.PI * 2);
-          c.fill();
-        }
-      }
-      twig(256, 120, 0, 58, 2);
-    } else if (kind === "broadleaf") {
-      // Airy multi-twig Japanese deciduous cluster
-      twig(256, 512, (r() - 0.5) * 0.14, 152, 3);
-      for (let j = 0; j < 4; j++) {
-        twig(256, 420 - j * 36, (j % 2 ? 1 : -1) * (0.62 + r() * 0.38), 108 + r() * 28, 2);
-      }
-    } else {
-      // Roadside fern / low shrub frond cluster springing from bottom center
-      for (let f = 0; f < 7; f++) {
-        const lean = (f / 6 - 0.5) * 1.45 + (r() - 0.5) * 0.18;
-        twig(256, 512, lean, 165 + r() * 45, 2);
-      }
-    }
-  });
-  tex.flipY = false;
-  return tex;
-}
 export async function world(
   scene: T.Scene,
   point: (s: number, x: number) => T.Vector3,
 ) {
-  const [drinksBase, ramen, houseBase, konbini, cedarGlb, broadleafGlb, shrubGlb] =
+  const [drinksBase, ramen, houseBase, konbini, cedarGlb, broadleafGlb, shrubGlb, sugiGrove, fernBank] =
     await Promise.all([
       asset(drinksUrl),
       asset(ramenUrl),
@@ -120,6 +46,7 @@ export async function world(
       asset(cedarUrl),
       asset(broadleafUrl),
       asset(shrub3dUrl),
+      asset(sugiUrl),asset(fernUrl),
     ]);
   const extractGeo = (root: T.Object3D, name: string) => {
     root.updateMatrixWorld(true);
@@ -141,6 +68,15 @@ export async function world(
         }
         g.applyMatrix4(o.matrixWorld);
         g.computeBoundingBox();
+        if(name==="Bark" && !g.hasAttribute("uv")){
+          // The legacy trunk meshes have no TEXCOORD_0. A normal/colour sample
+          // at (0,0) gives a featureless pole even if a bark scan is loaded.
+          const pos=g.getAttribute("position"),uv:number[]=[];
+          for(let i=0;i<pos.count;i++){
+            uv.push(.5+Math.atan2(pos.getZ(i),pos.getX(i))/(Math.PI*2),pos.getY(i));
+          }
+          g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+        }
         found = g;
       }
     });
@@ -367,6 +303,7 @@ export async function world(
     const mesh = new T.InstancedMesh(geo, material, max);
     mesh.frustumCulled = false;
     mesh.castShadow = castShadow;
+    mesh.receiveShadow = castShadow;
     batches.push(mesh);
     scene.add(mesh);
     return (
@@ -405,27 +342,55 @@ export async function world(
     roughness: 0.94,
     metalness: 0.0,
   });
+  const skyCrown={value:0},skyWater={value:0};
+  const crownField=(m:T.MeshStandardMaterial|T.MeshLambertMaterial)=>{
+    m.onBeforeCompile=(shader)=>{
+      shader.uniforms.uCrownSky=skyCrown;shader.uniforms.uSkyWet=skyWater;
+      shader.vertexShader="varying float vCrownOpen;\n"+shader.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+        // Relative height in metres above THIS specimen's root, not above sea level.
+        vec3 localTree=(instanceMatrix*vec4(transformed,1.)).xyz-instanceMatrix[3].xyz;
+        vCrownOpen=smoothstep(.8,7.5,localTree.y)*(.83+.17*sin(instanceMatrix[3].x*.31+instanceMatrix[3].z*.18));
+      `);
+      shader.fragmentShader="uniform float uCrownSky,uSkyWet; varying float vCrownOpen;\n"+shader.fragmentShader.replace("#include <lights_fragment_end>",`#include <lights_fragment_end>
+       vec3 wn=normalize(inverseTransformDirection(normal,viewMatrix));
+       float sector=max(0.,dot(wn,normalize(vec3(-.54,.62,.38))));
+       float visibleSky=(.11+.89*smoothstep(.04,.98,vCrownOpen))*(.18+.82*sector);
+       float rim=pow(1.-abs(dot(wn,normalize(inverseTransformDirection(vec3(0.,0.,1.),viewMatrix)))),2.0);
+       float film=.028*uSkyWet*rim*(.42+.58*sector);
+       // Directional, bounded sky return from the wet outside faces, not emission from leaf pigment.
+       reflectedLight.indirectDiffuse+=vec3(.51,.63,.74)*film*visibleSky*uCrownSky;
+       reflectedLight.indirectDiffuse+=BRDF_Lambert(diffuseColor.rgb)*vec3(.52,.69,.84)*visibleSky*uCrownSky;
+      `);
+    };return m;
+  };
+  crownField(barkMat);
   const cedarBark = batch(extractGeo(cedarGlb, "Bark"), barkMat, 1200, true);
-  const cedarLeaf = batch(
-    extractGeo(cedarGlb, "Foliage"),
-    new T.MeshLambertMaterial({
-      map: sprayTex("cedar"),
-      side: T.DoubleSide,
-      alphaTest: 0.36,
-      vertexColors: true,
-    }),
-    1200,
-    true,
-  );
+  const textureLoader=new T.TextureLoader();
+  const atlas=(url:string,isColour=true)=>{
+    const t=textureLoader.load(url);t.flipY=false;t.colorSpace=isColour?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;
+    return t;
+  };
+  const openSpray=atlas(sugiOpenUrl),bentSpray=atlas(sugiDroopUrl),broadSpray=atlas(broadleafUrlAtlas);
+  const foliage=(map:T.Texture,threshold=.25)=>crownField(new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:threshold,vertexColors:true}));
+  const cedarFoliageMat = foliage(openSpray,.21), shelterFoliage=foliage(bentSpray,.21);
+  const cedarLeaf = batch(extractGeo(cedarGlb,"Foliage"), cedarFoliageMat,1200,true);
+  const sugiForms=[0,1,2].map(i=>{
+    const bark=batch(extractGeo(sugiGrove,"Trunk"+i),barkMat,256,true);
+    batches[batches.length-1].name="Sugi trunk "+i;
+    const foliage=batch(extractGeo(sugiGrove,"Crown"+i),i===1?cedarFoliageMat:shelterFoliage,256,true);
+    batches[batches.length-1].name="Sugi crown "+i;
+    return {bark,foliage};
+  });
+
   const broadBark = batch(extractGeo(broadleafGlb, "Bark"), barkMat, 1200, true);
   const broadLeaf = batch(
     extractGeo(broadleafGlb, "Foliage"),
-    new T.MeshLambertMaterial({
-      map: sprayTex("broadleaf"),
+    crownField(new T.MeshLambertMaterial({
+      map: broadSpray,
       side: T.DoubleSide,
-      alphaTest: 0.36,
+      alphaTest: 0.27,
       vertexColors: true,
-    }),
+    })),
     1200,
     true,
   );
@@ -436,8 +401,16 @@ export async function world(
     h: number,
     yaw: number,
     shade = 0xffffff,
+    roadside = false,
   ) => {
     if (kind === 0) {
+      // Use rooted, stable road-edge specimens; no model swaps as the car moves.
+      const stamp=Math.abs((Math.imul(Math.floor(p.x*1.7),73856093)^Math.imul(Math.floor(p.z*.9),19349663))|0);
+      if(roadside && stamp%7<4) {
+        const form=sugiForms[Math.floor(stamp/7)%3];
+        form.bark(p,w,h,w,yaw,0xffffff);form.foliage(p,w,h,w,yaw,shade);
+        return;
+      }
       cedarBark(p, w, h, w, yaw, 0xffffff);
       cedarLeaf(p, w, h, w, yaw, shade);
     } else {
@@ -589,70 +562,12 @@ export async function world(
   const glowWarm = makeGlowBatch("#ffeed2ee", "#ffae5452", "#ff842815");
   const glowCool = makeGlowBatch("#f4f9ffee", "#c6e0ff4e", "#9cc2ff14");
 
-  // Diamond masonry, drainage ports, water stains and algae in shaded joints.
-  const masonry = paint(1024, 512, (c) => {
-    const random = rng(743);
-    const img = c.createImageData(1024, 512);
-    for (let x = 0; x < 1024; x++) {
-      const streak = Math.max(
-        0,
-        Math.sin(x * 0.079) + 0.4 * Math.cos(x * 0.147) + random() * 0.37,
-      );
-      for (let y = 0; y < 512; y++) {
-        const a = (x + y) % 128,
-          b = (x - y + 512) % 128;
-        const edge = Math.min(a, b, 128 - a, 128 - b);
-        const bevel =
-          edge < 4 ? -55 : edge < 10 ? (a < 10 || b > 118 ? 30 : -32) : 0;
-        const block = Math.sin(
-          Math.floor((x + y) / 128) * 16 + Math.floor((x - y) / 128) * 13,
-        );
-        const growth = Math.max(
-          0,
-          0.7 -
-            Math.min(y, 512 - y) / 136 +
-            random() * 0.26 +
-            0.18 * Math.sin(x * 0.067 + y * 0.02),
-        );
-        const value =
-          123 +
-          bevel +
-          random() * 49 -
-          24 +
-          block * 10 -
-          growth * 51 -
-          streak * 19 -
-          22 * Math.pow(y / 512, 3);
-        img.data.set(
-          [
-            value - 6 * growth,
-            value + 9 * growth,
-            value - 23 * growth - 5,
-            255,
-          ],
-          (y * 1024 + x) * 4,
-        );
-      }
-    }
-    c.putImageData(img, 0, 0);
-    for (let x = 64; x < 1024; x += 256) {
-      const y = x % 512 === 64 ? 192 : 320;
-      const run = c.createLinearGradient(x, y, x, 512);
-      run.addColorStop(0, "#2c341da6");
-      run.addColorStop(1, "#25301920");
-      c.fillStyle = run;
-      c.fillRect(x - 9, y, 18, 512 - y);
-      c.fillStyle = "#aba89f";
-      c.beginPath();
-      c.arc(x, y, 9, 0, 7);
-      c.fill();
-      c.fillStyle = "#212220";
-      c.beginPath();
-      c.arc(x, y - 1, 7, 0, 7);
-      c.fill();
-    }
-  });
-  masonry.wrapS = T.RepeatWrapping;
+  // Recessed weep pipes with a warm mineral lip, shaded throat and separate back.
+  // Geometry is in metres; openings stand proud of the sloped shotcrete surface.
+  const drainMaterial=new T.MeshStandardMaterial({color:0x666456,roughness:.89,side:T.DoubleSide});
+  const ring=new T.LatheGeometry([[.042,-.025],[.049,.04],[.065,.047],[.071,.028],[.071,-.029]].map(([r,y])=>new T.Vector2(r,y)),12);
+  const weepPipe=batch(ring,drainMaterial,256);
+  const weepBack=batch(new T.CylinderGeometry(.042,.042,.004,12),new T.MeshStandardMaterial({color:0x171a16,roughness:1}),256);
   // Pool vertices for a continuous embankment swept along the route.
   const wallGeometry = new T.BufferGeometry();
   const wallPoints = new T.BufferAttribute(new Float32Array(8190 * 3), 3);
@@ -677,7 +592,7 @@ export async function world(
   const wall = new T.Mesh(
     wallGeometry,
     new T.MeshStandardMaterial({
-      map: masonry,
+      map: scanWall.map,
       normalMap: scanWall.normalMap,
       normalScale: new T.Vector2(0.85, 0.85),
       roughnessMap: scanWall.roughnessMap,
@@ -688,6 +603,25 @@ export async function world(
       side: T.DoubleSide,
     }),
   );
+  // Formwork is separate from the stone grain. Recessed joints, weather streaks,
+  // and water-darkened toes use metre-scale coordinates continuous across chunks.
+  wall.material.onBeforeCompile=shader=>{
+    shader.vertexShader="varying vec2 vWall;\n"+shader.vertexShader.replace("#include <uv_vertex>","#include <uv_vertex>\nvWall=uv;");
+    shader.fragmentShader="varying vec2 vWall;\n"+shader.fragmentShader.replace("#include <map_fragment>",`
+      #include <map_fragment>
+      float metres=vWall.x*8.;
+      float band=floor(metres/7.2);
+      float jointDistance=min(fract(metres/7.2),1.-fract(metres/7.2))*7.2;
+      float joint=1.-smoothstep(.017,.017+max(.014,fwidth(metres)),jointDistance);
+      float mineral=dot(diffuseColor.rgb,vec3(.25,.62,.13));
+      diffuseColor.rgb=mix(vec3(mineral*.91,mineral*.94,mineral*.90),diffuseColor.rgb,.22+.54*(1.-smoothstep(.03,.46,vWall.y)));
+      float form=.95+.075*sin(band*15.73)+.045*sin(band*37.1);
+      float toe=1.-smoothstep(0.,.31,vWall.y);
+      float streak=.5+.5*sin(metres*1.12+sin(metres*.29));
+      diffuseColor.rgb*=form*(1.-joint*.60)*(1.-toe*(.19+.22*streak));
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.74,.91,.65),toe*streak);
+    `);
+  };
   // Second delicate rockfall wire-mesh skirt on upper wall segments.
   const netMat = new T.MeshStandardMaterial({
     map: netTex,
@@ -704,25 +638,41 @@ export async function world(
   const rockNet = new T.Mesh(wallGeometry, netMat);
   rockNet.frustumCulled = false;
   wall.frustumCulled = false;
-  wall.receiveShadow = true;
+  wall.receiveShadow = true;wall.castShadow=true;
   scene.add(wall, rockNet);
-  const shrub = batch(
-    extractGeo(shrubGlb, "Foliage"),
-    new T.MeshLambertMaterial({
-      side: T.DoubleSide,
-      alphaTest: 0.36,
-      vertexColors: true,
-      map: sprayTex("shrub"),
-    }),
-    1900,
-  );
+  const shrubFallback=batch(extractGeo(shrubGlb,"Foliage"),foliage(broadSpray,.27),1500);
+  const fernPaint=new T.MeshStandardMaterial({
+    map:atlas(fernLeafUrl), normalMap:atlas(fernNormalUrl,false), normalScale:new T.Vector2(.47,.47),
+    roughness:.78,metalness:0, side:T.DoubleSide,alphaTest:.34,
+  });
+  const fernForms=['A','B','C','D'].map(n=>{
+    const form=batch(extractGeo(fernBank,'Fern'+n),fernPaint,130,false);
+    batches[batches.length-1].name='Fern bank '+n;batches[batches.length-1].receiveShadow=true;return form;
+  });
+  const shrub=(p:T.Vector3,w:number,h:number,d:number,ang:number,tint:number)=>{
+    const stamp=Math.abs((Math.imul(Math.floor(p.x*9.9),1274126177)^Math.imul(Math.floor(p.z*5.3),1013904223))|0);
+    // Alternate dense moist pockets with open banks. Fronds are real 3D specimens
+    // at natural scale, not one giant texture blown up to fill the verge.
+    const pocket=Math.sin(p.z*.088+p.x*.10)+.64*Math.sin(p.z*.21-p.x*.14);
+    if(pocket>.04 && stamp%7<4){
+      const variation=.84+(stamp%47)*.009;
+      const scale=Math.min(1.65,Math.max(.86,w*.67))*variation;
+      fernForms[(stamp>>>5)%4](p,scale,scale*(.94+.022*(stamp%7)),scale,ang,tint);
+    }else if(pocket>-.68 && stamp%6!==0){
+      shrubFallback(p,w*.79,h*.82,d*.83,ang,tint);
+    }
+  };
+  const distantWood=ridgeline(scene,point);
   let last = -Infinity,
     dark = false;
-  return (s: number, night: boolean,reset=false) => {
+  return (s: number, night: boolean,reset=false,water=0) => {
+    skyWater.value=water;
+    skyCrown.value=night?1:0;
     const start = Math.floor(s / 32);
     if (!reset && start === last && dark === night) return;
     dark = night;
     last = start;
+    distantWood(s,night);
     for (const m of batches) m.count = 0;
     for (const item of emissive)
       item.mat.emissiveIntensity = night ? item.night : item.day;
@@ -772,6 +722,13 @@ export async function world(
       const retaining = k <= 2 || (k >= 5 && k <= 8) || k === 13 || k >= 18;
       const q = rng(i * 7901 + 122);
       if (retaining) {
+        for(let n=0;n<4;n++){
+          const b=a+4+n*8, y=.46+.06*Math.sin(b*.19), h=top(b);
+          const x=5.42+1.24*(y+.22)/(h+.22);
+          const roll=Math.atan2(h+.22,1.24);
+          weepPipe(pos(b,x-.052,y),1,1,1,yaw,0xffffff,roll);
+          weepBack(pos(b,x-.055,y-.005),1,1,1,yaw,0xffffff,roll);
+        }
         for (let b = a; b < a + 32; b += 2) {
           const h = top(b),
             end = top(b + 2);
@@ -853,7 +810,7 @@ export async function world(
               ang = yaw + r() * Math.PI * 2,
               width = h * (kind === 0 ? 0.56 + r() * 0.16 : 0.64 + r() * 0.20),
               shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
-            placeTree(kind, p, width, h, ang, shade);
+            placeTree(kind, p, width, h, ang, shade,x<17);
           }
           for (let j = 0; j < 10; j++) {
             const x = 11.8 + q() * 4.8;
@@ -887,26 +844,31 @@ export async function world(
             const x =
               retaining && side > 0 ? 8.6 + r() * 16.5 : side * (7.2 + r() * 18);
             if (side < 0 && valley) continue;
-            const h = (j % 4 === 0 ? 5.2 : 12.2) * (1 + r() * 0.65),
-              p = pos(
-                a + r() * 32,
-                x,
-                -0.35 + side * Math.max(0, Math.abs(x) - 8) * 0.6,
-              );
+            const h = (j % 4 === 0 ? 5.2 : 12.2) * (1 + r() * 0.65), along=a+r()*32;
+            const bank=retaining&&side>0&&x<14.6?
+              top(along)+(3.18-top(along))*Math.max(0,(x-7.08)/7.52):-.05+side*Math.max(0,Math.abs(x)-8.6)*.60;
+            const p=pos(along,x,bank-.11);
             const kind: 0 | 1 = h < 7.8 || r() < 0.34 ? 1 : 0,
               angle = yaw + r() * Math.PI * 2;
             const width = h * (kind === 0 ? 0.56 + r() * 0.16 : 0.64 + r() * 0.20),
               shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
             if (i - start > 3 && j % 2) continue;
-            placeTree(kind, p, width, h, angle, shade);
+            const breakInCanopy=Math.sin(along*.083+side*1.68)+.38*Math.sin(along*.179-side*.44);
+            if(Math.abs(x)<12.7 && breakInCanopy>.12 && j%4!==0)continue;
+            // Small cuts on the downhill side open an irregular window onto the second
+            // and third ridges. Keep specimen edge trees instead of thinning uniformly.
+            const cut=side<0 ? .56*Math.sin(along*.022+.78)+.33*Math.cos(along*.060-.46)+.13*Math.sin(along*.173) : -.4;
+            const survivor=Math.abs(Math.floor(along*.71+x*2.89))%11;
+            if(cut>.18 && Math.abs(x)<15+12*cut && survivor>Math.max(1,4-4*cut))continue;
+            placeTree(kind,p,width,h,angle,shade,Math.abs(x)<14.5);
           }
         for (let j = 0; j < 18; j++) {
           const b = a + (j * 32) / 18;
-          if (!town && !(side < 0 && (k === 6 || k === 7)))
+          if (!town && !(side < 0 && (k === 6 || k === 7)) && Math.sin(b*.19+side*1.2)+.49*Math.cos(b*.288) > -.2)
             grass(
               pos(b, side * (4.9 + r()), 0.26),
-              3,
-              0.6 + r() * 0.53,
+              1.8,
+              0.22 + r() * 0.42,
               1,
               yaw + 1.5 + r() * 0.64,
             );
@@ -965,7 +927,7 @@ export async function world(
         const mercury = k === 0 || k === 2 || k === 10 || k === 12;
         solid(pos(a, poleX(k) + 0.83, 5.9), 1.7, 0.1, 0.13, yaw, 0x5a574d);
         lit(pos(a, poleX(k) + 1.44, 5.81), 0.81, 0.12, 0.32, yaw, mercury ? 0xeaf3ff : 0xffb466);
-        if (night) (mercury ? glowCool : glowWarm)(pos(a - 0.1, poleX(k) + 1.43, 5.79), 6.5, 6.5, 1, yaw);
+        if (night) (mercury ? glowCool : glowWarm)(pos(a - 0.1, poleX(k) + 1.43, 5.79), 2.45, 2.05, 1, yaw);
       }
       if (k === 6) {
         const axis = point(a + 9, 1).sub(point(a + 9, 0)),
@@ -1045,18 +1007,7 @@ export async function world(
           );
         }
       }
-      if (valley && night)
-        for (let j = 0; j < 110; j++) {
-          const x = 22 + r() * 85;
-          lit(
-            pos(a + r() * 32, -x, 2 - (x - 8) * 0.55),
-            0.48 + r(),
-            0.45,
-            0.62,
-            yaw,
-            r() < 0.59 ? 0xffb054 : 0xffedba,
-          );
-        }
+      // The inhabited valley now has actual rooted homes with paired lit windows, not suspended random points.
       if (town) {
         for (let j = 0; j < 2; j++) {
           const b = a + 8 + j * 16;

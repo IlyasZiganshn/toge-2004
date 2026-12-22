@@ -131,11 +131,26 @@ export function lighting(
   // Match world.ts poles: alternating sodium-amber and mercury-cool-white fixtures.
   const isMercury = (k: number) => k === 0 || k === 2 || k === 10 || k === 12;
   const pools = [0, 1].map(() => {
-    const lamp = new T.SpotLight(0xffa44e, 0, 24, 1.18, 0.72, 1.85);
-    scene.add(lamp, lamp.target);
-    return { lamp, distance: -Infinity, colorHex: 0xffa44e };
+    const lamp = new T.SpotLight(0xffa44e, 0, 31, 1.22, 0.69, 2.0);
+    lamp.name="Mikage road fixture";
+    // Static fixtures: cache their 384px depth maps. The shadow is refreshed
+    // when the streamed road cell changes, not on every mirror/view render.
+    lamp.shadow.mapSize.set(384,384);
+    lamp.shadow.camera.near=.45;lamp.shadow.camera.far=31;
+    lamp.shadow.bias=-.00038;lamp.shadow.normalBias=.022;
+    lamp.shadow.autoUpdate=false;
+    const spill=new T.PointLight(0xffa44e,0,18,2);
+    spill.name="Fixture side transmission";
+    // A broad patch of road and shoulder reflects some light back into the
+    // trunks and rail undersides. This bounded secondary source is an
+    // approximation, not global ambient light or a glowing texture.
+    const bounce=new T.PointLight(0xd0a575,0,12,2);
+    bounce.name="Road patch indirect light";
+    const wallBounce=new T.PointLight(0xcdb296,0,10.5,2);wallBounce.name="Retaining wall diffuse return";
+    scene.add(lamp,lamp.target,spill,bounce,wallBounce);
+    return {lamp,spill,bounce,wallBounce,hasWall:false,distance:-Infinity,colorHex:0xffa44e};
   });
-  let lastCell = NaN;
+  let lastCell=NaN, lastGeometryCell=NaN;
   const update = (
     s: number,
     level: number,
@@ -145,6 +160,8 @@ export function lighting(
     haze = 0,
     volumetric = true,
     headlightsOn = true,
+    contactShadows=true,
+    wet=0,
   ) => {
     const { gain, map } = patterns[+high + 2 * +fogLights];
     const beamMult = headlightsOn ? 1 : fogLights ? 0.35 : 0;
@@ -164,31 +181,54 @@ export function lighting(
     }
     dashGlow.intensity = level * 0.032;
     const cell = Math.ceil((s - 18) / 32);
+    const geoCell=Math.floor(s/32);
+    const refreshShadow=reset||cell!==lastCell||geoCell!==lastGeometryCell;
+    lastGeometryCell=geoCell;
     if (reset || cell !== lastCell) {
       lastCell = cell;
-      for (let j = 0; j < 2; j++) {
-        const pool = pools[j];
-        const idx = cell + j,
-          k = ((idx % 20) + 20) % 20;
-        if ((k >= 14 && k <= 17) || (k % 2 !== 0 && k !== 11)) {
-          pool.distance = -Infinity;
-          continue;
+      // Select installed luminaires, not arbitrary road cells. At a point between
+      // two poles the latter used to spend one of two lights on an empty cell,
+      // leaving the next actual fixture illuminated only when approached.
+      let next=cell;
+      for(let j=0;j<pools.length;j++){
+        const pool=pools[j];
+        let idx=next,k=0,located=false;
+        while(idx<cell+12){
+          k=((idx%20)+20)%20;
+          if(!(k>=14&&k<=17) && (k%2===0||k===11)){located=true;break;}
+          idx++;
         }
+        next=idx+1;
+        if(!located){pool.distance=-Infinity;continue;}
         const x = (k >= 6 && k <= 8 ? -8.2 : -5.45) + 1.44;
         pool.colorHex = isMercury(k) ? 0xdbeaff : 0xff9e48;
         pool.lamp.color.setHex(pool.colorHex);
         pool.distance = idx * 32;
         pool.lamp.position.copy(point(pool.distance, x));
         pool.lamp.position.y += 5.69;
-        pool.lamp.target.position.copy(point(pool.distance, x + 1.65));
+        pool.lamp.target.position.copy(point(pool.distance, x + 2.35));
+        pool.spill.color.copy(pool.lamp.color);
+        pool.spill.position.copy(pool.lamp.position);
+        pool.bounce.position.copy(point(pool.distance+1.4,x+1.4));
+        pool.bounce.position.y+=.52;
+        pool.bounce.color.copy(pool.lamp.color).multiplyScalar(.83).lerp(new T.Color(0xc19f79),.16);
+        pool.hasWall=k<=2||(k>=5&&k<=8)||k===13||k>=18;
+        pool.wallBounce.position.copy(point(pool.distance+1.2,5.25));pool.wallBounce.position.y+=1.32;pool.wallBounce.color.copy(pool.lamp.color).lerp(new T.Color(0x9d9c87),.20);
+        pool.lamp.shadow.needsUpdate=true;
       }
     }
     let bestWash = 0;
     let bestColor = 0xff9e48;
     for (const pool of pools) {
       const d = pool.distance - s;
-      const intensity = level * 78 * smooth(d, -18, -5) * (1 - smooth(d, 26, 42));
+      const intensity = level * 250 * smooth(d, -18, -5) * (1 - smooth(d, 110, 152));
       pool.lamp.intensity = intensity;
+      const shadow=contactShadows && intensity>1;
+      if(shadow && (!pool.lamp.castShadow||refreshShadow))pool.lamp.shadow.needsUpdate=true;
+      pool.lamp.castShadow=shadow;
+      pool.spill.intensity=intensity*.14;
+      pool.bounce.intensity=intensity*(.038-.012*wet);
+      pool.wallBounce.intensity=pool.hasWall?intensity*(.036-.008*wet):0;
       // Cabin pass-under illumination sweeps smoothly from windshield down to steering wheel.
       const pass = smooth(d, -10, -1) * (1 - smooth(d, 2, 13));
       if (pass > bestWash) {
@@ -216,7 +256,7 @@ export function optimizeCabin(rig: T.Group) {
   const close = chunk.lastIndexOf("}", end);
   const filtered =
     chunk.slice(0, start) +
-    "\n#if UNROLLED_LOOP_INDEX >= NUM_SPOT_LIGHT_MAPS\n" +
+    "\n#if ( UNROLLED_LOOP_INDEX >= NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS && UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS ) || UNROLLED_LOOP_INDEX >= ( NUM_SPOT_LIGHT_SHADOWS + NUM_SPOT_LIGHT_MAPS - NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS )\n" +
     chunk
       .slice(start, close)
       .replace("RE_Direct(", "if ( directLight.visible ) RE_Direct(") +

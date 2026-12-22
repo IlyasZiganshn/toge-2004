@@ -296,13 +296,13 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             ),
           )
           .replace(
-            "#include <dithering_fragment>",
+            "#include <opaque_fragment>",
             `
      // Grazing-angle wet Fresnel sky + real-time planar puddle reflection (lights, konbini, trees).
      vec3 vw=normalize(vViewPosition);
      float ndv=clamp(abs(dot(normal,vw)),0.0,1.0);
      float fres=pow(1.0-ndv,3.2)*retained*(0.32+0.68*aggregate.b);
-     gl_FragColor.rgb+=vec3(0.055,0.064,0.080)*fres*0.42;
+     // Attenuate or brighten with the actual reflected radiance; do not add an unconditional blue veil.
      if (uUseScan > 0.5 && uReflActive > 0.5 && vReflClip.w > 0.05) {
        vec2 ruv = vReflClip.xy / vReflClip.w * 0.5 + 0.5;
        ruv += mapN.xy * mix(0.028, 0.010, aggregate.b);
@@ -313,10 +313,10 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
            texture2D(uReflTex, clamp(ruv - vec2(0.006, 0.0), 0.0, 1.0)).rgb * 0.25
          );
          float mask = clamp(fres * (0.48 + 0.72 * aggregate.b) * (1.0 - aggregate.a * 0.6), 0.0, 0.50);
-         gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb + reflCol * 0.85, mask);
+         outgoingLight = mix(outgoingLight, reflCol, mask);
        }
      }
-     #include <dithering_fragment>
+     #include <opaque_fragment>
     `,
           );
     };
@@ -465,7 +465,12 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       metalness: 0.36,
       side: T.DoubleSide,
     }),
-    amber = new T.MeshBasicMaterial({ color: 0xffad44 });
+    amber = new T.MeshStandardMaterial({color:0xe5a23a,roughness:.30,metalness:.12,emissive:0x1d0c00,emissiveIntensity:.16});
+  const delineator = new T.CylinderGeometry(.047,.046,.025,12);
+  delineator.rotateX(Math.PI/2);
+  const markerBacking = new T.CylinderGeometry(.056,.050,.065,12);
+  markerBacking.rotateX(Math.PI/2);
+  const backMat=new T.MeshStandardMaterial({color:0x626762,roughness:.65,metalness:.25});
   const bay = material(surface, true);
   const chunks = new Map<number, T.Group>();
   function chunk(k: number) {
@@ -495,6 +500,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       const mesh = new T.Mesh(a, mat);
       mesh.receiveShadow =
         mat === asphalt || mat === shoulder || mat === earth || mat === bay || mat === gutterMat;
+      if(mat===rail){mesh.castShadow=true;mesh.receiveShadow=true;}
       g.add(mesh);
     }
     strip(
@@ -616,18 +622,21 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         ].map(([x, h]) => [x * d, h]),
         rail,
       );
-      for (let n = 0; n < 2; n++) {
-        let a = new T.InstancedMesh(
-          new T.BoxGeometry(0.105, n ? 0.09 : 0.83, 0.12),
-          n ? amber : rail,
-          16,
-        );
-        for (let i = 0; i < 16; i++) {
-          let p = point(k * 64 + i * 4, d * (n ? 4.36 : 4.47));
-          p.y += n ? 0.83 : 0.4;
-          a.setMatrixAt(i, new T.Matrix4().setPosition(p));
+      for (let n=0;n<3;n++) {
+        const count=n?8:16;
+        const inst=new T.InstancedMesh(n===2?delineator:n===1?markerBacking:new T.BoxGeometry(.09,.80,.105),n===2?amber:n===1?backMat:rail,count);
+        const matrix=new T.Object3D();
+        for(let i=0;i<count;i++) {
+          const ss=k*64+i*(n?8:4), off=d*(n?4.405:4.47);
+          const p=point(ss,off), direction=point(ss+0.5,off).sub(p);
+          p.y+=n?.791:.39;
+          // Center the facing disc on the steel tab; no glowing blocks in daylight.
+          if(n===2)p.addScaledVector(direction.clone().normalize(),d<0?-.035:.035);
+          matrix.position.copy(p);matrix.rotation.y=Math.atan2(direction.x,direction.z);matrix.updateMatrix();
+          inst.setMatrixAt(i,matrix.matrix);
         }
-        g.add(a);
+        if(n===0){inst.castShadow=true;inst.receiveShadow=true;}
+        g.add(inst);
       }
     }
     scene.add(g);

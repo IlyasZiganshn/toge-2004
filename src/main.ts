@@ -1,3 +1,4 @@
+import { atmosphereUniforms,exteriorTransport } from "./valley-light";
 import {race,grade,raceId,timed,tokyoDate} from "./events"
 import {tr,setLanguage} from "./i18n"
 import { driver } from "./driver";
@@ -41,7 +42,10 @@ await document.fonts.load(
   '700 30px "Zen Kaku Gothic New"',
   "峠群馬高崎温泉前橋榛名湖渋川山注意らーめん中華そば手打ち食堂営業マート時間",
 );
-const prefs = JSON.parse(localStorage.toge || "{}");
+function readOptions(raw:string | undefined){
+  try{const v=JSON.parse(raw || "{}");return v && typeof v==="object" && !Array.isArray(v)? v : {};}catch{return {};}
+}
+const prefs=readOptions(localStorage.toge);
 const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
 const binds = loadBinds();
 let rebindAction: Action | null = null;
@@ -112,7 +116,7 @@ let weather = Number(hashParams.get("weather") ?? prefs.weather ?? 0) % 5 || 0,
   high = false;
 $("seed").value = String(seed);
 $("fov").value = prefs.fov || 64;
-$("quality").value = prefs.quality || 1;
+$("quality").value = [".65",".85","1","1.25"].includes(String(prefs.quality))?String(prefs.quality):"1";
 $("fpsCap").value = String(prefs.fpsCap ?? 0);
 $("playerName").value = localStorage.togePlayer || "";
 $("playerName").oninput = () => {
@@ -214,7 +218,8 @@ const envDusk = makeEnv(0x4b4f82, 0xe89b6e, 0x2c2726);
 const envNight = makeEnv(0x030508, 0x0f141c, 0x050608);
 scene.environment = envNight;
 scene.environmentIntensity = 0.22;
-const panorama = sky(scene);
+const valleyUniforms=atmosphereUniforms();
+const panorama = sky(scene,valleyUniforms);
 const hemi = new T.HemisphereLight(0xb6d7ff, 0x73645c),
   sun = new T.DirectionalLight(0xffe5c5);
 sun.position.set(-25, 32, -14);
@@ -237,8 +242,8 @@ scene.background = fog.color;
 const { point, angle, height,configure } = route(seed),
   track = road(scene, point),
   env = await world(scene, point),
-  dash = await cockpit(rig, scene, renderer),
-  rain = glass(document.querySelector("#glass")!, camera);
+  dash = await cockpit(rig, scene, renderer, camera),
+  rain = glass(document.querySelector("#glass")!, camera, rig);
 const lamps = lighting(scene, rig, point),
   arms = await driver(rig),
   cabin = await interior(rig),
@@ -247,6 +252,7 @@ const lamps = lighting(scene, rig, point),
   windshield3D = createWindshield3D(rig),
   optics = createOptics(renderer, scene, camera);
 optimizeCabin(rig);
+const valleyAtmosphere=exteriorTransport(scene,rig,valleyUniforms);
 let fogLights = false,
   headlightsOn = url.get("lights") !== "off",
   signal = 0,
@@ -334,7 +340,7 @@ function ensureSound() {
   sound.resume();
   return sound;
 }
-const audioPrefs = JSON.parse(localStorage.togeAudio || "{}");
+const audioPrefs=readOptions(localStorage.togeAudio);
 let eqPreset: EQPreset = audioPrefs.preset || "flat";
 let eqBands: number[] = Array.isArray(audioPrefs.eq) && audioPrefs.eq.length === 5
   ? audioPrefs.eq
@@ -868,7 +874,7 @@ function frame(now: number) {
     car.impact = 1;
   }
   resetTraffic=false;track(s,wet,resetGeometry);
-  env(s,night,resetGeometry);
+  env(s,night,resetGeometry,water);
   rig.position.copy(point(s, x + 0.31));
   const motion = +$("motion").value / 100;
   const hLock = +$("horizon").value / 100;
@@ -944,7 +950,10 @@ function frame(now: number) {
     Math.max(mist, water * 0.7, tunnel ? 0.4 : 0),
     volOn,
     headlightsOn,
+    q>=.85,
+    water,
   );
+  valleyAtmosphere(s,light,water,tunnel,resetGeometry);
   resetGeometry = false;
   const hand = hb && !paused;
   cabin(dt, car.gear, car.shiftTime, hand);
@@ -1010,7 +1019,7 @@ function frame(now: number) {
   rain(
     dt,
     water,
-    wiper,
+    wiperState.moving ? wiperState.strokes : [],
     v * 3.6,
     car.steer,
     tunnel,

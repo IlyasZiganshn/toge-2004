@@ -40,16 +40,13 @@ const OpticalLensShader = {
     vec2 barrel(vec2 uv, float k) {
       vec2 c = uv * 2.0 - 1.0;
       float r2 = dot(c, c);
-      c *= 1.0 + k * r2;
-      return c * 0.5 + 0.5;
+      c *= (1.0 + k * r2) / (1.0 + 2.0 * abs(k));
+      return c * 0.498 + 0.5;
     }
 
     void main() {
       vec2 uv = barrel(vUv, uDistort);
-      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-        return;
-      }
+
       vec2 centered = vUv - 0.5;
       float r2 = dot(centered, centered);
       vec2 shift = centered * uAberration * (1.0 + r2 * 4.5);

@@ -1,6 +1,8 @@
-﻿import * as T from "three";
-export function sky(scene: T.Scene) {
+import { atmosphereUniforms,valleyGlsl } from "./valley-light";
+import * as T from "three";
+export function sky(scene: T.Scene, air:ReturnType<typeof atmosphereUniforms>) {
   const uniforms = {
+    ...air,
     daylight: { value: paint(1) },
     darkness: { value: paint(3) },
     light: { value: 0 },
@@ -13,16 +15,17 @@ export function sky(scene: T.Scene) {
       side: T.BackSide,
       depthWrite: false,
       uniforms,
-      vertexShader: `varying vec2 vUv;
-      void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `uniform sampler2D daylight,darkness;
+      vertexShader: `varying vec2 vUv;varying vec3 vMikageWorld;
+      void main(){vUv=uv;vMikageWorld=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: valleyGlsl+`uniform sampler2D daylight,darkness;
       uniform float light,haze,sunset;
       varying vec2 vUv;
       void main(){
         vec3 sky=mix(texture2D(darkness,vUv).rgb,texture2D(daylight,vUv).rgb,light);
         float glow=exp(-8.*abs(vUv.y-.55))*sunset;
         sky=sky*vec3(1.,1.-.28*sunset,1.-.46*sunset)+glow*vec3(.42,.085,.008);
-        gl_FragColor=vec4(mix(sky,vec3(.57,.60,.62),haze),1.);
+        sky=mix(sky,vec3(.57,.60,.62),haze);
+        gl_FragColor=vec4(mix(sky,valleyTransfer(sky,vMikageWorld),uValleyNight),1.);
         #include <colorspace_fragment>
       }`,
     }),
@@ -46,8 +49,8 @@ export function sky(scene: T.Scene) {
     let seed = 111;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const g = c.createLinearGradient(0, 0, 0, 540);
-    g.addColorStop(0, night ? "#020306" : w === 2 ? "#535b91" : "#4b7fb2");
-    g.addColorStop(1, night ? "#0d121a" : w === 2 ? "#ffc68f" : "#dce8ec");
+    g.addColorStop(0, night ? "#101620" : w === 2 ? "#535b91" : "#4b7fb2");
+    g.addColorStop(1, night ? "#36434e" : w === 2 ? "#ffc68f" : "#dce8ec");
     c.fillStyle = g;
     c.fillRect(0, 0, 4096, 1024);
     if (night) {
@@ -95,10 +98,19 @@ export function sky(scene: T.Scene) {
       c.fill();
       c.restore();
     }
+    if(night){
+      // Sky vault only, below the ridge horizon drawing pass. Background light
+      // from the valley follows a broad low angular sector, not global exposure.
+      for(const [cx,cy,rx,ry] of [[640,426,635,173],[2900,443,530,153]]){
+        c.save();c.translate(cx,cy);c.scale(rx,ry);const air=c.createRadialGradient(0,0,.04,0,0,1);
+        air.addColorStop(0,"rgba(46,54,63,.66)");air.addColorStop(.47,"rgba(37,47,63,.46)");air.addColorStop(1,"rgba(24,36,48,0)");
+        c.fillStyle=air;c.fillRect(-1,-1,2,2);c.restore();
+      }
+    }
     for (let j = 0; j < 4; j++) {
       c.fillStyle = (
         night
-          ? ["#0c1016", "#090c11", "#06080c", "#030407"]
+          ? ["#263540", "#202e39", "#192630", "#121b23"]
           : ["#9eafbb", "#849daa", "#647f8b", "#415e65"]
       )[j];
       for (let x = 0; x < 4096; x++) {
@@ -112,7 +124,7 @@ export function sky(scene: T.Scene) {
           3 * Math.sin(a * 121) +
           random() * 5;
         c.fillRect(x, y, 1, 650);
-        if (j === 2 && night && random() < 0.42) {
+        if (j === 2 && night && random() < 0.014) {
           c.fillStyle = random() < 0.72 ? "#f4a85d" : "#fff0be";
           c.fillRect(
             x,
@@ -120,7 +132,7 @@ export function sky(scene: T.Scene) {
             1 + random() * 1.4,
             1.3,
           );
-          c.fillStyle = "#06080c";
+          c.fillStyle = "#192630";
         }
       }
     }
@@ -128,7 +140,7 @@ export function sky(scene: T.Scene) {
     for (let i = 0; i < 28000; i++) {
       const x = random() * 4096,
         y = 563 + random() ** 1.6 * 118 + 11 * Math.sin(x * 0.028);
-      const lit = night && random() < 0.24;
+      const lit = night && random() < 0.0025;
       c.fillStyle = lit
         ? random() > 0.5
           ? "#ffdca7"

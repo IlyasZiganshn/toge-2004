@@ -436,51 +436,15 @@ def build_cockpit():
     for s in (-1, 1):
         bevel_box(f"EmblemBar_{s}", chrome, s * 0.0068, 0.008, 0.0395, 0.0046, 0.026, 0.0032, r=0.001, rot=(0, 0, s * 0.50), parent=wheel_grp)
 
+    # Compose the 1999 Gunma road coupe interior. Editable originals remain separate.
+    import sys
+    sys.path.insert(0,str(out))
+    from coupe99_cabin import build_coupe99
+    build_coupe99(globals())
     # Save blend source for inspection/editing
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "Cockpit.blend"))
 
-    # Render an EEVEE preview from the exact driver eye camera for visual QA before Three.js import!
-    scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE"
-    scene.render.resolution_x = 1280
-    scene.render.resolution_y = 720
-    scene.world = bpy.data.worlds.new("QAWorld")
-    scene.world.use_nodes = True
-    bg = scene.world.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (0.38, 0.44, 0.52, 1.0)
-    bg.inputs["Strength"].default_value = 0.8
-    # Soft studio key light simulating overcast daylight through windshield
-    sun_data = bpy.data.lights.new("Sun", type="SUN")
-    sun_data.energy = 2.6
-    sun_obj = bpy.data.objects.new("Sun", sun_data)
-    scene.collection.objects.link(sun_obj)
-    sun_obj.rotation_euler = Euler((0.9, -0.35, -0.5), "XYZ")
-    # Fill light from rear-left cabin window
-    fill_data = bpy.data.lights.new("Fill", type="AREA")
-    fill_data.energy = 18.0
-    fill_data.size = 1.6
-    fill_obj = bpy.data.objects.new("Fill", fill_data)
-    scene.collection.objects.link(fill_obj)
-    fill_obj.location = xyz(-0.9, 0.25, 0.45)
-    fill_obj.rotation_euler = Euler((1.2, 0.0, -0.9), "XYZ")
-    # Camera matching Three.js PerspectiveCamera(fov=64 deg VERTICAL, 16:9) pitched down slightly
-    cam_data = bpy.data.cameras.new("DriverEye")
-    cam_data.sensor_fit = "VERTICAL"
-    cam_data.lens_unit = "FOV"
-    cam_data.angle = 64 * pi / 180
-    cam_data.clip_start = 0.015
-    cam_obj = bpy.data.objects.new("DriverEye", cam_data)
-    scene.collection.objects.link(cam_obj)
-    cam_obj.location = xyz(0.0, 0.0, 0.0)
-    cam_obj.rotation_euler = Euler((pi / 2 - 0.42, 0.0, 0.0), "XYZ")
-    scene.camera = cam_obj
-    scene.render.filepath = str(qa_dir / "blender-cockpit-ref.png")
-    bpy.ops.render.render(write_still=True)
-
-    # Remove QA lights/cam before exporting GLB
-    for tmp in (sun_obj, fill_obj, cam_obj):
-        bpy.data.objects.remove(tmp, do_unlink=True)
-
+    bpy.context.view_layer.update()
     # Merge static meshes by material for low draw calls (keeping Wheel pivot intact!)
     def join_children_by_mat(root_obj, target_parent):
         for m in list(bpy.data.materials):

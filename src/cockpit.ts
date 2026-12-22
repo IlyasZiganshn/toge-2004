@@ -9,6 +9,7 @@ export async function cockpit(
   rig: T.Group,
   scene: T.Scene,
   renderer: T.WebGLRenderer,
+  eye: T.PerspectiveCamera,
 ) {
   const model = await asset(cockpitUrl);
   const mount = (p: T.Object3D, x: number, y: number, z: number, rx = 0) => {
@@ -271,6 +272,12 @@ export async function cockpit(
       m.metalness = 0.0;
       m.aoMap = scanDash.aoMap;
       m.aoMapIntensity = 0.65;
+    } else if(m.name==="Door woven moquette"){
+      const weave=makeTile(128,(d,n)=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,w=(Math.floor(x/3)+Math.floor(y/4))%2,c=128+(w?28:-24)*Math.cos((w?y:x)*Math.PI*.51)+18*(hash2(x,y,41)-.5);d[k]=d[k+1]=d[k+2]=c;d[k+3]=255}},24,15);
+      m.bumpMap=weave;m.bumpScale=.00055;m.roughness=.94;
+      const tex=paint(128,128,c=>{const img=c.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4,warp=((x>>2)+(y>>2))&1,v=(warp?.84:1.10)*(1+.10*Math.cos((warp?y:x)*1.3))*(.92+.14*hash2(x,y,516));img.data[i]=181*v;img.data[i+1]=179*v;img.data[i+2]=170*v;img.data[i+3]=255}c.putImageData(img,0,0)});tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,20);m.map=tex;
+    } else if(m.name==="Moulded graphite"||m.name==="Warm French grey moulding"){
+      m.normalMap=scanDash.normalMap;m.normalScale.set(.16,.16);m.roughness=m.name==="Moulded graphite"?.62:.74;
     } else if (m.name === "SportLeather") {
       m.normalMap = scanLeather.normalMap;
       m.normalScale.set(0.45, 0.45);
@@ -301,46 +308,41 @@ export async function cockpit(
   const wheelAxis = new T.Vector3(0, 0, 1);
   // Keep Wheel outside `base` hide toggle? Actually keep `model` inside `base` so rear mirror render hides dash cleanly!
   base.add(model);
-  // Side mirror and central rearview
-  const target = new T.WebGLRenderTarget(512, 144);
-  const view = new T.PerspectiveCamera(29, 512 / 144, 0.2, 360);
-  view.position.set(-0.19, 0.03, 1.43);
-  view.rotation.set(-0.068, Math.PI + 0.18, 0, "YXZ");
-  rig.add(view);
-  let frame = 0;
-  const glass = new T.MeshBasicMaterial({
-    map: target.texture,
-    color: 0xaab8be,
-    toneMapped: true,
-    fog: false,
-  });
-  // One rear panorama with separate mirrored UV windows.
-  function mirror(
-    parent: T.Group,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    u: number,
-    span: number,
-  ) {
-    const plane = new T.PlaneGeometry(w, h);
-    const uv = plane.getAttribute("uv");
-    for (let i = 0; i < uv.count; i++)
-      uv.setXY(
-        i,
-        u - uv.getX(i) * span,
-        0.5 + ((uv.getY(i) - 0.5) * span * 512 * h) / (144 * w),
-      );
-    return mesh(parent, plane, glass, x, y, z);
+  // Two optical paths, not two crops of a shared rear panorama. The fixed
+  // mirror normal reflects the driver's moving eye for real seat parallax.
+  const paths:{cam:T.PerspectiveCamera;target:T.WebGLRenderTarget;normal:T.Vector3}[]=[];
+  const origin=new T.Vector3(), upwards=new T.Vector3(0,1,0);
+  const ray=new T.Vector3(), viewRotation=new T.Matrix4();
+  let frame=0;
+  function mirror(parent:T.Group,x:number,y:number,z:number,w:number,h:number,side:boolean){
+    const W=side?224:416,H=side?112:112;
+    const target=new T.WebGLRenderTarget(W,H,{depthBuffer:true});
+    const cam=new T.PerspectiveCamera(side?40:19,W/H,.15,360);
+    cam.name=side?"Convex right mirror camera":"Interior rearview camera";
+    rig.add(cam);
+    parent.updateWorldMatrix(true,false);rig.updateWorldMatrix(true,false);
+    cam.position.copy(rig.worldToLocal(parent.localToWorld(new T.Vector3(x,y,z))));
+    const outward=new T.Vector3(side?.62:-.05,side?-.105:-.035,1).normalize();
+    const normal=cam.position.clone().normalize().sub(outward).normalize();
+    paths.push({cam,target,normal});
+    const g=new T.PlaneGeometry(w,h,side?12:4,side?6:2),uv=g.getAttribute("uv"),pos=g.getAttribute("position");
+    for(let i=0;i<uv.count;i++){
+      const u=uv.getX(i)*2-1,v=uv.getY(i)*2-1,r=u*u+v*v;
+      // A slightly bowed lens widens the outer field, slight green edge in the coating.
+      pos.setXYZ(i,pos.getX(i)*(1-.042*Math.abs(v)**4),pos.getY(i),side?.0038*(1.-.50*r):0);
+      const k=side?(1+.095*r)/1.19:1;
+      uv.setXY(i,.5-u*k*.5,.5+v*k*.5);
+    }
+    g.computeVertexNormals();
+    const coating=new T.MeshBasicMaterial({map:target.texture,color:side?0xc0c9c7:0xd1d5cf,toneMapped:true,fog:false});
+    return mesh(parent,g,coating,x,y,z);
   }
   // Sculpted right side mirror housing, sail mount stalk and recessed glass plane.
   const sideMir = mount(base, 0.476, -0.156, -0.574, 0);
   sideMir.rotation.y = -0.31;
   box(sideMir, hide, 0, 0, 0, 0.228, 0.126, 0.095, 0.028);
   box(sideMir, rubber, 0, 0, 0.041, 0.214, 0.112, 0.022, 0.014);
-  mirror(sideMir, 0, 0, 0.053, 0.192, 0.090, 0.49, 0.47);
+  mirror(sideMir, 0, 0, 0.053, 0.192, 0.090, true);
   // Mirror mounting stalk anchoring housing cleanly into the right door sail panel.
   box(base, rubber, 0.375, -0.205, -0.605, 0.105, 0.058, 0.088, 0.018).rotation.set(0.15, -0.28, -0.32);
   box(base, hide, 0.36, -0.218, -0.655, 0.055, 0.095, 0.125, 0.014).rotation.y = -0.18;
@@ -349,89 +351,70 @@ export async function cockpit(
   rear.rotation.y = 0.21;
   box(rear, hide, 0, 0, -0.008, 0.286, 0.092, 0.036, 0.014);
   box(rear, rubber, 0, 0, 0.010, 0.278, 0.084, 0.016, 0.010);
-  mirror(rear, 0, 0, 0.0195, 0.260, 0.068, 0.98, 0.76);
+  mirror(rear, 0, 0, 0.0195, 0.260, 0.068, false);
   box(rear, hide, 0, -0.047, 0.006, 0.036, 0.014, 0.018, 0.004);
   tube(rear, rubber, 0.010, [0, 0.008, -0.018], [0, 0.042, -0.072], [0, 0.092, -0.128]);
   box(rear, rubber, 0, 0.096, -0.132, 0.046, 0.026, 0.032, 0.006);
   // Instrument gauge mount (hood & backing come from sculpted Cockpit.glb)
   const panel = mount(base, 0, -0.343, -0.699, -0.417);
-  const faces: T.MeshBasicMaterial[] = [];
-  function dial(x: number, r: number, max: number, num: number, name: string) {
-    const texture = paint(512, 512, (c) => {
-      c.translate(256, 256);
-      const bg = c.createRadialGradient(0, 0, 0, 0, 0, 260);
-      bg.addColorStop(0, "#26201d");
-      bg.addColorStop(0.64, "#100e0e");
-      bg.addColorStop(0.94, "#281a13");
-      bg.addColorStop(1, "#08080b");
-      c.fillStyle = bg;
-      c.fillRect(-256, -256, 512, 512);
-      c.font = "bold italic 37px Arial";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      for (let i = 0; i <= num * 5; i++) {
-        const a = (-0.8 + (i / (num * 5)) * 1.6) * Math.PI;
-        c.fillStyle = name === "x1000" && i >= 35 ? "#ff3111" : "#ffb96a";
-        c.shadowColor = "#ff5600";
-        c.shadowBlur = 12;
-        c.save();
-        c.rotate(a);
-        c.fillRect(i % 5 ? -2 : -4, -236, i % 5 ? 4 : 8, i % 5 ? 13 : 32);
-        c.restore();
-        if (i % 5 === 0)
-          c.fillText(
-            String(Math.round((i * max) / (num * 5))),
-            Math.sin(a) * 172,
-            -Math.cos(a) * 172,
-          );
+  const faces: {m:T.MeshBasicMaterial;day:T.Texture;night:T.Texture}[]=[];
+  type DialKind="tach"|"speed"|"fuel"|"water";
+  const esc=(x:number)=>Math.max(0,Math.min(1,x));
+  function dialFace(id:DialKind,night:boolean){
+    return paint(512,512,c=>{
+      c.translate(256,256);
+      const bg=c.createRadialGradient(-45,-82,4,0,0,265);
+      bg.addColorStop(0,night?"#151415":"#292c2c");bg.addColorStop(.82,night?"#0a0909":"#171919");bg.addColorStop(1,"#070908");
+      c.fillStyle=bg;c.fillRect(-256,-256,512,512);
+      const main=id==="tach"||id==="speed",units=id==="tach"?9:id==="speed"?12:4,minor=main?(id==="tach"?5:4):2;
+      const C=night?"#ecc18d":"#e4e5d9",dim=night?"#ac8762":"#a4aaa7",red=night?"#d7623d":"#b85143";
+      const start=(main?-.755:-.53)*Math.PI,span=main?1.51*Math.PI:1.06*Math.PI;
+      if(id==="tach"){
+        c.strokeStyle=red;c.lineWidth=8;c.beginPath();c.arc(0,0,223,start-Math.PI/2+span*7/9,start-Math.PI/2+span);c.stroke();
       }
-      c.fillStyle = "#ffa050";
-      c.font = "bold 25px Arial";
-      c.fillText(name, 0, 84);
-      if (r > 0.05) {
-        c.font = "26px monospace";
-        c.fillText(x > 0 ? "048317" : "TURBO", 0, 156);
+      for(let i=0;i<=units*minor;i++){
+        const major=i%minor===0,a=start+span*i/(units*minor);
+        c.save();c.rotate(a);c.fillStyle=id==="tach"&&i>=7*minor?red:major?C:dim;
+        c.fillRect(major?-2.8:-1.3,-219,major?5.6:2.6,major?27:13);c.restore();
+        if(!major)continue;
+        const k=i/minor;let label:string="";
+        if(id==="tach")label=String(k);
+        if(id==="speed")label=String(k*20);
+        if(!main&&(k===0||k===units))label=id==="fuel"?(k?"F":"E"):(k?"H":"C");
+        c.font=(main?(id==="speed"?"500 29px":"500 36px"):"600 46px")+" Arial, sans-serif";c.textAlign="center";c.textBaseline="middle";
+        c.fillStyle=id==="tach"&&k>=7?red:C;c.fillText(label,Math.sin(a)*(main?166:145),-Math.cos(a)*(main?166:145))
       }
-    });
-    ring(panel, trim, x, 0, 0.079, r + 0.002, 0.003);
-    ring(panel, rubber, x, 0, 0.081, r, 0.002);
-    mesh(
-      panel,
-      new T.CircleGeometry(r, 64),
-      (faces[faces.length] = new T.MeshBasicMaterial({
-        map: texture,
-        toneMapped: false,
-      })),
-      x,
-      0,
-      0.079,
-    );
-    const n = mount(rig, 0, 0, 0);
-    n.position
-      .set(x, 0, 0.083)
-      .applyMatrix4(
-        new T.Matrix4().compose(panel.position, panel.quaternion, panel.scale),
-      );
-    n.rotation.order = "XYZ";
-    n.rotation.x = panel.rotation.x;
-    box(n, ember, 0, r * 0.36, 0, 0.002, r * 1.03, 0.001, 0);
-    mesh(n, new T.CircleGeometry(r * 0.137, 24), hide, 0, 0, 0.001);
-    return (value: number) => {
-      n.rotation.z = (0.8 - Math.min(1, Math.abs(value) / max) * 1.6) * Math.PI;
-    };
+      c.textAlign="center";c.fillStyle=dim;c.font=(main?"500 20px":"600 23px")+" Arial, sans-serif";
+      c.fillText(id==="tach"?"×1000 r/min":id==="speed"?"km/h":id==="fuel"?"FUEL":"TEMP",0,main?66:87);
+      if(main){c.font="12px Arial";c.fillStyle=night?"#856d53":"#727976";c.fillText(id==="tach"?"TWIN CAM":"NIPPON   12V",0,main?99:108)}
+    })
   }
-  const tach = dial(-0.084, 0.066, 9, 9, "x1000"),
-    speed = dial(0.084, 0.066, 200, 10, "km/h");
-  const fuelGauge = dial(-0.187, 0.032, 1, 1, "FUEL");
-  const temperature = dial(0.187, 0.032, 1, 1, "TEMP");
+  function dial(x:number,y:number,r:number,max:number,id:DialKind){
+    const day=dialFace(id,false),dark=dialFace(id,true);
+    const gauge=new T.MeshBasicMaterial({map:day,toneMapped:false});
+    faces.push({m:gauge,day,night:dark});mesh(panel,new T.CircleGeometry(r,64),gauge,x,y,.0785);
+    const n=mount(rig,0,0,0);
+    n.position.set(x,y,.082).applyMatrix4(new T.Matrix4().compose(panel.position,panel.quaternion,panel.scale));n.rotation.x=panel.rotation.x;
+    const shape=new T.Shape();shape.moveTo(-r*.037,-r*.16);shape.lineTo(-r*.027,r*.23);shape.lineTo(-r*.008,r*.82);shape.lineTo(r*.005,r*.82);shape.lineTo(r*.022,r*.23);shape.lineTo(r*.031,-r*.16);shape.closePath();
+    mesh(n,new T.ShapeGeometry(shape),ember,0,0,0);mesh(n,new T.CircleGeometry(r*.090,24),hide,0,0,.001);
+    return (v:number)=>{const span=(id==="tach"||id==="speed")?.755:.53;n.rotation.z=(span-2*span*esc(v/max))*Math.PI}
+  }
+  const tach=dial(0,.008,.0734,9,"tach"),speed=dial(-.131,-.003,.0529,240,"speed"),
+        fuelGauge=dial(.138,.022,.0359,1,"fuel"),temperature=dial(.142,-.050,.0229,1,"water");
+  // One gently bowed polycarbonate cover, subtle Fresnel reflection responding to sky and fixtures.
+  const lensGeom=new T.PlaneGeometry(.431,.162,18,9),lp=lensGeom.getAttribute("position");
+  for(let i=0;i<lp.count;i++){const x=lp.getX(i),v=lp.getY(i),u=x/.2155;lp.setXYZ(i,x*(1-.035*Math.abs(v/.081)**4),v*(1-.31*Math.abs(u)**3),.094+.010*(1-u*u)-.023*v)}
+  lensGeom.computeVertexNormals();
+  const lens=new T.MeshPhysicalMaterial({color:0x9eabb0,metalness:0,roughness:.105,transparent:true,opacity:.042,depthWrite:false,clearcoat:.9,clearcoatRoughness:.11,side:T.FrontSide});
+  mesh(panel,lensGeom,lens);
   const telltales = mount(rig, 0, -0.343, -0.699, -0.417);
   const lamps = [0x419eff, 0x74efa2].map((color, i) =>
     mesh(
       telltales,
       new T.CircleGeometry(0.0038, 14),
       new T.MeshBasicMaterial({ color }),
-      i ? 0.008 : -0.008,
-      0.044,
+      i ? 0.081 : -0.078,
+      0.045,
       0.082,
     ),
   );
@@ -449,8 +432,8 @@ export async function cockpit(
       telltales,
       new T.ShapeGeometry(sign),
       new T.MeshBasicMaterial({ color: 0x65ff91 }),
-      side * 0.029,
-      0.058,
+      side * 0.094,
+      0.065,
       0.084,
     );
     if (side < 0) a.rotation.z = Math.PI;
@@ -459,11 +442,11 @@ export async function cockpit(
   const gears = screen(
     panel,
     paint(64, 64, () => {}),
-    0,
-    0.01,
-    0.081,
-    0.029,
-    0.029,
+    0.070,
+    -0.053,
+    0.083,
+    0.022,
+    0.022,
   );
   let last = -99;
   // Center console runtime overlays (shell, vents, bezels & buttons come from sculpted Cockpit.glb)
@@ -496,6 +479,14 @@ export async function cockpit(
     box(console, ember, j * 0.029, -0.054, 0.065, 0.009, 0.001, 0.001, 0);
   }
   for (let j = -1; j <= 1; j++) knob(j * 0.076, -0.11, 0.027);
+  // Screen-printed indices are on the 1-DIN face, not floating billboard labels.
+  // Print only in unoccupied bays: no plate is laid over the live stereo display.
+  const hvacInk=paint(768,250,c=>{c.clearRect(0,0,768,250);c.strokeStyle="#c5c4ad";c.fillStyle="#bdbdb1";c.lineCap="round";c.textAlign="center";
+    for(const [i,txt] of ["TEMP","FAN","MODE"].entries()){let x=135+i*249;c.save();c.translate(x,138);for(let j=0;j<9;j++){const a=(-.78+j*.195)*Math.PI;c.strokeStyle=i===0?(j<4?"#7194a7":j>4?"#af705a":"#c1bfb1"):"#b6b6a6";c.lineWidth=j%2?2:3;c.beginPath();c.moveTo(85*Math.sin(a),-85*Math.cos(a));c.lineTo(92*Math.sin(a),-92*Math.cos(a));c.stroke()}c.restore();c.font="500 19px Arial";c.fillText(txt,x,246)}
+  });
+  const printMat=new T.MeshStandardMaterial({map:hvacInk,transparent:true,alphaTest:.22,roughness:.85,metalness:0,side:T.FrontSide,emissive:0x35261c,emissiveMap:hvacInk,emissiveIntensity:.28});mesh(console,new T.PlaneGeometry(.236,.079),printMat,0,-.110,.061);
+  const presets=paint(480,40,c=>{c.clearRect(0,0,480,40);c.fillStyle="#b4b4a9";c.textAlign="center";c.font="25px Arial";["1","2","3","4","5","6","AM"].forEach((n,i)=>c.fillText(n,35+i*68,31))});
+  mesh(console,new T.PlaneGeometry(.204,.0095),new T.MeshStandardMaterial({map:presets,roughness:.9,transparent:true,alphaTest:.2}),0,-.054,.068);
   let wasSource = "";
   let wasClock = "";
   let wasRadio: boolean | undefined;
@@ -541,16 +532,19 @@ export async function cockpit(
     signal: number,
     mirrorsOn = true,
   ) => {
-    if (mirrorsOn && frame++ % 3 === 0) {
-      const saved = renderer.getRenderTarget();
-      base.visible = false;
+    if (mirrorsOn && (++frame === 1 || frame % 2 === 0)) {
+      // One off-screen pass per refresh; both lenses initialized on entry.
+      const first=frame===1, saved=renderer.getRenderTarget(), old=base.visible;
+      base.visible=false;
       try {
-        renderer.setRenderTarget(target);
-        renderer.render(scene, view);
-      } finally {
-        renderer.setRenderTarget(saved);
-        base.visible = true;
-      }
+        for(let j=0;j<paths.length;j++){
+          if(!first && j!==((frame>>1)&1))continue;
+          const {cam,target,normal}=paths[j];
+          ray.copy(cam.position).sub(eye.position).normalize().reflect(normal);
+          cam.quaternion.setFromRotationMatrix(viewRotation.lookAt(origin,ray,upwards));
+          renderer.setRenderTarget(target); renderer.render(scene,cam);
+        }
+      }finally{renderer.setRenderTarget(saved);base.visible=old;}
     }
     fuelGauge(fuel);
     temperature(temp);
@@ -558,7 +552,7 @@ export async function cockpit(
     arrows[1].visible = signal > 0;
     lamps[0].visible = high;
     lamps[1].visible = fog;
-    for (const m of faces) m.color.setScalar(brightness);
+    for(const f of faces){f.m.map=night?f.night:f.day;f.m.color.setScalar(night?brightness:Math.max(.76,brightness));}
     gears.color.setScalar(brightness);
     lcd.color.setScalar(brightness);
     speed(kmh);

@@ -1,4 +1,5 @@
-﻿import * as T from "three";
+import * as T from "three";
+import { reflectorResponse, dippedDistribution } from "./coupe-optical";
 import { asset } from "./assets";
 import coupeUrl from "../models/packed/Coupe.glb?url&inline";
 import keiUrl from "../models/packed/Kei.glb?url&inline";
@@ -12,12 +13,23 @@ type CarRig = {
   haze: T.SpriteMaterial;
   lamp: T.SpotLight;
   colors: number[];
+  sprites:T.Sprite[];
 };
 
+function asymmetricDippedMap(){
+  const n=96,px=new Uint8Array(n*n*4),tan=Math.tan(.37);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const x=((i+.5)/n*2-1)*tan,y=((j+.5)/n*2-1)*tan;
+    const v=Math.round(255*dippedDistribution(x,y)),k=(j*n+i)*4;
+    px[k]=px[k+1]=px[k+2]=v;px[k+3]=255;
+  }
+  const t=new T.DataTexture(px,n,n,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;t.name="Oncoming JDM dipped reflector cutoff";return t;
+}
 function makeRig(
   model: T.Group,
   haloTex: T.Texture,
   colors: number[],
+  dippedMap:T.DataTexture,
   haloX: number,
   haloY: number,
   haloZ: number,
@@ -36,9 +48,9 @@ function makeRig(
     else if (mat.name === "Coupe Tail") tail = mat;
     else if (mat.name === "Coupe Amber") blink = mat;
   });
-  const lamp = new T.SpotLight(0xffe8c2, 85, 44, 0.46, 0.78, 1.55);
+  const lamp = new T.SpotLight(0xffe8c2, 85, 44, 0.37, 0.76, 1.65);
   lamp.position.set(0, haloY + 0.03, haloZ + 0.12);
-  lamp.target.position.set(0, -0.44, 14);
+  lamp.target.position.set(-.14,haloY-.11,15.0);lamp.map=dippedMap;
   group.add(lamp, lamp.target);
   const haze = new T.SpriteMaterial({
     map: haloTex,
@@ -49,10 +61,10 @@ function makeRig(
   for (const side of [-1, 1]) {
     const halo = new T.Sprite(haze);
     halo.position.set(side * haloX, haloY, haloZ);
-    halo.scale.set(2.05, 1.32, 1);
+    halo.scale.set(.62,.38,1);
     group.add(halo);
   }
-  return { group, body, haze, lamp, head, tail, blink, colors };
+  return { group, body, haze, lamp, head, tail, blink, colors, sprites:group.children.filter((o):o is T.Sprite=>o instanceof T.Sprite) };
 }
 
 export async function traffic(
@@ -70,18 +82,19 @@ export async function traffic(
   const ctx = c.getContext("2d")!,
     g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
   g.addColorStop(0, "#ffffffff");
-  g.addColorStop(0.09, "#ffffdcad");
-  g.addColorStop(0.3, "#ffe9bf42");
+  g.addColorStop(0.095, "#fff6d99e");
+  g.addColorStop(0.30, "#ffe9bf1e");
   g.addColorStop(1, "#ffd99b00");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const haloTex = new T.CanvasTexture(c);
+  const dippedMap=asymmetricDippedMap();
   const rigs = [
     makeRig(
       coupeModel,
       haloTex,
       [0x87281e, 0x375962, 0x847568, 0xbdbdb6],
-      0.52,
+      dippedMap,0.52,
       0.59,
       2.24,
     ),
@@ -89,7 +102,7 @@ export async function traffic(
       keiModel,
       haloTex,
       [0xd4d2c6, 0x62827a, 0xa84f3c, 0x6a7890],
-      0.48,
+      dippedMap,0.48,
       0.66,
       1.78,
     ),
@@ -99,6 +112,7 @@ export async function traffic(
     scene.add(r.group);
   }
   rigs[0].group.visible = true;
+  const ray=new T.Vector3(),lampInv=new T.Quaternion();
   let position = 90,
     hit = false,
     passed = false,
@@ -147,10 +161,14 @@ export async function traffic(
       "YXZ",
     );
     rig.lamp.intensity = night ? 85 : 0;
-    rig.haze.opacity = night ? 0.48 : 0;
+    ray.copy(point(s,x));ray.y+=1.12;ray.sub(rig.group.position).applyQuaternion(lampInv.copy(rig.group.quaternion).invert());
+    const optic=reflectorResponse(ray.length(),ray.x,ray.y-.64,ray.z-1.8);
+    rig.haze.opacity=night?optic.halo:0;
+    for(const sprite of rig.sprites)sprite.scale.set(optic.width,optic.height,1);
+
     if (rig.head) {
       rig.head.color.setHex(night ? 0xfff0cc : 0x919495);
-      rig.head.emissiveIntensity = night ? 1.15 : 0;
+      rig.head.emissiveIntensity = night ? optic.face : 0;
     }
     if (rig.tail) rig.tail.emissiveIntensity = night ? 1.25 : 0.12;
     if (rig.blink) rig.blink.emissiveIntensity = night ? 0.9 : 0.08;

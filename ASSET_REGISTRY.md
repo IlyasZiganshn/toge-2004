@@ -1,4 +1,4 @@
-﻿# ASSET_REGISTRY
+# ASSET_REGISTRY
 
 Авторские процедурные и Blender-ресурсы проекта (сжаты Meshoptimizer через models/optimize.mjs и встроены через Vite ?url&inline):
 - models/interior.py -> Cabin.blend / Cabin.glb -> models/packed/Cabin.glb (197,696 байт) - салон, кресла, тоннель, селектор КПП, ручник и педали.
@@ -26,3 +26,16 @@
 - `fabric_leather_02` (Fabric Leather 02) - автор Rob Tuytel, https://polyhaven.com/a/fabric_leather_02 - CC0 1.0 (`leather_*.jpg`, 512 px, ресайз + mozjpeg q80/86).
 
 Музыка - оригинальный синтез After Rain, Lake Mist и Redline в audio.ts. Пользовательские аудиофайлы в архив не включены.
+
+Private optics & road review: models/sugi_grove.py → models/SugiGrove.blend → models/packed/SugiGrove.glb. Three original editable Cryptomeria crown/trunk structures; no downloaded tree mesh. Materials reuse the registered bark scan and authored branchlet alpha atlas. Mirror lenses, weep outlets and guardrail delineators are original parametric mesh parts.
+
+Botanical pass (private). models/botany/SugiNeedleStudy.blend and bake_canopy.py: original physical awl-like needles, stems and side sprays; transparent Cycles renders baked into two cropped WebP RGBA atlases. models/botany/BroadleafStudy.blend and bake_broadleaf.py: original structural twigs and individually folded, serrated summer leaves. The real-time cedars use folded bough strips; high-detail branch source is baked, not instanced 56k faces per spray. Fern 02 by Rico Cilliers (modeling) and Rob Tuytel (scanning), Poly Haven, CC0 1.0: https://polyhaven.com/a/fern_02 ; license https://polyhaven.com/license . The four supplied specimens are used as licensed fern morphology, not claimed to be species determined in Gunma. Original 1K diffuse + alpha combined to WebP; normal map reduced to 512. Four reduced geometries (180, 180, 180, 179 triangles); editable FernBank.blend, preparation script and packed GLB included. No live Poly Haven API or image CDN calls required when playing.
+
+## Gunma Coupé ’99 (private visual build)
+- Original work: asymmetric right-hand-drive instrument-panel moulding, twin-shell instrument visor, four recessed gauge barrels, stock-style three-spoke 356 mm wheel with split lower fork and individually modelled saddle seams, door-card stampings and woven inserts, door-release cups, seals, grilles, lower knee cover and revised pedal caps. Authored in Blender; editable objects are preserved in models/Cockpit.blend and models/Cabin.blend. Generator: models/cockpit.py, models/coupe99_cabin.py and models/interior.py.
+- Gauge graduations, scales, markings and climate-control print are original. Neutral daylight faces and amber night faces share one scale with the moving needles. No scanned logos or manufacturer trade dress.
+- Materials retain previously licensed Poly Haven grain where used; new textile micro-weave generated locally. Traffic beam falloff and localized tree-canopy sky visibility are original code. No Pioneer assets were embedded.
+
+Mikage Pass: original route-streamed ravine geometry, three procedural tree recovery shapes, interlocking crown geometry, gabled valley homes with paired inhabited windows; src/ridgeline.ts. Ground uses the existing bundled CC0 soil scan. Herbarium / cockpit / optics assets are retained. No model, texture, recording or code from the Pioneer comparison has been imported.
+
+Distant cluster masters: `models/botany/bake_mikage.py` creates two original metre-scale multi-tree stands from individually bent terminal sprays and forked wood. Their `mikage-{cedar,mixed}.webp` transparent orthographic Cycles bakes populate three-axis stable folded meshes beyond the full-resolution roadside trees. Both the generator and source textures are included. No external tree art used in these assets.

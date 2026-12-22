@@ -1,10 +1,9 @@
-import type { PerspectiveCamera } from "three";
+import { PerspectiveCamera, Vector3, Group } from "three";
+import {swept,type Sweep} from "./pane-contact";
 type Drop = { x: number; y: number; r: number; v: number; trail: number };
-export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
+export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:Group) {
   const c = canvas.getContext("2d")!;
   let drops: Drop[] = [],
-    phase = 0,
-    old = -0.075,
     refresh = 1,
     wet = false;
   const game = document.querySelector<HTMLCanvasElement>("#game")!;
@@ -44,7 +43,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
   return (
     dt: number,
     rain: number,
-    wiper: number,
+    strokes: {from:{inner:{x:number;y:number;z:number};outer:{x:number;y:number;z:number}};to:{inner:{x:number;y:number;z:number};outer:{x:number;y:number;z:number}}}[],
     speedKmh: number,
     steer: number,
     sheltered = false,
@@ -98,17 +97,17 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
         spawn(w);
     }
     wet = rain > 0 && !sheltered;
-    if (wiper) {
-      phase += dt * (wiper === 2 ? 6.8 : 4.1);
-      if (phase >= Math.PI * 2) phase -= Math.PI * 2;
-    } else if (phase > 0.001) {
-      phase = Math.min(Math.PI * 2, phase + dt * 4.4);
-      if (phase >= Math.PI * 2 - 0.001) phase = 0;
+    const sweeps:Sweep[]=[];
+    if(strokes.length && drops.length){
+      rig.updateWorldMatrix(true,false);camera.updateWorldMatrix(true,false);
+      const inv=c.getTransform().inverse();
+      const project=(p:{x:number;y:number;z:number})=>{
+        const v=new Vector3(p.x,p.y,p.z).applyMatrix4(rig.matrixWorld).project(camera);
+        const x=(v.x+1)*width/2,y=(1-v.y)*h/2;
+        return {x:inv.a*x+inv.c*y+inv.e,y:inv.b*x+inv.d*y+inv.f};
+      };
+      for(const s of strokes)sweeps.push({from:{inner:project(s.from.inner),outer:project(s.from.outer)},to:{inner:project(s.to.inner),outer:project(s.to.outer)}});
     }
-    const angle = phase > 0 ? -0.025 + 0.88 * (1 - Math.cos(phase)) : -0.025;
-    // Pivots anchored mechanically down behind the dashboard top edge (zero floating gap).
-    const pivotY = 720;
-    const pivots = [505, 1110];
     c.save();
     c.beginPath();
     c.moveTo(-260, 40);
@@ -173,24 +172,7 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
         continue;
       }
       bins.set(key, d);
-      for (const pivot of pivots) {
-        const x = pivot - d.x,
-          y = pivotY - d.y,
-          a = Math.atan2(y, x),
-          r = Math.hypot(x, y);
-        if (
-          r > 130 &&
-          r < 682 &&
-          a >= Math.min(old, angle) - 0.01 &&
-          a <= Math.max(old, angle) + 0.01
-        ) {
-          if (d.r > 3.4) {
-            d.r *= 0.69;
-            d.x = pivot - 688 * Math.cos(a);
-            d.y = pivotY - 686 * Math.sin(a);
-          } else d.r = 0;
-        }
-      }
+      if(sweeps.some(s=>swept(s,d)))d.r=0;
       if (d.r <= 0 || d.y > 622 || d.x > 1420 || d.x < 0) continue;
       d.trail = Math.min(62, d.trail + d.v * dt);
       if (d.trail > 1) {
@@ -243,7 +225,6 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
       c.restore();
     }
     drops = drops.filter((d) => d.r > 0.45);
-    old = angle;
     // Wipers & glass reflections now run as real 3D geometry in wipers3d.ts + windshield3d.ts.
     c.restore();
   };

@@ -11,7 +11,8 @@ export type PBRSet = {
 };
 
 function loadTex(url: string, srgb: boolean, rx: number, ry: number): T.Texture {
-  const t = loader.load(url);
+  const sources=(globalThis as typeof globalThis & {togePortableTextures?:Record<string,string>}).togePortableTextures;
+  const t = loader.load(sources?.[url] ?? url);
   t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.repeat.set(rx, ry);

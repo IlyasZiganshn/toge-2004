@@ -16,7 +16,7 @@ export function timed(mode:string){
  return mode==="sprint"||mode==="daily"||mode==="up"||mode==="down"
 }
 export function raceId(r:Race){
- if(r.type==="sprint")return String(r.seed)
+ if(r.type==="sprint")return "sprint-"+r.seed+"-"+r.weather
  return r.type==="daily"?"daily-"+r.date:r.type+"-"+r.seed+"-"+r.weather
 }
 export function grade(time:number,hits:number){

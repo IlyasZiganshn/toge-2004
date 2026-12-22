@@ -1,10 +1,11 @@
 /** Real 3D cowl-anchored Japanese RHD windshield wipers mounted onto the vehicle rig. */
 import * as T from "three";
 
+import {onPane,lipMounts,lipEdge, paneDepth} from "./pane-contact";
 export function createWipers3D(rig: T.Group) {
   // Windshield plane runs from cowl (y=-0.31, z=-1.16) up-and-back to header (y=+0.26, z=-0.68).
   // Rotating local +Y toward +Z by +0.70 rad aligns the sweep plane flush with the windshield rake.
-  const GLASS_RAKE_RX = 0.70;
+  const GLASS_RAKE_RX = Math.atan2(.44,.72);
 
   const armMat = new T.MeshStandardMaterial({
     color: 0x16181c,
@@ -22,10 +23,11 @@ export function createWipers3D(rig: T.Group) {
     metalness: 0.35,
   });
 
-  function buildWiper(px: number, py: number, pz: number, armLen: number, bladeLen: number) {
+  function buildWiper(m: typeof lipMounts[number]) {
+    const {x:px,y:py,arm:armLen,length:bladeLen}=m;
     // Fixed cowl mount & motor shaft cap sitting right on the weatherstrip base.
     const mount = new T.Group();
-    mount.position.set(px, py, pz);
+    mount.position.set(px, py, paneDepth(px,py)-.003);
     mount.rotation.x = GLASS_RAKE_RX;
     rig.add(mount);
 
@@ -65,22 +67,44 @@ export function createWipers3D(rig: T.Group) {
     }
 
     // Flexible rubber squeegee lip resting flush against the curved glass.
-    const blade = new T.Mesh(new T.BoxGeometry(bladeLen, 0.0065, 0.009), rubberMat);
+    const blade = new T.Mesh(new T.BoxGeometry(bladeLen, 0.0065, 0.009, 10, 1, 1), rubberMat);
     blade.position.set(-armLen - 0.03, 0.001, 0.002);
     pivot.add(blade);
 
     // Slight rest tuck so parked wipers sit seamlessly along the dark cowl base.
     pivot.rotation.z = -0.03;
-    return pivot;
+    // Keep the original steel arm and yoke shapes but fit each to the curved glass,
+    // rather than rotating every part in a flat plane that cuts through the pane.
+    const parts = pivot.children.slice().map(item=>{
+      const mesh=item as T.Mesh<T.BufferGeometry>;
+      mesh.updateMatrix();mesh.geometry.applyMatrix4(mesh.matrix);
+      mesh.position.set(0,0,0);mesh.rotation.set(0,0,0);mesh.scale.set(1,1,1);
+      rig.add(mesh);mesh.frustumCulled=false;
+      const attr=mesh.geometry.getAttribute("position") as T.BufferAttribute;
+      const raw=new Float32Array(attr.array);attr.setUsage(T.DynamicDrawUsage);
+      return {mesh,attr,raw};
+    });
+    let previous=-1;
+    return (sweep:number)=>{
+      if(sweep===previous)return;
+      previous=sweep;
+      for(const {mesh,attr,raw} of parts){
+        for(let i=0;i<attr.count;i++){
+          const j=i*3,p=onPane(m,sweep,raw[j],raw[j+1],raw[j+2]);
+          attr.setXYZ(i,p.x,p.y,p.z);
+        }
+        attr.needsUpdate=true;mesh.geometry.computeVertexNormals();
+      }
+    };
   }
 
   // RHD layout: right (driver) and left (passenger) cowl pivots just behind CowlTrim.
-  const driverPivot = buildWiper(0.28, -0.326, -1.142, 0.34, 0.50);
-  const passPivot = buildWiper(-0.24, -0.322, -1.148, 0.33, 0.48);
+  const driverPivot = buildWiper(lipMounts[0]);
+  const passPivot = buildWiper(lipMounts[1]);
 
   let phase = 0;
   let lastAngle = 0;
-  const state = { sweep: 0, prevSweep: 0, moving: false };
+  const state = { sweep: 0, prevSweep: 0, moving: false, strokes:lipMounts.map(m=>({from:lipEdge(m,0),to:lipEdge(m,0)})) };
 
   return (dt: number, mode: number) => {
     const safeDt = Math.min(dt, 0.12);
@@ -97,12 +121,12 @@ export function createWipers3D(rig: T.Group) {
     const angle = phase > 0 ? eased * 1.46 : 0; // 0..~84 deg upward from -X cowl rest.
 
     // Negative rotation around local +Z lifts -X upward along +Y on the windshield plane.
-    driverPivot.rotation.z = -0.03 - angle;
-    passPivot.rotation.z = -0.03 - angle * 0.96;
+    driverPivot(angle);passPivot(angle);
+    if(angle!==lastAngle)state.strokes=lipMounts.map(m=>({from:lipEdge(m,lastAngle),to:lipEdge(m,angle)}));
 
     state.prevSweep = lastAngle;
     state.sweep = angle;
-    state.moving = phase > 0;
+    state.moving = lastAngle !== angle;
     lastAngle = angle;
     return state;
   };

@@ -1,3 +1,4 @@
+import {paneUV, swept,type Sweep} from "./pane-contact";
 /** Real 3D curved GPU windshield shader with dynamic water film, droplet normals, Fresnel & wiper sync. */
 import * as T from "three";
 
@@ -128,13 +129,6 @@ export function createWindshield3D(rig: T.Group) {
   mesh.renderOrder = 2;
   rig.add(mesh);
 
-  // Match wipers3d.ts pivot positions normalized into windshield UV space.
-  const toUV = (wx: number, wy: number): [number, number] => [
-    (wx - X_MIN) / (X_MAX - X_MIN),
-    (wy + 0.322) / 0.72,
-  ];
-  const pivotsUV = [toUV(0.28, -0.326), toUV(-0.24, -0.322)];
-
   let seed = 1337;
   const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 
@@ -154,7 +148,7 @@ export function createWindshield3D(rig: T.Group) {
     lampLevel: number,
     lampColor: number,
     dashBright: number,
-    wiperState: { sweep: number; prevSweep: number; moving: boolean },
+    wiperState: { sweep: number; prevSweep: number; moving: boolean; strokes:Sweep[] },
     sheltered = false,
   ) => {
     const safeDt = Math.min(dt, 0.1);
@@ -165,6 +159,18 @@ export function createWindshield3D(rig: T.Group) {
     uniforms.uDashBright.value = dashBright;
     uniforms.uTime.value += safeDt;
 
+    // Clear every segment of the physical stroke, independent of texture upload cadence.
+    if(wiperState.moving) for(const segment of wiperState.strokes){
+      const uvEdge=(e:typeof segment.from)=>({inner:paneUV(e.inner.x,e.inner.y),outer:paneUV(e.outer.x,e.outer.y)});
+      const quad={from:uvEdge(segment.from),to:uvEdge(segment.to)};
+      const pts=[quad.from.inner,quad.from.outer,quad.to.inner,quad.to.outer];
+      const x0=Math.max(0,Math.floor(Math.min(...pts.map(p=>p.x))*TW)),x1=Math.min(TW-1,Math.ceil(Math.max(...pts.map(p=>p.x))*TW));
+      const y0=Math.max(0,Math.floor(Math.min(...pts.map(p=>p.y))*TH)),y1=Math.min(TH-1,Math.ceil(Math.max(...pts.map(p=>p.y))*TH));
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+        if(!swept(quad,{x:(x+.5)/TW,y:(y+.5)/TH}))continue;
+        const i=y*TW+x;film[i]=Math.min(1,film[i]+mass[i]*.48);mass[i]*=.08;
+      }
+    }
     // Step water simulation at ~15 Hz to keep GPU uploads lightweight.
     acc += safeDt;
     if (acc < 0.065) return;
@@ -200,32 +206,6 @@ export function createWindshield3D(rig: T.Group) {
         }
         mass[i] = m;
         film[i] = Math.max(0, film[i] - stepDt * 0.16);
-      }
-    }
-
-    // 3. Synchronize wiper clearing directly with real 3D wiper sweep angles!
-    if (wiperState.moving) {
-      const a0 = Math.min(wiperState.prevSweep, wiperState.sweep) - 0.08;
-      const a1 = Math.max(wiperState.prevSweep, wiperState.sweep) + 0.08;
-      for (const [pu, pv] of pivotsUV) {
-        for (let y = 0; y < TH; y++) {
-          const v = y / (TH - 1);
-          const dy = (v - pv) * 0.61;
-          for (let x = 0; x < TW; x++) {
-            const u = x / (TW - 1);
-            const dx = (pu - u) * (X_MAX - X_MIN);
-            const r = Math.hypot(dx, dy);
-            if (r < 0.08 || r > 0.86) continue;
-            const ang = Math.atan2(dy, dx);
-            if (ang >= a0 && ang <= a1) {
-              const idx = y * TW + x;
-              if (mass[idx] > 0.02) {
-                film[idx] = Math.min(1, film[idx] + mass[idx] * 0.55);
-              }
-              mass[idx] *= 0.08;
-            }
-          }
-        }
       }
     }
 

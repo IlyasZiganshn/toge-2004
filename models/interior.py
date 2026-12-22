@@ -100,15 +100,11 @@ pipe("Button",alloy,.009,[(0,.082,-.246),(0,.084,-.26)],brake)
 for i in range(8):
  pipe("Grip rib",rubber,.0216,[(0,.066+i*.0019,-.126-i*.014),(0,.066+i*.0019,-.129-i*.014)],brake,16)
 for x in [-.143,-.034,.073]:
- pad("Pedal",alloy,x,-.795,-.762,.075,.115,.025,tilt=-.04)
- for j in range(5):pad("Tread",rubber,x,-.834+j*.019,-.733-j*.007,.058,.008,.008)
+ pad("Pedal cast back",alloy,x,-.795,-.762,.068,.105,.018,tilt=-.04)
+ pad("Pedal shoe",rubber,x,-.795,-.748,.065,.102,.024,tilt=-.039)
+ for j in range(5):pad("Tread",rubber,x,-.834+j*.019,-.727-j*.007,.050,.006,.006)
 for side in (-1,1):
  x=-.37+side*.704
- pad("Door insert",cloth2,x,-.446,-.01,.042,.239,.827)
- pad("Pull cup",rubber,x-side*.025,-.367,-.273,.038,.068,.169)
- pipe("Latch",alloy,.01,[(x-side*.034,-.37,-.324),(x-side*.056,-.365,-.3),(x-side*.061,-.369,-.223)])
- pad("Arm pad",hide,x-side*.028,-.512,-.082,.099,.087,.513)
- for j in range(2):pad("Window rocker",rubber,x-side*.053,-.468,-.249+j*.055,.027,.012,.039)
  pad("Sun visor",cloth2,-.37+side*.335,.175,-.249,.443,.034,.181)
 pad("Toe board",rubber,-.37,-.781,-.906,1.61,.52,.15)
 pad("Under carpet",rubber,-.37,-.981,-.16,1.61,.079,2.34)

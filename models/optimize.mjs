@@ -1,4 +1,4 @@
-﻿import {NodeIO} from "@gltf-transform/core"
+import {NodeIO} from "@gltf-transform/core"
 import {ALL_EXTENSIONS} from "@gltf-transform/extensions"
 import {meshopt,prune,weld} from "@gltf-transform/functions"
 import {MeshoptDecoder} from "meshoptimizer/decoder"
@@ -7,7 +7,7 @@ import {mkdir,readdir,stat} from "node:fs/promises"
 await Promise.all([MeshoptDecoder.ready,MeshoptEncoder.ready])
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({"meshopt.decoder":MeshoptDecoder,"meshopt.encoder":MeshoptEncoder})
 await mkdir("models/packed",{recursive:true})
-for(const file of (await readdir('models')).filter(f=>f.endsWith(".glb"))){
+for(const file of (await readdir('models')).filter(f=>f.endsWith(".glb") && (!process.argv[2] || process.argv.slice(2).includes(f)))){
  const input='models/'+file,output='models/packed/'+file
  const doc=await io.read(input)
  const count=doc.getRoot().listMaterials().length
