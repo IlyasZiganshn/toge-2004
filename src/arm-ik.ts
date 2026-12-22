@@ -11,12 +11,12 @@ export function twoBones(shoulder:Vector3,target:Vector3,pole:Vector3,upper:numb
  elbow.copy(shoulder).addScaledVector(axis,a).addScaledVector(perp.normalize(),Math.sqrt(Math.max(0,upper*upper-a*a)));
  return Math.max(0,length-d);
 }
-export function gripPose(turn:number,side:number,support=0){
+export function gripPose(turn:number,side:number,support=0,closedUntilReturn=false){
  const leading=turn*side>0,lo=leading?1.59:.84,hi=leading?2.30:1.54;
  const before=MathUtils.smoothstep(Math.abs(turn),lo,hi),lift=Math.sin(Math.PI*before);
  const handed=.235*side+turn-Math.sign(turn)*before*1.75;
  // When the left hand operates a lever, the right hand MUST stay wrapped:
  // let the rim slip through the compressed pad beyond a comfortable wrist angle.
  const hold=.235*side+MathUtils.clamp(turn,-1.18,1.18);
- return {angle:MathUtils.lerp(handed,hold,support),lift:lift*(1-support),release:lift*.89*(1-support)};
+ return {angle:MathUtils.lerp(handed,hold,support),lift:closedUntilReturn?0:lift*(1-support),release:closedUntilReturn?0:lift*.89*(1-support)};
 }

@@ -213,7 +213,7 @@ export async function driver(rig: T.Group) {
     const morphs:{inf:number[];index:number}[]=[];hand.traverse(o=>{if(o instanceof T.Mesh&&o.morphTargetInfluences&&o.morphTargetDictionary&&o.morphTargetDictionary.Release!==undefined)morphs.push({inf:o.morphTargetInfluences,index:o.morphTargetDictionary.Release});});
 
     return (turn: number, reach: number, brake: boolean) => {
-      const {angle,lift,release}=gripPose(turn,side,side>0?T.MathUtils.smoothstep(reach,0,.26):0);
+      const {angle,lift,release}=gripPose(turn,side,side>0?T.MathUtils.smoothstep(reach,0,.26):0,side>0&&reach>.010);
       hand.position
         .set(side * (0.178 + 0.019 * lift), -.001, -.003 + 0.031 * lift)
         .applyAxisAngle(axis, angle)

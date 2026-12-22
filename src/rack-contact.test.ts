@@ -17,3 +17,10 @@ it('never exceeds four independent tyre contact budgets under a wet braking/lock
 it('one-handed shifting or handbraking never lifts or opens the hand which holds the rim',()=>{
  for(let t=-2.42;t<=2.42;t+=.018){const pose=gripPose(t,1,1);expect(pose.lift).toBe(0);expect(pose.release).toBe(0);expect(Math.abs(pose.angle-.235)).toBeLessThan(1.19);}
 });
+
+it('keeps the supporting palm on the rim during the last centimetres of lever return',()=>{
+ for(let t=-2.42;t<=2.42;t+=.02)for(const reach of [.011,.035,.06,.118,.20]){
+  const u=Math.max(0,Math.min(1,reach/.26));const g=gripPose(t,1,u*u*(3-2*u),true);
+  expect(g.release).toBe(0);expect(g.lift).toBe(0);
+ }
+});
