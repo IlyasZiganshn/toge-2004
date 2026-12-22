@@ -7,3 +7,6 @@ qa/modes.jpg
 qa/drive.jpg
 qa/brake.jpg
 qa/sprint*.jpg
+
+__pycache__/
+*.pyc

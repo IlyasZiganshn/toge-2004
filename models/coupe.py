@@ -227,12 +227,18 @@ for side in (-1, 1):
             a = 2 * pi * i / 5
             box("Spoke", alloy, side * 0.907, 0.324 + 0.105 * sin(a), z + 0.105 * cos(a), 0.024, 0.042, 0.20, pitch=-a)
 
+import sys
+sys.path.insert(0,str(out))
+from dynamics_coupe import details
+details(globals())
 for (name, m), (vs, fs) in groups.items():
     data = bpy.data.meshes.new(name)
     data.from_pydata(vs, [], fs)
     data.update()
     assert not data.validate(), name
     data.materials.append(m)
+    if name in ["Shell","Roof","Greenhouse","Crowned tread","Sidewall recessed bead","Forged annular rim lip","Stamped arch return"]:
+        for f in data.polygons:f.use_smooth=True
     o = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(o)
 

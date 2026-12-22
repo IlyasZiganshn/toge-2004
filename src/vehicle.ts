@@ -21,6 +21,9 @@ export class Vehicle {
   v = 0;
   yaw = 0;
   steer = 0;
+  rackVelocity = 0;
+  brakeLine = 0;
+  rearLever = 0;
   rpm = 860;
   gear = 1;
   private reverseWait = 0;
@@ -68,6 +71,9 @@ export class Vehicle {
     slipRatio: 0,
     travel: 0,
     velocity: 0,
+    lateralForce: 0,
+    longitudinalForce: 0,
+    capacity: 0,
   }));
   shift(direction: 1 | -1, allowReverse = true) {
     if (this.shiftTime > 0) return;
@@ -112,14 +118,19 @@ export class Vehicle {
     const { v, lateral, yawRate } = this;
     const approach = (value: number, target: number, rate: number) =>
       value + (target - value) * (1 - Math.exp(-dt * rate));
-    // Asymmetric keyboard steering slew: crisp turn-in, fast self-centering, instant countersteer snap.
-    const steerRate =
-      right === 0 ? 11.0 : right * this.steer < 0 ? 13.5 : 5.8;
-    this.steer = approach(this.steer, clamp(right, -1, 1), steerRate);
-    const absV = Math.abs(v);
+    // Rack inertia: no instantaneous wheel velocity on an A/D edge. Releasing the
+    // wheel and reversing hand pressure have different dynamics, both bounded.
+    const absV = Math.abs(v), demand=clamp(right,-1,1), opposite=demand*this.steer<-.015;
+    const omega=(opposite?22:demand===0?17:13.8)/(1+.0025*Math.min(40,absV));
+    this.rackVelocity+=dt*(omega*omega*(demand-this.steer)-2*.96*omega*this.rackVelocity);
+    this.rackVelocity=clamp(this.rackVelocity,-7.4,7.4);
+    this.steer=clamp(this.steer+dt*this.rackVelocity,-1,1);
+    this.brakeLine=approach(this.brakeLine,brake,brake>this.brakeLine?15:19);
+    // Cable take-up, rear lock and progressive reattachment after releasing Space.
+    this.rearLever=approach(this.rearLever,hand?1:0,hand?12:5.5);
     // Natural caster self-aligning countersteer assist stabilizes wet slides without blocking handbrake drifts.
     const bodySlip = Math.atan2(lateral, Math.max(4, absV));
-    const assist = hand ? 0 : clamp(-bodySlip * 0.48, -0.35, 0.35);
+    const assist = (1-this.rearLever) * clamp(bodySlip * 0.57, -0.32, 0.32);
     const effSteer = clamp(this.steer + assist * (1 - 0.45 * Math.abs(this.steer)), -1, 1);
     const delta = effSteer * maxSteerAngle(absV);
     // Smooth automatic reverse engagement when holding brake at rest (and exit on gas).
@@ -179,8 +190,10 @@ export class Vehicle {
         42 * Math.sin(Math.PI * clamp((this.rpm - 950) / 7000, 0, 1)) +
         this.boost * 74) *
       clamp((7650 - this.rpm) / 300, 0, 1);
-    const drive =
-      this.shiftTime > 0 ? 0 : torque * this.throttle * reduction * 0.87;
+    // A forgiving wet-road launch: progressive clutch engagement at low wheel
+    // speed, not a power cap at road speed. Dry 2nd-6th gearing is unchanged.
+    const clutchRoll = this.gear===1 ? 1-(.055+.245*wet)*(1-clamp((v-4)/10,0,1)) : 1;
+    const drive = this.shiftTime > 0 ? 0 : torque*this.throttle*reduction*.87*clutchRoll;
     // Street-sport JDM tire grip: ~1.12 G dry, ~0.84 G wet (realistic drop, still drivable on hairpins).
     const mu = 1.12 - wet * (0.28 + 0.14 * clamp((v - 24) / 22, 0, 1));
     let fx = 0,
@@ -215,9 +228,9 @@ export class Vehicle {
       tire.travel = clamp(tire.travel + tire.velocity * dt, -0.1, 0.1);
       const limit = load * mu * (1 - 0.08 * (load / staticLoad - 1));
       const requested =
-        (fore ? 0 : drive / 2) -
-        brake * mass * 5.35 * (fore ? 0.63 : 0.37) -
-        (hand && !fore ? limit * 2 : 0);
+        (fore ? 0 : (drive - (this.shiftTime>0?0:(1-this.throttle)*clamp((this.rpm-920)/4200,0,1)*32*reduction))*0.5) -
+        this.brakeLine * mass * 5.35 * (fore ? 0.63 : 0.37) -
+        (!fore ? this.rearLever * limit * 1.75 : 0);
       const longitudinal = clamp(requested, -limit, limit);
       tire.slipRatio = (requested / limit) * 0.12;
       tire.slipAngle =
@@ -226,14 +239,14 @@ export class Vehicle {
           lateral + arm * yawRate,
           Math.max(3, v - (side * yawRate * track) / 2),
         );
-      const reserve = Math.sqrt(
-        Math.max(hand && !fore ? 0.01 : 0.14, 1 - (longitudinal / limit) ** 2),
-      );
-      const cornering =
-        limit *
-        reserve *
-        Math.sin(1.42 * Math.atan(((fore ? 11.2 : 13.8) * tire.slipAngle) / mu)) *
-        Math.min(1, v / 1.8);
+      // Braking and cornering share the same contact-patch budget. Lateral
+      // relaxation distance grows in the wet; clamping the stored force also
+      // prevents creating a lateral impulse on lock/unlock.
+      const reserve=Math.sqrt(Math.max(0,1-(longitudinal/limit)**2));
+      const targetSide=limit*reserve*Math.sin(1.42*Math.atan(((fore?11.2:13.8)*tire.slipAngle)/mu))*Math.min(1,v/1.8);
+      const relax=clamp(Math.max(3,v)/((fore?.45:.56)*(1+.30*wet)),9,84);
+      const cornering=clamp(approach(tire.lateralForce,targetSide,relax),-reserve*limit,reserve*limit);
+      tire.lateralForce=cornering;tire.longitudinalForce=longitudinal;tire.capacity=limit;
       fx += longitudinal - (fore ? cornering * Math.sin(delta) : 0);
       fy += cornering;
       moment += arm * cornering;
@@ -247,9 +260,14 @@ export class Vehicle {
     this.v = clamp(v + dt * (accel + lateral * yawRate), 0, 78);
     this.lateral =
       (lateral + dt * (fy / mass - v * yawRate)) * Math.min(1, this.v / 2);
+    // Countersteer follows the direction of travel relative to the nose. Once the rear
+    // tyres regain contact, self-aligning torque damps the yaw transient; it never
+    // forces the body angle or position to zero and leaves a held handbrake slide intact.
+    const catching=(1-this.rearLever)*clamp((Math.abs(bodySlip)-.095)/.25,0,1)*
+      (.35+.65*clamp(-this.steer*Math.sign(yawRate)*1.5,0,1));
     this.yawRate =
       clamp(
-        yawRate + dt * (moment / 1920 - yawRate * (hand ? 0.55 : 2.15)),
+        yawRate + dt * (moment / 1920 - yawRate * (2.15-1.60*this.rearLever+2.6*catching)),
         -1.65,
         1.65,
       ) * Math.min(1, this.v / 1.8);

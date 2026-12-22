@@ -10,7 +10,7 @@ def build_coupe99(E):
  vinyl=get('DashVinyl');upper=get('DashUpper');soft=get('SoftRubber');hide=get('SportLeather');trim=get('SatinTrim');alloy=get('BrushedAlloy')
  satin=mat('Moulded graphite',(63,66,68),.51,.025); insert=mat('Door woven moquette',(55,61,62),.94); thread=mat('Waxed grey thread',(86,78,68),.92); lower=mat('Warm French grey moulding',(66,64,62),.72);void=mat('Vent antireflection flock',(15,16,16),.98)
  # Replace, don't overlay the old shell, tubular visor, toy spokes and block door cards.
- prefixes=('DashBody','DashUpperPad','AirbagLid','DefrostSlot','CowlTrim','Glovebox','DashAccent','ClusterBackplate','BinnacleHood','BinnacleInnerLiner','ClusterLip','DoorRail','DoorCard','DoorBolster','DoorSillTrim','SpokeCore','SpokeAlloy','SpokeHole','SpokeFlare','WheelStitch','WheelRim','WheelGrip','TopMarker','AirbagBase','AirbagCap','Emblem','StackShell','StackTrimFrame','StackSideFlare','VentOuter','VentInner','VentBack','VentBlade','VentTab','RadioAccentBar')
+ prefixes=('DashBody','DashUpperPad','AirbagLid','DefrostSlot','CowlTrim','Glovebox','DashAccent','ClusterBackplate','BinnacleHood','BinnacleInnerLiner','ClusterLip','DoorRail','DoorCard','DoorBolster','DoorSillTrim','SpokeCore','SpokeAlloy','SpokeHole','SpokeFlare','WheelStitch','WheelRim','WheelGrip','TopMarker','AirbagBase','AirbagCap','Emblem','StackShell','StackTrimFrame','StackSideFlare','VentOuter','VentInner','VentBack','VentBlade','VentTab','RadioAccentBar','CenterVentBezel','CenterVentWell','CenterLouver_','CenterVentTab_')
  for o in list(bpy.data.objects):
   if o.type=='MESH' and o.name.startswith(prefixes):bpy.data.objects.remove(o,do_unlink=True)
  def shape(a,k):return math.copysign(abs(a)**k,a)
@@ -82,14 +82,21 @@ def build_coupe99(E):
  plate('Waterfall centre panel recess',soft,contour,[(.040,.932,.957),(.044,.920,.944)],st)
  for side in [-1,1]:
   tube('Center stack parting return',satin,[(side*.129,.083,.045),(side*.125,.04,.046),(side*.118,-.13,.046),(side*.095,-.265,.044)],.0022,sides=7,parent=st)
- # Stock-style horizontal side vents, not two aftermarket silver rings on top of the dash.
- for x0,w in [(-.97,.127),(.297,.102)]:
-  g=obj('Side vent outlet',None,(x0,-.379,-.635),(-.29,(-.22 if x0>0 else .24),0))
-  outer=ellipse(0,0,w*.50,.029,.55); inner=ellipse(0,0,w*.43,.022,.56)
-  plate('Register bezel',satin,outer,[(-.018,.94,.94),(.003,1,1),(.008,.96,.94)],g)
-  plate('Register well',void,inner,[(.007,1,1),(.009,1,1)],g)
-  for j in range(-2,3):box('Register vein',satin,0,j*.0072,.013,w*(.76-.05*abs(j)),.002,.009,.0008,rot=(-.25,0,0),parent=g)
-  box('Register thumb vane',lower,.008,.001,.017,.016,.004,.007,.001,parent=g)
+ # Five shutter registers: three nested in the waterfall and one at each end.
+ # The recess has a closed flocked back, a thin moulded mouth and separate
+ # pivoting vanes with chord lengths cut to the circular bore.
+ def outlet(g,r):
+  for name,m,profile in [('Moulded recessed register',satin,[(.99,-.009),(1.05,-.005),(1.075,.002),(1.02,.006),(.93,.007),(.90,.003),(.90,-.010)]),('Black flock vent tunnel',void,[(.92,.004),(.86,-.006),(.76,-.016),(.25,-.017),(.06,-.017)])]:
+   rings=[[(r*rr*cos(2*pi*i/48),r*rr*sin(2*pi*i/48),z) for i in range(48)] for rr,z in profile]
+   loft(name,m,rings,g,False)
+  for j in range(-2,3):
+   yy=r*.28*j;half=(max(.0,(r*.85)**2-yy*yy))**.5
+   box('Circular duct pivoting shutter',satin,0,yy,.003,2*half,.0025,.009,.0008,rot=(-.35,0,0),parent=g)
+  box('Serrated register thumb tab',lower,.002,.001,.008,r*.40,.005,.006,.001,parent=g)
+ for x in [-.075,0,.075]:
+  g=obj('Centre fresh-air register',None,(x,.057,.054),(0,0,0),st);outlet(g,.0312)
+ for x,w in [(-.97,.042),(.297,.037)]:
+  g=obj('Outer fresh-air register',None,(x,-.361,-.629),(-.28,(-.19 if x>0 else .20),0));outlet(g,w)
  # Door stamping with scalloped shoulders, raked woven insert and floating pull.
  for side in (-1,1):
   X=-.37+side*.769
@@ -176,3 +183,24 @@ def build_coupe99(E):
   for k,(y,xx,d0,r,h) in enumerate([(.081,.143,-.018,.024,.042),(.054,.151,-.013,.019,.049),(.018,.152,-.008,.015,.043),(-.063,.142,-.006,.012,.044),(-.154,.132,-.012,.011,.044),(-.253,.119,-.027,.014,.046),(-.315,.105,-.061,.014,.041)]):
    lines.append([(side*(xx+r*shape(cos(2*pi*i/16),.67)),y,d0+h*shape(sin(2*pi*i/16),.61)) for i in range(16)])
   loft('Waterfall flanking cheek',vinyl,lines,st)
+
+ # Exterior bonnet and matching fender crowns as seen FROM the RHD seat.
+ # The real screen lower edge is y=-.31,z=-1.14; start below it, keep pivoted wipers clear.
+ paint=mat("Gunmetal blue coupe enamel",(53,65,69),.31,.56); gap=mat("Bonnet seam seal",(20,23,24),.87)
+ def zhood(t):return -1.18-1.05*t
+ def yhood(t,u):return -.386-.120*t-.057*t*t+.024*(1-u*u)+.018*exp(-((abs(u)-.80)/.14)**2)*sin(pi*t*.94)
+ def hw(t):return .712+.014*sin(pi*t)-.019*t*t
+ rows=[]
+ for j in range(43):
+  t=j/42;row=[]
+  for k in range(79):
+   u=-1+2*k/78;row.append((-.355+hw(t)*u,yhood(t,u),zhood(t)+.055*u*u*t))
+  row.extend([(row[-1][0],row[-1][1]-.015,row[-1][2]),(row[0][0],row[0][1]-.015,row[0][2])]);rows.append(row)
+ loft('Pressed bonnet crown',paint,rows)
+ for side in [-1,1]:
+  ribs=[]
+  for j in range(42):
+   t=j/41;outx=-.355+side*hw(t);y=yhood(t,side);z=zhood(t)+.055*t
+   ribs.append([(outx+side*x,y+oy,z) for x,oy in [(.006,-.008),(.007,.001),(.020,.014),(.047,.023),(.081,.021),(.104,.012),(.115,-.009),(.118,-.040),(.104,-.068),(.016,-.043)]])
+  loft('Front wing upper crown',paint,ribs)
+  tube('Bonnet shut line',gap,[(-.355+side*(hw(k/39)+.003),yhood(k/39,side)-.006,zhood(k/39)+.055*k/39) for k in range(40)],.0028,sides=6)

@@ -1,5 +1,7 @@
 ﻿import * as T from "three";
 import { get, set } from "idb-keyval";
+import {asset} from "./assets";
+import coupeURL from "../models/packed/Coupe.glb?url&inline";
 type Sample = [number, number, number];
 export async function replay(
   scene: T.Scene,
@@ -9,33 +11,17 @@ export async function replay(
 ) {
   let best: Sample[] = (await get(key).catch(() => [])) || [],
     trace: Sample[] = [];
-  const g = new T.Group(),
-    mat = new T.MeshBasicMaterial({
-      color: 0x90ebff,
-      transparent: true,
-      opacity: 0.32,
-      depthWrite: false,
-    });
-  g.name="Personal best ghost";
-  const shape = new T.Shape();
-  shape.moveTo(-2, 0.18);
-  shape.lineTo(-2, 0.7);
-  shape.lineTo(-1, 0.81);
-  shape.lineTo(-0.3, 1.28);
-  shape.lineTo(0.76, 1.26);
-  shape.lineTo(1.4, 0.85);
-  shape.lineTo(2, 0.75);
-  shape.lineTo(2, 0.18);
-  let shell = new T.Mesh(
-    new T.ExtrudeGeometry(shape, {
-      depth: 1.48,
-      bevelSize: 0.09,
-      bevelThickness: 0.09,
-    }),
-    mat,
-  );
-  shell.rotation.y = -Math.PI / 2;
-  shell.position.x = 0.74;
+  const g=new T.Group();g.name="Personal best ghost";
+  // Same authored coupe as the road fleet, oriented in the player's negative-Z
+  // direction. Preserve wheel openings, roof, running gear and actual lamps.
+  // Clone materials, never recolour live traffic or write ghost depth into the glass.
+  const shell=(await asset(coupeURL)).clone(true);shell.rotation.y=Math.PI;
+  const cache=new Map<string,T.MeshBasicMaterial>();
+  shell.traverse(o=>{if(!(o instanceof T.Mesh))return;const original=o.material as T.MeshStandardMaterial;
+    let ghostMat=cache.get(original.name);
+    if(!ghostMat){const dark=/Trim|sidewall|iron|enclosure/.test(original.name),light=/Head|Tail|Amber/.test(original.name),body=/Paint|Glass/.test(original.name);
+      ghostMat=new T.MeshBasicMaterial({color:light?0x96cad6:body?0x5295a5:dark?0x22343b:0x5b7478,transparent:true,opacity:light?.37:body?.24:.21,depthWrite:false});cache.set(original.name,ghostMat);}
+    o.material=ghostMat;o.castShadow=false;o.receiveShadow=false;});
   g.add(shell);
   scene.add(g);
   g.visible = false;

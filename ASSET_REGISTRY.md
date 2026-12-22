@@ -45,3 +45,6 @@ Source: models/studio_driver.py, editable models/Driver.blend; runtime models/pa
 
 ### Ishi Cut
 - Mossy Stone Wall, photogrammetry by Amal Kumar for [Poly Haven](https://polyhaven.com/a/mossy_stone_wall), [CC0](https://polyhaven.com/license). Measured scan area 2 m. Albedo, tangent-space normal, ambient occlusion/roughness/metallic and displacement derivatives authored from the original maps. Download provenance, original hashes, derivatives and conversion recipe in `models/surface/`. Original retaining profiles, geometry LOD, drainage cut, welded grates and weather response are authored for TŌGE. This asset is not represented as a scan of Japan.
+
+### Gunma Driver Dynamics
+The driver's full body, coupe interior, front bonnet, wheels, tail optics, glove and new thumb articulation are original Blender work, not extracted from another game. Geometric era reference: [Nissan's original 1999 Silvia launch documentation, exterior/interior specifications and press photograph](https://global.nissannews.com/en/releases/release-9cd833c24c8642e8989dd682777da687-19990119-e_presskit). The centrally weighted cluster, five round shutter registers and right-side 52 mm/250° pressure instrument inform this fictional Gunma car. No manufacturer photos, logos, sounds, or third-party game assets are distributed.

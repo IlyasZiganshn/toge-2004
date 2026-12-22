@@ -5,7 +5,7 @@ Authored in metres at the right-hand steering wheel rim grip origin:
 - Mirrored (-1, 1, 1) at runtime for the left hand.
 Run with: .venv/Scripts/python.exe models/driver.py
 """
-from math import pi, sin, cos
+from math import pi, sin, cos, exp
 from pathlib import Path
 import json, struct
 import bpy
@@ -139,7 +139,7 @@ def build_driver():
     suede = make_mat("GloveSuede", (22, 23, 27), rough=0.86, metal=0.0)
     accent = make_mat("GloveAccent", (57, 48, 45), rough=0.68, metal=0.02)
     knuckle = make_mat("GloveKnuckle", (48, 46, 42), rough=0.72, metal=0.0)
-    stitch = make_mat("GloveStitch", (166, 148, 118), rough=0.78, metal=0.0)
+    stitch = make_mat("GloveStitch", (102, 92, 79), rough=0.78, metal=0.0)
     jacket = make_mat("DriverJacket", (53, 58, 58), rough=0.94, metal=0.0)
 
     glove_grp = bpy.data.objects.new("Glove", None)
@@ -180,7 +180,7 @@ def build_driver():
         (0.036, 0.000, 0.028),
         (0.034, -0.018, 0.026),
         (0.029, -0.032, 0.023),
-    ], [0.0028, 0.0084, 0.0088, 0.0080, 0.0028], sides=14, aspect_y=0.72, parent=glove_grp)
+    ], [0.0011, 0.0052, 0.0056, 0.0052, 0.0015], sides=14, aspect_y=0.72, parent=glove_grp)
     for idx, (fy, fz, fr, bi, kr) in enumerate(finger_specs):
         pts = [
             (0.029, fy - 0.004, fz + 0.006),
@@ -224,29 +224,31 @@ def build_driver():
                 (0.024, fy - 0.011, -0.014),
             ], 0.0012, sides=6, parent=glove_grp)
 
-    # 3. Reinforced thumb & thenar pad wrapping cleanly around the inner wheel thumb rest
-    sweep_tapered("ThenarPad", suede, [
-        (0.018, -0.016, 0.062),
-        (0.005, -0.006, 0.045),
-        (-0.009, 0.008, 0.030),
-        (-0.017, 0.019, 0.022),
-        (-0.022, 0.030, 0.014),
-        (-0.024, 0.037, 0.003),
-    ], [0.012, 0.019, 0.018, 0.0155, 0.013, 0.010], sides=14, parent=glove_grp)
-    sweep_tapered("ThumbBack", leather, [
-        (0.008, 0.007, 0.050),
-        (-0.009, 0.021, 0.035),
-        (-0.019, 0.027, 0.025),
-        (-0.023, 0.035, 0.013),
-        (-0.026, 0.039, 0.002),
-    ], [0.007, 0.0105, 0.0115, 0.010, 0.0075], sides=12, parent=glove_grp)
-    sweep_tapered("ThumbStitch", stitch, [
-        (-0.016, 0.008, 0.042),
-        (-0.023, 0.018, 0.034),
-        (-0.030, 0.027, 0.022),
-        (-0.031, 0.034, 0.012),
-    ], 0.0008, sides=6, parent=glove_grp)
-
+    # 3. Radial thenar eminence, oblique web, bare articulated thumb.
+    # Distal pulp and flattened nail have a broad oblique pad, not a parallel fifth finger.
+    sweep_tapered("Thumb web and thenar leather",suede,
+        [(.022,-.014,.064),(.013,-.006,.051),(.005,.002,.044),(-.006,.011,.031),(-.014,.021,.025)],
+        [.008,.018,.020,.016,.012],sides=22,aspect_y=.80,parent=glove_grp)
+    sweep_tapered("Rolled thumb binding",leather,[(-.010,.016,.032),(-.013,.020,.027),(-.016,.023,.023)],[.013,.014,.013],sides=20,parent=glove_grp)
+    thumb=sweep_tapered("Thumb skin",skin,[(-.014,.020,.027),(-.018,.025,.020),(-.023,.030,.014),(-.0255,.034,.008),(-.025,.037,.001),(-.0235,.038,-.003)],
+        [.012,.0124,.0111,.0107,.0088,.0042],sides=20,aspect_y=.78,parent=glove_grp)
+    thn=sweep_tapered("Thumbnail crescent",nail,[(-.031,.030,.012),(-.033,.033,.008),(-.0332,.036,.002),(-.031,.037,.000)],
+        [.0044,.0062,.0058,.0030],sides=14,aspect_y=.32,parent=glove_grp)
+    for ob in (thumb,thn):
+        ob.shape_key_add(name="Basis");r=ob.shape_key_add(name="Release")
+        for v in r.data:
+            t=max(0,min(1,(v.co.z-.020)/.019));v.co.x-=.009*t;v.co.z+=.009*t;v.co.y-=.005*t
+    # Shallow separate metacarpal ridges beneath the hide, terminating in the
+    # back smaller knuckle valleys. Each has its own proximal orientation.
+    for i,fy in enumerate([.030,.009,-.009,-.026]):
+        sweep_tapered("Dorsal hide relief",leather,
+          [(.037,fy,.028),(.041,fy*.84-.005,.035),(.040,fy*.63-.009,.053),(.040,fy*.39-.016,.068),(.037,fy*.22-.020,.078)],
+          [.002,.0053 if i<2 else .0042,.0041,.0029,.0007],sides=13,aspect_y=.60,parent=glove_grp)
+    # Punch perforations in a restrained three-row black leather grip panel:
+    # recessed very dark mouths, no bright ornamental racing armour.
+    for i,j in [(i,j) for i in range(3) for j in range(5)]:
+        y=-.019+i*.010-j*.001;z=.041+j*.005
+        sweep_tapered("Inset pores",suede,[(.0415,y,z),(.0422,y,z)],[.0011,.00084],sides=7,parent=glove_grp)
     # Dorsal racing accent stripe & contrast double stitching hugging leather back flush
     sweep_tapered("HandStripe", accent, [
         (0.032, 0.033, 0.024),
@@ -342,7 +344,8 @@ def build_driver():
         bpy.context.view_layer.objects.active = objs[0]
         if len(objs)>1 and not any(o.data.shape_keys for o in objs):
             bpy.ops.object.join()
-        assign_unit_uvs(bpy.context.view_layer.objects.active)
+        for obj in [o for o in bpy.context.scene.objects if o.type=="MESH" and o.parent==glove_grp and o.active_material==m]:
+            assign_unit_uvs(obj)
     for child in sleeve_obj.children:assign_unit_uvs(child)
 
     bpy.ops.export_scene.gltf(

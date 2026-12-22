@@ -401,6 +401,27 @@ export async function cockpit(
   }
   const tach=dial(0,.008,.0734,9,"tach"),speed=dial(-.131,-.003,.0529,240,"speed"),
         fuelGauge=dial(.138,.022,.0359,1,"fuel"),temperature=dial(.142,-.050,.0229,1,"water");
+  // A quiet, era-correct 52 mm manifold-pressure gauge on the right A-pillar.
+  // The 1999 S15 launch press kit describes its 250° sweep. The case, artwork
+  // and mechanics here are original; this is not a reproduction of its dial.
+  const pod=mount(base,.323,-.155,-.826,-.12);pod.rotation.y=-.30;
+  const housing=mesh(pod,new T.CylinderGeometry(.031,.030,.050,36),hide,0,0,-.020);housing.rotation.x=Math.PI/2;
+  box(pod,rubber,.023,-.020,-.033,.050,.053,.029,.011);
+  ring(pod,trim,0,0,.007,.0279,.0024);
+  function pressureFace(night:boolean){return paint(256,256,c=>{
+    c.translate(128,128);c.fillStyle=night?'#0c0b0a':'#232527';c.fillRect(-128,-128,256,256);
+    const pigment=night?'#d5a875':'#d6d8cc';c.textAlign='center';c.textBaseline='middle';
+    for(let i=0;i<=15;i++){const a=(-125+(250/15)*i)*Math.PI/180,major=i%5===0;c.save();c.rotate(a);c.fillStyle=pigment;c.fillRect(major?-1.8:-.9,-107,major?3.6:1.8,major?15:7);c.restore();
+      if(major){c.fillStyle=pigment;c.font='500 22px sans-serif';c.fillText((-.5+i*.10).toFixed(1),Math.sin(a)*75,-Math.cos(a)*75);}}
+    c.font='bold 18px sans-serif';c.fillStyle=pigment;c.fillText('BOOST',0,43);c.font='13px sans-serif';c.fillText('bar',0,63);
+  })}
+  const bDay=pressureFace(false), bNight=pressureFace(true),bFace=new T.MeshBasicMaterial({map:bDay,toneMapped:false});
+  faces.push({m:bFace,day:bDay,night:bNight});mesh(pod,new T.CircleGeometry(.026,40),bFace,0,0,.0075);
+  // A live pivot must not be folded into the static material batches.
+  const boostNeedle=mount(rig,.323,-.155,-.826,-.12);boostNeedle.rotation.y=-.30;
+  const pressurePivot=mount(boostNeedle,0,0,.0088);pressurePivot.name="Pillar manifold pressure needle";
+  const pointer=new T.Shape();pointer.moveTo(-.0013,-.003);pointer.lineTo(-.00035,.0208);pointer.lineTo(.00035,.0212);pointer.lineTo(.0012,-.003);pointer.closePath();
+  mesh(pressurePivot,new T.ShapeGeometry(pointer),ember);mesh(pressurePivot,new T.CircleGeometry(.00235,20),rubber,0,0,.0006);
   // One gently bowed polycarbonate cover, subtle Fresnel reflection responding to sky and fixtures.
   const lensGeom=new T.PlaneGeometry(.431,.162,18,9),lp=lensGeom.getAttribute("position");
   for(let i=0;i<lp.count;i++){const x=lp.getX(i),v=lp.getY(i),u=x/.2155;lp.setXYZ(i,x*(1-.035*Math.abs(v/.081)**4),v*(1-.31*Math.abs(u)**3),.094+.010*(1-u*u)-.023*v)}
@@ -531,6 +552,7 @@ export async function cockpit(
     fog: boolean,
     signal: number,
     mirrorsOn = true,
+    pressureBar=0,
   ) => {
     if (mirrorsOn && (++frame === 1 || frame % 2 === 0)) {
       // One off-screen pass per refresh; both lenses initialized on entry.
@@ -546,6 +568,7 @@ export async function cockpit(
         }
       }finally{renderer.setRenderTarget(saved);base.visible=old;renderer.shadowMap.autoUpdate=auto;}
     }
+    pressurePivot.rotation.z=(125-250*T.MathUtils.clamp((pressureBar+.5)/1.5,0,1))*Math.PI/180;
     fuelGauge(fuel);
     temperature(temp);
     arrows[0].visible = signal === -1 || signal === 2;

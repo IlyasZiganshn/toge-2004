@@ -341,6 +341,7 @@ let event=race(mode,seed,save?.event?.weather??weather,save?.event?.date)
 let resetGeometry=configure(event.seed,event.profile),resetTraffic=true
 let bestKey="drive"+raceId(event)
 ghost.select("ghost"+raceId(event))
+let headX=0,headY=0,headZ=0;
 function currentWeather(){return timed(mode)||resultTime?event.weather:weather}
 function brief(){
  const daily=race("daily",seed,weather)
@@ -927,10 +928,17 @@ function frame(now: number) {
   rig.position.copy(point(s, x + 0.31));
   const motion = +$("motion").value / 100;
   const hLock = +$("horizon").value / 100;
+  // Eye inertia is relative to the moving cockpit, not a permanent roll filter on the world.
+  // Compression and braking have distinct directions. All displacement is cm-scale;
+  // at Motion=0 the eye stays fixed and user seat/yaw/pitch controls remain authoritative.
+  const heave=car.wheels.reduce((sum,w)=>sum+w.travel,0)*.25;
+  headX=T.MathUtils.damp(headX,T.MathUtils.clamp(-car.ay*.0017,-.024,.024)*motion,6.2,dt);
+  headY=T.MathUtils.damp(headY,(-heave*.30+car.impact*.006)*motion,8.0,dt);
+  headZ=T.MathUtils.damp(headZ,T.MathUtils.clamp(car.ax*.0026,-.029,.019)*motion,6.8,dt);
   camera.position.set(
-    +$("seatX").value / 100,
-    +$("seat").value / 100,
-    +$("seatZ").value / 100,
+    (+$("seatX").value / 100) + headX,
+    (+$("seat").value / 100) - .025 + headY,
+    (+$("seatZ").value / 100) + .055 + headZ,
   );
   // Subtle dynamic speed FOV (+0..+6.5 deg) for natural sense of speed.
   const baseFov = +$("fov").value;
@@ -951,7 +959,7 @@ function frame(now: number) {
   look = T.MathUtils.damp(look, paused ? 0 : target, 6, dt);
   pitch = T.MathUtils.damp(pitch, paused ? 0 : aim, 6, dt);
   camera.rotation.set(
-    -0.105 + (+$("lookPitch").value * Math.PI) / 180 + pitch * (pitch < 0 ? 0.89 : 0.34),
+    -0.183 + (+$("lookPitch").value * Math.PI) / 180 + pitch * (pitch < 0 ? 0.89 : 0.34),
     look * -1.58,
     0,
     "YXZ",
@@ -1027,6 +1035,7 @@ function frame(now: number) {
     fogLights,
     flashing ? signal : 0,
     $("mirrorsOn").checked,
+    car.engine?car.boost*.76-(1-car.throttle)*.45:0,
   );
   const peakSlip = car.wheels.reduce((m, w) => Math.max(m, Math.abs(w.slipAngle)), 0);
   sound?.update(

@@ -194,6 +194,7 @@ export async function driver(rig: T.Group) {
   );
   let selector:T.Object3D|undefined,brakeLever:T.Object3D|undefined;
   const worldContact=new T.Vector3(),wristOffset=new T.Vector3();
+  const palmTwist=new T.Quaternion(), twistAxis=new T.Vector3(1,0,.28).normalize();
   const upperMat=finish(0x353a3a,.93);upperMat.map=twill;upperMat.bumpMap=twill;upperMat.bumpScale=.00024;
   const arms = [-1, 1].map((side) => {
     // Wrap cloned glTF nodes so Meshopt quantization scale/translation inside them is NEVER overwritten!
@@ -212,15 +213,16 @@ export async function driver(rig: T.Group) {
     const morphs:{inf:number[];index:number}[]=[];hand.traverse(o=>{if(o instanceof T.Mesh&&o.morphTargetInfluences&&o.morphTargetDictionary&&o.morphTargetDictionary.Release!==undefined)morphs.push({inf:o.morphTargetInfluences,index:o.morphTargetDictionary.Release});});
 
     return (turn: number, reach: number, brake: boolean) => {
-      const {angle,lift,release}=gripPose(turn,side);
+      const {angle,lift,release}=gripPose(turn,side,side>0?T.MathUtils.smoothstep(reach,0,.26):0);
       hand.position
-        .set(side * (0.178 + 0.037 * lift), 0, 0.058 * lift)
+        .set(side * (0.178 + 0.019 * lift), -.001, -.003 + 0.031 * lift)
         .applyAxisAngle(axis, angle)
         .applyQuaternion(wheel)
         .add(hub);
       hand.quaternion
         .copy(wheel)
-        .multiply(rotation.setFromAxisAngle(axis, angle));
+        .multiply(rotation.setFromAxisAngle(axis, angle))
+        .multiply(palmTwist.setFromAxisAngle(twistAxis,side*(lift*.23+Math.sin(angle-.235*side)*.034)));
       if (side < 0 && reach > 0) {
         selector??=rig.getObjectByName("Selector");brakeLever??=rig.getObjectByName("Handbrake");
         const object=brake?brakeLever:selector;
