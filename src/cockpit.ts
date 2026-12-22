@@ -1,3 +1,4 @@
+import { mirrors } from "./mirrors";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -8,6 +9,7 @@ export async function cockpit(
   rig: T.Group,
   scene: T.Scene,
   renderer: T.WebGLRenderer,
+  eye: T.PerspectiveCamera,
 ) {
   const model = await asset(cockpitUrl);
   const mount = (p: T.Object3D, x: number, y: number, z: number, rx = 0) => {
@@ -290,55 +292,24 @@ export async function cockpit(
   const wheelAxis = new T.Vector3(0, 0, 1);
   // Keep Wheel outside `base` hide toggle? Actually keep `model` inside `base` so rear mirror render hides dash cleanly!
   base.add(model);
-  // Side mirror and central rearview
-  const target = new T.WebGLRenderTarget(512, 144);
-  const view = new T.PerspectiveCamera(29, 512 / 144, 0.2, 360);
-  view.position.set(-0.19, 0.03, 1.43);
-  view.rotation.set(-0.068, Math.PI + 0.18, 0, "YXZ");
-  rig.add(view);
-  let frame = 0;
-  const glass = new T.MeshBasicMaterial({
-    map: target.texture,
-    color: 0xaab8be,
-    toneMapped: true,
-    fog: false,
-  });
-  // One rear panorama with separate mirrored UV windows.
-  function mirror(
-    parent: T.Group,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    u: number,
-    span: number,
-  ) {
-    const plane = new T.PlaneGeometry(w, h);
-    const uv = plane.getAttribute("uv");
-    for (let i = 0; i < uv.count; i++)
-      uv.setXY(
-        i,
-        u - uv.getX(i) * span,
-        0.5 + ((uv.getY(i) - 0.5) * span * 512 * h) / (144 * w),
-      );
-    return mesh(parent, plane, glass, x, y, z);
+  const rearViews=mirrors(rig,eye,renderer,scene);
+  for(const side of [-1,1]){
+    const x=side>0?.476:-1.184;
+    const lift=side<0?.076:0;
+    const housing=mount(base,x,-.156+lift,-.574,side<0?.031:-.055);
+    housing.rotation.y=side>0?-.247:.464;
+    box(housing,hide,0,0,0,.228,.126,.095,.028);
+    box(housing,rubber,0,0,.041,.214,.112,.022,.014);
+    rearViews.add(housing,.054,side);
+    box(base,rubber,x-side*.101,-.205+lift*.73,-.605,.107,.058+lift*.58,.088,.018).rotation.set(.15,-.28*side,-.32*side);
+    box(base,hide,x-side*.116,-.218+lift*.4,-.655,.055,.095+lift*.8,.125,.014).rotation.y=-.18*side;
   }
-  // Sculpted right side mirror housing, sail mount stalk and recessed glass plane.
-  const sideMir = mount(base, 0.476, -0.156, -0.574, 0);
-  sideMir.rotation.y = -0.31;
-  box(sideMir, hide, 0, 0, 0, 0.228, 0.126, 0.095, 0.028);
-  box(sideMir, rubber, 0, 0, 0.041, 0.214, 0.112, 0.022, 0.014);
-  mirror(sideMir, 0, 0, 0.053, 0.192, 0.090, 0.49, 0.47);
-  // Mirror mounting stalk anchoring housing cleanly into the right door sail panel.
-  box(base, rubber, 0.375, -0.205, -0.605, 0.105, 0.058, 0.088, 0.018).rotation.set(0.15, -0.28, -0.32);
-  box(base, hide, 0.36, -0.218, -0.655, 0.055, 0.095, 0.125, 0.014).rotation.y = -0.18;
   // Interior rearview mirror with recessed frame, lower day/night tab and windshield button mount.
-  const rear = mount(base, -0.346, 0.124, -0.64, -0.066);
-  rear.rotation.y = 0.21;
+  const rear = mount(base, -0.346, 0.124, -0.64, 0.139);
+  rear.rotation.y = 0.306;
   box(rear, hide, 0, 0, -0.008, 0.286, 0.092, 0.036, 0.014);
   box(rear, rubber, 0, 0, 0.010, 0.278, 0.084, 0.016, 0.010);
-  mirror(rear, 0, 0, 0.0195, 0.260, 0.068, 0.98, 0.76);
+  rearViews.add(rear,.0195,0);
   box(rear, hide, 0, -0.047, 0.006, 0.036, 0.014, 0.018, 0.004);
   tube(rear, rubber, 0.010, [0, 0.008, -0.018], [0, 0.042, -0.072], [0, 0.092, -0.128]);
   box(rear, rubber, 0, 0.096, -0.132, 0.046, 0.026, 0.032, 0.006);
@@ -592,7 +563,7 @@ export async function cockpit(
       parts = new Map<T.Material, T.BufferGeometry[]>();
     const toRemove: T.Object3D[] = [];
     group.traverse((a) => {
-      if (!(a instanceof T.Mesh)) return;
+      if (!(a instanceof T.Mesh) || a.name.startsWith("MirrorGlass")) return;
       // Leave imported Cockpit.glb subtree untouched (preserves Wheel pivot & PBR materials).
       let cur: T.Object3D | null = a;
       while (cur) {
@@ -627,18 +598,9 @@ export async function cockpit(
     signal: number,
     mirrorsOn = true,
     distance = 0,
+    rain = 0,
   ) => {
-    if (mirrorsOn && frame++ % 3 === 0) {
-      const saved = renderer.getRenderTarget();
-      base.visible = false;
-      try {
-        renderer.setRenderTarget(target);
-        renderer.render(scene, view);
-      } finally {
-        renderer.setRenderTarget(saved);
-        base.visible = true;
-      }
-    }
+    rearViews.render(mirrorsOn,rain);
     fuelGauge(fuel);
     temperature(temp);
     arrows[0].visible = signal === -1 || signal === 2;

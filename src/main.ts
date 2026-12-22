@@ -265,7 +265,7 @@ scene.background = fog.color;
 const { point, angle, height,configure } = route(seed),
   track = road(scene, point),
   env = await world(scene, point),
-  dash = await cockpit(rig, scene, renderer),
+  dash = await cockpit(rig, scene, renderer, camera),
   rain = glass(document.querySelector("#glass")!, camera, rig),
   wipers = mountWipers(rig);
 const lamps = lighting(scene, rig, point),
@@ -1097,6 +1097,7 @@ function frame(now: number) {
     flashing ? signal : 0,
     $("mirrorsOn").checked,
     car.travelMeters,
+    water,
   );
   sound?.update(
     car.rpm,
