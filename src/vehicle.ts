@@ -11,7 +11,10 @@ const mass = 1320,
 const radius = 0.318,
   finalDrive = 4.08;
 
-/** Road-relative dynamics. SI units, positive lateral motion to the right. */
+export const maxSteerAngle = (absV: number) =>
+  0.055 + 0.44 / (1 + 0.0055 * absV * absV);
+
+/** Road-relative sim-cade dynamics tuned for keyboard + gamepad on mountain switchbacks. */
 export class Vehicle {
   s = 0;
   x = -2.0;
@@ -109,13 +112,16 @@ export class Vehicle {
     const { v, lateral, yawRate } = this;
     const approach = (value: number, target: number, rate: number) =>
       value + (target - value) * (1 - Math.exp(-dt * rate));
-    this.steer = approach(
-      this.steer,
-      clamp(right, -1, 1),
-      right * this.steer > 0 ? 2.8 : 7.5,
-    );
+    // Asymmetric keyboard steering slew: crisp turn-in, fast self-centering, instant countersteer snap.
+    const steerRate =
+      right === 0 ? 11.0 : right * this.steer < 0 ? 13.5 : 5.8;
+    this.steer = approach(this.steer, clamp(right, -1, 1), steerRate);
     const absV = Math.abs(v);
-    const delta = this.steer * (0.026 + 0.31 / (1 + 0.018 * absV * absV));
+    // Natural caster self-aligning countersteer assist stabilizes wet slides without blocking handbrake drifts.
+    const bodySlip = Math.atan2(lateral, Math.max(4, absV));
+    const assist = hand ? 0 : clamp(-bodySlip * 0.48, -0.35, 0.35);
+    const effSteer = clamp(this.steer + assist * (1 - 0.45 * Math.abs(this.steer)), -1, 1);
+    const delta = effSteer * maxSteerAngle(absV);
     // Smooth automatic reverse engagement when holding brake at rest (and exit on gas).
     if (this.gear === 0) {
       if (gas > 0.1 && this.v > -0.6) {
@@ -175,7 +181,8 @@ export class Vehicle {
       clamp((7650 - this.rpm) / 300, 0, 1);
     const drive =
       this.shiftTime > 0 ? 0 : torque * this.throttle * reduction * 0.87;
-    const mu = 1.08 - wet * (0.29 + 0.23 * clamp((v - 23) / 20, 0, 1));
+    // Street-sport JDM tire grip: ~1.12 G dry, ~0.84 G wet (realistic drop, still drivable on hairpins).
+    const mu = 1.12 - wet * (0.28 + 0.14 * clamp((v - 24) / 22, 0, 1));
     let fx = 0,
       fy = 0,
       moment = 0;
@@ -220,13 +227,13 @@ export class Vehicle {
           Math.max(3, v - (side * yawRate * track) / 2),
         );
       const reserve = Math.sqrt(
-        Math.max(hand && !fore ? 0.01 : 0.12, 1 - (longitudinal / limit) ** 2),
+        Math.max(hand && !fore ? 0.01 : 0.14, 1 - (longitudinal / limit) ** 2),
       );
       const cornering =
         limit *
         reserve *
-        Math.sin(1.42 * Math.atan(((fore ? 8.8 : 11.5) * tire.slipAngle) / mu)) *
-        Math.min(1, v / 2);
+        Math.sin(1.42 * Math.atan(((fore ? 11.2 : 13.8) * tire.slipAngle) / mu)) *
+        Math.min(1, v / 1.8);
       fx += longitudinal - (fore ? cornering * Math.sin(delta) : 0);
       fy += cornering;
       moment += arm * cornering;
@@ -242,10 +249,10 @@ export class Vehicle {
       (lateral + dt * (fy / mass - v * yawRate)) * Math.min(1, this.v / 2);
     this.yawRate =
       clamp(
-        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.55 : 2.65)),
-        -1.55,
-        1.55,
-      ) * Math.min(1, this.v / 2);
+        yawRate + dt * (moment / 1920 - yawRate * (hand ? 0.55 : 2.15)),
+        -1.65,
+        1.65,
+      ) * Math.min(1, this.v / 1.8);
     const progress = Math.max(
       0,
       (this.v * Math.cos(this.yaw) - this.lateral * Math.sin(this.yaw)) /
@@ -274,10 +281,10 @@ export class Vehicle {
       if (entering) {
         this.hits++;
         this.impact = Math.min(1, normal / 7);
-        this.v = Math.max(0, this.v - normal * (0.5 + incidence));
-        this.yawRate -= side * Math.min(0.55, normal * 0.13);
+        this.v = Math.max(0, this.v - normal * (0.42 + incidence * 0.85));
+        this.yawRate -= side * Math.min(0.28, normal * 0.08);
       }
-      this.lateral -= side * normal * Math.cos(this.yaw) * (entering ? 1.1 : 1);
+      this.lateral -= side * normal * Math.cos(this.yaw) * (entering ? 1.02 : 1);
       this.yawRate *= Math.exp(-6 * dt);
       // Scrubbing the barrier consumes drive force. Steering out unloads the nose.
       const away = Math.max(0, -this.steer * side);

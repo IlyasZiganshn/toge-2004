@@ -687,6 +687,7 @@ onkeydown = (e) => {
     return;
   }
   if (paused) return;
+  ensureSound();
   if (e.code === binds.engine && !timed(mode)) car.toggleEngine();
   if (e.code === binds.hud) {
     hud = !hud;
@@ -968,6 +969,7 @@ function frame(now: number) {
     flashing ? signal : 0,
     $("mirrorsOn").checked,
   );
+  const peakSlip = car.wheels.reduce((m, w) => Math.max(m, Math.abs(w.slipAngle)), 0);
   sound?.update(
     car.rpm,
     v * 3.6,
@@ -981,6 +983,9 @@ function frame(now: number) {
     tunnel,
     !$("stereo").hidden,
     radio && !deck.pausedByUser,
+    car.boost,
+    peakSlip,
+    car.gear,
   );
   const wiperState = wipers3D(paused ? 0 : dt, wiper);
   windshield3D(

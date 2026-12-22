@@ -1,6 +1,6 @@
 import { route } from "./road";
 import { it, expect } from "vitest";
-import { Vehicle } from "./vehicle";
+import { Vehicle, maxSteerAngle } from "./vehicle";
 
 function run(
   car: Vehicle,
@@ -59,7 +59,7 @@ it("keeps finite state on an extended winding route", () => {
         0.065 * (car.x + 2.0) -
         0.72 * car.yaw -
         0.105 * (car.yawRate - car.v * k)) /
-      (0.026 + 0.31 / (1 + 0.018 * car.v ** 2));
+      maxSteerAngle(car.v);
     car.step(
       1 / 120,
       Math.max(0, Math.min(1, 0.12 + 0.4 * (12.5 - car.v))),
@@ -131,4 +131,20 @@ it("updates fuel and coolant with engine state", () => {
   run(car, 120, 0);
   expect(car.temp).toBeLessThan(hot);
   expect(car.fuel).toBe(parked);
+});
+
+it("carves mountain switchback curvature at road speed", () => {
+  const car = new Vehicle();
+  car.v = 16; // 58 km/h
+  car.gear = 3;
+  car.rpm = 3800;
+  car.x = -3.0;
+  let peakK = 0;
+  for (let i = 0; i < 72; i++) {
+    car.step(1 / 120, 0.2, 0, 1, false, 1, 0, 0);
+    if (car.rail) break;
+    peakK = Math.max(peakK, car.yawRate / Math.max(1, car.v));
+  }
+  // route(2004) max curvature is ~0.0304 rad/m; wet cornering must comfortably exceed it at 58 km/h.
+  expect(peakK).toBeGreaterThan(0.031);
 });
