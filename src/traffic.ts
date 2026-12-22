@@ -11,7 +11,7 @@ type CarRig = {
   tail?: T.MeshStandardMaterial;
   blink?: T.MeshStandardMaterial;
   haze: T.SpriteMaterial;
-  lamp: T.SpotLight;
+  lamps: T.SpotLight[];
   colors: number[];
 };
 
@@ -37,10 +37,13 @@ function makeRig(
     else if (mat.name === "Coupe Tail") tail = mat;
     else if (mat.name === "Coupe Amber") blink = mat;
   });
-  const lamp = new T.SpotLight(0xfff2d3, 230, 44, 0.48, 0.77, 1.47);
-  lamp.position.set(0, haloY + 0.03, haloZ + 0.12);
-  lamp.target.position.set(0, -0.44, 14);
-  group.add(lamp, lamp.target);
+  const lamps = [-1,1].map(side=>{
+    const lamp = new T.SpotLight(0xffeed1,0,43,.405,.88,1.84);
+    lamp.position.set(side*haloX, haloY+.015,haloZ+.12);
+    lamp.target.position.set(side*(haloX+.38)+.25,side>0?-.28:-.54,15);
+    group.add(lamp,lamp.target);
+    return lamp;
+  });
   const haze = new T.SpriteMaterial({
     map: haloTex,
     depthWrite: false,
@@ -53,7 +56,7 @@ function makeRig(
     halo.scale.set(1.9, 1.24, 1);
     group.add(halo);
   }
-  return { group, body, haze, lamp, head, tail, blink, colors };
+  return { group, body, haze, lamps, head, tail, blink, colors };
 }
 
 export async function traffic(
@@ -147,7 +150,7 @@ export async function traffic(
       0,
       "YXZ",
     );
-    rig.lamp.intensity = night ? 230 : 0;
+    for(const lamp of rig.lamps)lamp.intensity = night ? 126 : 0;
     rig.haze.opacity = night ? trafficLampGlow(position - s) : 0;
     if (rig.head) {
       rig.head.color.setHex(night ? 0xfff7db : 0x919495);

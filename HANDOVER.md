@@ -51,3 +51,7 @@ Run python scripts/mirror_check.py mirror-final after npm run build. Compare qa/
 
 ## Pavement review
 Section 16 in progress after 3be870a. Three local maps embedded for offline use, crest 47 mm, ruts up to 11 mm and folded gutter leaves. New cross section is visual only. Material acquisition method not verified as photogrammetry. Actual forest reflections and glare control remain open. Review GPU cost and chunk generation. Edge 1920x1080 route 2004 s=40 m, no HUD or optics, scripts/road_check.py road-final. Compare qa/road-before and qa/road-final. Dry and wet transition images plus full saturation after restarting in rain. Transition timing and traffic are not frame locked. All 35 tests and build passed. Local work only.
+
+
+## Wet road lighting review
+After 707b1aa. Local reflection work. Real scene clipped about a tangent plane over the next 9 m, mipmapped HDR target and roughness-dependent Fresnel weighting. Updated for motion, cached at rest. Approximate on hills. Two dipped traffic lamps replace central emitter. Section 16.1 still needs dense forest cases, hill transitions, performance. Goal in ../FreeRide/промпт.txt remains active.

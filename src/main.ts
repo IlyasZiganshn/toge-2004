@@ -263,7 +263,7 @@ const fog = new T.FogExp2(0x122035, 0.012);
 scene.fog = fog;
 scene.background = fog.color;
 const { point, angle, height,configure } = route(seed),
-  track = await road(scene, point),
+  track = await road(scene, point,rig,camera,renderer),
   env = await world(scene, point),
   dash = await cockpit(rig, scene, renderer, camera),
   rain = glass(document.querySelector("#glass")!, camera, rig),
@@ -291,8 +291,10 @@ let sound: Sound | undefined,
   lastSave = 0,
   tip = 0,
   wet = weather === 0 ? 1 : 0;
+let disableProbe=false;
 if (url.get("qa") === "1")
   Object.defineProperties(window, {
+    qaProbe: {set:(on:boolean)=>{disableProbe=!on},get:()=>!disableProbe},
     qaCar: { get: () => car },
     qaScene: { value: scene },
     qaWipers: { get: () => ({ phase: wipers.phase, mode: wiper }) },
@@ -1113,6 +1115,7 @@ function frame(now: number) {
     car.clutch,
   );
   const bladesMoved = wipers.step(paused ? 0 : dt, wiper);
+  track.reflect(s,disableProbe?0:q);
   optics.render(
     $("optics").checked && +$("quality").value >= 0.8,
     now / 1000,

@@ -1,3 +1,4 @@
+import { reflectionProbe } from "./wet-reflection";
 import stone from "./pavement/stone.webp?inline";
 import micro from "./pavement/micro.webp?inline";
 import pores from "./pavement/pores.webp?inline";
@@ -217,7 +218,9 @@ function pavement(gravel: boolean) {
     normalMap: texture(norm),
   };
 }
-export async function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
+export async function road(scene: T.Scene, point: ReturnType<typeof route>["point"],
+  rig:T.Group,eye:T.PerspectiveCamera,renderer:T.WebGLRenderer) {
+  const probe=reflectionProbe(scene,rig,eye,renderer);
   const moisture = { value: 0 };
   const loader=new T.TextureLoader();
   const [albedo,detail,cavity]=await Promise.all([stone,micro,pores].map(url=>loader.loadAsync(url)));
@@ -230,13 +233,14 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
   function material(maps: ReturnType<typeof pavement>) {
     const m = new T.MeshStandardMaterial(maps);
     m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms,probe.uniforms);
       shader.uniforms.roadWet = moisture;
       shader.uniforms.stones={value:albedo};
       shader.uniforms.grains={value:detail};
       shader.uniforms.pores={value:cavity};
       shader.uniforms.paved={value:maps===surface?1:0};
       shader.fragmentShader =
-        "uniform float roadWet,paved; uniform sampler2D stones,grains,pores;\n" +
+        "uniform sampler2D roadImage; uniform mat4 roadProjection; uniform float reflectionWeight; uniform float roadWet,paved; uniform sampler2D stones,grains,pores;\n" +
         shader.fragmentShader
           .replace(
             "#include <roughnessmap_fragment>",
@@ -269,6 +273,22 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
                        * (1.0 - asphaltOnly * (saturation * 0.17 + film * 0.25));
     `,
           )
+          .replace("#include <opaque_fragment>", `
+      if(reflectionWeight>0. && bare>0.){
+        vec4 projected=roadProjection*vec4(-vViewPosition,1.);
+        vec2 coord=projected.xy/max(.01,projected.w)*.5+.5;
+        vec2 bounds=smoothstep(vec2(0.),vec2(.055),min(coord,1.-coord));
+        float cosTheta=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+        float fresnel=.021+.979*pow(1.-cosTheta,5.);
+        float fade=(1.-smoothstep(16.,46.,length(vViewPosition)))*bounds.x*bounds.y;
+        vec2 ripple=grit*vec2(.018,.035)*(.95-.69*film);
+        vec3 reflected=textureLod(roadImage,coord+ripple,.8+roughnessFactor*4.).rgb;
+        float strength=reflectionWeight*bare*fade*fresnel*(.24+.73*film);
+        outgoingLight+=strength*(reflected-reflectedLight.indirectSpecular);
+        outgoingLight=max(outgoingLight,vec3(0.));
+      }
+      #include <opaque_fragment>
+    `)
           .replace(
             "#include <normal_fragment_maps>",
             T.ShaderChunk.normal_fragment_maps.replace(
@@ -600,7 +620,7 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
     scene.add(g);
     chunks.set(k, g);
   }
-  return (s: number, wet: number,reset=false) => {
+  const stream = (s: number, wet: number,reset=false) => {
     moisture.value = T.MathUtils.clamp(wet, 0, 1);
     let k = Math.floor(s / 64);
     for (let [j, g] of chunks)
@@ -614,4 +634,12 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
       }
     for (let i = k - 2; i <= k + 4; i++) if (!chunks.has(i)) chunk(i);
   };
+  const hidden=[asphalt,shoulder,bay];
+  return Object.assign(stream,{reflect(s:number,quality:number){
+    const centre=point(s,0);
+    centre.y+=.031;
+    const ahead=point(s+9,0);
+    ahead.y+=.031;
+    probe.update(centre,ahead,moisture.value,quality,hidden);
+  }});
 }

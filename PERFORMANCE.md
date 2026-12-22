@@ -34,3 +34,7 @@
 - models/packed/Ramen.glb: 141 752 байт
 - Итоговый бандл dist/assets/index-*.js: 1 737,32 кБ (600,64 кБ gzip), dist/assets/index-*.css: 141,35 кБ (63,73 кБ gzip).
 - Точка замера деревни в Edge 1280 x 720 (qa/ramen-day.jpg): 34 текстуры, 183 геометрии, 188 вызовов отрисовки, 169 738 треугольников.
+
+
+## Wet road lighting review
+Edge, Intel UHD 0xA7A8 D3D11, 1920x1080, High, HUD and decorative optics off, stopped on damp road. 60 successive frame intervals averaged 24.51 ms without and 23.47 ms with the planar pass. Changes in scene and scheduling noise prevent isolating GPU cost from this short pair. Neither reaches 16.67 ms. See qa/reflection-final/timings-*.json.

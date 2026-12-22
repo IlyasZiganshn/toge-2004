@@ -114,3 +114,7 @@ Edge 159, 1440x810, маршрут 2004. См. qa/release131/live.jpg и offline
 ## Gunma Review: новый интегрированный прогон
 
 Chromium 147.0.7727.15, SwiftShader, 896×504, 65%, зеркала и постобработка отключены. Запуск `dist/Play.html`, seed 2004, свободный режим, обычный ввод клавишей W: позиция с 185,00 до 186,13 м, скорость 1,10 м/с. Затем пауза, переключение на дневную погоду и возврат. Ошибок страницы/консоли не зафиксировано. Это короткая проверка запуска и управления, не заезд на 2 км и не замер 60 FPS. Отдельно проверены три состояния материала дороги (сухой день, мокрый день, мокрая ночь) и статическая компоновка сенсорных кнопок на трёх размерах экрана в RU/EN/JA.
+
+
+## Wet road lighting review
+scripts/reflection_check.py controls animation callbacks in offline Edge at 15 simulated steps/s then restores browser scheduling for timings. qa/reflection-before and qa/reflection-after show identical simulated traffic times at 1440x810. White wash across centre stripe reduced, brightest core remains. qa/reflection-final is Full HD. In comparison.png upper crop disables the probe, lower enables it. The two daylight crops are one simulation step apart. Subtle change along the gutter, insufficient to certify forest detail.
