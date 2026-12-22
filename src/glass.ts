@@ -11,10 +11,6 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
   const film=new WaterFilm();
   const game = document.querySelector<HTMLCanvasElement>("#game")!;
   const projected = new Vector3();
-  const previous = [
-    { root: new Vector3(), tip: new Vector3() },
-    { root: new Vector3(), tip: new Vector3() },
-  ];
   let haveBlades = false;
   const streaks: Streak[] = Array.from({ length: 72 }, () => ({
     x: Math.random() * 1640 - 95,
@@ -61,7 +57,7 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
     speedKmh: number,
     steer: number,
     sheltered: boolean,
-    blades: readonly {root: Vector3; tip: Vector3}[],
+    blades: readonly {edge: Vector3[]; frames: Vector3[][]; steps:number}[],
     bladesMoved: boolean,
   ) => {
     const h = Math.min(1440, Math.round(innerHeight * devicePixelRatio)),
@@ -116,14 +112,16 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
         return { x: 900 + (center * (projected.x + 1) - sx) / zoom,
           y: 500 + (500 * (1 - projected.y) - sy) / zoom };
       };
-      const projectBlade = (blade: {root: Vector3; tip: Vector3}) =>
-        ({root: project(blade.root), tip: project(blade.tip)});
-      for (const [i, blade] of blades.entries())
-        sweeps.push({from: projectBlade(previous[i]),to: projectBlade(blade)});
-    }
-    for (const [i, blade] of blades.entries()) {
-      previous[i].root.copy(blade.root);
-      previous[i].tip.copy(blade.tip);
+      for(const {edge,frames,steps} of blades){
+        if(!steps)continue;
+        let last=frames[0].map(project);
+        for(let i=1;i<=steps;i++){
+          const next=(i===steps?edge:frames[i]).map(project);
+          for(let j=1;j<next.length;j++)
+            sweeps.push({segment:j-1,from:{root:last[j-1],tip:last[j]},to:{root:next[j-1],tip:next[j]}});
+          last=next;
+        }
+      }
     }
     haveBlades = true;
     c.save();

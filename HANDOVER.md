@@ -40,3 +40,7 @@
 - python features.py - аудио, парковка, журнал, зажигание, контакт с отбойником.
 - python conditions.py - четыре фазы цикла через сохранённые состояния.
 - python package_game.py - упаковка после сборки и коммита.
+
+## Curved wiper review
+Current goal is the complete visual overhaul specified by D:/projects/personal/FreeRide/промпт.txt. Local release/gunma-131 advances 1.4.0, not yet published. The earlier public 1.4.0 remains the baseline.
+Section 13 in progress. Cylinder fitted through both mounts, eight edge segments and phase subdivisions shared with drop removal. Vitest 35 passed, Vite built, Edge scripts/wiper_smoke.py at 800x450, route 2004 s=185. See qa/glass-before and qa/glass-final. qa/glass-after documents the rejected streak repetition. Mirrors disabled in this smoke test. This does not prove the full windscreen optics or 1080p performance. Next integrate curved optics, inspect mechanical attachment across free look, address distinct mirror views, road PBR, lighting, vegetation, Cycles comparison and full section 21 matrix. Audit all 23 sections against the original file.

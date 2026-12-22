@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as T from "three";
-import { advanceWipers, inBladeSweep, WIPER_MOUNTS, wiperTip, mountWipers } from "./wipers";
+import { glassGap, advanceWipers, inBladeSweep, WIPER_MOUNTS, wiperTip, mountWipers } from "./wipers";
 
 describe("mounted windscreen wipers", () => {
   it("stays parked with power off and parks after completing the current sweep", () => {
@@ -18,7 +18,13 @@ describe("mounted windscreen wipers", () => {
       mechanism.step(1/45,2);
       for (const [n,b] of mechanism.blades.entries()) {
         expect(pivots[n].position.distanceTo(initial[n])).toBe(0);
-        expect(b.root.distanceTo(b.tip)).toBeCloseTo(b.mount.outer-b.mount.inner,7);
+        let length=0;
+        for(const [j,p] of b.edge.entries()){
+          expect(Math.abs(glassGap(p))).toBeLessThan(1e-8);
+          if(j)length+=p.distanceTo(b.edge[j-1]);
+        }
+        expect(length).toBeCloseTo(b.mount.outer-b.mount.inner,5);
+        expect(b.steps).toBeGreaterThan(1);
       }
     }
     for (const m of WIPER_MOUNTS) {

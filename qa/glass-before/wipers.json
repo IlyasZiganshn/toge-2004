@@ -1,0 +1,59 @@
+{
+  "records": [
+    {
+      "name": "Rain: moving blades",
+      "state": {
+        "drive": {
+          "mode": "free",
+          "eventId": "sprint-2004-0",
+          "weather": 0,
+          "seed": 2004
+        },
+        "wipers": {
+          "phase": 3.024,
+          "mode": 1
+        },
+        "s": 185.23131999105354,
+        "speed": 0.5101698947610176,
+        "paused": false
+      }
+    },
+    {
+      "name": "Manual high and off, park",
+      "state": {
+        "drive": {
+          "mode": "free",
+          "eventId": "sprint-2004-0",
+          "weather": 0,
+          "seed": 2004
+        },
+        "wipers": {
+          "phase": 0,
+          "mode": 0
+        },
+        "s": 186.52442143075595,
+        "speed": 1.2355022691173063,
+        "paused": false
+      }
+    },
+    {
+      "name": "Clear day stays parked",
+      "state": {
+        "drive": {
+          "mode": "free",
+          "eventId": "sprint-2004-0",
+          "weather": 1,
+          "seed": 2004
+        },
+        "wipers": {
+          "phase": 0,
+          "mode": 0
+        },
+        "s": 186.52442143075595,
+        "speed": 1.2355022691173063,
+        "paused": false
+      }
+    }
+  ],
+  "errors": []
+}

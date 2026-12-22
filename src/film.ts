@@ -1,4 +1,4 @@
-﻿import type { Blade2, Sweep } from "./wipers";
+﻿import { segments, type Blade2, type Sweep } from "./wipers";
 
 type Residue = { blade: Sweep; age: number; amount: number };
 
@@ -22,7 +22,7 @@ export class WaterFilm {
         this.marks.push({blade, age: 0, amount: moisture});
       }
     }
-    if (this.marks.length > 144) this.marks.splice(0, this.marks.length - 144);
+    if (this.marks.length > 144*segments) this.marks.splice(0, this.marks.length - 144*segments);
   }
 
   paint(c: CanvasRenderingContext2D) {
@@ -30,7 +30,7 @@ export class WaterFilm {
     c.save();
     c.fillStyle = "#b8d6ef";
     c.strokeStyle = "#e0eeff";
-    for (const {blade: {from,to},age,amount} of this.marks) {
+    for (const {blade: {from,to,segment},age,amount} of this.marks) {
       const fade = (1 - age / .52) ** 2 * amount;
       c.globalAlpha = fade * .034;
       c.beginPath();
@@ -39,10 +39,12 @@ export class WaterFilm {
       c.lineTo(to.tip.x, to.tip.y);
       c.lineTo(to.root.x, to.root.y);
       c.fill();
-      c.globalAlpha = fade * .14;
+      c.globalAlpha = fade * .064;
       c.lineWidth = .85;
       c.beginPath();
-      for (const f of [.015,.112,.401,.416,.812,.983,1]) {
+      for (const position of [.015,.112,.401,.416,.812,.983,1]) {
+        const f=segment===undefined?position:position*segments-segment;
+        if(f<=0||f>1)continue;
         const a = along(from,f), b = along(to,f);
         c.moveTo(a.x,a.y);
         c.lineTo(b.x,b.y);
