@@ -58,3 +58,6 @@ After 707b1aa. Local reflection work. Real scene clipped about a tangent plane o
 
 
 Local Woodland and control changes. Build then run scripts/forest_check.py forest-culled and scripts/drive_check.py handling using Python with Playwright, Edge and Pillow. 37 tests passed. Reverse now waits for clutch, touring yields during slips, speed filter 24/s. Check manual shifts under load and forest LOD transitions next. Pages unchanged.
+
+
+Village rebuild order from repo root - run scripts/residence_maps.py and models/village.py with the project bpy Python, node models/optimize.mjs Village.glb, npm run build, then scripts/village_check.py village-checked with Playwright Edge. Compare qa/village-before and qa/village-checked. House.glb is legacy. The four new houses repeat after 640 m.

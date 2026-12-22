@@ -17,6 +17,15 @@ for(const file of (await readdir('models')).filter(f=>f.endsWith(".glb") && (!pr
  const test=await io.read(output)
  if(test.getRoot().listMaterials().length!==count)throw Error('Material count changed: '+file)
  if(hadUV&&!test.getRoot().listMeshes().some(m=>m.listPrimitives().some(p=>p.getAttribute("TEXCOORD_0"))))throw Error('TEXCOORD_0 stripped: '+file)
+ if(file==="Village.glb"){
+  const roots=test.getRoot().listNodes().filter(n=>/^Residence[0-3]$/.test(n.getName()))
+  if(roots.length!==4)throw Error("Missing residence")
+  for(const root of roots){
+   const surfaces=root.listChildren().flatMap(n=>n.getMesh()?.listPrimitives()??[])
+   if(!surfaces.some(p=>p.getMaterial()?.getName()==="Pane"))throw Error("Missing glazing")
+   if(surfaces.some(p=>!p.getAttribute("COLOR_0")||!p.getAttribute("TEXCOORD_0")))throw Error("Missing baked shade or UV")
+  }
+ }
  if(file==="Cabin.glb"){
   const names=test.getRoot().listNodes().map(n=>n.getName())
   if(!names.includes("Selector")||!names.includes("Handbrake"))throw Error('Missing pivot')

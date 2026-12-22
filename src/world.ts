@@ -1,9 +1,12 @@
+import cedarDetail from './cedar.webp?inline';
+import plasterDetail from './render.webp?inline';
+import stoneDetail from './masonry.webp?inline';
 import * as T from "three";
 import { asset } from "./assets";
 import { poleLightColor } from "./night-balance";
 import drinksUrl from "../models/packed/Drinks.glb?url&inline";
 import ramenUrl from "../models/packed/Ramen.glb?url&inline";
-import houseUrl from "../models/packed/House.glb?url&inline";
+import houseUrl from "../models/packed/Village.glb?url&inline";
 import konbiniUrl from "../models/packed/Konbini.glb?url&inline";
 import woodlandUrl from "../models/packed/Woodland.glb?url&inline";
 import barkUrl from "./bark/diff.webp?inline";
@@ -55,7 +58,7 @@ function sprayTex(species:number) {
           c.translate(-length*.13*t*(1-t),-length*t);
           c.rotate((.23+random()*1.08)*side);
           const hue=[104,89,97,79,85,82][species]+random()*15;
-          const light=17+random()*17+t*5;
+          const light=(species===5?27:17)+random()*17+t*5;
           c.fillStyle='hsl('+hue+','+(14+random()*15)+'%,'+light+'%)';
           const l=(conifer?(species===2?43:26):28)*(.56+random()*.68);
           const w=(conifer?(species===1?4:2.4):10)*(.65+random()*.56);
@@ -316,8 +319,36 @@ export async function world(
   ramen.visible = false;
   konbini.visible = false;
   scene.add(ramen, konbini);
-  const housePool = Array.from({ length: 4 }, () => {
-    const g = houseBase.clone(true);
+  const detailLoader=new T.TextureLoader();
+  const [cedar,render,foundationDetail]=await Promise.all([cedarDetail,plasterDetail,stoneDetail].map(async url=>{
+    const map=await detailLoader.loadAsync(url);
+    map.wrapS=map.wrapT=T.RepeatWrapping;
+    map.anisotropy=4;
+    return map;
+  }));
+  houseBase.traverse(o=>{
+    if(!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial))return;
+    const m=o.material;
+    if(m.name==="Pane"){
+      m.transparent=true;
+      m.opacity=.22;
+      m.depthWrite=false;
+      m.side=T.FrontSide;
+      return;
+    }
+    const map=/Beam|Cedar/.test(m.name)?cedar:/Stone|tile|Kawara/.test(m.name)?foundationDetail:
+      /Plaster|earth|siding/.test(m.name)?render:null;
+    if(!map)return;
+    m.map=m.bumpMap=m.roughnessMap=map;
+    m.bumpScale=map===cedar?.003:.005;
+  });
+  const housePool = Array.from({ length: 4 }, (_,index) => {
+    const source=houseBase.getObjectByName("Residence"+index);
+    if(!source)throw new Error("Missing Gunma residence "+index);
+    const g=source.clone(true);
+    g.traverse(o=>{
+      if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=!o.material.transparent;
+    });
     g.visible = false;
     scene.add(g);
     return g;
@@ -676,7 +707,7 @@ export async function world(
     for (const item of emissive)
       item.mat.emissiveIntensity = night ? item.night : item.day;
     let drinksUsed = 0;
-    let housesUsed = 0;
+
     for (const g of drinksPool) g.visible = false;
     for (const g of housePool) g.visible = false;
     ramen.visible = false;
@@ -688,8 +719,8 @@ export async function world(
       g.rotation.set(0, rotY, 0);
       g.visible = true;
     };
-    const placeHouse = (p: T.Vector3, rotY: number) => {
-      const g = housePool[housesUsed++];
+    const placeHouse = (index:number,p: T.Vector3, rotY: number) => {
+      const g = housePool[index];
       if (!g) return;
       g.position.copy(p);
       g.rotation.set(0, rotY, 0);
@@ -804,6 +835,15 @@ export async function world(
               width = h * (kind === 0 ? 0.56 + r() * 0.16 : 0.64 + r() * 0.20),
               shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
             placeTree(kind, p, width, h, ang, shade);
+          }
+          const slope=rng(i*8437);
+          for(let patch=0;patch<15;patch++){
+            const offset=slope()*32,base=11.7+slope()*6;
+            for(let j=0;j<6;j++){
+              const x=base+slope()*3,b=a+offset+slope()*4;
+              const sc=1.42+slope()*2.21;
+              shrub(pos(b,x,(x-8.6)*.62-.19),sc,.86+sc*.62,sc,yaw+slope()*6.28,0xc6d2a6);
+            }
           }
           for (let j = 0; j < 10; j++) {
             const x = 11.8 + q() * 4.8;
@@ -1066,10 +1106,10 @@ export async function world(
             continue;
           }
           const side = j === 0 ? -1 : 1;
-          placeHouse(pos(b, side * 9.0, 0), roadYaw - (side * Math.PI) / 2);
+          placeHouse(k===10?0:k===11?1:2+j,pos(b, side * 9.0, 0), roadYaw - (side * Math.PI) / 2);
           continue;
         }
-        placeDrinks(pos(a + (k === 11 ? 2.8 : 2.2), -6.15, 0), yaw + 1);
+        if(k!==12)placeDrinks(pos(a + (k === 11 ? 2.8 : 2.2), -6.15, 0), yaw + 1);
       }
     }
     wallGeometry.setDrawRange(0, cursor);

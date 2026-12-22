@@ -41,3 +41,6 @@ Edge, Intel UHD 0xA7A8 D3D11, 1920x1080, High, HUD and decorative optics off, st
 
 
 Forest sectors - Edge, route 2004, mirrors enabled. Before/after sector culling, triangles for bend 734604/631404, left 684536/657072, grove 761590/636018, night 620888/517688. Still heavier than legacy bend 574408. Counts do not establish FPS.
+
+
+Village grating and slab optimization - at 369 m, 280004 triangles before removing buried surfaces, 245292 after. Legacy village 170680. At 310 m, 454974 before optimization, 426174 after, legacy 406992. These are single frame geometry counts with mirrors, not FPS.

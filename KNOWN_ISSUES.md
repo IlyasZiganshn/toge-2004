@@ -30,3 +30,6 @@
 
 
 Woodland - still needs moving LOD and extended performance checks. Full drift recovery with touring enabled remains to be road tested.
+
+
+Village windows use layered recesses and curtains without complete room interiors. Slope cover remains sparse. Kerbs at the village edge retain the original lateral collision boundary. Footpaths are visual and cannot be driven on.

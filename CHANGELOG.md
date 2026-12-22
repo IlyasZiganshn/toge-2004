@@ -48,3 +48,6 @@
 
 1.3 - расширенное управление, профиль пилота и обмен маршрутами: добавлен `src/bindings.ts` с полным переназначением клавиш (сохраняется в `localStorage.togeKeys`, кнопка сброса, полная локализация `ru/en/ja`). Добавлены настройка мертвой зоны (`0..25%`) и кривой руля (`0.6..2.2`) геймпада, сенсорные кнопки управления (`#touchPad`, авто на `pointer: coarse`, приподняты над спидометром), переключатель рендера зеркал (`mirrorsOn` в `src/cockpit.ts`), лимит FPS (`0 / 60 / 90 / 120`), ссылки на маршруты (`#route=SEED&weather=...&mode=...`) с кнопкой копирования и локальный профиль пилота (`#playerName`, отображается в журнале поездок и таблице рекордов).
 Local - quicker steering and return, progressive reverse clutch, downshift intake blip, faster instrument damping, five woodland species and understory. 38 tests passed.
+
+
+Replaced the shared Gunma house with four distinct Blender models, recessed windows, glazed panels, baked shelter shading and generated surface grain. Added kerbs and drains through the settlement.

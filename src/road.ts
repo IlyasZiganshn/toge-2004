@@ -1,4 +1,5 @@
 import { reflectionProbe } from "./wet-reflection";
+import aggregateDetail from "./masonry.webp?inline";
 import stone from "./pavement/stone.webp?inline";
 import micro from "./pavement/micro.webp?inline";
 import pores from "./pavement/pores.webp?inline";
@@ -416,6 +417,12 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
   const litter = new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.83});
   const bay = material(surface);
+  const finish=new T.TextureLoader().load(aggregateDetail);
+  finish.wrapS=finish.wrapT=T.RepeatWrapping;
+  finish.anisotropy=4;
+  const concrete=new T.MeshStandardMaterial({map:finish,bumpMap:finish,bumpScale:.005,
+    color:0xb0aba1,roughness:.93,side:T.DoubleSide});
+  const drain=new T.MeshStandardMaterial({color:0x242523,roughness:.88,side:T.DoubleSide});
   const chunks = new Map<number, T.Group>();
   function chunk(k: number) {
     let g = new T.Group();
@@ -466,11 +473,11 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
       mesh.receiveShadow=true;
       g.add(mesh);
     }
-    function strip(profile: number[][], mat: T.Material, step = 2) {
+    function strip(profile: number[][], mat: T.Material, step = 2, start=0, end=64) {
       const pos: number[] = [],
         uv: number[] = [],
         ix: number[] = [];
-      for (let i = 0; i <= 64; i += step)
+      for (let i = start; i <= end; i += step)
         profile.forEach(([x, h], j) => {
           let p = point(k * 64 + i, x),
             n = pos.length / 3,
@@ -484,7 +491,7 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
             (mat === asphalt || mat === bay || mat === shoulder ? k * 64 + i : i)
               / (mat === shoulder ? 8 : mat === asphalt || mat === bay ? 32 : 16),
           );
-          if (i && j) ix.push(n - m - 1, n - m, n, n - m - 1, n, n - 1);
+          if (i>start && j) ix.push(n - m - 1, n - m, n, n - m - 1, n, n - 1);
         });
       if(mat===asphalt && (k%10+10)%10!==7 && (k%10+10)%10!==8)leaves(pos);
       let a = new T.BufferGeometry();
@@ -493,7 +500,7 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
       a.setIndex(ix);
       a.computeVertexNormals();
       const mesh = new T.Mesh(a, mat);
-      mesh.receiveShadow = mat === asphalt || mat === shoulder || mat === earth || mat === bay;
+      mesh.receiveShadow = mat === concrete || mat === asphalt || mat === shoulder || mat === earth || mat === bay;
       g.add(mesh);
     }
     strip(
@@ -588,11 +595,52 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
         g.add(posts);
         continue;
       }
+      // The raised kerb follows the same 4.36 m boundary as the vehicle.
+      const block=(k%10+10)%10;
+      const villageEnd=block===5?64:block===6?32:0;
+      if(villageEnd){
+        const walk=(section:number[][],mat:T.Material)=>{
+          const cross=section.map(([x,y])=>[x*d,y]);
+          strip(d===1?cross:cross.reverse(),mat,1,0,villageEnd);
+        };
+        walk([[4.1,0],[4.13,-.018],[4.33,-.018],[4.36,0]],drain);
+        walk([[4.36,-.04],[4.36,.124],[4.385,.15],[4.54,.15],
+          [4.55,.134],[5.88,.116],[6.15,.04],[6.15,-.06]],concrete);
+        // The grate sits flush in the channel. Its underside and ends are buried.
+        const grate=new T.PlaneGeometry().rotateX(-Math.PI/2);
+        const joint=new T.PlaneGeometry().rotateX(-Math.PI/2);
+        const parts=new T.InstancedMesh(joint,drain,villageEnd);
+        const bars=new T.InstancedMesh(grate,rail,villageEnd*14);
+        const stamp=new T.Object3D();
+        let index=0;
+        for(let i=0;i<villageEnd;i++){
+          const s=k*64+i;
+          const axis=point(s,1).sub(point(s,0));
+          stamp.rotation.y=Math.atan2(-axis.z,axis.x);
+          stamp.position.copy(point(s,d*5.21));
+          stamp.position.y+=.128;
+          stamp.rotation.z=-d*.0135;
+          stamp.scale.set(1.3,1,.009);
+          stamp.updateMatrix();
+          parts.setMatrixAt(i,stamp.matrix);
+          stamp.rotation.z=0;
+          for(let j=0;j<14;j++){
+            stamp.position.copy(point(s+(j+.5)/14,d*4.23));
+            stamp.position.y-=.001;
+            stamp.scale.set(.235,1,.029);
+            stamp.updateMatrix();
+            bars.setMatrixAt(index++,stamp.matrix);
+          }
+        }
+        parts.receiveShadow=bars.receiveShadow=true;
+        g.add(parts,bars);
+        if(villageEnd===64)continue;
+      }
       const verge = [
         [4.1 * d, 0],
         [5.4 * d, -0.04],
       ];
-      strip(d === 1 ? verge : verge.reverse(), shoulder);
+      strip(d === 1 ? verge : verge.reverse(), shoulder,2,villageEnd);
       strip(
         [
           [4.42, 0.43],
@@ -601,18 +649,18 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
           [4.36, 0.68],
           [4.42, 0.76],
         ].map(([x, h]) => [x * d, h]),
-        rail,
+        rail,2,villageEnd,
       );
       for (let n = 0; n < 2; n++) {
         let a = new T.InstancedMesh(
           new T.BoxGeometry(0.105, n ? 0.09 : 0.83, 0.12),
           n ? amber : rail,
-          16,
+          16-villageEnd/4,
         );
-        for (let i = 0; i < 16; i++) {
+        for (let i = villageEnd/4; i < 16; i++) {
           let p = point(k * 64 + i * 4, d * (n ? 4.36 : 4.47));
           p.y += n ? 0.83 : 0.4;
-          a.setMatrixAt(i, new T.Matrix4().setPosition(p));
+          a.setMatrixAt(i-villageEnd/4, new T.Matrix4().setPosition(p));
         }
         g.add(a);
       }

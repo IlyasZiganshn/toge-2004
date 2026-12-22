@@ -35,3 +35,6 @@ GitHub Pages d384a50. 30 тестов, автономный и сетевой с
 
 
 Edge reverse to forward and right turn passed. At 12.06 m/s display measured 42.53 km/h. Two 12 s Vitest launches verify speed error below 1.5 km/h at each step on dry and wet straights.
+
+
+Local Village.glb validated after Meshopt compression for all four roots, glazing, UVs and vertex colors. 38 tests passed. Six Edge screenshots reviewed.

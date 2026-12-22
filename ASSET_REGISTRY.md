@@ -47,3 +47,6 @@ Reuse, adaptation and redistribution permitted without attribution. Diffuse and 
 
 
 Woodland - original generated Blender trees, bamboo, grass and fern. models/woodland.py and botany.py -> Woodland.blend, GLB and Meshopt packed GLB. Twig alpha maps generated in world.ts.
+
+
+Village - four original residences in models/Village.blend, exported to Village.glb and packed with Meshoptimizer. models/joinery.py and models/village.py build the geometry and bake vertex occlusion. scripts/residence_maps.py generates cedar, masonry and render detail maps using NumPy and Pillow.

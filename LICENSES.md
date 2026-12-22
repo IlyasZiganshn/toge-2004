@@ -35,3 +35,6 @@ Reuse, adaptation and redistribution permitted without attribution. Diffuse and 
 
 
 Bark Brown 02 by Rob Tuytel, https://polyhaven.com/a/bark_brown_02 - CC0 1.0 https://polyhaven.com/license . Redistribution and modification allowed without credit. scripts/bark.py converts diffuse and OpenGL normal JPEGs to 512 px WebP in src/bark.
+
+
+Village, its WebP detail textures and drainage geometry are original generated project assets. No external meshes or texture samples used for these additions.
