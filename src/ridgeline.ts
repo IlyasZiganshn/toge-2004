@@ -1,98 +1,84 @@
-// Forested slopes beyond the original 25 m wide strip. Stable under translation
-// and route streaming. Cross sections extend into the valley in fixed world X
-// (not Frenet normals, which would fold/penetrate tight hairpins).
-import * as T from "three";
-import cedarURL from "../models/botany/mikage-cedar.webp?url&inline";
-import mixedURL from "../models/botany/mikage-mixed.webp?url&inline";
-import { loadPBR } from "./pbr";
-const sin=Math.sin,cos=Math.cos;
-export function passProfile(s:number,side:number,k:number){
- const swell=.62*sin(s*.016+side)+.38*cos(s*.031+side*2);
- const folds=.65*sin(s*.009+.3)+.27*cos(s*.037+.2)+.08*sin(s*.081);
- const d=[0,15,34,62,105,164,219][k];
- const y=side<0?[-11.45,-18+3*swell,-21+6*swell,-9+13*folds,8+12*folds,24+22*folds+7*swell,20+16*folds][k]:[10.75,16+3*swell,22+5*swell,30+9*folds,40+13*folds,50+21*folds,42+12*folds][k];
- return {d,y};
+import {crownCore} from './canopy-volume';import massURL from '../models/tanigawa/crown-mass.webp?url&inline';
+// A continuous deterministic watershed joins both edges of the actual road. The cross-sections
+// use world X beyond the near bank: unlike extruded Frenet normals they cannot cross a hairpin.
+import * as T from 'three';import plateURL from '../models/tanigawa/forest-plate.webp?url&inline';import{loadPBR}from'./pbr';import{mountainMaterial}from'./mountain-texture';import{watershed,ecology,terrainAngle,widths,ease}from'./mountain-field';import{verge,grade,cover}from'./district-plan';import{asset}from'./assets';
+declare const __CRAG_PATH__:string;
+const sin=Math.sin,cos=Math.cos,clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const cell=24,STEP=4,NROW=139,NC=widths.length,RANGE=23;
+function field(i:number){let x=i|0;return()=>{x=(Math.imul(x,1664525)+1013904223)|0;return(x>>>0)/4294967296;}}
+function crown(style:number,distant:boolean){const pos:number[]=[],uv:number[]=[],ix:number[]=[],no:number[]=[];const w=distant?3:5,rows=3,axes=distant?2:3;
+ const uu=style%3,vv=1-Math.floor(style/3);
+ for(let face=0;face<axes;face++){const a=face*Math.PI/axes,ux=cos(a),uz=sin(a),vx=-uz,vz=ux,start=pos.length/3;
+  for(let j=0;j<rows;j++)for(let i=0;i<w;i++){const t=i/(w-1),h=j/2,x=t-.5,front=(1-Math.abs(x)*1.8)*.17+.031*sin(face*1.9+h*2+t*3);
+   pos.push(ux*x+vx*front,h,uz*x+vz*front);no.push(ux*x*.91+vx*.48,.54+h*.18,uz*x*.91+vz*.48);uv.push((uu+.007+.986*t)/3,(vv+.008+.984*h)/2);
+   if(i&&j){const k=start+j*w+i;ix.push(k-w-1,k-w,k,k-w-1,k,k-1);}}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(no,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);return g;
 }
-function field(i:number){let x=i|0; return ()=>{x=(Math.imul(x,1664525)+1013904223)|0;return (x>>>0)/4294967296;};}
-// Interleaved folded projections of each metrically modelled Blender grove. Three
-// axes avoid camera alignment/swivelling; the near forest continues to use full meshes.
-function standVolume(){
- const pos:number[]=[],uv:number[]=[],ix:number[]=[],norm:number[]=[];
- for(let card=0;card<3;card++){const a=card*Math.PI/3,ux=Math.cos(a),uz=Math.sin(a),vx=-uz,vz=ux;const start=pos.length/3;
-   for(let y=0;y<3;y++)for(let x=0;x<5;x++){const u=x/4,v=y/2,side=u-.5,fold=(.5-Math.abs(side))*.12+.016*Math.sin(card+u*5+v);
-     pos.push(ux*side+vx*fold,v,vz*fold+uz*side);uv.push(u,v);norm.push(ux*side*.65+vx*.4,.64+v*.2,uz*side*.65+vz*.4);
-     if(y&&x){const i=start+y*5+x;ix.push(i-6,i-5,i,i-6,i,i-1);}}
- }
- const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("normal",new T.Float32BufferAttribute(norm,3));g.setIndex(ix);return g;
-}
-export function ridgeline(scene:T.Scene,point:(s:number,x:number)=>T.Vector3){
- const texLoader=new T.TextureLoader();
- const atlas=(url:string)=>{const map=texLoader.load(url);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;const m=new T.MeshLambertMaterial({color:0xe4e7dc,map,alphaTest:.33,side:T.DoubleSide});m.userData.ridge=true;return m;};
- const cedar=atlas(cedarURL),mixed=atlas(mixedURL), scan=loadPBR("ground"),groundMat=new T.MeshStandardMaterial({map:scan.map,normalMap:scan.normalMap,roughnessMap:scan.roughnessMap,normalScale:new T.Vector2(.76,.76),color:0xc8c4b2,vertexColors:true,roughness:.96,side:T.DoubleSide});
- groundMat.userData.ridge=true;
- const groups=[0,1,2].map(i=>{const g=new T.InstancedMesh(standVolume(),i===2?mixed:cedar,480);g.name='Ridgeline crowns '+i;g.frustumCulled=false;scene.add(g);return g;});
- const poleG=new T.CylinderGeometry(.013,.025,.84,5);poleG.translate(0,.42,0);const poles=new T.InstancedMesh(poleG,new T.MeshLambertMaterial({color:0x55524b}),1080);poles.material.userData.ridge=true;poles.name='Ridgeline trunks';poles.visible=false;poles.frustumCulled=false;scene.add(poles);
- const geometry=new T.BufferGeometry();const slots=2*24*7;const vp=new Float32Array(slots*3),vc=new Float32Array(slots*3),index:number[]=[];
- for(let n=0;n<2;n++)for(let i=1;i<24;i++)for(let k=1;k<7;k++){let v=n*168+i*7+k;index.push(v-8,v-7,v,v-8,v,v-1);}
- const groundUV=new T.BufferAttribute(new Float32Array(slots*2),2);geometry.setAttribute('uv',groundUV);geometry.setAttribute('position',new T.BufferAttribute(vp,3));geometry.setAttribute('color',new T.BufferAttribute(vc,3));geometry.setIndex(index);const ground=new T.Mesh(geometry,groundMat);ground.frustumCulled=false;ground.name='Mikage folded ravine sides';scene.add(ground);
- // Continuous upper canopy in the middle / far woods. Individual crown groups
- // have asymmetric 3-D silhouettes and receive actual daylight; not an opaque
- // wall or a noisy painted horizon. Batches are stable across tile replacement.
- const hull=new T.InstancedMesh(standVolume(),mixed,2100);hull.name='Ridgeline interlocking crown groups';hull.frustumCulled=false;scene.add(hull);
- const homeMat=new T.MeshLambertMaterial({color:0xffffff});homeMat.userData.ridge=true;
- const homes=new T.InstancedMesh(new T.BoxGeometry(1,1,1),homeMat,90);homes.name='Valley timber homes';homes.frustumCulled=false;scene.add(homes);
- const paneMat=new T.MeshBasicMaterial({color:0xffffff});paneMat.userData.ridge=true;
- const panes=new T.InstancedMesh(new T.BoxGeometry(1,1,1),paneMat,130);panes.name='Valley occupied windows';panes.frustumCulled=false;scene.add(panes);
- const m=new T.Object3D(),color=new T.Color(),white=new T.Color(0xffffff);const shades=[0x545f50,0x697463,0x58675a,0x767c6b,0x606e5f];
- return (s:number,night:boolean)=>{
-  for(const g of groups)g.count=0;poles.count=hull.count=homes.count=panes.count=0;const base=Math.floor(s/24)-5;
-  for(let n=0;n<2;n++){const side=n*2-1;
-   function at(t:number,d:number,y:number){const edge=point(t,side<0?-27:26);edge.x+=side*d;edge.y+=y;return edge;}
-   const contour:T.Vector3[][]=[];
-   for(let i=0;i<24;i++){const knot=(base+i)*24;contour[i]=[];
-    for(let k=0;k<7;k++){const h=passProfile(knot,side,k),pt=at(knot,h.d,h.y);contour[i].push(pt);const v=(n*168+i*7+k)*3;vp.set([pt.x,pt.y-.15,pt.z],v);groundUV.setXY(v/3,pt.x*.17,pt.z*.17);const f=.79+.11*sin(knot*.04+k)+.1*cos(knot*.078+k*.61);color.setHex(0xb6c3a4).multiplyScalar(f);vc.set([color.r,color.g,color.b],v);}
-   }
-   function bench(knot:number,along:number,k:number,cross:number){
-     const row=knot/24-base,a=contour[row][k],b=contour[row+1][k],c=contour[row][k+1],d=contour[row+1][k+1];
-     const result=new T.Vector3();
-     return along>=cross?result.copy(a).multiplyScalar(1-along).addScaledVector(b,along-cross).addScaledVector(d,cross):result.copy(a).multiplyScalar(1-cross).addScaledVector(c,cross-along).addScaledVector(d,along);
-   }
-   for(let i=0;i<23;i++){
-     const knot=(base+i)*24,r=field(Math.imul(base+i+113,65423)+side*773);
-     const hamlet=side<0&&sin(knot*.011-.37)+.28*cos(knot*.025)>.74;
-     for(let j=0;j<39;j++){
-       const k=1+Math.floor(r()*5),t=r(),x=r(),pt=bench(knot,t,k,x),grove=sin(pt.x*.038+pt.z*.019)+.61*cos(pt.z*.051-pt.x*.031);
-       if(grove<-.68||(hamlet&&k<3)||hull.count>=hull.instanceMatrix.count)continue;
-       const yr=r(),radius=(k>2?6.1:4.4)+r()*3.9;pt.y-=.20;
-       m.position.copy(pt);m.rotation.set(.07*r(),r()*6.283,.13*(r()-.5));m.scale.set(radius*1.78,8.2+yr*4.2,radius*(1.46+r()*.51));m.updateMatrix();hull.setMatrixAt(hull.count,m.matrix);
-       color.setHex(shades[Math.floor(r()*shades.length)]).lerp(white,.42+.28*yr);hull.setColorAt(hull.count++,color);
-     }
-     if(hamlet&&((base+i)%3+3)%3!==0){const t=.24+r()*.55,k=1+Math.floor(r()*2),x=.2+.52*r(),pt=bench(knot,t,k,x),az=.11+.46*r(),wid=4.8+r()*3,dep=3.8+r()*2.2,hei=2.6+r()*.7;
-       function box(target:T.InstancedMesh,w:number,h:number,depth:number,dx:number,y:number,dz:number,ang:number,tone:number,pitch=0){
-         if(target.count>=target.instanceMatrix.count)return;
-         m.position.copy(pt);m.position.x+=dx*cos(az)+dz*sin(az);m.position.z+=dz*cos(az)-dx*sin(az);m.position.y+=y;
-         m.rotation.set(pitch,ang,0,'YXZ');m.scale.set(w,h,depth);m.updateMatrix();target.setMatrixAt(target.count,m.matrix);target.setColorAt(target.count++,color.setHex(tone));}
-       box(homes,wid,hei,dep,0,hei/2,0,az,0xb09c88);
-       for(const sideR of [-1,1])box(homes,wid+.66,.19,dep*.60,0,hei+.3,sideR*dep*.24,az,0x53575a,sideR*.32);
-       if(night&&r()>.26){const tint=r()<.68?0xffca88:0xc6c5ac;for(const dx of [-.54,.54])box(panes,.86,.92,.08,dx,hei*.58,dep*.505,az,tint);
-         box(panes,.08,.65,.61,wid*.505,hei*.61,.17,az,tint);}
-     }
-   }
-   // Tree bases barycentrically follow the same triangles as the ground ribbon.
-   for(let i=0;i<23;i++){const knot=(base+i)*24,r=field(Math.imul(base+i+137,54367731)+side*87487);
-    for(let j=0;j<20;j++){
-     const k=j<7?0:j<15?1+Math.floor(r()*3):4+Math.floor(r()*2);
-     const along=r(),cross=r(),t=knot+24*along;
-     const root=bench(knot,along,k,cross);
-     const stand=.5+.5*sin(t*.047+cross*1.8+k*.9+side);
-     if((k<2&&stand<.18&&j%4!==0)||(k>=3&&stand<.23))continue;
-     const style=r()<.30&&k<4?2:(r()<.48?0:1),g=groups[style];if(g.count>=g.instanceMatrix.count||poles.count>=poles.instanceMatrix.count)continue;
-     const height=(k<3?8:9)+r()*8+(style===2?-1.1:0)+3*stand, width=height*(style===2?.94+.2*r():.89+.17*r());
-     m.position.copy(root);m.rotation.set(0,r()*6.283,0);m.scale.set(width,height,width);m.updateMatrix();g.setMatrixAt(g.count,m.matrix);color.setHex(shades[Math.floor(r()*shades.length)]).lerp(white,.40);g.setColorAt(g.count++,color);poles.setMatrixAt(poles.count++,m.matrix);
-    }
-   }
-  }
-  for(const g of [...groups,poles,hull,homes,panes]){g.instanceMatrix.needsUpdate=true;if(g.instanceColor)g.instanceColor.needsUpdate=true;}
-  groundUV.needsUpdate=geometry.attributes.position.needsUpdate=geometry.attributes.color.needsUpdate=true;geometry.computeVertexNormals();
+function scannedPrimitive(src:T.Object3D){let result:{geo:T.BufferGeometry;mat:T.MeshStandardMaterial}|null=null;src.updateWorldMatrix(true,true);
+ src.traverse(o=>{if(result||!(o instanceof T.Mesh))return;const geo=o.geometry.clone();for(const a of ['position','normal']){const v=geo.getAttribute(a);if(v&&v.array.constructor!==Float32Array){const z:number[]=[];for(let j=0;j<v.count;j++)z.push(v.getX(j),v.getY(j),v.getZ(j));geo.setAttribute(a,new T.Float32BufferAttribute(z,3));}}
+ geo.applyMatrix4(o.matrixWorld);geo.computeBoundingBox();const m=(Array.isArray(o.material)?o.material[0]:o.material).clone() as T.MeshStandardMaterial;m.color.multiplyScalar(.84);m.roughness=.95;m.userData.ridge=true;result={geo,mat:m};});if(!result)throw new Error('Invalid natural rock LOD');return result as {geo:T.BufferGeometry;mat:T.MeshStandardMaterial};}
+export async function ridgeline(scene:T.Scene,point:(s:number,x:number)=>T.Vector3){
+ const sources=(globalThis as typeof globalThis&{togePortableModels?:Record<string,string>}).togePortableModels;const model=await asset(sources?.[__CRAG_PATH__]??__CRAG_PATH__);
+ const loader=new T.TextureLoader(),map=loader.load(plateURL);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const leaves=new T.MeshLambertMaterial({color:0xecf0df,map,alphaTest:.32,side:T.DoubleSide});leaves.userData.ridge=true;
+ const scan=loadPBR('ground'),soil=mountainMaterial(new T.MeshStandardMaterial({map:scan.map,normalMap:scan.normalMap,roughnessMap:scan.roughnessMap,normalScale:new T.Vector2(.62,.62),color:0xc5c6a9,vertexColors:true,roughness:.96,side:T.DoubleSide}));
+ const cap=(geo:T.BufferGeometry,mat:T.Material,max:number,name:string)=>{const g=new T.InstancedMesh(geo,mat,max);g.count=0;g.name=name;g.frustumCulled=false;scene.add(g);return g;};
+ const woods=Array.from({length:12},(_,j)=>cap(crown(j%6,j>=6),leaves,j>=6?1700:1100,j===6?'Ridgeline interlocking crown groups':'Tanigawa forest community '+j));
+ const leafMass=loader.load(massURL);leafMass.colorSpace=T.SRGBColorSpace;leafMass.wrapS=leafMass.wrapT=T.RepeatWrapping;
+ const massMat=new T.MeshLambertMaterial({map:leafMass,color:0xd1ddbb,vertexColors:true,side:T.DoubleSide});massMat.userData.ridge=true;
+ const cores=Array.from({length:3},(_,k)=>cap(crownCore(k),massMat,440,'Tanigawa three-dimensional crown cores '+k));
+ const rocks=['Weathered_face_near','Weathered_face_far'].map((n,k)=>{const lod=model.getObjectByName(n)||model.getObjectByName(n.replaceAll('_',' '));if(!lod)throw Error('Missing '+n);const {geo,mat}=scannedPrimitive(lod);const o=cap(geo,mat,k?112:32,'Tanigawa surveyed natural rock '+(k?'far':'near'));o.receiveShadow=true;return o;});
+ const matH=new T.MeshLambertMaterial({color:0xffffff});matH.userData.ridge=true;const homes=cap(new T.BoxGeometry(),matH,48,'Valley timber homes'),panes=cap(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xffffff}),45,'Valley occupied windows');
+ const g=new T.BufferGeometry(),slots=2*NROW*NC;const vp=new Float32Array(slots*3),vc=new Float32Array(slots*3),uv=new Float32Array(slots*2),gr=new Float32Array(slots*2),ix:number[]=[];
+ for(let n=0;n<2;n++)for(let i=1;i<NROW;i++)for(let j=1;j<NC;j++){const v=(n*NROW+i)*NC+j;const a=v-NC-1,b=v-NC,d=v,c=v-1;if(n===0)ix.push(a,d,b,a,c,d);else ix.push(a,b,d,a,d,c);}
+ for(const [name,b,d]of [['position',vp,3],['color',vc,3],['uv',uv,2],['localGround',gr,2]] as const)g.setAttribute(name,new T.BufferAttribute(b,d).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const ground=new T.Mesh(g,soil);ground.name='Mikage folded ravine sides';ground.userData.tanigawa=true;ground.frustumCulled=false;ground.receiveShadow=true;scene.add(ground);
+ const obj=new T.Object3D(),tint=new T.Color(),tintWhite=new T.Color(0xffffff);const nearBase=(x:number)=>x<0?-.05-.62*Math.max(0,-x-8.6):-.05+.62*Math.max(0,x-8.6);
+ const tones=[0x8d9c83,0x9ca99a,0xaaa987,0x9b9d7c,0x8a9a85,0x969b93];
+ let row0=0;
+ function sample(t:number,d:number,side:number){const n=side<0?0:1,r=clamp((t-row0)/STEP,0,NROW-1.00001),i=Math.floor(r),a=r-i;let k=0;while(k<NC-2&&d>widths[k+1])k++;const b=clamp((d-widths[k])/(widths[k+1]-widths[k])),v=((n*NROW+i)*NC+k)*3;
+  // Diagonal A--D is shared by triangle mesh and vegetation/stone footings.
+  const p=new T.Vector3();for(let j=0;j<3;j++){const A=vp[v+j],B=vp[v+NC*3+j],C=vp[v+3+j],D=vp[v+(NC+1)*3+j];p.setComponent(j,a>=b?(1-a)*A+(a-b)*B+b*D:(1-b)*A+(b-a)*C+a*D);}return p;}
+ function paint(target:T.InstancedMesh,p:T.Vector3,w:number,h:number,d:number,yaw:number,pitch:number,roll:number,col:T.Color){if(target.count>=target.instanceMatrix.count)return;obj.position.copy(p);obj.rotation.set(pitch,yaw,roll,'YXZ');obj.scale.set(w,h,d);obj.updateMatrix();target.setMatrixAt(target.count,obj.matrix);target.setColorAt(target.count++,col);}
+ return (s:number,night:boolean)=>{const base=Math.floor(s/cell)-5;row0=base*cell;for(const x of [...woods,...cores,...rocks,homes,panes])x.count=0;
+ for(let n=0;n<2;n++){const side=n?1:-1;for(let i=0;i<NROW;i++){const t=row0+i*STEP,anchor=point(t,side*32);
+  for(let k=0;k<NC;k++){const d=widths[k],h=watershed(t,d,side),idx=(n*NROW+i)*NC+k,v=idx*3;vp[v]=anchor.x+side*d;vp[v+1]=anchor.y+h.y-.025;vp[v+2]=anchor.z;uv[idx*2]=vp[v]*.31;uv[idx*2+1]=vp[v+2]*.31;gr[idx*2]=h.rock;gr[idx*2+1]=h.moisture;
+   const wet=h.moisture;const soilShade=.78+.10*h.ribs+.07*h.spur;vc[v]=(.72-.11*wet)*soilShade;vc[v+1]=(.85+.03*wet)*soilShade;vc[v+2]=(.63+.10*wet)*soilShade;}}}
+ for(let n=0;n<2;n++){const side=n?1:-1;for(let q=0;q<RANGE;q++){const i=base+q,t0=i*cell,r=field(Math.imul(i+15431,79483)+8447*side);
+  // Organised groves radiate from their own local seed, with saplings on the fringe.
+  for(let patch=0;patch<18;patch++){const r=field(Math.imul(i+15431,79483)+8447*side+Math.imul(patch+27,331999));const parentT=t0+cell*r(),anchorD=patch<7?2+42*r():patch<13?25+85*r():85+190*r(),hab=ecology(parentT,anchorD,side);const age=.72+.48*r();const screenDistance=Math.hypot(parentT-s,anchorD+32);const limit=screenDistance>240?4:screenDistance>125?5:7;
+   for(let j=0;j<limit;j++){const u=r(),ang=r()*6.283,rad=Math.sqrt(r())*(7+r()*7);const t=clamp(parentT+cos(ang)*rad,row0,row0+(NROW-1)*STEP-1e-4),d=clamp(anchorD+sin(ang)*rad,.38,294);const choice=r();if(u>Math.min(.97,hab.density*(j===0?1.34:1.12)+.13))continue;let type=hab.species;if(choice<.12)type=hab.moisture>.59?2:1;else if(choice>.95&&hab.rock>.22)type=5;else if(choice>.86)type=(type+1)%5;
+    const v=sample(t,d,side);let h=(12.7+r()*10.3)*age*(j>2?.89:1);if(type===5)h*=.88;v.y-=h*.029;const w=h*(type<2?.93:type===4?1.35:1.28)*(.83+r()*.23),distant=Math.hypot(t-s,d+32)>114;const occl=.84+.17*(1-hab.rav)+.12*r();tint.setHex(tones[type]).lerp(tintWhite,.36+.17*age).offsetHSL((r()-.5)*.025,(r()-.5)*.07,.028*r()).multiplyScalar(occl*1.23);const az=r()*6.28,dep=w*(.78+.29*r());
+    paint(woods[(distant?6:0)+type],v,w,h,dep,az,.038*(r()-.5),.12*(r()-.5),tint);
+    // Billboards alone vanish edge-on or become a single dark rectangle. A bounded,
+    // spatially stable set of genuine 3D lobes gives the middle-distance treetops depth.
+    const range=Math.hypot(t-s,d+32);if(type<5&&range>61&&range<212&&j===0&&patch%2===0){
+      const shape=type<2?0:type===3?1:2;paint(cores[shape],v,w*.93,h*.96,dep*.92,az,0,0,tint.lerp(tintWhite,.33));}
+   }}
+  // A mixed crown bank follows the ground up behind each clearing instead of isolated
+  // bushes on plain faces. Keep each building footprint and roof view open.
+  const district=verge(t0+12,side)>.025;const clearing=((t0+12)%2048+2048)%2048,overlook=side<0&&clearing>1370&&clearing<1508;
+  const steps=overlook?1:district?13:8;
+  for(let k=0;k<steps;k++){const t=t0+24*(k+r())/steps,pick=r(),x=side*(district?26.2+5.5*r():20+11.7*r()),zone=ecology(t,4+Math.abs(x)-20,side);
+   if(cover(t)==='bore'||overlook&&pick>.40||!district&&pick>.62||zone.rock>.74&&pick>.45)continue;
+   const h=(overlook?2.5:district?7.8:7.0)+(overlook?2.0:district?7.2:5.3)*r(),type=pick<.29?0:pick>.76?3:zone.species;
+   const p=point(t,x);p.y+=grade(t,x,nearBase(x))-.13;
+   const w=h*(type<2?.86:1.08);paint(woods[type],p,w,h,w*.94,r()*Math.PI*2,.045*(r()-.5),.075*(r()-.5),tint.setHex(tones[type]).lerp(tintWhite,.42+.14*r()));}
+  // Small-rooted transition on the actual near bank; never a tree in the forecourt or sightline.
+  for(let j=0;j<8;j++){const t=t0+r()*24,x=(16+r()*15.7)*side,shape=ecology(t,Math.max(.6,Math.abs(x)-20),side);const closed=verge(t,side);if(closed>.05&&Math.abs(x)<26.6||cover(t)==='bore'||r()>.48+.25*shape.density)continue;const p=point(t,x);p.y+=grade(t,x,nearBase(x))-.11;const h=(2.7+r()*5.2)*(closed>.5?.83:1),ty=r()<.42?3:shape.species;paint(woods[ty],p,h*1.16,h,h,6.28*r(),0,.18*(r()-.5),tint.setHex(tones[ty]).multiplyScalar(1.08));}
+  // The native photogrammetric mesh is approximately 2.7 m across. Place sparse ledge trains, not a rock every N metres.
+  const exposure=ecology(t0+12,19,side);if(exposure.rock>.24||side>0&&((i%17)+17)%17===4){const count=1+Math.floor(r()*(exposure.rock>.6?4:2));
+   for(let j=0;j<count;j++){const t=t0+2+19*r(),d=4+16*r()+j*2.3,p=sample(t,d,side),dist=Math.hypot(t-s,d+32),scale=.82+1.05*r(),target=rocks[dist<67?0:1];p.y-=.35+.35*r();paint(target,p,scale*(1.3+.69*r()),scale*(.86+r()*.51),scale*(.72+r()*.41),(side<0?Math.PI/2:-Math.PI/2)+(r()-.5)*.65,.17*(r()-.5),.25*(r()-.5),tint.setRGB(.80+.14*r(),.82+.12*r(),.74+.16*r()));}}
+  // A decommissioned quarry ledge behind the silk terraces: leave the actual farm
+  // footprint level and put weathered outcrop clusters on the upper bank only.
+  if(side>0&&district&&clearing>683&&clearing<811){for(let j=0;j<3;j++){
+   const t=t0+2+j*6.8+r()*3,x=25.2+2.7*r(),v=point(t,x);v.y+=grade(t,x,nearBase(x))-.52;
+   const az=point(t,1).sub(point(t,0));const yaw=Math.atan2(-az.z,az.x)-Math.PI/2;
+   paint(rocks[Math.abs(t-s)<70?0:1],v,1.65+.7*r(),1.10+.34*r(),.72+.28*r(),yaw+(r()-.5)*.33,-.09,.2*(r()-.5),tint.setHex(0xb9baa7));}}
+  // Near stony noses: small isolated families buttressed by the slope. No stone crosses the permitted lane.
+  if(side>0&&verge(t0+12,side)<.09&&cover(t0+12)!=='bore'&&sin(t0*.027+.8)+.53*cos(t0*.049)>.59){for(let j=0;j<2;j++){const t=t0+4+j*7+r()*4,x=12.9+r()*5.7,p=point(t,x);p.y+=grade(t,x,nearBase(x))-.68;const yaw=point(t,1).sub(point(t,0));const y=Math.atan2(-yaw.z,yaw.x)-Math.PI/2;paint(rocks[Math.abs(t-s)<60?0:1],p,1.57+r()*1.09,1.35+r()*.80,.78+r()*.49,y+(r()-.5)*.39,.13*(r()-.5),.28*(r()-.5),tint.setHex(0xd1c9ac));}}
+  // Only build homes on the valley floor's landable benches, never on a vertical cliff face.
+  if(side<0&&((i%6)+6)%6===2){const t=t0+5+14*r(),d=31+29*r(),h=terrainAngle(t,d,side);if(h.rock<.22&&Math.abs(h.grade)<.29&&Math.abs(h.along)<.34){const p=sample(t,d,side),yaw=.85*r(),w=6+r()*1.8,dep=4.1+r(),hh=2.85;const b=p.clone();b.y+=hh*.46;paint(homes,b,w,hh,dep,yaw,0,0,tint.setHex(0xa99a83));for(const a of [-1,1]){b.copy(p);b.y+=hh+.10;b.x+=sin(yaw)*a*dep*.24;b.z+=cos(yaw)*a*dep*.24;paint(homes,b,w+.55,.20,dep*.58,yaw,a*.33,0,tint.setHex(0x515754));}if(night){b.copy(p);b.y+=1.6;b.x+=sin(yaw)*dep*.505;b.z+=cos(yaw)*dep*.505;paint(panes,b,1.64,.71,.07,yaw,0,0,tint.setHex(0xb79966));}}}
+ }}
+ for(const key of ['position','uv','color','localGround'])g.attributes[key].needsUpdate=true;g.computeVertexNormals();for(const t of [...woods,...cores,...rocks,homes,panes]){t.instanceMatrix.needsUpdate=true;if(t.instanceColor)t.instanceColor.needsUpdate=true;}
  };
 }

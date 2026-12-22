@@ -52,3 +52,6 @@ Record performance: cap output format at 1920×1080 with real stereo. On softwar
 
 ## Kaidō: authored roadside route
 Shared plan for 0–2048 m drives the site anchors, terrain openings, visible guardrails, near collision limit, gallery or bored-tunnel roof, rain shelter and local acoustic return. A rural market village remains between 320–416 m; it no longer respawns at 960 or 1600 m. The gallery is open-sided, not a second dark bore. Full HANDOVER art parity, sustained hardware benchmark and perceptual handling/audio parity remain open.
+
+## Tanigawa (visual checkpoint)
+64 unit tests. Seed 2004; controlled 760×428 High/optics/mirrors day and wet night at 75, 105, 703, 735, 1399, 1428, 1703, 1749 m; each uses the real entry and renderer, not an actual 2 km drive. The separate ordinary keyboard drive uses SwiftShader; no continuous hardware FPS claim. Early candidate with bare slopes rejected.

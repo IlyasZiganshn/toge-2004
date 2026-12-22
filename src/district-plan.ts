@@ -1,3 +1,4 @@
+import{bankRelief}from'./mountain-field';
 // An authored 2.048 km sequence. Different route seeds keep their own bends and gradients.
 export const PERIOD=2048;
 export const chainage=(s:number)=>((s%PERIOD)+PERIOD)%PERIOD;
@@ -13,7 +14,11 @@ export const curbLimit=(s:number)=>{const u=chainage(s);return Math.max(railSetb
 export const utilityPoleX=(s:number)=>{const k=((Math.floor(s/32)%20)+20)%20;return (k>=6&&k<=8?-8.2:-5.45)-curbLimit(s)};
 export const onLayby=(s:number)=>chainage(s)>=192&&chainage(s)<256;
 export const portals=[448,576,1728,1792];
-export function grade(s:number,x:number,h:number){const w=verge(s,Math.sign(x))*ease((Math.abs(x)-5.35)/2.3)*ease((31-Math.abs(x))/4);return h+( (x>0?.18:-.07)-h)*w;}
+export function grade(s:number,x:number,h:number){const w=verge(s,Math.sign(x))*ease((Math.abs(x)-5.35)/2.3)*ease((31-Math.abs(x))/4);const field=verge(s,Math.sign(x));const natural=h+bankRelief(s,x)*(1-field);let out=natural+((x>0?.18:-.07)-natural)*w;
+ const d=Math.abs(x);if(x>0&&field>.01&&d>23&&d<32){
+  const bore=(m:number,w:number)=>1/(1+Math.exp(-(d-m)/w)),terrace=.18+.21*(d-23)+3.1*bore(25.25+.48*Math.sin(s*.071),.51)+4.6*bore(28.15+.5*Math.cos(s*.063),.65)+3.50*bore(30.40+.24*Math.sin(s*.15),.46);
+  const mix=field*ease((d-23)/2.3)*ease((32-d)/2.3);out+=(terrace-out)*mix;
+ }return out;}
 export const plots=[
  {name:'Miyagawa Service House',s:119,x:-19.4,ry:1.39,dy:.09},
  {name:'Miyagawa Butterfly Canopy',s:109,x:-12.2,ry:1.38,dy:.05},

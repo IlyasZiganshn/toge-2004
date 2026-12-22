@@ -1,4 +1,5 @@
-import {cover,grade,railSetback,onLayby,frontage,curbLimit} from './district-plan';
+import{mountainMaterial}from'./mountain-texture';import{bankRelief}from'./mountain-field';
+import {cover,grade,verge,railSetback,onLayby,frontage,curbLimit} from './district-plan';
 import {GUARDRAIL_INPUT} from "./lamp-transport";
 import {visibleInstances} from "./instance-view";
 import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -408,6 +409,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       metalness: 0.0,
       side: T.DoubleSide,
     });
+  const naturalBank=mountainMaterial(earth.clone());naturalBank.userData.ridge=false;naturalBank.name="Tanigawa rooted cut bank";
   // Weathered galvanized Japanese W-beam steel guardrail (corrugation, zinc grain, road grime).
   const railCanvas = document.createElement("canvas");
   railCanvas.width = 128;
@@ -470,10 +472,10 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     function strip(profile: number[][], mat: T.Material, step = 2,mode:''|'ground'|'steel'|'shoulder'|'curb'='') {
       const pos: number[] = [],
         uv: number[] = [],
-        ix: number[] = [];
+        ix: number[] = [], facies:number[]=[];
       for (let i = 0; i <= 64; i += step)
         profile.forEach(([x, h], j) => {
-          const ss=k*64+i;if(mode==="ground")h=grade(ss,x,h);if(mode==="steel" || (mode==="shoulder"&&j===0))x+=Math.sign(x)*railSetback(ss,Math.sign(x));
+          const ss=k*64+i;if(mode==="ground"){h=grade(ss,x,h);const depth=Math.max(0,Math.abs(x)-6),f=Math.min(1,depth/13)*(1-verge(ss,Math.sign(x))*.74),r=.55*Math.sin(ss*.041+x*.21)+.43*Math.cos(ss*.064-x*.34);facies.push(f*Math.max(0,.40+.50*r+.14*bankRelief(ss,x)),.44-.26*r);}if(mode==="steel" || (mode==="shoulder"&&j===0))x+=Math.sign(x)*railSetback(ss,Math.sign(x));
           if(mode==="curb")x-=curbLimit(ss);
           let p = point(ss, x),
             n = pos.length / 3,
@@ -489,9 +491,10 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       let a = new T.BufferGeometry();
       a.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
       a.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      if(mode==="ground")a.setAttribute("localGround",new T.Float32BufferAttribute(facies,2));
       a.setIndex(ix);
       a.computeVertexNormals();
-      const mesh = new T.Mesh(a, mat);
+      const mesh = new T.Mesh(a,mode==="ground"?naturalBank:mat);
       mesh.receiveShadow =
         mat === asphalt || mat === shoulder || mat === earth || mat === bay || mat === gutterMat;
       if(mat===rail){mesh.castShadow=true;mesh.receiveShadow=true;}
@@ -506,11 +509,11 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     );
     strip(
       [
-        [-32,-13.6],[-27, -11.45],[-23,-8.97],[-16,-4.63],
+        [-32,-13.6],[-29.5,-12.61],[-27,-11.45],[-25,-10.21],[-23,-8.97],[-20,-7.11],[-17.5,-5.56],[-16,-4.63],[-14,-3.39],[-12,-2.16],[-10,-.91],
         [-8.6, -0.05],
         [4.43,-.05],[4.53,-.31],[5.20,-.31],[5.31,-.05],
         [8.6, -0.05],
-        [15,3.92],[23,8.88],[26, 10.75],[32,14.4],
+        [10,.82],[12,2.06],[14,3.30],[15,3.92],[17,5.16],[20,7.02],[23,8.88],[26,10.75],[29.5,12.88],[32,14.4],
       ],
       earth,2,"ground",
     );

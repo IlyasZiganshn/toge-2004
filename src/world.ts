@@ -1,4 +1,4 @@
-import {kaido} from './kaido'; import {cover,village,verge,chainage,utilityPoleX} from './district-plan';
+import {kaido} from './kaido'; import {cover,village,verge,chainage,utilityPoleX,grade as districtGrade} from './district-plan';
 import {retainingMasonry,stoneCut,cutTop} from "./cutstone";
 import { ridgeline } from "./ridgeline";
 import * as T from "three";
@@ -665,7 +665,7 @@ export async function world(
     }
   };
   const stone=await retainingMasonry(scene,point).catch(err=>{console.warn("Stone scan unavailable; preserving original shotcrete face.",err);return null});
-  const distantWood=ridgeline(scene,point);const precincts=await kaido(scene,point);
+  const distantWood=await ridgeline(scene,point);const precincts=await kaido(scene,point);
   let last = -Infinity,
     dark = false;
   return (s: number, night: boolean,reset=false,water=0) => {
@@ -853,7 +853,7 @@ export async function world(
             const h = (j % 4 === 0 ? 5.2 : 12.2) * (1 + r() * 0.65), along=a+r()*32;
             const bank=retaining&&side>0&&x<14.6?
               top(along)+(3.18-top(along))*Math.max(0,(x-7.08)/7.52):-.05+side*Math.max(0,Math.abs(x)-8.6)*.60;
-            const p=pos(along,x,bank-.11);
+            const height=retaining&&side>0&&x<14.6?bank:districtGrade(along,x,bank);const p=pos(along,x,height-.11);
             const kind: 0 | 1 = h < 7.8 || r() < 0.34 ? 1 : 0,
               angle = yaw + r() * Math.PI * 2;
             const width = h * (kind === 0 ? 0.56 + r() * 0.16 : 0.64 + r() * 0.20),

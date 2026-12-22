@@ -60,3 +60,8 @@ Kasumi uses authored geometry/optics and existing licensed scenery; no external 
 
 ## Kaidō roadside precincts
 Original master: models/kaido/Kaido.blend plus its modelling source build.py, author-painted enamel atlas (paint.py; physical sizes in metres). Independent buildings, authored sign designs, fitted gas dispensers/hoses, yokura-style rooftop vent, shelter, pavilion, map and 8m open gallery. Original three-dimensional mulberry leaves/canes in src/kaido.ts. Scanned timber maps: Poly Haven Wood Planks by Amal Kumar, CC0.
+
+## Tanigawa field studies
+- Six original Blender canopy studies, Cycles-baked to a 3×2 UV plate; source models/tanigawa/bake_trees.py.
+- [Rock Face 04](https://polyhaven.com/a/rock_face_04), Dimitrios Savva, CC0: albedo, normal, roughness and displacement for local geology, not painted panorama.
+- [Rock Face 02](https://polyhaven.com/a/rock_face_02), Dario Barresi and Rico Cilliers, CC0: mesh with its own textures, reduced near/far geometry; both included in the same packed GLB. Procedural landscape placement and drainage are original.
