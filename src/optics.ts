@@ -59,6 +59,21 @@ const OpticalLensShader = {
       float cb = texture2D(tDiffuse, clamp(uv - shift, 0.0, 1.0)).b;
       vec3 col = vec3(cr, cg, cb);
 
+      // Smooth tight horizontal glass streak only on extreme night highlights (no discrete dots).
+      float flareAmt = clamp(uVignette - 0.24, 0.0, 0.2) * 0.16;
+      if (flareAmt > 0.002) {
+        vec3 streak = vec3(0.0);
+        for (int i = -6; i <= 6; i++) {
+          if (i == 0) continue;
+          float off = float(i) * 0.0024;
+          vec3 sCol = texture2D(tDiffuse, clamp(uv + vec2(off, 0.0), 0.0, 1.0)).rgb;
+          float sLum = max(0.0, dot(sCol, vec3(0.2126, 0.7152, 0.0722)) - 1.15);
+          float w = 1.0 - abs(float(i)) / 7.0;
+          streak += sCol * sLum * w;
+        }
+        col += streak * vec3(1.0, 0.94, 0.86) * flareAmt * 0.55;
+      }
+
       // Subtle sin-free analog grain (zero banding or diagonal moire).
       float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
       float frameSeed = mod(floor(uTime * 24.0), 127.0) * 17.31;
@@ -135,8 +150,8 @@ export function createOptics(
         return;
       }
       const speedRatio = Math.min(1, speedKmh / 140);
-      bloom.strength = night ? 0.34 : 0.12;
-      bloom.threshold = night ? 0.80 : 1.04;
+      bloom.strength = night ? 0.22 : 0.09;
+      bloom.threshold = night ? 0.96 : 1.08;
       lens.uniforms.uTime.value = time;
       lens.uniforms.uAberration.value = 0.0012 + speedRatio * 0.0020;
       lens.uniforms.uVignette.value = night ? 0.38 : 0.22;

@@ -98,12 +98,17 @@ export function lighting(
     rig.add(m);
     return m;
   });
-  // Restrained warm bounce right in front of the cluster (avoid washing out the A-pillar/doors).
-  const dashGlow = new T.PointLight(0xff8438, 0, 0.62, 2.2);
+  // Restrained warm bounce right in front of the cluster (does not wash out A-pillars/doors).
+  const dashGlow = new T.PointLight(0xff7e30, 0, 0.42, 2.4);
   dashGlow.position.set(0.0, -0.22, -0.56);
   rig.add(dashGlow);
+  // Overhead cabin pass-under streetlight wash: sweeps dash, wheel & gloves when passing a pole.
+  const cabinWash = new T.PointLight(0xffa452, 0, 2.4, 2.0);
+  cabinWash.position.set(-0.08, 0.34, -0.82);
+  rig.add(cabinWash);
+  const lampState = { level: 0, color: 0xffa858 };
   const beams = [-0.64, 0.64].map((side) => {
-    const lamp = new T.SpotLight(0xffefda, 0, 95, aperture, 0.56, 1.72);
+    const lamp = new T.SpotLight(0xffebd0, 0, 102, aperture, 0.64, 1.65);
     // Rig anchored at driver's eyes, 31 cm right of vehicle centre.
     lamp.position.set(side - 0.31, -0.55, -1.7);
     lamp.target.position.set(side * 1.42 - 0.31, -0.55, -25);
@@ -111,15 +116,15 @@ export function lighting(
     return lamp;
   });
 
-  // Match world.ts poles. The active window spans exactly two 32 m cells.
-  // Keep a fixed light count to avoid shader recompilation by the renderer.
+  // Match world.ts poles: alternating sodium-amber and mercury-cool-white fixtures.
+  const isMercury = (k: number) => k === 0 || k === 2 || k === 10 || k === 12;
   const pools = [0, 1].map(() => {
-    const lamp = new T.SpotLight(0xffc177, 0, 15, 1.12, 0.58, 2);
+    const lamp = new T.SpotLight(0xffa44e, 0, 24, 1.18, 0.72, 1.85);
     scene.add(lamp, lamp.target);
-    return { lamp, distance: -Infinity };
+    return { lamp, distance: -Infinity, colorHex: 0xffa44e };
   });
   let lastCell = NaN;
-  return (
+  const update = (
     s: number,
     level: number,
     high: boolean,
@@ -127,25 +132,27 @@ export function lighting(
     reset = false,
     haze = 0,
     volumetric = true,
+    headlightsOn = true,
   ) => {
     const { gain, map } = patterns[+high + 2 * +fogLights];
+    const beamMult = headlightsOn ? 1 : fogLights ? 0.35 : 0;
     for (const lamp of beams) {
-      lamp.intensity = level * gain;
+      lamp.intensity = level * gain * beamMult;
       lamp.map = map;
-      lamp.distance = high ? 142 : 95;
+      lamp.distance = high ? 148 : 102;
     }
-    const showVol = volumetric && level > 0.25;
+    const showVol = volumetric && level > 0.25 && beamMult > 0.1;
     coneMat.uniforms.opacity.value = showVol
-      ? Math.min(0.095, level * (0.018 + 0.072 * haze + (high ? 0.02 : 0)))
+      ? Math.min(0.068, level * (0.012 + 0.056 * haze + (high ? 0.018 : 0))) * beamMult
       : 0;
-    coneMat.uniforms.color.value.setHex(fogLights && !high ? 0xffcb82 : 0xffe8c2);
+    coneMat.uniforms.color.value.setHex(fogLights && !high ? 0xffc674 : 0xffe4bc);
     for (const m of cones) {
       m.visible = showVol;
-      m.scale.set(high ? 1.15 : 0.92, 0.68, high ? 1.32 : 0.88);
+      m.scale.set(high ? 1.18 : 0.94, 0.72, high ? 1.38 : 0.92);
     }
-    dashGlow.intensity = level * 0.058;
+    dashGlow.intensity = level * 0.032;
     const cell = Math.ceil((s - 18) / 32);
-    if (reset||cell !== lastCell) {
+    if (reset || cell !== lastCell) {
       lastCell = cell;
       for (let j = 0; j < 2; j++) {
         const pool = pools[j];
@@ -156,18 +163,35 @@ export function lighting(
           continue;
         }
         const x = (k >= 6 && k <= 8 ? -8.2 : -5.45) + 1.44;
+        pool.colorHex = isMercury(k) ? 0xdbeaff : 0xff9e48;
+        pool.lamp.color.setHex(pool.colorHex);
         pool.distance = idx * 32;
         pool.lamp.position.copy(point(pool.distance, x));
         pool.lamp.position.y += 5.69;
         pool.lamp.target.position.copy(point(pool.distance, x + 1.65));
       }
     }
+    let bestWash = 0;
+    let bestColor = 0xff9e48;
     for (const pool of pools) {
       const d = pool.distance - s;
-      pool.lamp.intensity =
-        level * 57 * smooth(d, -18, -7) * (1 - smooth(d, 30, 46));
+      const intensity = level * 78 * smooth(d, -18, -5) * (1 - smooth(d, 26, 42));
+      pool.lamp.intensity = intensity;
+      // Cabin pass-under illumination sweeps smoothly from windshield down to steering wheel.
+      const pass = smooth(d, -10, -1) * (1 - smooth(d, 2, 13));
+      if (pass > bestWash) {
+        bestWash = pass;
+        bestColor = pool.colorHex;
+        cabinWash.position.set(-0.22, 0.22, -0.58 - Math.max(-0.55, Math.min(0.6, d * 0.08)));
+      }
     }
+    cabinWash.color.setHex(bestColor);
+    cabinWash.intensity = level * bestWash * 0.72;
+    lampState.level = level * bestWash;
+    lampState.color = bestColor;
+    return lampState;
   };
+  return update;
 }
 
 // Only the two headlamps use projected maps. The cabin sits behind both emitters.

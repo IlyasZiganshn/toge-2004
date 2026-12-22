@@ -595,7 +595,6 @@ export async function cockpit(
         );
       });
     }
-    for (const m of [hide, trim, vinyl, rubber])
-      m.emissiveIntensity = night ? 0.02 : 0.0;
+    for (const m of [hide, trim, vinyl, rubber]) m.emissiveIntensity = 0;
   };
 }

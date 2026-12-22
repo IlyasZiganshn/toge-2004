@@ -36,7 +36,7 @@ function makeRig(
     else if (mat.name === "Coupe Tail") tail = mat;
     else if (mat.name === "Coupe Amber") blink = mat;
   });
-  const lamp = new T.SpotLight(0xfff2d3, 230, 44, 0.48, 0.77, 1.47);
+  const lamp = new T.SpotLight(0xffe8c2, 85, 44, 0.46, 0.78, 1.55);
   lamp.position.set(0, haloY + 0.03, haloZ + 0.12);
   lamp.target.position.set(0, -0.44, 14);
   group.add(lamp, lamp.target);
@@ -49,7 +49,7 @@ function makeRig(
   for (const side of [-1, 1]) {
     const halo = new T.Sprite(haze);
     halo.position.set(side * haloX, haloY, haloZ);
-    halo.scale.set(3.8, 2.5, 1);
+    halo.scale.set(2.05, 1.32, 1);
     group.add(halo);
   }
   return { group, body, haze, lamp, head, tail, blink, colors };
@@ -146,11 +146,11 @@ export async function traffic(
       0,
       "YXZ",
     );
-    rig.lamp.intensity = night ? 230 : 0;
-    rig.haze.opacity = night ? 1 : 0;
+    rig.lamp.intensity = night ? 85 : 0;
+    rig.haze.opacity = night ? 0.48 : 0;
     if (rig.head) {
-      rig.head.color.setHex(night ? 0xfff7db : 0x919495);
-      rig.head.emissiveIntensity = night ? 1.4 : 0;
+      rig.head.color.setHex(night ? 0xfff0cc : 0x919495);
+      rig.head.emissiveIntensity = night ? 1.15 : 0;
     }
     if (rig.tail) rig.tail.emissiveIntensity = night ? 1.25 : 0.12;
     if (rig.blink) rig.blink.emissiveIntensity = night ? 0.9 : 0.08;

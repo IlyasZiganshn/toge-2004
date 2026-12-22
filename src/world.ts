@@ -248,7 +248,7 @@ export async function world(
   );
   konbiniSign.position.set(0, 3.06, 2.608);
   konbini.add(konbiniSign);
-  emissive.push({ mat: konbiniSignMat, day: 0.12, night: 0.9 });
+  emissive.push({ mat: konbiniSignMat, day: 0.10, night: 0.50 });
   // Detailed 2004 Japanese konbini storefront interior (coolers, shelves, magazines, counter).
   const konbiniInnerTex = paint(1024, 256, (c) => {
     const bg = c.createLinearGradient(0, 0, 0, 256);
@@ -336,7 +336,7 @@ export async function world(
   );
   konbiniInner.position.set(0, 1.32, 2.305);
   konbini.add(konbiniInner);
-  emissive.push({ mat: konbiniInnerMat, day: 0.16, night: 0.56 });
+  emissive.push({ mat: konbiniInnerMat, day: 0.14, night: 0.42 });
   ramen.visible = false;
   konbini.visible = false;
   scene.add(ramen, konbini);
@@ -454,8 +454,21 @@ export async function world(
       }),
     }),
   );
+  // Retroreflective signs respond physically to headlights & streetlights (no neon glow in pitch dark).
   const panel = (map: T.Texture) =>
-    batch(tile, new T.MeshBasicMaterial({ map, alphaTest: 0.45 }), 64);
+    batch(
+      tile,
+      new T.MeshStandardMaterial({
+        map,
+        alphaTest: 0.45,
+        roughness: 0.34,
+        metalness: 0.14,
+        emissive: 0xffffff,
+        emissiveMap: map,
+        emissiveIntensity: 0.06,
+      }),
+      64,
+    );
   const sign = panel(
     paint(1024, 448, (c) => {
       c.fillStyle = "#124799";
@@ -542,24 +555,27 @@ export async function world(
       c.fill();
     }),
   );
-  const glow = batch(
-    tile,
-    new T.MeshBasicMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      map: paint(128, 128, (c) => {
-        const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-        g.addColorStop(0, "#ffffffee");
-        g.addColorStop(0.12, "#ffdf9960");
-        g.addColorStop(0.48, "#ffc87919");
-        g.addColorStop(1, "#ffab6d00");
-        c.fillStyle = g;
-        c.fillRect(0, 0, 128, 128);
+  const makeGlowBatch = (inner: string, mid: string, outer: string) =>
+    batch(
+      tile,
+      new T.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        map: paint(128, 128, (c) => {
+          const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+          g.addColorStop(0, inner);
+          g.addColorStop(0.14, mid);
+          g.addColorStop(0.46, outer);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = g;
+          c.fillRect(0, 0, 128, 128);
+        }),
       }),
-    }),
-    64,
-  );
+      64,
+    );
+  const glowWarm = makeGlowBatch("#ffeed2ee", "#ffae5452", "#ff842815");
+  const glowCool = makeGlowBatch("#f4f9ffee", "#c6e0ff4e", "#9cc2ff14");
 
   // Diamond masonry, drainage ports, water stains and algae in shaded joints.
   const masonry = paint(1024, 512, (c) => {
@@ -889,9 +905,10 @@ export async function world(
         }
       }
       if (i % 2 === 0 || town) {
+        const mercury = k === 0 || k === 2 || k === 10 || k === 12;
         solid(pos(a, poleX(k) + 0.83, 5.9), 1.7, 0.1, 0.13, yaw, 0x5a574d);
-        lit(pos(a, poleX(k) + 1.44, 5.81), 0.81, 0.12, 0.32, yaw, 0xffeba4);
-        if (night) glow(pos(a - 0.1, poleX(k) + 1.43, 5.79), 6, 6, 1, yaw);
+        lit(pos(a, poleX(k) + 1.44, 5.81), 0.81, 0.12, 0.32, yaw, mercury ? 0xeaf3ff : 0xffb466);
+        if (night) (mercury ? glowCool : glowWarm)(pos(a - 0.1, poleX(k) + 1.43, 5.79), 6.5, 6.5, 1, yaw);
       }
       if (k === 6) {
         const axis = point(a + 9, 1).sub(point(a + 9, 0)),

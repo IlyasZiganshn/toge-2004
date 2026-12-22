@@ -46,31 +46,31 @@ export function sky(scene: T.Scene) {
     let seed = 111;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const g = c.createLinearGradient(0, 0, 0, 540);
-    g.addColorStop(0, night ? "#030715" : w === 2 ? "#535b91" : "#4b7fb2");
-    g.addColorStop(1, night ? "#2b3750" : w === 2 ? "#ffc68f" : "#dce8ec");
+    g.addColorStop(0, night ? "#020306" : w === 2 ? "#535b91" : "#4b7fb2");
+    g.addColorStop(1, night ? "#0d121a" : w === 2 ? "#ffc68f" : "#dce8ec");
     c.fillStyle = g;
     c.fillRect(0, 0, 4096, 1024);
     if (night) {
-      // Crisp faint starfield and soft summer moon disc above the mountain ridges.
-      for (let i = 0; i < 650; i++) {
+      // Crisp faint starfield and restrained moon disc above the mountain ridges.
+      for (let i = 0; i < 520; i++) {
         const sx = random() * 4096,
-          sy = 40 + random() ** 1.25 * 340,
+          sy = 40 + random() ** 1.3 * 330,
           mag = random();
-        c.fillStyle = mag > 0.85 ? "#fff3dc" : mag > 0.5 ? "#dbe8ff" : "#a9bfd8";
-        c.globalAlpha = 0.25 + mag * 0.65;
-        const r = mag > 0.9 ? 1.8 : 1.0 + mag * 0.6;
+        c.fillStyle = mag > 0.85 ? "#fff0d6" : mag > 0.5 ? "#cdd8eb" : "#899ab0";
+        c.globalAlpha = 0.16 + mag * 0.48;
+        const r = mag > 0.92 ? 1.6 : 0.9 + mag * 0.5;
         c.fillRect(sx, sy, r, r);
       }
       c.globalAlpha = 1;
       const mx = 2780,
-        my = 240;
-      const mg = c.createRadialGradient(mx, my, 4, mx, my, 120);
-      mg.addColorStop(0, "rgba(255,248,225,0.92)");
-      mg.addColorStop(0.14, "rgba(235,240,255,0.52)");
-      mg.addColorStop(0.45, "rgba(155,178,220,0.12)");
-      mg.addColorStop(1, "rgba(100,130,180,0)");
+        my = 235;
+      const mg = c.createRadialGradient(mx, my, 3, mx, my, 92);
+      mg.addColorStop(0, "rgba(255,246,220,0.82)");
+      mg.addColorStop(0.16, "rgba(218,224,240,0.34)");
+      mg.addColorStop(0.45, "rgba(110,126,155,0.07)");
+      mg.addColorStop(1, "rgba(60,75,100,0)");
       c.fillStyle = mg;
-      c.fillRect(mx - 120, my - 120, 240, 240);
+      c.fillRect(mx - 92, my - 92, 184, 184);
     }
     // Layered drifting cirrus and cumulus bands.
     for (let i = 0; i < 95; i++) {
@@ -80,8 +80,8 @@ export function sky(scene: T.Scene) {
         ch = 12 + random() * 34;
       const cg = c.createRadialGradient(cx, cy, ch * 0.2, cx, cy, cw * 0.55);
       if (night) {
-        cg.addColorStop(0, "rgba(56,70,98,0.18)");
-        cg.addColorStop(1, "rgba(24,34,54,0)");
+        cg.addColorStop(0, "rgba(20,25,35,0.22)");
+        cg.addColorStop(1, "rgba(8,10,14,0)");
       } else {
         cg.addColorStop(0, "rgba(255,252,246,0.34)");
         cg.addColorStop(1, "rgba(235,244,250,0)");
@@ -98,7 +98,7 @@ export function sky(scene: T.Scene) {
     for (let j = 0; j < 4; j++) {
       c.fillStyle = (
         night
-          ? ["#222d42", "#192338", "#131d2c", "#0a1420"]
+          ? ["#0c1016", "#090c11", "#06080c", "#030407"]
           : ["#9eafbb", "#849daa", "#647f8b", "#415e65"]
       )[j];
       for (let x = 0; x < 4096; x++) {
@@ -112,15 +112,15 @@ export function sky(scene: T.Scene) {
           3 * Math.sin(a * 121) +
           random() * 5;
         c.fillRect(x, y, 1, 650);
-        if (j === 2 && night && random() < 0.48) {
-          c.fillStyle = random() < 0.7 ? "#fbb771" : "#fff5cb";
+        if (j === 2 && night && random() < 0.42) {
+          c.fillStyle = random() < 0.72 ? "#f4a85d" : "#fff0be";
           c.fillRect(
             x,
             Math.max(522, y) + random() * 37,
-            1 + random() * 1.6,
-            1.4,
+            1 + random() * 1.4,
+            1.3,
           );
-          c.fillStyle = "#131d2c";
+          c.fillStyle = "#06080c";
         }
       }
     }

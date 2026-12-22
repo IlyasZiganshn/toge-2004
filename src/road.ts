@@ -218,16 +218,30 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     const m = new T.MeshStandardMaterial(maps);
     m.onBeforeCompile = (shader) => {
       shader.uniforms.roadWet = moisture;
+      shader.vertexShader =
+        "varying vec3 vRoadWorld;\n" +
+        shader.vertexShader.replace(
+          "#include <worldpos_vertex>",
+          "#include <worldpos_vertex>\nvRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+        );
       shader.fragmentShader =
-        "uniform float roadWet;\n" +
+        "uniform float roadWet;\nvarying vec3 vRoadWorld;\n" +
         shader.fragmentShader
           .replace(
             "#include <roughnessmap_fragment>",
             `
      vec4 aggregate=texture2D(roughnessMap,vRoughnessMapUv);
-     float retained=clamp(roadWet+aggregate.b*roadWet*(1.0-roadWet)*2.6,0.0,1.0);
-     float roughnessFactor=mix(aggregate.r,aggregate.g,retained);
-     diffuseColor.rgb*=1.0-retained*(1.0-aggregate.a)*(0.24+0.25*aggregate.b);
+     // Macro world-space variation breaks up tiling repetition across the mountain pass.
+     float macroA=sin(vRoadWorld.x*0.17+vRoadWorld.z*0.09)*0.5+0.5;
+     float macroB=sin(vRoadWorld.z*0.037-vRoadWorld.x*0.11)*0.5+0.5;
+     float macro=0.84+0.32*(macroA*0.6+macroB*0.4);
+     float patchWet=clamp(roadWet*(0.76+0.44*macroA),0.0,1.0);
+     float retained=clamp(patchWet+aggregate.b*patchWet*(1.0-patchWet)*2.8,0.0,1.0);
+     // Localized puddles get glossy while surrounding damp aggregate stays textured.
+     float roughnessFactor=mix(aggregate.r,mix(aggregate.g*0.92,0.075,aggregate.b*aggregate.b),retained);
+     diffuseColor.rgb*=macro*(1.0-retained*(1.0-aggregate.a)*(0.28+0.30*aggregate.b));
+     // Subtle retroreflective sheen on painted edge/center markings.
+     diffuseColor.rgb+=vec3(0.055,0.050,0.038)*aggregate.a*retained*0.65;
     `,
           )
           .replace(
@@ -235,9 +249,20 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             T.ShaderChunk.normal_fragment_maps.replace(
               "mapN.xy *= normalScale;",
               `
-      mapN.xy *= normalScale * mix(0.81,0.47-0.41*aggregate.b,retained);
+      mapN.xy *= normalScale * mix(0.86,0.48-0.43*aggregate.b,retained);
     `,
             ),
+          )
+          .replace(
+            "#include <dithering_fragment>",
+            `
+     // Grazing-angle wet Fresnel sky/ambient reflection without turning the road into a mirror.
+     vec3 vw=normalize(vViewPosition);
+     float ndv=clamp(abs(dot(normal,vw)),0.0,1.0);
+     float fres=pow(1.0-ndv,3.4)*retained*(0.35+0.65*aggregate.b);
+     gl_FragColor.rgb+=vec3(0.045,0.052,0.068)*fres*0.42;
+     #include <dithering_fragment>
+    `,
           );
     };
     return m;

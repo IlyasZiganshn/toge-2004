@@ -209,9 +209,9 @@ function makeEnv(top: number, horizon: number, ground: number) {
 }
 const envDay = makeEnv(0x6d9fd6, 0xdfe9ee, 0x3f4739);
 const envDusk = makeEnv(0x4b4f82, 0xe89b6e, 0x2c2726);
-const envNight = makeEnv(0x0c1428, 0x2b3850, 0x101318);
+const envNight = makeEnv(0x030508, 0x0f141c, 0x050608);
 scene.environment = envNight;
-scene.environmentIntensity = 0.72;
+scene.environmentIntensity = 0.22;
 const panorama = sky(scene);
 const hemi = new T.HemisphereLight(0xb6d7ff, 0x73645c),
   sun = new T.DirectionalLight(0xffe5c5);
@@ -244,6 +244,7 @@ const lamps = lighting(scene, rig, point),
   optics = createOptics(renderer, scene, camera);
 optimizeCabin(rig);
 let fogLights = false,
+  headlightsOn = url.get("lights") !== "off",
   signal = 0,
   cycle = 0,
   flashing = false,
@@ -694,6 +695,7 @@ onkeydown = (e) => {
     turned = false;
     flashing = false;
   }
+  if (e.code === "KeyO") headlightsOn = !headlightsOn;
   if (e.code === binds.fog) fogLights = !fogLights;
   if (e.code === binds.lights) high = !high;
   if (e.code === binds.wipers) {
@@ -895,11 +897,11 @@ function frame(now: number) {
     "YXZ",
   );
   fog.color
-    .set(0x101828)
+    .set(0x05070b)
     .lerp(dayFog, light)
     .lerp(goldFog, 0.6 * dusk)
     .lerp(mistFog, mist);
-  fog.density = 0.01 + 0.002 * (1 - light) + 0.002 * water + 0.025 * mist;
+  fog.density = 0.0115 + 0.0025 * (1 - light) + 0.0022 * water + 0.025 * mist;
   const tunnel = s % 640 > 448 && s % 640 < 576;
   const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
   if (scene.environment !== targetEnv) scene.environment = targetEnv;
@@ -910,12 +912,12 @@ function frame(now: number) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
-  scene.environmentIntensity = q < 0.8 ? 0.25 : tunnel ? 0.25 : 0.48 + 0.48 * light;
-  renderer.toneMappingExposure = tunnel ? 1.15 : 1.02 + 0.1 * light - 0.08 * mist;
+  scene.environmentIntensity = q < 0.8 ? 0.16 : tunnel ? 0.18 : 0.18 + 0.78 * light;
+  renderer.toneMappingExposure = tunnel ? 1.12 : 0.96 + 0.14 * light - 0.06 * mist;
   sun.intensity = tunnel
-    ? 0.03
-    : (0.07 + 2.3 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
-  hemi.intensity = tunnel ? 0.52 : 0.44 + 1.18 * light;
+    ? 0.02
+    : (0.025 + 2.35 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
+  hemi.intensity = tunnel ? 0.38 : 0.13 + 1.48 * light;
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {
@@ -928,7 +930,7 @@ function frame(now: number) {
     cycle = (cycle + dt) % 0.76;
   }
   const volOn = +$("quality").value >= 0.95;
-  lamps(
+  const lampState = lamps(
     s,
     tunnel ? 0.62 : Math.max(mist, 1 - light),
     high,
@@ -936,6 +938,7 @@ function frame(now: number) {
     resetGeometry,
     Math.max(mist, water * 0.7, tunnel ? 0.4 : 0),
     volOn,
+    headlightsOn,
   );
   resetGeometry = false;
   const hand = hb && !paused;
@@ -981,7 +984,18 @@ function frame(now: number) {
     night,
     Math.abs(v) * 3.6,
   );
-  rain(dt, water, wiper, v * 3.6, car.steer, tunnel);
+  rain(
+    dt,
+    water,
+    wiper,
+    v * 3.6,
+    car.steer,
+    tunnel,
+    lampState.level,
+    lampState.color,
+    night,
+    +$("brightness").value / 100,
+  );
   const showHud = hud && !paused;
   $("hud").hidden = !showHud;
   $("topActions").hidden = !showHud;
