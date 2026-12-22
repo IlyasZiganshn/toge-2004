@@ -1,3 +1,4 @@
+import {roadEdge} from "./roadside";
 import { contact } from "./contact";
 const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(n, max));
@@ -87,14 +88,8 @@ export class Vehicle {
   impact = 0;
   // The bumper reaches the rail before the centre of mass.
   clearance() {
-    const local = this.s % 640;
-    const bay =
-      this.x < 0
-        ? clamp(Math.min(local - 195, 253 - local) / 12, 0, 1) * 3.05
-        : 0;
     return (
-      4.36 +
-      bay -
+      roadEdge(this.s,this.x) -
       0.86 * Math.cos(this.yaw) -
       1.98 * Math.abs(Math.sin(this.yaw))
     );

@@ -61,3 +61,6 @@ Local Woodland and control changes. Build then run scripts/forest_check.py fores
 
 
 Village rebuild order from repo root - run scripts/residence_maps.py and models/village.py with the project bpy Python, node models/optimize.mjs Village.glb, npm run build, then scripts/village_check.py village-checked with Playwright Edge. Compare qa/village-before and qa/village-checked. House.glb is legacy. The four new houses repeat after 640 m.
+
+
+Run scripts/rail_check.py rail-verified after build using Playwright Edge. qaHeadlights and qaTrafficFrozen are available only with qa=1. Guardrail posts reuse two BufferGeometry instances and stream with the 64 m road chunks. src/roadside.ts defines the shared physical and visual traffic face.

@@ -944,18 +944,6 @@ export async function world(
                 shift > 0.6 ? 0xd9d9bf : 0xc6d0b9, (q() - 0.5) * 0.25);
             }
           }
-          if (j % 6 === 0 && !(side < 0 && (k === 6 || k === 7))) {
-            const p = pos(b, side * 4.55, 0.51);
-            solid(p, 0.083, 1.02, 0.083, yaw, 0xe5e2da);
-            lit(
-              p.add(new T.Vector3(0, 0.42, 0)),
-              0.107,
-              0.12,
-              0.103,
-              yaw,
-              side > 0 ? 0xff9433 : 0xfffada,
-            );
-          }
         }
       }
       const poleX = (n: number) => (n >= 6 && n <= 8 ? -8.2 : -5.45);
@@ -999,7 +987,7 @@ export async function world(
         const axis = point(a + 9, 1).sub(point(a + 9, 0)),
           yaw = Math.atan2(-axis.z, axis.x);
         const corner = (x: number, y: number, z: number) =>
-          pos(a + 9 - z, -7.6 + x, y);
+          pos(a + 9 - z, -7.97 + x, y);
         placeDrinks(corner(0, 0, 0), yaw + Math.PI / 2);
         for (const z of [-3, 3]) {
           for (const dz of [-0.77, 0.77])

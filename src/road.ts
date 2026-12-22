@@ -1,3 +1,4 @@
+import {guardrails} from "./barrier";
 import { reflectionProbe } from "./wet-reflection";
 import aggregateDetail from "./masonry.webp?inline";
 import stone from "./pavement/stone.webp?inline";
@@ -389,15 +390,11 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
       rc.fillStyle = `rgba(${v},${v + 2},${v + 4},0.16)`;
       rc.fillRect(rn() * 128, rn() * 256, 3 + rn() * 6, 3 + rn() * 8);
     }
-    // Splice overlap seam and galvanized mounting bolts.
-    rc.fillStyle = "rgba(40,42,46,0.45)";
-    rc.fillRect(0, 126, 128, 3);
-    for (const bx of [22, 64, 106]) {
-      rc.fillStyle = "rgba(50,52,56,0.65)";
-      rc.beginPath();
-      rc.arc(bx, 120, 3.2, 0, Math.PI * 2);
-      rc.fill();
-    }
+    // Galvanized sheet lap at each support.
+    rc.fillStyle="rgba(40,42,46,0.48)";
+    rc.fillRect(0,0,128,1);
+    rc.fillStyle="rgba(255,255,245,0.42)";
+    rc.fillRect(0,1,128,1);
     // Lower road-spray grime & subtle rust undertone.
     const grime = rc.createLinearGradient(0, 0, 48, 0);
     grime.addColorStop(0, "rgba(58,50,40,0.42)");
@@ -408,6 +405,8 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
   const railMap = new T.CanvasTexture(railCanvas);
   railMap.colorSpace = T.SRGBColorSpace;
   railMap.wrapS = railMap.wrapT = T.RepeatWrapping;
+  railMap.anisotropy=8;
+  const barriers=guardrails(point,railMap);
   const rail = new T.MeshStandardMaterial({
       map: railMap,
       roughness: 0.58,
@@ -574,25 +573,7 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
           ],
           bay,
         );
-        for (const h of [0.42, 0.78])
-          strip(
-            [
-              [-8.44, h - 0.04],
-              [-8.37, h + 0.04],
-            ],
-            rail,
-          );
-        const posts = new T.InstancedMesh(
-          new T.BoxGeometry(0.09, 0.9, 0.09),
-          rail,
-          32,
-        );
-        for (let i = 0; i < 32; i++) {
-          const p = point(k * 64 + 2 * i, -8.44);
-          p.y += 0.38;
-          posts.setMatrixAt(i, new T.Matrix4().setPosition(p));
-        }
-        g.add(posts);
+        barriers.build(g,k*64,k*64+64,d);
         continue;
       }
       // The raised kerb follows the same 4.36 m boundary as the vehicle.
@@ -641,29 +622,7 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
         [5.4 * d, -0.04],
       ];
       strip(d === 1 ? verge : verge.reverse(), shoulder,2,villageEnd);
-      strip(
-        [
-          [4.42, 0.43],
-          [4.36, 0.49],
-          [4.42, 0.58],
-          [4.36, 0.68],
-          [4.42, 0.76],
-        ].map(([x, h]) => [x * d, h]),
-        rail,2,villageEnd,
-      );
-      for (let n = 0; n < 2; n++) {
-        let a = new T.InstancedMesh(
-          new T.BoxGeometry(0.105, n ? 0.09 : 0.83, 0.12),
-          n ? amber : rail,
-          16-villageEnd/4,
-        );
-        for (let i = villageEnd/4; i < 16; i++) {
-          let p = point(k * 64 + i * 4, d * (n ? 4.36 : 4.47));
-          p.y += n ? 0.83 : 0.4;
-          a.setMatrixAt(i-villageEnd/4, new T.Matrix4().setPosition(p));
-        }
-        g.add(a);
-      }
+      barriers.build(g,k*64+villageEnd,k*64+64,d);
     }
     scene.add(g);
     chunks.set(k, g);
@@ -675,12 +634,13 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
       if (reset||j < k - 2 || j > k + 4) {
         scene.remove(g);
         g.children.forEach((a) => {
-          (a as T.Mesh).geometry.dispose();
+          barriers.release(a as T.Mesh);
           if (a instanceof T.InstancedMesh) a.dispose();
         });
         chunks.delete(j);
       }
     for (let i = k - 2; i <= k + 4; i++) if (!chunks.has(i)) chunk(i);
+    barriers.update(s);
   };
   const hidden=[asphalt,shoulder,bay];
   return Object.assign(stream,{reflect(s:number,quality:number){

@@ -50,3 +50,6 @@ Woodland - original generated Blender trees, bamboo, grass and fern. models/wood
 
 
 Village - four original residences in models/Village.blend, exported to Village.glb and packed with Meshoptimizer. models/joinery.py and models/village.py build the geometry and bake vertex occlusion. scripts/residence_maps.py generates cedar, masonry and render detail maps using NumPy and Pillow.
+
+
+Guardrail - original indexed W section, swept in src/barrier.ts. Revolved galvanized fasteners, posts and amber markers with two detail levels. The zinc sheet map is painted at runtime in src/road.ts. No external assets.

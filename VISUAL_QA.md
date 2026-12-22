@@ -125,3 +125,6 @@ Edge drive_check.py handling (335 m, manual steering) and curve (93 m, assist on
 
 
 Village - offline Edge 1920x1080, seed 2004, day at 310/321/369/386/401 m and night at 321 m. qa/village-before/sheet.jpg and qa/village-checked/sheet.jpg show the same views. The legacy window covers are gone. Second house detail shows separate mullions, balcony, curtains, drain and AC. No browser errors.
+
+
+Guardrail - route 2004, Edge 1920x1080, cameras at 93, 65 and 210 m. qa/rail-before and qa/rail-verified contain crops and full frames. At 93 m night, traffic frozen, peak JPEG luma over left reflector ROI (738,418)-(758,435) was 36 off, 97 low, 252 high. High beam still approaches clipping. See lights.jpg.

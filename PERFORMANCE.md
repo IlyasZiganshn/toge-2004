@@ -44,3 +44,6 @@ Forest sectors - Edge, route 2004, mirrors enabled. Before/after sector culling,
 
 
 Village grating and slab optimization - at 369 m, 280004 triangles before removing buried surfaces, 245292 after. Legacy village 170680. At 310 m, 454974 before optimization, 426174 after, legacy 406992. These are single frame geometry counts with mirrors, not FPS.
+
+
+Guardrail geometry at bend 93 m - 639994 triangles legacy, 688058 first W section, 663386 with shared simplified distant posts. Full HD Edge single frames, not FPS. Night 526278 legacy vs 549670 current.

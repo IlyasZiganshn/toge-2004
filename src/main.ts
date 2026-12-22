@@ -291,9 +291,11 @@ let sound: Sound | undefined,
   lastSave = 0,
   tip = 0,
   wet = weather === 0 ? 1 : 0;
-let disableProbe=false;
+let disableProbe=false,disableHeadlights=false,freezeTraffic=false;
 if (url.get("qa") === "1")
   Object.defineProperties(window, {
+    qaTrafficFrozen: {set:(frozen:boolean)=>{freezeTraffic=frozen},get:()=>freezeTraffic},
+    qaHeadlights: {set:(on:boolean)=>{disableHeadlights=!on},get:()=>!disableHeadlights},
     qaProbe: {set:(on:boolean)=>{disableProbe=!on},get:()=>!disableProbe},
     qaCar: { get: () => car },
     qaScene: { value: scene },
@@ -987,7 +989,7 @@ function frame(now: number) {
     $("tips").style.opacity = now < tip ? "1" : "0";
   }
   let { s, x, v } = car;
-  if (oncoming(s,x,paused||time<0?0:dt,night,resetTraffic)) {
+  if (oncoming(s,x,freezeTraffic||paused||time<0?0:dt,night,resetTraffic)) {
     car.v *= 0.18;
     car.hits++;
     car.impact = 1;
@@ -1068,7 +1070,7 @@ function frame(now: number) {
   const volOn = +$("quality").value >= 0.95;
   lamps(
     s,
-    tunnel ? 0.62 : Math.max(mist, 1 - light),
+    disableHeadlights ? 0 : tunnel ? 0.62 : Math.max(mist, 1 - light),
     high,
     fogLights,
     resetGeometry,

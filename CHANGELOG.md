@@ -51,3 +51,6 @@ Local - quicker steering and return, progressive reverse clutch, downshift intak
 
 
 Replaced the shared Gunma house with four distinct Blender models, recessed windows, glazed panels, baked shelter shading and generated surface grain. Added kerbs and drains through the settlement.
+
+
+Gunma guardrail - replaced luminous rectangular markers with post-mounted reflectors, modelled fittings and a W profile. The overlook now tapers along the collision edge.

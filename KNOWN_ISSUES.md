@@ -33,3 +33,6 @@ Woodland - still needs moving LOD and extended performance checks. Full drift re
 
 
 Village windows use layered recesses and curtains without complete room interiors. Slope cover remains sparse. Kerbs at the village edge retain the original lateral collision boundary. Footpaths are visual and cannot be driven on.
+
+
+The amber marker response approximates directional retroreflection. Near/far hardware switches per chunk. Village kerb and guardrail ends still need purpose-built transition sections.

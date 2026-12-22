@@ -38,3 +38,6 @@ Edge reverse to forward and right turn passed. At 12.06 m/s display measured 42.
 
 
 Local Village.glb validated after Meshopt compression for all four roots, glazing, UVs and vertex colors. 38 tests passed. Six Edge screenshots reviewed.
+
+
+40 Vitest cases passed including parking-edge agreement over two loops and shared post geometry ownership. Rail Playwright run completed without page or console errors.
