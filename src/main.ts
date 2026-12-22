@@ -317,10 +317,18 @@ function logTrip(finished = false) {
     });
 }
 const deck = new Radio(() => {
-  deck.sync(paused, radio);
-  $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
+  deck.sync(paused, radio, !$("stereo").hidden, sound?.isMediaAttached ?? false);
+  $("radio").textContent = deck.source + "   /   " + (radio && !deck.pausedByUser ? "ON" : "OFF");
   renderPlaylist();
 });
+function ensureSound() {
+  if (!sound) {
+    sound = new Sound();
+    syncAudioPrefs();
+  }
+  sound.resume();
+  return sound;
+}
 const audioPrefs = JSON.parse(localStorage.togeAudio || "{}");
 let eqPreset: EQPreset = audioPrefs.preset || "flat";
 let eqBands: number[] = Array.isArray(audioPrefs.eq) && audioPrefs.eq.length === 5
@@ -367,6 +375,7 @@ function renderPlaylist() {
     b.textContent = label;
     if (deck.station === idx) b.className = "active";
     b.onclick = () => {
+      ensureSound();
       radio = true;
       deck.select(idx);
       settings();
@@ -382,8 +391,9 @@ function fmtTime(sec: number) {
 await deck.restore();
 $("volume").value = String(deck.volume * 100);
 $("volume").oninput = () => {
+  ensureSound();
   deck.volume = +$("volume").value / 100;
-  deck.sync(paused, radio);
+  deck.sync(paused, radio, !$("stereo").hidden, sound?.isMediaAttached ?? false);
 };
 $("sub").value = String(subLevel * 100);
 $("sub").oninput = () => { subLevel = +$("sub").value / 100; syncAudioPrefs(); };
@@ -418,7 +428,16 @@ document.querySelectorAll<HTMLInputElement>("[data-band]").forEach((el) => {
   };
 });
 $("seekBar").oninput = () => deck.seek(+$("seekBar").value / 1000);
-$("playPause").onclick = () => deck.togglePause();
+$("playPause").onclick = () => {
+  ensureSound();
+  if (!radio) {
+    radio = true;
+    deck.pausedByUser = false;
+    settings();
+  } else {
+    deck.togglePause();
+  }
+};
 syncAudioPrefs();
 renderPlaylist();
 const recorder = createRecorder(
@@ -437,20 +456,23 @@ const recorder = createRecorder(
 );
 $("btnRec").hidden = !recorder.supported;
 $("btnRec").onclick = () => recorder.toggle();
-$("next").onclick = () => deck.next(1);
-$("previous").onclick = () => deck.next(-1);
-$("import").onclick = () => $("files").click();
+$("next").onclick = () => { ensureSound(); radio = true; deck.next(1); };
+$("previous").onclick = () => { ensureSound(); radio = true; deck.next(-1); };
+$("import").onclick = () => { ensureSound(); $("files").click(); };
 $("files").onchange = () => {
   const files = $("files").files;
   if (files?.length) {
+    ensureSound();
     radio = true;
     void deck.load(files);
     settings();
   }
 };
 $("music").onclick = () => {
+  ensureSound();
   $("menu").hidden = true;
   $("stereo").hidden = false;
+  deck.sync(paused, radio, true, sound?.isMediaAttached ?? false);
 };
 $("history").onclick = () => {
   $("menu").hidden = true;
@@ -482,9 +504,9 @@ function settings() {
     "23:47   /   "+tr("night"),
     "06:05   /   "+tr("mist"),
   ][currentWeather()];
-  deck.sync(paused, radio);
-  $("radio").textContent = deck.source + "   /   " + (radio ? "ON" : "OFF");
-  $("btnMute").textContent = radio ? "🔊" : "🔇";
+  deck.sync(paused, radio, !$("stereo").hidden, sound?.isMediaAttached ?? false);
+  $("radio").textContent = deck.source + "   /   " + (radio && !deck.pausedByUser ? "ON" : "OFF");
+  $("btnMute").textContent = radio && !deck.pausedByUser ? "🔊" : "🔇";
   localStorage.toge = JSON.stringify({
     weather,
     radio,
@@ -521,7 +543,9 @@ $("weather").onclick = () => {
   settings();
 };
 $("radio").onclick = () => {
+  ensureSound();
   radio = !radio;
+  if (radio) deck.pausedByUser = false;
   settings();
 };
 $("quality").onchange = $("fov").oninput = settings;
@@ -530,7 +554,9 @@ $("full").onclick = $("btnFullHud").onclick = () =>
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen();
 $("btnMute").onclick = () => {
+  ensureSound();
   radio = !radio;
+  if (radio) deck.pausedByUser = false;
   settings();
 };
 $("btnStats").onclick = () => {
@@ -591,12 +617,9 @@ function menu() {
 menu();
 let firstTipShown = !!localStorage.tipsSeen;
 function go() {
-  if (!sound) {
-    sound = new Sound();
-    syncAudioPrefs();
-  }
+  ensureSound();
   paused = false;
-  deck.sync(false, radio);
+  deck.sync(false, radio, false, sound?.isMediaAttached ?? false);
   main.hidden = true;
   if (!firstTipShown) {
     firstTipShown = true;
@@ -949,6 +972,8 @@ function frame(now: number) {
     !!car.rail,
     night,
     tunnel,
+    !$("stereo").hidden,
+    radio && !deck.pausedByUser,
   );
   optics.render(
     $("optics").checked && +$("quality").value >= 0.8,

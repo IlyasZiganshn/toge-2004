@@ -158,6 +158,12 @@ export class Sound {
   get recordStream() {
     return this.recordDest.stream;
   }
+  get isMediaAttached() {
+    return this.mediaAttached;
+  }
+  resume() {
+    if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+  }
   attachMedia(el: HTMLMediaElement) {
     if (this.mediaAttached) return;
     try {
@@ -333,29 +339,35 @@ export class Sound {
     speedKmh: number,
     gas: number,
     rain: number,
-    radio: boolean,
+    synthOn: boolean,
     paused: boolean,
     impact: number,
     rail: boolean,
     night = true,
     tunnel = false,
+    preview = false,
+    radioOn = synthOn,
   ) {
-    const t = this.ctx.currentTime;
+    const c = this.ctx;
+    const active = !paused || (preview && radioOn);
+    if (active && c.state === "suspended") void c.resume().catch(() => {});
+    const t = c.currentTime;
     const adjust = (p: AudioParam, value: number, lag = 0.07) =>
       p.setTargetAtTime(value, t, lag);
-    adjust(this.bus.gain, paused ? 0 : 0.72);
+    const driving = !paused;
+    adjust(this.bus.gain, active ? 0.86 : 0);
     // Warm exhaust cutoff opens smoothly with RPM & throttle, thickens inside tunnels.
     const rev = Math.max(0, Math.min(1, rpm / 7500));
     const load = Math.max(0, Math.min(1, gas));
     const m = this.mixer;
-    adjust(this.engineGain.gain, 0.78 * m.engine, 0.06);
-    adjust(this.exhaustGain.gain, 0.95 * m.exhaust, 0.06);
+    adjust(this.engineGain.gain, driving ? 0.50 * m.engine : 0, 0.06);
+    adjust(this.exhaustGain.gain, driving ? 0.62 * m.exhaust : 0, 0.06);
     adjust(this.exhaust.frequency, (tunnel ? 520 : 250) + rev * 420 + load * 260, 0.08);
     adjust(this.exhaust.Q, tunnel ? 1.6 : 0.75, 0.14);
 
     if (this.tuned !== this.station) {
       this.music.gain.setTargetAtTime(0, t, 0.025);
-      this.music = this.ctx.createGain();
+      this.music = c.createGain();
       this.music.gain.value = 0;
       this.music.connect(this.musicBus);
       this.tuned = this.station;
@@ -363,8 +375,8 @@ export class Sound {
       this.tick = 0;
     }
     const musicVol = Math.max(0, Math.min(1, this.volume)) * m.music;
-    adjust(this.musicBus.gain, radio && !paused ? musicVol : 0, 0.06);
-    adjust(this.music.gain, radio && !paused ? 0.92 : 0, 0.08);
+    adjust(this.musicBus.gain, radioOn && active ? musicVol : 0, 0.06);
+    adjust(this.music.gain, synthOn && active ? 2.4 : 0, 0.08);
     const speed = Math.abs(speedKmh);
     const layerWeights = [
       0.085,
@@ -375,25 +387,25 @@ export class Sound {
     ];
     this.layers.forEach(({ tone, level, order }, i) => {
       adjust(tone.frequency, Math.max(16, (rpm / 60) * order), 0.032);
-      adjust(level.gain, rpm > 0 ? layerWeights[i] : 0, 0.05);
+      adjust(level.gain, driving && rpm > 0 ? layerWeights[i] : 0, 0.05);
     });
-    adjust(this.intake.gain, rpm > 0 ? (0.015 + 0.055 * load * rev) * m.engine : 0, 0.06);
-    adjust(this.bump.gain, impact * 0.95, 0.012);
+    adjust(this.intake.gain, driving && rpm > 0 ? (0.015 + 0.055 * load * rev) * m.engine : 0, 0.06);
+    adjust(this.bump.gain, driving ? impact * 0.95 : 0, 0.012);
     // Subtle 2004 cabin trim rattle driven by heavy bass, high RPM, or road impact.
-    const bassRattle = radio && !paused ? Math.max(0, this.sub - 0.35) * musicVol * 0.035 : 0;
-    const rpmRattle = rev > 0.68 ? (rev - 0.68) * 0.032 * m.exhaust : 0;
-    adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045), 0.05);
-    adjust(this.scrape.gain, rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
-    adjust(this.road.gain, Math.min(0.32, speed * 0.0022) * (1 + 0.25 * rain) * m.tires, 0.08);
-    adjust(this.air.gain, ((tunnel ? 0.05 : 0.04) * rain + Math.min(0.18, speed ** 2 * 0.0000045)) * m.ambience, 0.08);
+    const bassRattle = radioOn && driving ? Math.max(0, this.sub - 0.35) * musicVol * 0.03 : 0;
+    const rpmRattle = driving && rev > 0.68 ? (rev - 0.68) * 0.028 * m.exhaust : 0;
+    adjust(this.rattle.gain, driving ? Math.min(0.07, bassRattle + rpmRattle + impact * 0.04) : 0, 0.05);
+    adjust(this.scrape.gain, driving && rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
+    adjust(this.road.gain, driving ? Math.min(0.24, speed * 0.0018) * (1 + 0.2 * rain) * m.tires : 0, 0.08);
+    adjust(this.air.gain, driving ? ((tunnel ? 0.045 : 0.035) * rain + Math.min(0.16, speed ** 2 * 0.000004)) * m.ambience : 0, 0.08);
     // Steady cabin-muffled rain patter (no harsh per-frame Math.random crackling).
-    adjust(this.drops.gain, tunnel ? 0 : rain * 0.075 * m.rain, 0.12);
+    adjust(this.drops.gain, driving && !tunnel ? rain * 0.065 * m.rain : 0, 0.12);
     // Subtle musical evening cricket chirp only when parked/slow at night outside tunnels.
-    if (!paused && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
+    if (driving && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
       this.cricketTimer = t + 2.4 + Math.random() * 2.2;
       for (let i = 0; i < 3; i++) {
         const start = t + i * 0.095;
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        const o = c.createOscillator(), g = c.createGain();
         o.type = "sine";
         o.frequency.setValueAtTime(3850, start);
         g.gain.setValueAtTime(0.0001, start);
@@ -404,7 +416,7 @@ export class Sound {
         o.stop(start + 0.07);
       }
     }
-    if (radio && !paused) this.sequence();
+    if (synthOn && active) this.sequence();
   }
   passBy(speedKmh: number) {
     const t = this.ctx.currentTime,

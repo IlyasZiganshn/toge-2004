@@ -72,6 +72,7 @@ export class Radio {
   next(delta: number) {
     const count = 3 + this.playlist.length;
     this.station = (this.station + delta + count) % count;
+    this.pausedByUser = false;
     this.refresh();
   }
   async load(files: FileList) {
@@ -79,6 +80,7 @@ export class Radio {
     this.playlist = Array.from(files);
     this.current = -1;
     this.station = 3;
+    this.pausedByUser = false;
     this.refresh();
     try {
       await set("playlist", this.playlist);
@@ -86,10 +88,11 @@ export class Radio {
       this.notice(tr("temporary"));
     }
   }
-  sync(paused: boolean, radio: boolean) {
+  sync(paused: boolean, radio: boolean, preview = false, routedToBus = false) {
     localStorage.station = String(this.station);
     localStorage.volume = String(this.volume);
-    this.player.volume = this.volume;
+    // Avoid squaring volume when Web Audio musicBus already scales the signal.
+    this.player.volume = routedToBus ? 1 : this.volume;
     if (this.current !== this.station) {
       this.player.pause();
       if (this.player.src) URL.revokeObjectURL(this.player.src);
@@ -97,7 +100,7 @@ export class Radio {
       if (this.station >= 3)
         this.player.src = URL.createObjectURL(this.playlist[this.station - 3]);
     }
-    this.active = !paused && radio && !this.pausedByUser && this.station >= 3;
+    this.active = (!paused || preview) && radio && !this.pausedByUser && this.station >= 3;
     if (!this.active) this.player.pause();
     else if (this.player.paused) void this.player.play().catch(() => {});
     this.notice(this.source + "   /   " + this.title + (this.pausedByUser ? " [PAUSE]" : ""));
