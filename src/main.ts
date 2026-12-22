@@ -20,7 +20,7 @@ import { createOptics } from "./optics";
 import { createCharm } from "./charm";
 import { createWipers3D } from "./wipers3d";
 import { createWindshield3D } from "./windshield3d";
-import { createRecorder,fitCapture } from "./recorder";
+import { createRecorder,fitCapture,canCaptureNative } from "./recorder";
 import {
   DEFAULT_BINDS,
   bindProblem,isActionDown,
@@ -313,6 +313,7 @@ if (url.get("qa") === "1")
     qaCar: { get: () => car },
     qaScene: { value: scene },
     qaAngle: { value: angle },
+    qaAudioPath: {get:()=>sound?.acousticEngine??"not started"},
     qaTelemetry: {
       get: () => ({
         time,
@@ -495,7 +496,9 @@ $("playPause").onclick = () => {
 };
 syncAudioPrefs();
 renderPlaylist();
-let captureNative=false;
+let captureNative=false,captureActive=false;
+const cg=renderer.getContext(),ce=cg.getExtension('WEBGL_debug_renderer_info');
+const softwareCapture=ce?/swiftshader|llvmpipe|software raster|softpipe/i.test(String(cg.getParameter(ce.UNMASKED_RENDERER_WEBGL))):false;
 const recorder = createRecorder(
   $("game") as unknown as HTMLCanvasElement,
   $("glass") as unknown as HTMLCanvasElement,
@@ -505,8 +508,9 @@ const recorder = createRecorder(
   },
   (st) => {
     const b = $("btnRec");
-    if(captureNative!==st.recording){captureNative=st.recording;resizeBuffers();}
-    b.setAttribute("aria-pressed",String(st.recording));b.title=tr(st.failed?"recError":st.recording?"recStop":"recStart");
+    if(captureActive!==st.recording){captureActive=st.recording;const f=rollingFrames.read();
+      captureNative=st.recording&&canCaptureNative(softwareCapture,f.n,f.p50,f.p95);resizeBuffers();}
+    b.setAttribute("aria-pressed",String(st.recording));b.title=tr(st.failed?"recError":st.recording?(captureNative?"recStop":"recScreen"):"recStart");
     if(st.failed){$("tips").textContent=tr("recError");}
     b.classList.toggle("on", st.recording);
     b.textContent = st.recording ? `● ${fmtTime(st.elapsed)}` : "●";
@@ -1038,6 +1042,7 @@ function frame(now: number) {
     car.engine?car.boost*.76-(1-car.throttle)*.45:0,
   );
   const peakSlip = car.wheels.reduce((m, w) => Math.max(m, Math.abs(w.slipAngle)), 0);
+  const wiperState = wipers3D(paused ? 0 : dt, wiper);
   sound?.update(
     car.rpm,
     v * 3.6,
@@ -1054,8 +1059,8 @@ function frame(now: number) {
     car.boost,
     peakSlip,
     car.gear,
+    {distance:s,offset:x,brake:car.brakeLine,lever:car.rearLever,sweep:wiperState.sweep,wheelSpeed:car.wheels.map(w=>w.velocity),slipRatio:car.wheels.map(w=>w.slipRatio),throttle:car.throttle},
   );
-  const wiperState = wipers3D(paused ? 0 : dt, wiper);
   windshield3D(
     paused ? 0 : dt,
     water,

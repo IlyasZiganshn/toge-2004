@@ -60,6 +60,7 @@ const strings={
  resetKeys:['Сброс клавиш','Reset keys','初期設定に戻す'],
  pressKey:['Нажмите...','Press key...','キー入力...'],
  recStart:["Записать заезд · 1080p / стерео","Record drive · 1080p / stereo","走行記録 · 1080p / ステレオ"],
+ recScreen:["Остановить и сохранить · масштаб до 1080p","Stop and save · scaled to 1080p","保存して停止 · 1080pに拡大"],
  recStop:["Остановить и сохранить видео","Stop and save video","記録を終了・保存"],
  recError:["Видеозапись недоступна в этом браузере","Recording unavailable in this browser","このブラウザーでは記録できません"],
  steering:['Чувствительность руля','Steering sensitivity','ステアリング感度'],

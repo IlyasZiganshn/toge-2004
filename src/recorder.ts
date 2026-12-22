@@ -3,6 +3,9 @@
 export type RecorderState={recording:boolean;elapsed:number;mime:string;failed?:boolean};
 const ORDER=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4;codecs=vp9,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
 export const OUTPUT={w:1920,h:1080};
+// FHD output remains fixed. Only opt out of a native-FHD re-render when the
+// established display budget cannot carry it (or the browser reports software GL).
+export function canCaptureNative(software:boolean,n:number,p50:number,p95:number){return !software&&!(n>=6&&(p50>66||p95>145));}
 export function fitCapture(w:number,h:number){
  const ratio=Math.min(OUTPUT.w/Math.max(1,w),OUTPUT.h/Math.max(1,h));const width=Math.max(2,Math.round(w*ratio/2)*2),height=Math.max(2,Math.round(h*ratio/2)*2);
  return {x:Math.floor((OUTPUT.w-width)/2),y:Math.floor((OUTPUT.h-height)/2),width,height};

@@ -1,3 +1,5 @@
+import {chamberMotor} from "./motor-bank";
+import {CabinAcoustics,noContacts,type AcousticContacts} from "./cabin-acoustics";
 import {coupeSpeakers} from "./stereo-field";
 /** Realistic muffled in-cabin 4-cyl combustion-pulse engine, 5-band JDM stereo EQ, 6-ch mixer & recorder tap. */
 export type EQPreset = "flat" | "bass" | "club" | "night" | "vocal" | "cabin";
@@ -91,6 +93,12 @@ export class Sound {
     ambience: 0.8,
     music: 0.9,
   };
+  private space:CabinAcoustics;
+  private chambers:ReturnType<typeof chamberMotor>;
+  private fallbackBlock:GainNode;
+  private lastWetness=0;private passMix=0;
+  get acousticEngine(){return this.chambers.ready?"continuous four chambers":"native buffer fallback";}
+  private fmTimer=0;private wantsFM=false;
   private tuned = 0;
   private noise: AudioBuffer;
   private ctx = new AudioContext();
@@ -145,9 +153,12 @@ export class Sound {
     limiter.ratio.value = 4;
     limiter.attack.value = 0.005;
     limiter.release.value = 0.1;
-    this.bus.connect(this.cabinFilter).connect(limiter);
+    const subsonic=c.createBiquadFilter();subsonic.type='highpass';subsonic.frequency.value=27;subsonic.Q.value=.66;
+    this.bus.connect(subsonic).connect(this.cabinFilter).connect(limiter);
     limiter.connect(c.destination);
     limiter.connect(this.recordDest);
+    this.space=new CabinAcoustics(c,this.bus);this.chambers=chamberMotor(c,this.space.ext);
+    this.fallbackBlock=c.createGain();this.fallbackBlock.gain.value=0;
 
     // AOZORA 2004 stereo bus -> 5-band graphic EQ -> sub shelf -> L/R balance -> cabin bus.
     let head: AudioNode = this.musicBus;
@@ -191,7 +202,9 @@ export class Sound {
 
     this.idleSrc.connect(this.idleGain).connect(this.exhaustRes);
     this.loadSrc.connect(this.loadGain).connect(this.exhaustRes);
-    this.exhaustRes.connect(this.exhaustLP).connect(this.engineGain).connect(this.bus);
+    this.exhaustRes.connect(this.exhaustLP).connect(this.engineGain).connect(this.space.ext);
+    const mechanicalHP=c.createBiquadFilter();mechanicalHP.type="highpass";mechanicalHP.frequency.value=210;mechanicalHP.Q.value=.64;
+    this.idleGain.connect(mechanicalHP);this.loadGain.connect(mechanicalHP);mechanicalHP.connect(this.fallbackBlock).connect(this.space.ext);
     this.idleSrc.start();
     this.loadSrc.start();
 
@@ -234,6 +247,8 @@ export class Sound {
     this.road = wash("lowpass", 220, 0.7).gain;
     this.drops = wash("bandpass", 1420, 0.75).gain;
     this.air = wash("lowpass", 460, 0.6).gain;
+    // Music must continue between expensive GPU frames; UI can mute it instantly.
+    this.fmTimer=window.setInterval(()=>{if(!this.wantsFM||c.state!=="running")return;this.sequence();},110);
   }
 
   get recordStream() {
@@ -288,6 +303,7 @@ export class Sound {
     src.start(t, Math.random() * 2, 0.24);
   }
 
+  private radioWaves=new Map<string,PeriodicWave>();
   private note(
     midi: number,
     t: number,
@@ -301,14 +317,20 @@ export class Sound {
     const c = this.ctx;
     const o = c.createOscillator();
     const amp = c.createGain();
-    o.type = wave === "sawtooth" ? "triangle" : wave;
+    const band=midi<51?"bass":wave==="triangle"?"keys":midi>70?"lead":"pad";
+    let timbre=this.radioWaves.get(band);
+    if(!timbre){const partials=band==="bass"?[0,1,.32,.13,.06,.024]:band==="keys"?[0,1,.24,.21,.045,.060,.02]:band==="lead"?[0,1,.19,.085,.047,.021,.013]:[0,1,.11,.075,.039,.02];timbre=c.createPeriodicWave(new Float32Array(partials.length),Float32Array.from(partials));this.radioWaves.set(band,timbre);}
+    o.setPeriodicWave(timbre);
     const hz = 440 * 2 ** ((midi - 69) / 12);
     o.frequency.setValueAtTime(hz, t);
     if (slide !== 1) o.frequency.exponentialRampToValueAtTime(hz * slide, t + duration);
     amp.gain.setValueAtTime(0.0001, t);
     amp.gain.linearRampToValueAtTime(volume, t + attack);
     amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    o.connect(amp);
+    const tone=c.createBiquadFilter();tone.type="lowpass";tone.Q.value=.57;
+    tone.frequency.setValueAtTime(band==="bass"?780:band==="keys"?3300:band==="pad"?1190:2600,t);
+    tone.frequency.exponentialRampToValueAtTime(band==="bass"?275:band==="keys"?690:band==="pad"?770:1190,t+duration);
+    o.connect(tone).connect(amp);
     if (pan) {
       const stereo = c.createStereoPanner();
       stereo.pan.value = pan;
@@ -441,6 +463,7 @@ export class Sound {
     boost = 0,
     slip = 0,
     gear = 1,
+    contacts:AcousticContacts=noContacts,
   ) {
     const c = this.ctx;
     const active = !paused || (preview && radioOn);
@@ -454,7 +477,8 @@ export class Sound {
     const rev = Math.max(0, Math.min(1, rpm / 7500));
     const load = Math.max(0, Math.min(1, gas));
     const b = Math.max(0, Math.min(1, boost));
-    const m = this.mixer;
+    const m = this.mixer;this.passMix=driving?m.ambience:0;this.lastWetness=rain;
+    this.space.update(contacts,speedKmh,rain,slip,impact,gear,driving,rpm>50,night,tunnel,m);
 
     // Brief smooth upshift dip + quiet pneumatic air puff on boost lift.
     if (driving && gear > this.prevGear && this.prevGear >= 1 && rpm > 2600) {
@@ -481,8 +505,10 @@ export class Sound {
     adjust(this.loadGain.gain, engineRunning ? (0.12 + 0.85 * load * (0.35 + 0.65 * rev)) : 0, 0.05);
 
     // Comfortable, realistic cabin engine presence (~0.035-0.048 idle, ~0.075-0.105 WOT).
-    const mixEng = 0.5 * m.engine + 0.5 * m.exhaust;
-    const bodyVol = engineRunning ? (0.24 + 0.24 * load + 0.14 * rev) * shiftDip * mixEng : 0;
+    const fallback=this.chambers.ready?0:1;
+    this.chambers.update(rpm,load,b,engineRunning,m.engine*shiftDip,m.exhaust*shiftDip);
+    const bodyVol=engineRunning?(0.19+.23*load+.11*rev)*shiftDip*m.exhaust*fallback:0;
+    adjust(this.fallbackBlock.gain,engineRunning?(.13+.16*load+.09*rev)*shiftDip*m.engine*fallback:0,.06);
     adjust(this.engineGain.gain, bodyVol, 0.05);
     adjust(this.exhaustLP.frequency, (tunnel ? 420 : 260) + rev * 420 + load * 280, 0.07);
     adjust(this.exhaustLP.Q, tunnel ? 1.25 : 0.65, 0.12);
@@ -491,11 +517,11 @@ export class Sound {
 
     // Subtle air intake rush (NO screaming continuous sine oscillator!).
     adjust(this.intakeFilter.frequency, 520 + rev * 680 + load * 220, 0.08);
-    adjust(this.intake.gain, engineRunning ? (0.008 + 0.042 * load * (0.3 + 0.7 * rev)) * m.engine : 0, 0.06);
+    adjust(this.intake.gain, engineRunning ? (0.005 + 0.026 * load * (0.3 + 0.7 * rev)) * m.engine : 0, 0.06);
 
     // Music stereo station switching & comfortable balance alongside engine.
     if (this.tuned !== this.station) {
-      this.music.gain.setTargetAtTime(0, t, 0.025);
+      const outgoing=this.music;outgoing.gain.setTargetAtTime(0,t,.025);setTimeout(()=>{outgoing.disconnect()},400);
       this.music = c.createGain();
       this.music.gain.value = 0;
       this.music.connect(this.musicBus);
@@ -505,21 +531,24 @@ export class Sound {
     }
     const musicVol = Math.max(0, Math.min(1, this.volume)) * m.music;
     adjust(this.musicBus.gain, radioOn && active ? musicVol : 0, 0.06);
-    adjust(this.music.gain, synthOn && active ? 1.55 : 0, 0.08);
+    // Matched broadcast trims: the sustained Lake Mist chord and Redline kit
+    // measured 8–10 dB above After Rain at the same knob setting.
+    const stationTrim=[3.62,1.45,1.84][this.tuned]??2;
+    adjust(this.music.gain,synthOn&&active?stationTrim:0,.08);
 
     const speed = Math.abs(speedKmh);
     const slipLevel = Math.max(0, Math.min(1, (slip - 0.13) / 0.25));
     adjust(this.squealFilter.frequency, 1180 + slipLevel * 480 + Math.min(350, speed * 2.2), 0.05);
-    adjust(this.squeal.gain, driving && speed > 18 ? slipLevel * (rain > 0.2 ? 0.065 : 0.11) * m.tires : 0, 0.05);
+    adjust(this.squeal.gain, driving && speed > 18 ? slipLevel * (rain > 0.2 ? 0.016 : 0.046) * m.tires : 0, 0.05);
 
-    adjust(this.bump.gain, driving ? impact * 0.75 : 0, 0.012);
+    adjust(this.bump.gain, driving ? impact * 0.20 * m.tires : 0, 0.012);
     const bassRattle = radioOn && driving ? Math.max(0, this.sub - 0.35) * musicVol * 0.024 : 0;
     const rpmRattle = driving && rev > 0.72 ? (rev - 0.72) * 0.018 * m.exhaust : 0;
-    adjust(this.rattle.gain, driving ? Math.min(0.05, bassRattle + rpmRattle + impact * 0.03) : 0, 0.05);
+    adjust(this.rattle.gain, driving ? Math.min(0.05, bassRattle + rpmRattle + impact * 0.018 * m.tires) : 0, 0.05);
     adjust(this.scrape.gain, driving && rail ? Math.min(0.11, speed * 0.003) * m.tires : 0, 0.05);
-    adjust(this.road.gain, driving ? Math.min(0.15, speed * 0.0014) * (1 + 0.18 * rain) * m.tires : 0, 0.08);
-    adjust(this.air.gain, driving ? ((tunnel ? 0.03 : 0.02) * rain + Math.min(0.11, speed ** 2 * 0.0000028)) * m.ambience : 0, 0.08);
-    adjust(this.drops.gain, driving && !tunnel ? rain * 0.035 * m.rain : 0, 0.12);
+    adjust(this.road.gain, driving ? Math.min(0.10, speed * 0.0009) * (1 + 0.18 * rain) * m.tires : 0, 0.08);
+    adjust(this.air.gain, driving ? ((tunnel ? 0.03 : 0.02) * rain + Math.min(0.044, speed ** 2 * 0.0000012)) * m.ambience : 0, 0.08);
+    adjust(this.drops.gain, driving && !tunnel ? rain * 0.012 * m.rain : 0, 0.12);
 
     if (driving && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
       this.cricketTimer = t + 2.4 + Math.random() * 2.2;
@@ -536,41 +565,12 @@ export class Sound {
         o.stop(start + 0.07);
       }
     }
-    if (synthOn && active) this.sequence();
+    this.wantsFM=synthOn&&active;if(this.wantsFM)this.sequence();
   }
 
-  passBy(speedKmh: number) {
-    const t = this.ctx.currentTime;
-    const src = this.ctx.createBufferSource();
-    const filter = this.ctx.createBiquadFilter();
-    const gain = this.ctx.createGain();
-    src.buffer = this.noise;
-    filter.type = "bandpass";
-    filter.Q.value = 0.85;
-    filter.frequency.setValueAtTime(720, t);
-    filter.frequency.exponentialRampToValueAtTime(210, t + 0.65);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(Math.min(0.14, 0.05 + Math.abs(speedKmh) * 0.0009), t + 0.24);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
-    src.connect(filter).connect(gain).connect(this.bus);
-    src.start(t, Math.random() * 2, 0.75);
-  }
-
-  indicator(on: boolean) {
-    const t = this.ctx.currentTime;
-    const o = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(on ? 920 : 720, t);
-    o.frequency.exponentialRampToValueAtTime(260, t + 0.022);
-    g.gain.setValueAtTime(0.07, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
-    o.connect(g).connect(this.bus);
-    o.start(t);
-    o.stop(t + 0.04);
-  }
-
+  passBy(speedKmh:number){this.space.pass(Math.abs(speedKmh),this.lastWetness,this.passMix);}
+  indicator(on:boolean){this.space.indicator(on);}
   dispose() {
-    void this.ctx.close();
+    clearInterval(this.fmTimer);void this.ctx.close();
   }
 }
