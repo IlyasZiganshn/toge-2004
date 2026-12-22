@@ -216,7 +216,7 @@ for side in (-1, 1):
 
 # Recessed dark wheel-well arches and 4 wheels with 5-spoke alloys & brake rotors.
 for side in (-1, 1):
-    for z in (-1.375, 1.37):
+    for z in (-1.295, 1.255):
         cyl("Wheel well", trim, side * 0.74, 0.33, z, 0.36, 0.24, 16, axis="x")
         cyl("Tyre", trim, side * 0.805, 0.324, z, 0.324, 0.205, 22, axis="x")
         cyl("Rim lip", alloy, side * 0.89, 0.324, z, 0.228, 0.035, 20, axis="x")
@@ -231,13 +231,15 @@ import sys
 sys.path.insert(0,str(out))
 from dynamics_coupe import details
 details(globals())
+from coachwork import finish_body
+finish_body(globals())
 for (name, m), (vs, fs) in groups.items():
     data = bpy.data.meshes.new(name)
     data.from_pydata(vs, [], fs)
     data.update()
     assert not data.validate(), name
     data.materials.append(m)
-    if name in ["Shell","Roof","Greenhouse","Crowned tread","Sidewall recessed bead","Forged annular rim lip","Stamped arch return"]:
+    if name in ["Folded outer skin","Wing shut lip","Tyre housing","Stamped coupe roof","Rear window glass","Raked front glass","Door curved glazing","Roof drip channel","Painted window flange","Aero mirror cap","Crowned tread","Sidewall recessed bead","Forged annular rim lip","Stamped arch return"]:
         for f in data.polygons:f.use_smooth=True
     o = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(o)

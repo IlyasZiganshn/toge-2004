@@ -1,7 +1,8 @@
 import * as T from "three";
 import { reflectorResponse, dippedDistribution } from "./coupe-optical";
 import { asset } from "./assets";
-import coupeUrl from "../models/packed/Coupe.glb?url&inline";
+declare const __COACHWORK_PATH__:string;
+import farUrl from "../models/packed/CoupeFar.glb?url&inline";
 import keiUrl from "../models/packed/Kei.glb?url&inline";
 
 type CarRig = {
@@ -14,6 +15,7 @@ type CarRig = {
   lamp: T.SpotLight;
   colors: number[];
   sprites:T.Sprite[];
+  near?:T.Group; far?:T.Group;
 };
 
 function asymmetricDippedMap(){
@@ -73,10 +75,7 @@ export async function traffic(
   angle: (s: number) => number,
   onPass?: () => void,
 ) {
-  const [coupeModel, keiModel] = await Promise.all([
-    asset(coupeUrl),
-    asset(keiUrl),
-  ]);
+  const [farModel,keiModel]=await Promise.all([asset(farUrl),asset(keiUrl)]);
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const ctx = c.getContext("2d")!,
@@ -91,7 +90,7 @@ export async function traffic(
   const dippedMap=asymmetricDippedMap();
   const rigs = [
     makeRig(
-      coupeModel,
+      farModel,
       haloTex,
       [0x87281e, 0x375962, 0x847568, 0xbdbdb6],
       dippedMap,0.52,
@@ -107,6 +106,20 @@ export async function traffic(
       1.78,
     ),
   ];
+  // Decimated geometry beyond the visual resolution of the near detail;
+  // use the SAME materials so lamp/paint changes do not pop at the boundary.
+  const near=new T.Group(),far=new T.Group(),shared=new Map<string,T.Material>();let nearReady=false;
+  near.name="Coachwork near shell";far.name="Coachwork far shell";
+  const first=rigs[0];for(const child of [...first.group.children]){if(!first.sprites.includes(child as T.Sprite)&&child!==first.lamp&&child!==first.lamp.target)far.add(child);}
+  far.traverse(o=>{if(o instanceof T.Mesh)shared.set(o.material.name,o.material)});
+  first.group.add(near,far);first.near=near;first.far=far;near.visible=false;far.visible=true;
+  // Do not make the starting line depend on the high-detail scan. Local Play.html
+  // embeds the same bytes; a slow/offline hosted request simply leaves the far car.
+  const hosted=__COACHWORK_PATH__,embedded=(globalThis as typeof globalThis&{togePortableModels?:Record<string,string>}).togePortableModels;
+  void asset(embedded?.[hosted]??hosted).then(prototype=>{
+    const detailed=prototype.clone(true);detailed.traverse(o=>{if(o instanceof T.Mesh&&shared.has(o.material.name))o.material=shared.get(o.material.name)!});
+    near.add(detailed);nearReady=true;
+  }).catch(()=>{nearReady=false;});
   for (const r of rigs) {
     r.group.visible = false;
     scene.add(r.group);
@@ -151,6 +164,9 @@ export async function traffic(
       onPass?.();
     }
     const rig = rigs[active];
+    if(rig.near&&rig.far){const dist=Math.abs(position-s);
+      const show=nearReady && (rig.near.visible?dist<65:dist<53);rig.near.visible=show;rig.far.visible=!show;
+    }
     const lane = 2.02;
     rig.group.position.copy(point(position, lane));
     const slope = point(position - 1, lane).sub(point(position + 1, lane));

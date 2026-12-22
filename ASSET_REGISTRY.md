@@ -48,3 +48,6 @@ Source: models/studio_driver.py, editable models/Driver.blend; runtime models/pa
 
 ### Gunma Driver Dynamics
 The driver's full body, coupe interior, front bonnet, wheels, tail optics, glove and new thumb articulation are original Blender work, not extracted from another game. Geometric era reference: [Nissan's original 1999 Silvia launch documentation, exterior/interior specifications and press photograph](https://global.nissannews.com/en/releases/release-9cd833c24c8642e8989dd682777da687-19990119-e_presskit). The centrally weighted cluster, five round shutter registers and right-side 52 mm/250° pressure instrument inform this fictional Gunma car. No manufacturer photos, logos, sounds, or third-party game assets are distributed.
+
+### Original coupe coachwork
+`models/coachwork.py` authors actual wheel apertures, near fender returns and wheel buckets, independent laminated panes, soft curvature, seats and headrests, open lower apertures, reflector headlamps, the boot panel and exhaust surrounding geometry. `models/coach-lod.mjs` generates the low-poly distance/ghost variant from this same author-owned geometry (not redistributed third-party files). The 2.55 m rendered axle spacing agrees with the driving simulation. All prior cockpit, driver and scan notices remain valid.

@@ -1,7 +1,7 @@
 ﻿import * as T from "three";
 import { get, set } from "idb-keyval";
 import {asset} from "./assets";
-import coupeURL from "../models/packed/Coupe.glb?url&inline";
+import coupeURL from "../models/packed/CoupeFar.glb?url&inline";
 type Sample = [number, number, number];
 export async function replay(
   scene: T.Scene,

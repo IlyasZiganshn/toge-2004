@@ -18,7 +18,7 @@ def details(E):
     q=(ix,jx,jx+N,ix+N);fs.append(q if side<0 else q[::-1])
   part(n,m,vs,fs)
  for side in (-1,1):
-  for z in (-1.375,1.37):
+  for z in (-1.295,1.255):
    revolve('Crowned tread',trim,side,z,[(.697,.230),(.706,.293),(.727,.314),(.745,.322),(.765,.325),(.850,.325),(.878,.320),(.893,.308),(.898,.294)])
    revolve('Sidewall recessed bead',sidewall,side,z,[(.898,.294),(.906,.274),(.908,.251),(.905,.236),(.897,.221),(.902,.209)])
    revolve('Forged annular rim lip',alloy,side,z,[(.865,.211),(.900,.230),(.912,.229),(.915,.223),(.907,.217),(.890,.208),(.884,.198),(.808,.198)])
