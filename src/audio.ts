@@ -1,4 +1,4 @@
-/** Warm JDM 4-cylinder turbo engine synth, BOV/overrun pops, tire slip, 5-band EQ, 6-ch mixer, rattle & recorder tap. */
+/** Realistic muffled in-cabin 4-cyl combustion-pulse engine, 5-band JDM stereo EQ, 6-ch mixer & recorder tap. */
 export type EQPreset = "flat" | "bass" | "club" | "night" | "vocal" | "cabin";
 export const EQ_BANDS = [60, 230, 910, 3600, 14000] as const;
 export const EQ_PRESETS: Record<EQPreset, number[]> = {
@@ -18,13 +18,61 @@ export type AudioMixer = {
   music: number;
 };
 
-function makeSaturationCurve(drive: number, n = 256): Float32Array<ArrayBuffer> {
-  const curve = new Float32Array(n) as Float32Array<ArrayBuffer>;
-  for (let i = 0; i < n; i++) {
-    const x = (i * 2) / n - 1;
-    curve[i] = Math.tanh(x * drive) / Math.tanh(drive);
+/**
+ * Generates a seamlessly looping 4-cylinder 4-stroke combustion pulse buffer
+ * recorded at reference 2200 RPM (f0 = 73.333 Hz firing frequency = 2 pulses/rev).
+ * Using overlapped soft-damped exhaust pulses instead of raw sawtooth oscillators
+ * yields a natural warm mechanical purr with zero synth buzz or tinnitus whine.
+ */
+function buildCombustionBuffer(ctx: AudioContext, loadLayer: boolean): AudioBuffer {
+  const sr = ctx.sampleRate;
+  const refRpm = 2200;
+  const firingHz = (refRpm / 60) * 2; // 73.333 Hz
+  // Exact integer number of 4-cylinder full cycles (16 pulses = 4 engine cycles) for click-free loop!
+  const pulses = 16;
+  const duration = pulses / firingHz;
+  const len = Math.max(1024, Math.round(sr * duration));
+  const buf = ctx.createBuffer(1, len, sr);
+  const data = buf.getChannelData(0);
+
+  // Subtle uneven cylinder-to-cylinder exhaust runner signature (real header feel).
+  const cylAmp = [1.0, 0.90, 1.07, 0.94];
+  const period = len / pulses;
+
+  for (let p = 0; p < pulses; p++) {
+    const start = p * period;
+    const amp = cylAmp[p % 4];
+    const widthMs = loadLayer ? 6.5 : 10.5;
+    const pulseSamples = Math.min(len, Math.round((widthMs / 1000) * sr));
+    for (let k = 0; k < pulseSamples; k++) {
+      const t = k / sr;
+      const env = Math.exp(-t / (loadLayer ? 0.0022 : 0.0038)) * (1 - Math.exp(-t / 0.00045));
+      // Soft damped exhaust thump + subtle mid throat resonance (no harsh high-freq buzz).
+      const body = loadLayer
+        ? Math.sin(2 * Math.PI * (240 + 180 * Math.exp(-t * 240)) * t) * 0.72 +
+          Math.sin(2 * Math.PI * 118 * t) * 0.28
+        : Math.sin(2 * Math.PI * (128 + 85 * Math.exp(-t * 160)) * t) * 0.78 +
+          Math.sin(2 * Math.PI * 64 * t) * 0.34;
+      // Tiny mechanical combustion puff texture.
+      const puff = (Math.random() * 2 - 1) * (loadLayer ? 0.14 : 0.06) * Math.exp(-t / 0.0016);
+      const idx = Math.floor(start + k) % len;
+      data[idx] += amp * env * (body + puff);
+    }
   }
-  return curve;
+
+  // Soft-normalize & remove DC offset so playback loops seamlessly at any RPM.
+  let mean = 0;
+  for (let i = 0; i < len; i++) mean += data[i];
+  mean /= len;
+  let peak = 0.0001;
+  for (let i = 0; i < len; i++) {
+    data[i] -= mean;
+    const a = Math.abs(data[i]);
+    if (a > peak) peak = a;
+  }
+  const scale = 0.72 / peak;
+  for (let i = 0; i < len; i++) data[i] *= scale;
+  return buf;
 }
 
 export class Sound {
@@ -55,24 +103,20 @@ export class Sound {
   private panner = this.ctx.createStereoPanner();
   private mediaAttached = false;
 
-  // JDM I4 turbocharged engine bus: harmonic firing orders -> manifold saturation -> exhaust resonator -> cabin.
-  private enginePre = this.ctx.createGain();
-  private shaper = this.ctx.createWaveShaper();
+  // Dual-layer real combustion-pulse engine synth (warm idle/cruise + load throat layer).
+  private idleSrc: AudioBufferSourceNode;
+  private loadSrc: AudioBufferSourceNode;
+  private idleGain = this.ctx.createGain();
+  private loadGain = this.ctx.createGain();
   private exhaustRes = this.ctx.createBiquadFilter();
-  private exhaust = this.ctx.createBiquadFilter();
+  private exhaustLP = this.ctx.createBiquadFilter();
   private engineGain = this.ctx.createGain();
-  private exhaustGain = this.ctx.createGain();
   private intakeFilter: BiquadFilterNode;
   private intake: GainNode;
-  private turboOsc = this.ctx.createOscillator();
-  private turboFilter = this.ctx.createBiquadFilter();
-  private turboGain = this.ctx.createGain();
   private squealFilter: BiquadFilterNode;
   private squeal: GainNode;
-  private layers: { tone: OscillatorNode; level: GainNode; order: number; base: number }[] = [];
   private prevGas = 0;
   private prevGear = 1;
-  private lastPop = 0;
   private lastBov = 0;
   private shiftDipUntil = 0;
 
@@ -90,21 +134,20 @@ export class Sound {
     const c = this.ctx;
     void c.resume();
     this.bus.gain.value = 0.001;
-    // Wide warm cabin lowpass so engine harmonics & turbo hiss remain clear on laptop speakers.
     this.cabinFilter.type = "lowpass";
-    this.cabinFilter.frequency.value = 12500;
+    this.cabinFilter.frequency.value = 9800;
     this.cabinFilter.Q.value = 0.45;
     const limiter = c.createDynamicsCompressor();
-    limiter.threshold.value = -7;
-    limiter.knee.value = 12;
-    limiter.ratio.value = 5;
-    limiter.attack.value = 0.004;
-    limiter.release.value = 0.09;
+    limiter.threshold.value = -8;
+    limiter.knee.value = 14;
+    limiter.ratio.value = 4;
+    limiter.attack.value = 0.005;
+    limiter.release.value = 0.1;
     this.bus.connect(this.cabinFilter).connect(limiter);
     limiter.connect(c.destination);
     limiter.connect(this.recordDest);
 
-    // AOZORA 2004 stereo bus: synth + custom files -> 5-band graphic EQ -> sub shelf -> L/R balance -> cabin bus.
+    // AOZORA 2004 stereo bus -> 5-band graphic EQ -> sub shelf -> L/R balance -> cabin bus.
     let head: AudioNode = this.musicBus;
     for (let i = 0; i < EQ_BANDS.length; i++) {
       const f = c.createBiquadFilter();
@@ -123,57 +166,35 @@ export class Sound {
     this.music.gain.value = 0;
     this.music.connect(this.musicBus);
 
-    // --- Engine harmonic generator (4-cylinder firing order: f0 = RPM / 60 * 2) ---
-    // Combines sub chest thump, twin detuned sawtooth pulses, and audible mid harmonics (1.5x..4x)
-    // so even 860 RPM idle clearly purrs on small laptop speakers and roars at 7500 RPM.
-    this.enginePre.gain.value = 1.0;
-    this.shaper.curve = makeSaturationCurve(2.4);
-    this.shaper.oversample = "2x";
+    // Dual-layer seamless combustion loops pitch-shifted directly by RPM / 2200.
+    this.idleSrc = c.createBufferSource();
+    this.idleSrc.buffer = buildCombustionBuffer(c, false);
+    this.idleSrc.loop = true;
+    this.loadSrc = c.createBufferSource();
+    this.loadSrc.buffer = buildCombustionBuffer(c, true);
+    this.loadSrc.loop = true;
+
     this.exhaustRes.type = "peaking";
-    this.exhaustRes.frequency.value = 148;
-    this.exhaustRes.Q.value = 2.0;
-    this.exhaustRes.gain.value = 6.5;
-    this.exhaust.type = "lowpass";
-    this.exhaust.frequency.value = 560;
-    this.exhaust.Q.value = 1.05;
-    this.engineGain.gain.value = 0.0;
-    this.exhaustGain.gain.value = 0.85;
+    this.exhaustRes.frequency.value = 135;
+    this.exhaustRes.Q.value = 1.6;
+    this.exhaustRes.gain.value = 4.5;
 
-    // Parallel paths: dry core block presence (engineGain) + resonant exhaust bark (exhaustGain) -> bus.
-    this.enginePre.connect(this.shaper).connect(this.exhaustRes).connect(this.exhaust);
-    this.exhaust.connect(this.exhaustGain).connect(this.engineGain).connect(this.bus);
+    this.exhaustLP.type = "lowpass";
+    this.exhaustLP.frequency.value = 280;
+    this.exhaustLP.Q.value = 0.65;
 
-    const oscDefs: [number, OscillatorType, number][] = [
-      [0.5, "sine", 0.34],       // low crankcase thump
-      [1.0, "sawtooth", 0.30],   // primary firing pulse
-      [1.007, "triangle", 0.22], // twin slight detune for organic uneven burble
-      [1.5, "triangle", 0.16],   // warm odd exhaust body
-      [2.0, "sawtooth", 0.22],   // 2nd firing harmonic (laptop-speaker clarity!)
-      [3.0, "triangle", 0.14],   // intake/cam rasp
-      [4.0, "sine", 0.08],       // top-end scream
-    ];
-    for (const [order, wave, base] of oscDefs) {
-      const tone = c.createOscillator();
-      const level = c.createGain();
-      tone.type = wave;
-      level.gain.value = 0;
-      tone.connect(level).connect(this.enginePre);
-      tone.start();
-      this.layers.push({ tone, level, order, base });
-    }
+    this.idleGain.gain.value = 0;
+    this.loadGain.gain.value = 0;
+    this.engineGain.gain.value = 0;
 
-    // Turbocharger spool whine (high-freq narrow bandpass sine).
-    this.turboOsc.type = "sine";
-    this.turboOsc.frequency.value = 1900;
-    this.turboFilter.type = "bandpass";
-    this.turboFilter.frequency.value = 2400;
-    this.turboFilter.Q.value = 1.8;
-    this.turboGain.gain.value = 0;
-    this.turboOsc.connect(this.turboFilter).connect(this.turboGain).connect(this.bus);
-    this.turboOsc.start();
+    this.idleSrc.connect(this.idleGain).connect(this.exhaustRes);
+    this.loadSrc.connect(this.loadGain).connect(this.exhaustRes);
+    this.exhaustRes.connect(this.exhaustLP).connect(this.engineGain).connect(this.bus);
+    this.idleSrc.start();
+    this.loadSrc.start();
 
     const noise = (this.noise = c.createBuffer(2, 4 * c.sampleRate, c.sampleRate));
-    // Warm pink-filtered noise buffer.
+    // Soft pink-filtered noise buffer.
     for (let i = 0; i < 2; i++) {
       const channel = noise.getChannelData(i);
       let b0 = 0, b1 = 0, b2 = 0;
@@ -199,18 +220,18 @@ export class Sound {
       source.start(0, Math.random() * 3);
       return { filter, gain };
     };
-    const intakeNode = wash("bandpass", 460, 1.3);
+    const intakeNode = wash("bandpass", 560, 1.0);
     this.intakeFilter = intakeNode.filter;
     this.intake = intakeNode.gain;
-    const squealNode = wash("bandpass", 1350, 5.2);
+    const squealNode = wash("bandpass", 1320, 4.8);
     this.squealFilter = squealNode.filter;
     this.squeal = squealNode.gain;
-    this.scrape = wash("bandpass", 920, 1.6).gain;
-    this.bump = wash("lowpass", 125, 1.2).gain;
-    this.rattle = wash("bandpass", 220, 3.2).gain;
-    this.road = wash("lowpass", 230, 0.7).gain;
-    this.drops = wash("bandpass", 1450, 0.75).gain;
-    this.air = wash("lowpass", 480, 0.6).gain;
+    this.scrape = wash("bandpass", 880, 1.5).gain;
+    this.bump = wash("lowpass", 120, 1.1).gain;
+    this.rattle = wash("bandpass", 210, 3.0).gain;
+    this.road = wash("lowpass", 220, 0.7).gain;
+    this.drops = wash("bandpass", 1420, 0.75).gain;
+    this.air = wash("lowpass", 460, 0.6).gain;
   }
 
   get recordStream() {
@@ -244,43 +265,25 @@ export class Sound {
     this.panner.pan.setTargetAtTime(this.balance, t, 0.04);
   }
 
-  private blowOff(boost: number, speed = 1) {
+  // Gentle pneumatic air release (no harsh synthetic bang).
+  private blowOff(boost: number) {
     const t = this.ctx.currentTime;
-    if (t - this.lastBov < 0.32) return;
+    if (t - this.lastBov < 0.45) return;
     this.lastBov = t;
     const src = this.ctx.createBufferSource();
-    const hp = this.ctx.createBiquadFilter();
+    const bp = this.ctx.createBiquadFilter();
     const g = this.ctx.createGain();
     src.buffer = this.noise;
-    hp.type = "bandpass";
-    hp.frequency.setValueAtTime(2900 + boost * 1300, t);
-    hp.frequency.exponentialRampToValueAtTime(1400, t + 0.24 / speed);
-    hp.Q.value = 1.8;
-    const amp = Math.min(0.16, 0.06 + boost * 0.09) * this.mixer.engine;
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1950 + boost * 800, t);
+    bp.frequency.exponentialRampToValueAtTime(980, t + 0.19);
+    bp.Q.value = 1.6;
+    const amp = Math.min(0.055, 0.025 + boost * 0.03) * this.mixer.engine;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(amp, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26 / speed);
-    src.connect(hp).connect(g).connect(this.bus);
-    src.start(t, Math.random() * 2, 0.32);
-  }
-
-  private exhaustPop(intensity: number) {
-    const t = this.ctx.currentTime;
-    if (t - this.lastPop < 0.085) return;
-    this.lastPop = t;
-    const src = this.ctx.createBufferSource();
-    const lp = this.ctx.createBiquadFilter();
-    const g = this.ctx.createGain();
-    src.buffer = this.noise;
-    lp.type = "lowpass";
-    lp.frequency.setValueAtTime(620 + Math.random() * 480, t);
-    lp.frequency.exponentialRampToValueAtTime(140, t + 0.09);
-    const amp = Math.min(0.15, intensity * 0.11) * this.mixer.exhaust;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(amp, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
-    src.connect(lp).connect(g).connect(this.bus);
-    src.start(t, Math.random() * 2, 0.12);
+    g.gain.linearRampToValueAtTime(amp, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.21);
+    src.connect(bp).connect(g).connect(this.bus);
+    src.start(t, Math.random() * 2, 0.24);
   }
 
   private note(
@@ -441,67 +444,54 @@ export class Sound {
     const active = !paused || (preview && radioOn);
     if (active && c.state === "suspended") void c.resume().catch(() => {});
     const t = c.currentTime;
-    const adjust = (p: AudioParam, value: number, lag = 0.055) =>
+    const adjust = (p: AudioParam, value: number, lag = 0.06) =>
       p.setTargetAtTime(value, t, lag);
     const driving = !paused;
-    adjust(this.bus.gain, active ? 0.9 : 0);
+    adjust(this.bus.gain, active ? 0.88 : 0);
 
     const rev = Math.max(0, Math.min(1, rpm / 7500));
     const load = Math.max(0, Math.min(1, gas));
     const b = Math.max(0, Math.min(1, boost));
     const m = this.mixer;
 
-    // Upshift exhaust cut + turbo blow-off chirp.
+    // Brief smooth upshift dip + quiet pneumatic air puff on boost lift.
     if (driving && gear > this.prevGear && this.prevGear >= 1 && rpm > 2600) {
-      this.shiftDipUntil = t + 0.11;
-      if (b > 0.25) this.blowOff(b, 1.25);
-      else this.exhaustPop(0.55);
+      this.shiftDipUntil = t + 0.1;
+      if (b > 0.35) this.blowOff(b);
     }
     this.prevGear = gear;
 
-    // Throttle lift-off blow-off valve & overrun exhaust crackle.
-    if (driving && this.prevGas > 0.45 && load < 0.15) {
-      if (b > 0.28) this.blowOff(b);
-      if (rpm > 3100) this.exhaustPop(rev);
-    } else if (driving && load < 0.08 && rpm > 3800 && Math.random() < 0.045) {
-      this.exhaustPop(rev * 0.65);
+    if (driving && this.prevGas > 0.5 && load < 0.15 && b > 0.35) {
+      this.blowOff(b);
     }
     this.prevGas = load;
 
-    const shiftDip = t < this.shiftDipUntil ? 0.35 : 1.0;
+    const shiftDip = t < this.shiftDipUntil ? 0.42 : 1.0;
     const engineRunning = driving && rpm > 50;
 
-    // Proper gain staging: idle purrs warmly (~0.09-0.11 RMS), WOT roars (~0.20-0.25 RMS) without clipping.
-    const bodyVol = engineRunning ? (0.20 + 0.19 * load + 0.12 * rev) * shiftDip * m.engine : 0;
-    adjust(this.engineGain.gain, bodyVol, 0.045);
-    adjust(this.exhaustGain.gain, engineRunning ? (0.68 + 0.32 * m.exhaust) : 0, 0.05);
-    adjust(this.exhaust.frequency, (tunnel ? 780 : 480) + rev * 1450 + load * 620, 0.05);
-    adjust(this.exhaust.Q, tunnel ? 1.85 : 1.05, 0.1);
-    adjust(this.exhaustRes.frequency, tunnel ? 190 : 148 + rev * 55, 0.08);
-    adjust(this.exhaustRes.gain, tunnel ? 10 : 6.0 + load * 2.5, 0.08);
+    // Reference buffer was rendered at 2200 RPM -> natural continuous pitch shift across whole tach!
+    const rate = Math.max(0.32, Math.min(3.5, rpm / 2200));
+    adjust(this.idleSrc.playbackRate, rate, 0.035);
+    adjust(this.loadSrc.playbackRate, rate, 0.035);
 
-    // 4-cylinder 4-stroke firing frequency: 2 combustion pulses per revolution!
-    const f0 = Math.max(22, (rpm / 60) * 2);
-    this.layers.forEach(({ tone, level, order, base }, i) => {
-      // Subtle organic jitter on idle pulse
-      const jitter = i === 1 && rev < 0.2 ? Math.sin(t * 24) * 0.35 : 0;
-      adjust(tone.frequency, Math.max(16, f0 * order + jitter), 0.025);
-      const dyn =
-        i === 0 ? 1.0 :
-        i === 1 ? 0.85 + 0.45 * load :
-        i === 4 ? 0.72 + 0.65 * load :
-        0.70 + 0.55 * rev * (0.4 + 0.6 * load);
-      adjust(level.gain, engineRunning ? base * dyn : 0, 0.04);
-    });
+    // Cross-fade warm idle rumble -> load throat smoothly as throttle & RPM rise.
+    adjust(this.idleGain.gain, engineRunning ? (0.85 - 0.35 * load) : 0, 0.05);
+    adjust(this.loadGain.gain, engineRunning ? (0.12 + 0.85 * load * (0.35 + 0.65 * rev)) : 0, 0.05);
 
-    // Turbocharger spool whine & intake induction roar.
-    adjust(this.turboOsc.frequency, 1850 + b * 2400 + rev * 900, 0.06);
-    adjust(this.turboFilter.frequency, 2100 + b * 2500, 0.08);
-    adjust(this.turboGain.gain, engineRunning ? b * (0.04 + 0.055 * load) * m.engine : 0, 0.07);
-    adjust(this.intakeFilter.frequency, 380 + rev * 1150 + load * 260, 0.06);
-    adjust(this.intake.gain, engineRunning ? (0.032 + 0.13 * load * (0.35 + 0.65 * rev)) * m.engine : 0, 0.05);
+    // Comfortable, realistic cabin engine presence (~0.035-0.048 idle, ~0.075-0.105 WOT).
+    const mixEng = 0.5 * m.engine + 0.5 * m.exhaust;
+    const bodyVol = engineRunning ? (0.24 + 0.24 * load + 0.14 * rev) * shiftDip * mixEng : 0;
+    adjust(this.engineGain.gain, bodyVol, 0.05);
+    adjust(this.exhaustLP.frequency, (tunnel ? 420 : 260) + rev * 420 + load * 280, 0.07);
+    adjust(this.exhaustLP.Q, tunnel ? 1.25 : 0.65, 0.12);
+    adjust(this.exhaustRes.frequency, tunnel ? 165 : 128 + rev * 48, 0.09);
+    adjust(this.exhaustRes.gain, tunnel ? 7.5 : 4.2 + load * 2.0, 0.09);
 
-    // Music stereo station switching & balance (FM clearly audible without drowning engine).
+    // Subtle air intake rush (NO screaming continuous sine oscillator!).
+    adjust(this.intakeFilter.frequency, 520 + rev * 680 + load * 220, 0.08);
+    adjust(this.intake.gain, engineRunning ? (0.008 + 0.042 * load * (0.3 + 0.7 * rev)) * m.engine : 0, 0.06);
+
+    // Music stereo station switching & comfortable balance alongside engine.
     if (this.tuned !== this.station) {
       this.music.gain.setTargetAtTime(0, t, 0.025);
       this.music = c.createGain();
@@ -513,21 +503,21 @@ export class Sound {
     }
     const musicVol = Math.max(0, Math.min(1, this.volume)) * m.music;
     adjust(this.musicBus.gain, radioOn && active ? musicVol : 0, 0.06);
-    adjust(this.music.gain, synthOn && active ? 1.85 : 0, 0.08);
+    adjust(this.music.gain, synthOn && active ? 1.55 : 0, 0.08);
 
     const speed = Math.abs(speedKmh);
-    const slipLevel = Math.max(0, Math.min(1, (slip - 0.11) / 0.22));
-    adjust(this.squealFilter.frequency, 1180 + slipLevel * 580 + Math.min(400, speed * 2.5), 0.05);
-    adjust(this.squeal.gain, driving && speed > 16 ? slipLevel * (rain > 0.2 ? 0.095 : 0.16) * m.tires : 0, 0.05);
+    const slipLevel = Math.max(0, Math.min(1, (slip - 0.13) / 0.25));
+    adjust(this.squealFilter.frequency, 1180 + slipLevel * 480 + Math.min(350, speed * 2.2), 0.05);
+    adjust(this.squeal.gain, driving && speed > 18 ? slipLevel * (rain > 0.2 ? 0.065 : 0.11) * m.tires : 0, 0.05);
 
-    adjust(this.bump.gain, driving ? impact * 0.95 : 0, 0.012);
-    const bassRattle = radioOn && driving ? Math.max(0, this.sub - 0.35) * musicVol * 0.03 : 0;
-    const rpmRattle = driving && rev > 0.68 ? (rev - 0.68) * 0.028 * m.exhaust : 0;
-    adjust(this.rattle.gain, driving ? Math.min(0.07, bassRattle + rpmRattle + impact * 0.04) : 0, 0.05);
-    adjust(this.scrape.gain, driving && rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
-    adjust(this.road.gain, driving ? Math.min(0.22, speed * 0.0017) * (1 + 0.2 * rain) * m.tires : 0, 0.08);
-    adjust(this.air.gain, driving ? ((tunnel ? 0.04 : 0.028) * rain + Math.min(0.14, speed ** 2 * 0.0000035)) * m.ambience : 0, 0.08);
-    adjust(this.drops.gain, driving && !tunnel ? rain * 0.045 * m.rain : 0, 0.12);
+    adjust(this.bump.gain, driving ? impact * 0.75 : 0, 0.012);
+    const bassRattle = radioOn && driving ? Math.max(0, this.sub - 0.35) * musicVol * 0.024 : 0;
+    const rpmRattle = driving && rev > 0.72 ? (rev - 0.72) * 0.018 * m.exhaust : 0;
+    adjust(this.rattle.gain, driving ? Math.min(0.05, bassRattle + rpmRattle + impact * 0.03) : 0, 0.05);
+    adjust(this.scrape.gain, driving && rail ? Math.min(0.11, speed * 0.003) * m.tires : 0, 0.05);
+    adjust(this.road.gain, driving ? Math.min(0.15, speed * 0.0014) * (1 + 0.18 * rain) * m.tires : 0, 0.08);
+    adjust(this.air.gain, driving ? ((tunnel ? 0.03 : 0.02) * rain + Math.min(0.11, speed ** 2 * 0.0000028)) * m.ambience : 0, 0.08);
+    adjust(this.drops.gain, driving && !tunnel ? rain * 0.035 * m.rain : 0, 0.12);
 
     if (driving && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
       this.cricketTimer = t + 2.4 + Math.random() * 2.2;
@@ -537,7 +527,7 @@ export class Sound {
         o.type = "sine";
         o.frequency.setValueAtTime(3850, start);
         g.gain.setValueAtTime(0.0001, start);
-        g.gain.linearRampToValueAtTime(0.0045 * m.ambience, start + 0.012);
+        g.gain.linearRampToValueAtTime(0.004 * m.ambience, start + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, start + 0.065);
         o.connect(g).connect(this.bus);
         o.start(start);
@@ -558,7 +548,7 @@ export class Sound {
     filter.frequency.setValueAtTime(720, t);
     filter.frequency.exponentialRampToValueAtTime(210, t + 0.65);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(Math.min(0.16, 0.06 + Math.abs(speedKmh) * 0.001), t + 0.24);
+    gain.gain.linearRampToValueAtTime(Math.min(0.14, 0.05 + Math.abs(speedKmh) * 0.0009), t + 0.24);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
     src.connect(filter).connect(gain).connect(this.bus);
     src.start(t, Math.random() * 2, 0.75);
@@ -571,7 +561,7 @@ export class Sound {
     o.type = "sine";
     o.frequency.setValueAtTime(on ? 920 : 720, t);
     o.frequency.exponentialRampToValueAtTime(260, t + 0.022);
-    g.gain.setValueAtTime(0.08, t);
+    g.gain.setValueAtTime(0.07, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
     o.connect(g).connect(this.bus);
     o.start(t);

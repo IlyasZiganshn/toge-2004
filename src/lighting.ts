@@ -12,8 +12,8 @@ const peak = (slope: number, width: number) =>
 function opticalPattern(high: boolean, fog: boolean) {
   const size = 256,
     scale = (Math.tan(aperture) * 2) / size;
-  const pixels = new Uint8Array(size * size * 4);
-  const gain = high ? 1250 : 720;
+  const hdr = new Float32Array(size * size * 3);
+  let maxVal = 1;
   for (let j = 0; j < size; j++) {
     const y = (j + 0.5 - size / 2) * scale;
     for (let i = 0; i < size; i++) {
@@ -32,16 +32,28 @@ function opticalPattern(high: boolean, fog: boolean) {
           peak(y + 0.08, 0.046) *
           (1 - smooth(y, -0.057, -0.018))
         : 0;
-      const offset = 4 * (j * size + i);
-      pixels[offset] = Math.round((255 * (dipped + main + amber)) / gain);
-      pixels[offset + 1] = Math.round(
-        (255 * (dipped + main + 0.59 * amber)) / gain,
-      );
-      pixels[offset + 2] = Math.round(
-        (255 * (dipped + main + 0.13 * amber)) / gain,
-      );
-      pixels[offset + 3] = 255;
+      const r = dipped + main + amber;
+      const g = dipped + main + 0.59 * amber;
+      const b = dipped + main + 0.13 * amber;
+      const o3 = 3 * (j * size + i);
+      hdr[o3] = r;
+      hdr[o3 + 1] = g;
+      hdr[o3 + 2] = b;
+      if (r > maxVal) maxVal = r;
+      if (g > maxVal) maxVal = g;
+      if (b > maxVal) maxVal = b;
     }
+  }
+  // Normalize strictly into 0..255 so Uint8Array NEVER wraps into dark spheres or rainbow rings.
+  const gain = Math.min(high ? 1650 : 920, maxVal);
+  const pixels = new Uint8Array(size * size * 4);
+  for (let k = 0; k < size * size; k++) {
+    const o3 = 3 * k;
+    const o4 = 4 * k;
+    pixels[o4] = Math.min(255, Math.round((255 * hdr[o3]) / maxVal));
+    pixels[o4 + 1] = Math.min(255, Math.round((255 * hdr[o3 + 1]) / maxVal));
+    pixels[o4 + 2] = Math.min(255, Math.round((255 * hdr[o3 + 2]) / maxVal));
+    pixels[o4 + 3] = 255;
   }
   const map = new T.DataTexture(pixels, size, size);
   map.magFilter = map.minFilter = T.LinearFilter;
