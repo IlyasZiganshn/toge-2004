@@ -1,3 +1,4 @@
+import{cover,village,utilityPoleX,verge}from './district-plan';
 import {CABIN_TRANSPORT} from "./lamp-transport";
 import * as T from "three";
 
@@ -197,12 +198,12 @@ export function lighting(
         let idx=next,k=0,located=false;
         while(idx<cell+12){
           k=((idx%20)+20)%20;
-          if(!(k>=14&&k<=17) && (k%2===0||k===11)){located=true;break;}
+          if(cover(idx*32+8)==="sky" && (idx%2===0||village(idx*32+8))){located=true;break;}
           idx++;
         }
         next=idx+1;
         if(!located){pool.distance=-Infinity;continue;}
-        const x = (k >= 6 && k <= 8 ? -8.2 : -5.45) + 1.44;
+        const x = utilityPoleX(idx*32)+1.44;
         pool.colorHex = isMercury(k) ? 0xdbeaff : 0xff9e48;
         pool.lamp.color.setHex(pool.colorHex);
         pool.distance = idx * 32;
@@ -214,7 +215,7 @@ export function lighting(
         pool.bounce.position.copy(point(pool.distance+1.4,x+1.4));
         pool.bounce.position.y+=.52;
         pool.bounce.color.copy(pool.lamp.color).multiplyScalar(.83).lerp(new T.Color(0xc19f79),.16);
-        pool.hasWall=k<=2||(k>=5&&k<=8)||k===13||k>=18;
+        pool.hasWall=verge(idx*32+16,1)<.06 && (k<=2||(k>=5&&k<=8)||k===13||k>=18);
         pool.wallBounce.position.copy(point(pool.distance+1.2,5.25));pool.wallBounce.position.y+=1.32;pool.wallBounce.color.copy(pool.lamp.color).lerp(new T.Color(0x9d9c87),.20);
         pool.lamp.shadow.needsUpdate=true;
       }

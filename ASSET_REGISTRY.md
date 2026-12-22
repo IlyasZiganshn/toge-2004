@@ -57,3 +57,6 @@ Tenohira: models/tenohira.py and models/tenohira_wheel.py are original procedura
 Gunma Soundfield: all new acquisitions are generated internally. The continuous inline-four, discharge/valve and exhaust-runner network, original stereo roof/glass drop impulses, road tread, cabin control foley, tyres/shoulder and tunnel paths are original DSP. The FM compositions are the game's own 3 stations; import does not upload or redistribute music. No recordings, code or music from the reference game enter the product. The separated reference captures used for private comparison are deliberately excluded from source and build.
 
 Kasumi uses authored geometry/optics and existing licensed scenery; no external recording, reference art, texture or model added. All optical before/after captures are from TŌGE.
+
+## Kaidō roadside precincts
+Original master: models/kaido/Kaido.blend plus its modelling source build.py, author-painted enamel atlas (paint.py; physical sizes in metres). Independent buildings, authored sign designs, fitted gas dispensers/hoses, yokura-style rooftop vent, shelter, pavilion, map and 8m open gallery. Original three-dimensional mulberry leaves/canes in src/kaido.ts. Scanned timber maps: Poly Haven Wood Planks by Amal Kumar, CC0.

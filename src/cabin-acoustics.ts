@@ -1,9 +1,10 @@
+import {cover,village,chainage,portals,PERIOD} from './district-plan';
 import type {AudioMixer} from './audio';
 export type AcousticContacts={distance:number;offset:number;brake:number;lever:number;sweep:number;wheelSpeed:number[];slipRatio:number[];throttle:number};
 export const noContacts:AcousticContacts={distance:0,offset:-1.7,brake:0,lever:0,sweep:0,wheelSpeed:[0,0,0,0],slipRatio:[0,0,0,0],throttle:0};
 const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v)),tau=Math.PI*2;
-export const zoneAt=(s:number)=>{const u=((s%640)+640)%640;return {tunnel:u>448&&u<576,town:u>=320&&u<416};};
-export const wheelSurface=(s:number,x:number)=>{const p=((s-4)%8+8)%8;return {gravel:clamp((Math.abs(x)-4.10)/.32),grid:x>4.62&&x<5.13&&(p<.37||p>7.63),portal:[448,576].some(k=>Math.abs(((s%640)+640)%640-k)<.32)};};
+export const zoneAt=(s:number)=>{return {tunnel:cover(s)==="bore",gallery:cover(s)==="gallery",town:village(s)};};
+export const wheelSurface=(s:number,x:number)=>{const p=((s-4)%8+8)%8;return {gravel:clamp((Math.abs(x)-4.10)/.32),grid:x>4.62&&x<5.13&&(p<.37||p>7.63),portal:portals.some(k=>Math.abs(chainage(s)-k)<.32)};};
 export class CabinAcoustics{
  readonly ext:GainNode;private roof:GainNode;private glass:GainNode;private rubber:GainNode;private tread:GainNode;private spray:GainNode;private gust:GainNode;private plant:GainNode;private rainLP:BiquadFilterNode;private rubberFilter:BiquadFilterNode;private rollSource:AudioBufferSourceNode;private wetEcho:GainNode;private blade:GainNode;private bladePan:StereoPannerNode;private prevClock=0;
  private grain:AudioBuffer;private rng=9313085;private controls=0;private lastS=0;private lastWipe=0;private prevSweep=0;private lastGravel=0;private lastGear=1;private lastRun=false;private lastLever=0;private lastBrake=0;private ab=0;private nextBird=0;private nextSusp=0;private nextShift=0;private prevContact=0;private roadCell=-1;private portal=-1;private lastWet=0;
@@ -46,13 +47,13 @@ export class CabinAcoustics{
   const src=c.createBufferSource(),p=c.createStereoPanner();src.buffer=buf;p.pan.value=pan;src.connect(p).connect(ext?this.ext:this.bus);src.start(c.currentTime+delay);src.onended=()=>{src.disconnect();p.disconnect()};}
  update(r:AcousticContacts,kph:number,wet:number,slip:number,impact:number,gear:number,driving:boolean,running:boolean,night:boolean,tunnel:boolean,m:AudioMixer){
   const t=this.c.currentTime,v=Math.abs(kph),zone=zoneAt(r.distance),delta=Math.abs(r.distance-this.lastS),p=driving?1:0;this.controls=m.ambience;
-  this.damp(this.wetEcho.gain,driving?(tunnel?.64:zone.town?.10:.032):0,.20);
+  this.damp(this.wetEcho.gain,driving?(zone.gallery?.24:tunnel?.64:zone.town?.10:.032):0,.20);
   this.damp(this.roof.gain,p*(tunnel?.007:.28)*wet*m.rain,.33);this.damp(this.glass.gain,p*(tunnel?.006:.19)*wet*m.rain*(.68+clamp(v/100)*.78),.28);this.damp(this.rainLP.frequency,2250+clamp(v/90)*1050,.2);
   this.damp(this.rollSource.playbackRate,clamp(v/48,.12,2.9),.08);this.damp(this.tread.gain,p*clamp(v/75)*(.114-.055*wet)*m.tires);
   const longitudinal=Math.max(...r.slipRatio.map(Math.abs)),brakingSlip=clamp((longitudinal-.064)/.21)*r.brake;
   const slipT=Math.max(clamp((slip-.055)/.36),brakingSlip*.63),standing=clamp(v/16);this.damp(this.rubber.gain,p*standing*slipT*(.166-.091*wet)*m.tires,.035);
   this.damp(this.rubberFilter.frequency,650+800*slipT+clamp(v/100)*270,.075);this.damp(this.spray.gain,p*wet*clamp(v/67)**1.34*.14*m.tires,.11);this.damp(this.gust.gain,p*(.009+.17*clamp(v/128)**2)*m.ambience*(tunnel?.66:1),.23);
-  const shop=Math.max(0,1-Math.abs(((r.distance%640)+640)%640-344)/50);this.damp(this.plant.gain,p*shop*m.ambience*(1-clamp(v/65))*.039,.4);
+  const shop=Math.max(0,1-Math.min(Math.abs(chainage(r.distance)-344),Math.abs(chainage(r.distance)-110))/50);this.damp(this.plant.gain,p*shop*m.ambience*(1-clamp(v/65))*.039,.4);
   const dt=clamp(t-this.prevClock,.008,.23);this.prevClock=t;
   const rub=clamp(Math.abs(r.sweep-this.prevSweep)/dt/3.4);
   this.damp(this.blade.gain,p*rub*(.069-.037*wet)*m.ambience,.040);this.damp(this.bladePan.pan,.30-.64*clamp(r.sweep/1.46),.065);
@@ -76,7 +77,7 @@ export class CabinAcoustics{
   this.prevContact=load;
   const grate=wheelSurface(r.distance,r.offset+.73),gridCell=Math.floor((r.distance-3.63)/8);if(grate.grid&&gridCell!==this.roadCell&&v>3){this.hit([129,331,690],.056*m.tires,.029,.65,.38,true);this.roadCell=gridCell;}
   // Actual portal transition joints crossed by front then rear axle at speed.
-  if(delta>0&&delta<9&&v>5){for(let k of [448,576]){const i=Math.floor((r.distance-k)/640),cross=i*640+k;if(this.lastS<cross&&r.distance>=cross&&this.portal!==cross){this.hit([75,198,437],.052*m.tires,.027,-.15,.28);this.hit([65,161],.041*m.tires,.034,.17,.31,false,clamp(2.55/(v/3.6),.045,.35));this.portal=cross;}}}
+  if(delta>0&&delta<9&&v>5){for(let k of portals){const i=Math.floor((r.distance-k)/PERIOD),cross=i*PERIOD+k;if(this.lastS<cross&&r.distance>=cross&&this.portal!==cross){this.hit([75,198,437],.052*m.tires,.027,-.15,.28);this.hit([65,161],.041*m.tires,.034,.17,.31,false,clamp(2.55/(v/3.6),.045,.35));this.portal=cross;}}}
   if(impact>.45&&this.lastWet<.31)this.hit([48,121,416,820],clamp(impact)*.19*m.tires,.065,.1,.61);this.lastWet=impact;
   if(!night&&!zone.town&&!tunnel&&wet<.21&&v<38&&t>this.nextBird){this.nextBird=t+3.1+this.random()*6.7;const f=1580+this.random()*410;for(let j=0;j<2;j++)this.hit([f+j*295,f*1.7],.0033*m.ambience,.060,-.58,.13,true,j*.13);}
   this.lastS=r.distance;

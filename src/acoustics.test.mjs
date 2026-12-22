@@ -15,6 +15,6 @@ it('generates an unbroken block stream with finite attack, no clipping, and inde
  expect(a.rms).toBeGreaterThan(.014);expect(a.peak).toBeLessThan(.94);expect(a.jump).toBeLessThan(.25);expect(e.rms).toBeGreaterThan(.01);expect(x.rms).toBeGreaterThan(.01);expect(Math.abs(x.rms-e.rms)).toBeGreaterThan(.0004);expect(off.peak).toBe(0);
 });
 it('locates tunnel, town and right roadside grids from the actual route, not a rain-only flag',()=>{
- expect(zoneAt(465).tunnel).toBe(true);expect(zoneAt(465+640).tunnel).toBe(true);expect(zoneAt(347).town).toBe(true);expect(zoneAt(205).town).toBe(false);
+ expect(zoneAt(465).tunnel).toBe(true);expect(zoneAt(465+640).tunnel).toBe(false);expect(zoneAt(465+2048).tunnel).toBe(true);expect(zoneAt(1753).gallery).toBe(true);expect(zoneAt(347).town).toBe(true);expect(zoneAt(205).town).toBe(false);
  expect(wheelSurface(12,4.87).grid).toBe(true);expect(wheelSurface(12,-4.87).grid).toBe(false);expect(wheelSurface(13,0).gravel).toBe(0);expect(wheelSurface(19,4.50).gravel).toBe(1);
 });

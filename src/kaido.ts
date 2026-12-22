@@ -1,0 +1,49 @@
+import * as T from 'three';import{asset}from'./assets';import{plots,PERIOD,grade,curbLimit}from'./district-plan';
+declare const __KAIDO_PATH__:string;
+type Point=(s:number,x:number)=>T.Vector3;
+
+function mulberryBranch(){
+ const v:number[]=[],n:number[]=[],col:number[]=[],ix:number[]=[];let seed=514;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const push=(a:T.Vector3,color:T.Color)=>{v.push(a.x,a.y,a.z);col.push(color.r,color.g,color.b);return v.length/3-1};
+ const branch=(a:T.Vector3,b:T.Vector3,r:number)=>{const axis=b.clone().sub(a).normalize(),u=axis.clone().cross(new T.Vector3(0,0,1)).normalize(),w=axis.clone().cross(u);const start=v.length/3,c=new T.Color(0x745e48);
+ for(let z=0;z<2;z++)for(let j=0;j<5;j++){const t=j*2*Math.PI/5;push((z?b:a).clone().addScaledVector(u,r*(z?.41:1)*Math.cos(t)).addScaledVector(w,r*(z?.41:1)*Math.sin(t)),c);}for(let j=0;j<5;j++){const h=start+j,k=start+(j+1)%5;ix.push(h,k,h+5,k,k+5,h+5);}};
+ for(let a=0;a<8;a++){const angle=a*2.39+rnd()*.35,dir=new T.Vector3(Math.cos(angle),0,Math.sin(angle)),base=new T.Vector3(0,-.20,0),end=dir.clone().multiplyScalar(.41+.22*rnd());end.y=.14+.27*rnd();branch(base,end,.032);
+ for(let d=0;d<3;d++){const aa=angle+(d-1)*.66,dd=new T.Vector3(Math.cos(aa),0,Math.sin(aa)),start=base.clone().lerp(end,.45+.22*d),tip=start.clone().addScaledVector(dd,.31+.17*rnd());tip.y+=.20+.29*rnd();branch(start,tip,.016);
+ for(let i=0;i<7;i++){const t=(i+.8)/8,origin=start.clone().lerp(tip,t),az=aa+(i%2?1:-1)*(.57+rnd()*.66),length=.14+rnd()*.095,along=new T.Vector3(Math.cos(az),.32-.56*t,Math.sin(az)),across=new T.Vector3(-Math.sin(az),0,Math.cos(az)),tint=new T.Color().setHSL(.255+.035*rnd(),.24+.13*rnd(),.26+.17*rnd());const row=v.length/3;
+ push(origin,tint);push(origin.clone().addScaledVector(along,length*.27).addScaledVector(across,length*.39),tint);push(origin.clone().addScaledVector(along,length*.65).addScaledVector(across,length*.32),tint);push(origin.clone().addScaledVector(along,length),tint);push(origin.clone().addScaledVector(along,length*.54).addScaledVector(across,-length*.38),tint);push(origin.clone().addScaledVector(along,length*.24).addScaledVector(across,-length*.3),tint);const rib=origin.clone().addScaledVector(along,length*.51);rib.y+=.031;push(rib,tint.clone().multiplyScalar(1.12));for(let j=0;j<6;j++)ix.push(row+j,row+6,row+(j+1)%6);
+ }}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();return g;
+}
+
+export async function kaido(scene:T.Scene,point:Point){
+ const files=globalThis as typeof globalThis&{togePortableModels?:Record<string,string>;togePortableTextures?:Record<string,string>};
+ const master=await asset(files.togePortableModels?.[__KAIDO_PATH__]??__KAIDO_PATH__);
+ const tex=(n:string,col=false)=>{const src='./textures/'+n,t=new T.TextureLoader().load(files.togePortableTextures?.[src]??src);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=col?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;return t};
+ const material=new Set<T.MeshStandardMaterial>();master.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])material.add(m)}});
+ const shade:T.MeshStandardMaterial[]=[],tube:T.MeshStandardMaterial[]=[];for(const m of material){if(m.name.includes('sawn scanned')){m.map=tex('kaido-wood-wood.webp',true);m.normalMap=tex('kaido-wood-normal.webp');m.roughnessMap=tex('kaido-wood-rough.webp');m.normalScale.set(.58,.58);m.color.setHex(0xad9c82);m.roughness=.92;m.needsUpdate=true;}if(m.name.includes('diffused fixture'))tube.push(m);if(m.name.includes('washi shades'))shade.push(m);
+ if(m.name.includes('cast and patched')){m.map=tex('concrete_diff.jpg',true);m.normalMap=tex('concrete_nor.jpg');m.normalScale.set(.28,.28);m.roughnessMap=tex('concrete_rough.jpg');m.color.setHex(0xbdbab2);m.needsUpdate=true;}}
+ const entries=plots.map(pr=>{const src=master.getObjectByName(pr.name.replaceAll(' ','_'))??master.getObjectByName(pr.name);if(!src)throw Error('Missing precinct '+pr.name);const g=new T.Group();g.name=pr.name;g.userData.kaido=true;g.visible=false;g.add(src.clone(true));scene.add(g);return{pr,g,at:NaN};});
+ const loc=(g:T.Object3D,s:number,x:number,dy:number,r:number)=>{g.position.copy(point(s,x));g.position.y+=dy;const side=point(s,1).sub(point(s,0));g.rotation.y=Math.atan2(-side.z,side.x)+r;};
+ const parcelM=new T.MeshStandardMaterial({name:'Old sealed Miyagawa aprons',roughness:.87,color:0x9d9b8e,map:tex('concrete_diff.jpg',true),normalMap:tex('concrete_nor.jpg'),normalScale:new T.Vector2(.18,.18)}),stoneM=parcelM.clone();stoneM.name='Prefecture stone shoulder';stoneM.color.setHex(0x818373);const bed=new T.MeshStandardMaterial({name:'Cultivated loam',map:tex('ground_diff.jpg',true),color:0x948562,roughness:.91});
+ const pc=new T.MeshStandardMaterial({color:0xcabfa2,roughness:.93}),wood=new T.MeshStandardMaterial({color:0x605448,roughness:.85}),leaf=new T.MeshStandardMaterial({color:0xffffff,roughness:.88,vertexColors:true,side:T.DoubleSide});const sec=new T.Group();sec.name='Kuwadai training rows';sec.visible=false;sec.userData.kaido=true;scene.add(sec);
+ const trunks=new T.InstancedMesh(new T.CylinderGeometry(.050,.087,.83,6),wood,36),heads=new T.InstancedMesh(mulberryBranch(),leaf,36);trunks.receiveShadow=heads.receiveShadow=heads.castShadow=true;sec.add(trunks,heads);
+ const terraceDefs=[{a:82,b:147,x:-5.20,xx:-24.,mat:parcelM,prof:-.015},{a:697,b:801,x:5.48,xx:23.,mat:bed,prof:.055},{a:1404,b:1482,x:-5.26,xx:-21.8,mat:stoneM,prof:.055}];
+ const terraces=terraceDefs.map(d=>{const g=new T.Group();g.name='Gunma district ground '+d.a;g.userData.kaido=true;scene.add(g);g.visible=false;return{d,g,at:NaN}});
+ const pad=(container:T.Group,d:typeof terraceDefs[0],shift:number)=>{for(const child of [...container.children]){container.remove(child);(child as T.Mesh).geometry.dispose();}
+  const v:number[]=[],uv:number[]=[],idx:number[]=[];const xs=[d.x,.28*d.xx+.72*d.x,.63*d.xx+.37*d.x,d.xx];for(let s=d.a;s<=d.b;s+=2){const a=s+shift;for(const [j,x]of xs.entries()){const p=point(a,x);p.y+=grade(a,x,-.05+Math.sign(x)*Math.max(0,Math.abs(x)-8.6)*.6)+d.prof;v.push(p.x,p.y,p.z);uv.push(x*.24,s*.24);const n=v.length/3-1;if(s>d.a&&j){if(d.xx>d.x)idx.push(n-5,n-4,n,n-5,n,n-1);else idx.push(n-5,n,n-4,n-5,n-1,n);}}}
+  const buf=new T.BufferGeometry();buf.setAttribute('position',new T.Float32BufferAttribute(v,3));buf.setAttribute('uv',new T.Float32BufferAttribute(uv,2));buf.setIndex(idx);buf.computeVertexNormals();const slab=new T.Mesh(buf,d.mat);slab.receiveShadow=true;container.add(slab);
+  // Roadside curb stones and parking wheel-stops are not floating flat graphics.
+  const nums=Math.floor((d.b-d.a)/2.15),curbs=new T.InstancedMesh(new T.BoxGeometry(.17,.17,2.08),pc,nums);const t=new T.Object3D();
+  for(let i=0;i<nums;i++){const s=shift+d.a+i*2.15;loc(t,s,d.xx*.97,grade(s,d.xx*.97,-.05+Math.sign(d.xx)*Math.max(0,Math.abs(d.xx*.97)-8.6)*.6)+d.prof+.025,0);t.updateMatrix();curbs.setMatrixAt(i,t.matrix);}curbs.castShadow=curbs.receiveShadow=true;container.add(curbs);if(d.a!==697){const n=d.a===82?3:5,grid=new T.InstancedMesh(new T.BoxGeometry(.095,.013,2.55),pc,n);for(let j=0;j<n;j++){const a=shift+(d.a===82?102:1432)+j*5;loc(t,a,-7.76,.055,Math.PI/2+.11);t.updateMatrix();grid.setMatrixAt(j,t.matrix);}container.add(grid);}};
+ let groveAt=NaN;const canopyLamp=new T.PointLight(0xffdfb3,0,14,2);canopyLamp.name='Closest physical precinct fixture';scene.add(canopyLamp);
+ return (s:number,night:boolean,reset:boolean)=>{for(const m of tube)m.emissiveIntensity=night?.76:.13;for(const m of shade)m.emissiveIntensity=night?.48:0;let nearest=Infinity,best=0;
+ for(const e of entries){const {g,pr}=e;const at=pr.s+PERIOD*Math.round((s-pr.s)/PERIOD);g.visible=at>s-105&&at<s+208;if(!g.visible)continue;if(reset||e.at!==at){e.at=at;loc(g,at,pr.x,pr.dy,pr.ry);if(pr.name==='Kurose Gallery Bay'){const a=point(at,0),b=point(at+8,0).sub(a);g.rotation.y=Math.atan2(-b.x,-b.z);g.rotation.x=Math.atan2(b.y,Math.hypot(b.x,b.z));g.rotation.order='YXZ';}}
+ const fixture=pr.name==='Miyagawa Butterfly Canopy'?[0,3.77,.30,63,14]:pr.name==='Kuwadai Bus Shelter'?[1.45,2.00,-.31,16,5]:pr.name==='Hoshimi Relief Map'?[0,2.19,.48,11,4.5]:pr.name==='Kurose Gallery Bay'?[2.90,4.50,-3.5,36,11]:null;
+ if(fixture){const ds=Math.abs(at-s);if(ds<nearest){nearest=ds;canopyLamp.position.set(fixture[0],fixture[1],fixture[2]).applyQuaternion(g.quaternion).add(g.position);canopyLamp.distance=fixture[4];canopyLamp.color.setHex(pr.name==='Kurose Gallery Bay'?0xdbe5d5:pr.name==='Kuwadai Bus Shelter'?0xffc38d:0xffe5be);best=fixture[3]*Math.max(0,1-Math.max(0,ds-35)/65);}}}
+ canopyLamp.intensity=night?best:0;
+ for(const p of terraces){const base=PERIOD*Math.round((s-(p.d.a+p.d.b)/2)/PERIOD);p.g.visible=s>=base+p.d.a-209&&s<=base+p.d.b+105;if(p.g.visible&&(reset||base!==p.at)){p.at=base;pad(p.g,p.d,base);}}
+ const base=PERIOD*Math.round((s-723)/PERIOD);sec.visible=s>base+491&&s<base+902;if(sec.visible&&(reset||groveAt!==base)){groveAt=base;const temp=new T.Object3D();let k=0;
+ for(let row=0;row<4;row++)for(let j=0;j<9;j++,k++){const ss=base+700+j*4.1+.39*Math.sin(k*3.15)+row*.65,x=10.6+row*2.76+.25*Math.sin(k*7.31),y=.24;loc(temp,ss,x,y+.39,0);temp.scale.set(1,1,1);temp.updateMatrix();trunks.setMatrixAt(k,temp.matrix);
+ const ang=k*2.13;loc(temp,ss,x,y+.83+.11*Math.sin(k+ang),ang);temp.scale.set(1.09+.23*Math.sin(ang+2.3),.88+.14*Math.cos(ang),1.16);temp.updateMatrix();heads.setMatrixAt(k,temp.matrix);heads.setColorAt(k,new T.Color().setRGB(.83+.13*Math.cos(ang),.90+.10*Math.sin(ang),.75));}
+ trunks.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=true;if(heads.instanceColor)heads.instanceColor.needsUpdate=true;trunks.computeBoundingSphere();heads.computeBoundingSphere();}
+ };
+}

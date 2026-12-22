@@ -1,8 +1,9 @@
+import{cover,verge}from './district-plan';
 import * as T from 'three';
 const textureURL=(file:string)=>{const url="./textures/"+file,embedded=(globalThis as typeof globalThis & {togePortableTextures?:Record<string,string>}).togePortableTextures;return embedded?.[url]??url;};
 const [col,nor,arm,ch]=["ishi-albedo.webp","ishi-normal.webp","ishi-arm.webp","ishi-height.png"].map(textureURL);
 export const cellIndex=(s:number)=>((s%20)+20)%20;
-export const stoneCut=(i:number)=>[0,1,2,5,6,8,18,19].includes(cellIndex(i));
+export const stoneCut=(i:number)=>cover(i*32+8)==="sky"&&verge(i*32+16,1)<.06&&[0,1,2,5,6,8,18,19].includes(cellIndex(i));
 export function cutTop(s:number){return 3.7+.64*Math.sin(s*.062)+.47*Math.sin(s*.094)}
 // Survey coordinates follow road distance, not world axes or per-chunk bounding boxes.
 export function stoneUV(s:number,h:number){return [s*.5+.105*Math.sin(s*.24)+.056*Math.sin(s*.077),h*.5+.051*Math.sin(s*.19)]}

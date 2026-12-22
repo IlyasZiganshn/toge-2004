@@ -1,3 +1,4 @@
+import {cover,grade,railSetback,onLayby,frontage,curbLimit} from './district-plan';
 import {GUARDRAIL_INPUT} from "./lamp-transport";
 import {visibleInstances} from "./instance-view";
 import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -466,13 +467,15 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const chunks = new Map<number, T.Group>();
   function chunk(k: number) {
     let g = new T.Group();
-    function strip(profile: number[][], mat: T.Material, step = 2) {
+    function strip(profile: number[][], mat: T.Material, step = 2,mode:''|'ground'|'steel'|'shoulder'|'curb'='') {
       const pos: number[] = [],
         uv: number[] = [],
         ix: number[] = [];
       for (let i = 0; i <= 64; i += step)
         profile.forEach(([x, h], j) => {
-          let p = point(k * 64 + i, x),
+          const ss=k*64+i;if(mode==="ground")h=grade(ss,x,h);if(mode==="steel" || (mode==="shoulder"&&j===0))x+=Math.sign(x)*railSetback(ss,Math.sign(x));
+          if(mode==="curb")x-=curbLimit(ss);
+          let p = point(ss, x),
             n = pos.length / 3,
             m = profile.length;
           pos.push(p.x, p.y + h, p.z);
@@ -481,7 +484,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             i /
               (mat === shoulder ? 8 : mat === asphalt || mat === bay ? 32 : 16),
           );
-          if (i && j) ix.push(n - m - 1, n - m, n, n - m - 1, n, n - 1);
+          if (i && j && !(mode==="steel"&&x<0&&frontage(ss-step*.5)) && !(mode==="curb"&&!frontage(ss-step*.5))) ix.push(n - m - 1, n - m, n, n - m - 1, n, n - 1);
         });
       let a = new T.BufferGeometry();
       a.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
@@ -503,15 +506,15 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     );
     strip(
       [
-        [-27, -11.45],
+        [-32,-13.6],[-27, -11.45],[-23,-8.97],[-16,-4.63],
         [-8.6, -0.05],
         [4.43,-.05],[4.53,-.31],[5.20,-.31],[5.31,-.05],
         [8.6, -0.05],
-        [26, 10.75],
+        [15,3.92],[23,8.88],[26, 10.75],[32,14.4],
       ],
-      earth,
+      earth,2,"ground",
     );
-    if (k % 10 === 7 || k % 10 === 8) {
+    if (cover(k*64+2)==="bore") {
       const arch = Array.from({ length: 21 }, (_, i) => [
         -5.05 * Math.cos((i * Math.PI) / 20),
         2.6 + 3.85 * Math.sin((i * Math.PI) / 20),
@@ -561,7 +564,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       }
     }
     for (let d of [-1, 1]) {
-      if (d < 0 && k % 10 === 3) {
+      if (d < 0 && onLayby(k*64+4)) {
         strip(
           [
             [-8.4, -0.02],
@@ -602,7 +605,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
            p.y-=.012;m.position.copy(p);m.rotation.set(-Math.atan2(v.y,Math.hypot(v.x,v.z)),Math.atan2(v.x,v.z),-.022,'YXZ');m.updateMatrix();grid.setMatrixAt(num++,m.matrix);
           }
         }grid.count=num;grid.computeBoundingSphere();g.add(grid);
-      }else{strip([[-5.4,-.04],[-4.1,0]],shoulder)}
+      }else{strip([[-5.4,-.04],[-4.1,0]],shoulder,2,"shoulder");if([1,2,22,23].includes(((k%32)+32)%32))strip([[-4.54,.128],[-4.38,.128],[-4.36,.02]],shoulder,1,"curb");}
       strip(
         [
           [4.42, 0.43],
@@ -611,21 +614,21 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
           [4.36, 0.68],
           [4.42, 0.76],
         ].map(([x, h]) => [x * d, h]),
-        rail,
+        rail,2,"steel",
       );
       for (let n=0;n<3;n++) {
         const count=n?8:16;
         const inst=new T.InstancedMesh(n===2?delineator:n===1?markerBacking:new T.BoxGeometry(.09,.80,.105),n===2?amber:n===1?backMat:rail,count);
-        const matrix=new T.Object3D();
+        const matrix=new T.Object3D();let shown=0;
         for(let i=0;i<count;i++) {
-          const ss=k*64+i*(n?8:4), off=d*(n?4.405:4.47);
-          const p=point(ss,off), direction=point(ss+0.5,off).sub(p);
+          const ss=k*64+i*(n?8:4), off=d*((n?4.405:4.47)+railSetback(ss,d));
+          if(d<0&&frontage(ss))continue;const p=point(ss,off), direction=point(ss+0.5,off).sub(p);
           p.y+=n?.791:.39;
           // Center the facing disc on the steel tab; no glowing blocks in daylight.
           if(n===2)p.addScaledVector(direction.clone().normalize(),d<0?-.035:.035);
           matrix.position.copy(p);matrix.rotation.y=Math.atan2(direction.x,direction.z);matrix.updateMatrix();
-          inst.setMatrixAt(i,matrix.matrix);
-        }
+          inst.setMatrixAt(shown++,matrix.matrix);
+        }inst.count=shown;
         if(n===0){inst.castShadow=true;inst.receiveShadow=true;}
         g.add(inst);
       }

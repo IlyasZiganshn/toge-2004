@@ -1,3 +1,4 @@
+import {kaido} from './kaido'; import {cover,village,verge,chainage,utilityPoleX} from './district-plan';
 import {retainingMasonry,stoneCut,cutTop} from "./cutstone";
 import { ridgeline } from "./ridgeline";
 import * as T from "three";
@@ -664,7 +665,7 @@ export async function world(
     }
   };
   const stone=await retainingMasonry(scene,point).catch(err=>{console.warn("Stone scan unavailable; preserving original shotcrete face.",err);return null});
-  const distantWood=ridgeline(scene,point);
+  const distantWood=ridgeline(scene,point);const precincts=await kaido(scene,point);
   let last = -Infinity,
     dark = false;
   return (s: number, night: boolean,reset=false,water=0) => {
@@ -675,7 +676,7 @@ export async function world(
     if (!reset && start === last && dark === night) return;
     dark = night;
     last = start;
-    distantWood(s,night);
+    distantWood(s,night);precincts(s,night,reset);
     for (const m of batches) m.count = 0;
     for (const item of emissive)
       item.mat.emissiveIntensity = night ? item.night : item.day;
@@ -717,11 +718,11 @@ export async function world(
         a = i * 32;
       const tangent = point(a, 1).sub(point(a, 0)),
         yaw = Math.atan2(-tangent.z, tangent.x);
-      if (k >= 14 && k <= 17) continue;
-      const town = k >= 10 && k <= 12,
+      if (cover(a+8)!=="sky") continue;
+      const town = village(a+8),
         valley = k >= 4 && k <= 7;
 
-      const retaining = k <= 2 || (k >= 5 && k <= 8) || k === 13 || k >= 18;
+      const retaining = verge(a+16,1)<.06 && (k <= 2 || (k >= 5 && k <= 8) || k === 13 || k >= 18);
       const q = rng(i * 7901 + 122);
       if (retaining) {
         const stoneFace=!!stone&&stoneCut(i);
@@ -787,6 +788,7 @@ export async function world(
         }
       }
       for (const side of [-1, 1]) {
+        if(verge(a+16,side)>.06)continue;
         if (!town && !(side < 0 && valley)) {
           for (let j = 0; j < 23; j++) {
             const b = a + (j * 32) / 23,
@@ -890,7 +892,7 @@ export async function world(
           }
         }
       }
-      const poleX = (n: number) => (n >= 6 && n <= 8 ? -8.2 : -5.45);
+      const poleX = (n: number) => utilityPoleX(a+32*(n-k));
       const pole = (b: number, y: number) => pos(b, poleX(k), y);
       solid(pole(a, 4.5), 0.22, 9, 0.22, yaw, 0x726e63);
       solid(pole(a, 0.77), 0.24, 1.2, 0.24, yaw, 0x1b1c22);
@@ -933,7 +935,7 @@ export async function world(
         lit(pos(a, poleX(k) + 1.44, 5.81), 0.81, 0.12, 0.32, yaw, mercury ? 0xeaf3ff : 0xffb466);
         if (night) (mercury ? glowCool : glowWarm)(pos(a - 0.1, poleX(k) + 1.43, 5.79), 2.45, 2.05, 1, yaw);
       }
-      if (k === 6) {
+      if (chainage(a)===192) {
         const axis = point(a + 9, 1).sub(point(a + 9, 0)),
           yaw = Math.atan2(-axis.z, axis.x);
         const corner = (x: number, y: number, z: number) =>
@@ -946,7 +948,7 @@ export async function world(
             solid(corner(dx, 0.48, z), 0.17, 0.08, 1.94, yaw, 0xa16e44);
         }
       }
-      if (k === 0) {
+      if (chainage(a)===0) {
         const dir = point(a + 24, 1).sub(point(a + 24, 0)),
           yaw = Math.atan2(-dir.z, dir.x);
 
@@ -962,7 +964,7 @@ export async function world(
           night ? 0xb7c8da : 0xffffff,
         );
       }
-      if (k % 4 === 0) {
+      if (k % 4 === 0 && verge(a+12,-1)<.06 && verge(a+12,1)<.06) {
         solid(pos(a + 10, -4.66, 1.35), 0.075, 2.7, 0.075, yaw, 0xb3b5ba);
         limit(pos(a + 9.91, -4.66, 2.5), 0.78, 0.78, 1, yaw);
         solid(pos(a + 17, 4.72, 1.52), 0.087, 3.04, 0.087, yaw, 0xff6010);
@@ -983,7 +985,7 @@ export async function world(
         for (let j = 0; j < 4; j++) {
           const side = bend > 0 ? -1 : 1,
             b = a + j * 8;
-          if (j % 2 || (side < 0 && (k === 6 || k === 7))) continue;
+          if (j % 2 || verge(b,side)>.06 || (side < 0 && (k === 6 || k === 7))) continue;
           solid(pos(b, 4.68 * side, 0.74), 0.06, 1.48, 0.06, yaw, 0x999999);
           curve(
             pos(b - 0.08, 4.68 * side, 1.52),
@@ -995,7 +997,7 @@ export async function world(
             side > 0 ? Math.PI : 0,
           );
         }
-      if (valley || town) {
+      if ((valley || town) && verge(a+16,-1)<.06) {
         const valleyRng = rng(i * 301 + 2);
         for (let j = 0; j < 24; j++) {
           const d = 14 + valleyRng() * 11;

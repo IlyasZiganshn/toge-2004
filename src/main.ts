@@ -1,3 +1,4 @@
+import{cover}from './district-plan';
 import {visibleInstances} from "./instance-view";
 import {FrameWindow,gpuScope} from "./frame-profile";
 import {factory,validatedMap,choosePad,axisShape,readPad,conflict,learnPad,snapshot,padActions,type PadLike,type PadMap,type PadAction} from "./pad";
@@ -974,7 +975,7 @@ function frame(now: number) {
     .lerp(goldFog, 0.6 * dusk)
     .lerp(mistFog, mist);
   fog.density = 0.0115 + 0.0025 * (1 - light) + 0.0022 * water + 0.025 * mist;
-  const tunnel = s % 640 > 448 && s % 640 < 576;
+  const roof=cover(s),tunnel=roof==="bore",sheltered=roof!=="sky";
   const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
   if (scene.environment !== targetEnv) scene.environment = targetEnv;
   const q = +$("quality").value;
@@ -1053,7 +1054,7 @@ function frame(now: number) {
     car.impact,
     !!car.rail,
     night,
-    tunnel,
+    sheltered,
     !$("stereo").hidden,
     radio && !deck.pausedByUser,
     car.boost,
@@ -1071,10 +1072,10 @@ function frame(now: number) {
     lampState.color,
     +$("brightness").value / 100,
     wiperState,
-    tunnel,
+    sheltered,
     lampState.position,
   );
-  rain(paused?0:dt,water,wiperState.moving?wiperState.strokes:[],v*3.6,car.steer,tunnel,lampState.localPower,lampState.fixtureColor,night,lampState.position);
+  rain(paused?0:dt,water,wiperState.moving?wiperState.strokes:[],v*3.6,car.steer,sheltered,lampState.localPower,lampState.fixtureColor,night,lampState.position);
   track.reflect(renderer,camera,rig,q>=.85?wet:0);
   visibleInstances(scene,camera,true,()=>optics.render(
     $("optics").checked && +$("quality").value >= 0.8,
