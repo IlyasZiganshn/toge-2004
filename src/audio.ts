@@ -101,10 +101,13 @@ export class Sound {
   private fmTimer=0;private wantsFM=false;
   private tuned = 0;
   private noise: AudioBuffer;
-  private ctx = new AudioContext();
+  private static pending:AudioContext|null=null;
+  private ctx:AudioContext = Sound.pending ?? new AudioContext();
+  static fromContext(ctx:AudioContext){Sound.pending=ctx;try{return new Sound()}finally{Sound.pending=null}}
   private bus = this.ctx.createGain();
   private cabinFilter = this.ctx.createBiquadFilter();
-  private recordDest = this.ctx.createMediaStreamDestination();
+  private recordDest:MediaStreamAudioDestinationNode|null = null;
+  private recordBus:AudioNode|null=null;
   private musicBus = this.ctx.createGain();
   private music = this.ctx.createGain();
   private musicEQNodes: BiquadFilterNode[] = [];
@@ -142,7 +145,7 @@ export class Sound {
 
   constructor() {
     const c = this.ctx;
-    void c.resume();
+    void c.resume().catch(()=>{});
     this.bus.gain.value = 0.001;
     this.cabinFilter.type = "lowpass";
     this.cabinFilter.frequency.value = 9800;
@@ -156,7 +159,7 @@ export class Sound {
     const subsonic=c.createBiquadFilter();subsonic.type='highpass';subsonic.frequency.value=27;subsonic.Q.value=.66;
     this.bus.connect(subsonic).connect(this.cabinFilter).connect(limiter);
     limiter.connect(c.destination);
-    limiter.connect(this.recordDest);
+    this.recordBus=limiter;
     this.space=new CabinAcoustics(c,this.bus);this.chambers=chamberMotor(c,this.space.ext);
     this.fallbackBlock=c.createGain();this.fallbackBlock.gain.value=0;
 
@@ -208,7 +211,7 @@ export class Sound {
     this.idleSrc.start();
     this.loadSrc.start();
 
-    const noise = (this.noise = c.createBuffer(2, 4 * c.sampleRate, c.sampleRate));
+    const noise = (this.noise = c.createBuffer(2, 4 * Math.min(32000,c.sampleRate), Math.min(32000,c.sampleRate)));
     // Soft pink-filtered noise buffer.
     for (let i = 0; i < 2; i++) {
       const channel = noise.getChannelData(i);
@@ -252,7 +255,8 @@ export class Sound {
   }
 
   get recordStream() {
-    return this.recordDest.stream;
+    if(!this.recordDest&&this.recordBus){try{this.recordDest=this.ctx.createMediaStreamDestination();this.recordBus.connect(this.recordDest)}catch{return null}}
+    return this.recordDest?.stream??null;
   }
   get isMediaAttached() {
     return this.mediaAttached;
@@ -413,9 +417,10 @@ export class Sound {
   }
 
   private sequence() {
+    const horizon=this.ctx.currentTime+.3;let budget=12;
     if (this.tuned !== 0) {
       this.next = Math.max(this.next, this.ctx.currentTime + 0.005);
-      while (this.next < this.ctx.currentTime + 0.3) {
+      while (budget-->0 && this.next < horizon) {
         this.next += this.tuned === 1 ? this.lakeMist(this.next) : this.redline(this.next);
         this.tick++;
       }
@@ -428,7 +433,7 @@ export class Sound {
     const hook = [76, 79, 83, 81, 79, 76, 74, 71, 72, 76, 79, 77, 76, 74, 71, 69];
     const beat = 60 / 92;
     this.next = Math.max(this.next, this.ctx.currentTime + 0.005);
-    while (this.next < this.ctx.currentTime + 0.3) {
+    while (budget-->0 && this.next < horizon) {
       const n = this.tick % 8, bar = Math.floor(this.tick / 8) % 8, t = this.next;
       const chord = chords[bar];
       if (n === 0 || n === 5)

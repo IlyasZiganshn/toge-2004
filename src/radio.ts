@@ -5,7 +5,7 @@ const stations = ["FM  78.0", "FM  82.4", "FM  89.1"];
 const tracks = ["AFTER RAIN", "LAKE MIST", "REDLINE"];
 export class Radio {
   station = Number(localStorage.station) || 0;
-  volume = Number(localStorage.volume ?? 0.75);
+  volume = (()=>{const n=Number(localStorage.volume??.75);return Number.isFinite(n)?Math.min(1,Math.max(0,n)):.75})();
   pausedByUser = localStorage.togeCDPaused === '1';
   private loaded: File | null = null;
   private objectURL='';
@@ -105,11 +105,11 @@ export class Radio {
   }
 
   sync(paused: boolean, radio: boolean, preview = false, routedToBus = false) {
-    localStorage.station = String(this.station);
+    try{localStorage.station = String(this.station);
     localStorage.volume = String(this.volume);
+    localStorage.togeCDPaused=this.pausedByUser?'1':'0';}catch{}
     // Avoid squaring volume when Web Audio musicBus already scales the signal.
     this.player.volume = routedToBus ? 1 : this.volume;
-    localStorage.togeCDPaused=this.pausedByUser?'1':'0';
     const target=this.isExternal?this.playlist[this.station-3]:null;
     if (this.loaded !== target || this.current !== this.station && !target) {
       this.remember(true);this.player.pause();

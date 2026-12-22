@@ -374,38 +374,46 @@ const deck = new Radio(() => {
   $("radio").textContent = deck.source + "   /   " + (radio && !deck.pausedByUser ? "ON" : "OFF");
   renderPlaylist();
 });
+let startingAudio=false,audioDenied=false;
+function audioWarning(){const s=$('audioStatus');s.hidden=false;s.textContent=tr('audioUnavailable');}
 function ensureSound() {
-  if (!sound) {
-    sound = new Sound();
-    syncAudioPrefs();
-  }
-  sound.resume();
-  return sound;
+  if(sound){sound.resume();return}
+  if(startingAudio||audioDenied)return;
+  let ctx:AudioContext;
+  try{ctx=new AudioContext();void ctx.resume().catch(()=>{});}
+  catch{audioDenied=true;audioWarning();return}
+  startingAudio=true;
+  // Request device access in the originating gesture. Build the mixing graph only
+  // after the browser can paint the driving HUD, never in the menu click handler.
+  requestAnimationFrame(()=>setTimeout(()=>{try{const next=Sound.fromContext(ctx);sound=next;syncAudioPrefs();next.resume();$('audioStatus').hidden=true}
+    catch{sound=undefined;audioDenied=true;void ctx.close().catch(()=>{});audioWarning()}
+    finally{startingAudio=false}},0));
 }
+const bounded=(v:unknown,lo:number,hi:number,fallback:number)=>Number.isFinite(Number(v))?Math.min(hi,Math.max(lo,Number(v))):fallback;
 const audioPrefs=readOptions(localStorage.togeAudio);
 let eqPreset: EQPreset | "custom" = audioPrefs.preset || "flat";
 let eqBands: number[] = Array.isArray(audioPrefs.eq) && audioPrefs.eq.length === 5
-  ? audioPrefs.eq
+  ? audioPrefs.eq.map((v:unknown)=>bounded(v,-10,10,0))
   : [...EQ_PRESETS.flat];
-let subLevel = Number(audioPrefs.sub ?? 0.35);
-let balLevel = Number(audioPrefs.balance ?? 0);
-let fadeLevel=Number(audioPrefs.fader??-.18);let eqMemory:number[]=Array.isArray(audioPrefs.memory)&&audioPrefs.memory.length===5?audioPrefs.memory.slice():[...EQ_PRESETS.flat];
+let subLevel = bounded(audioPrefs.sub??.35,0,1,.35);
+let balLevel = bounded(audioPrefs.balance??0,-1,1,0);
+let fadeLevel=bounded(audioPrefs.fader??-.18,-1,1,-.18);let eqMemory:number[]=Array.isArray(audioPrefs.memory)&&audioPrefs.memory.length===5?audioPrefs.memory.slice():[...EQ_PRESETS.flat];
 const mixerState = {
-  engine: Number(audioPrefs.engine ?? 0.85),
-  exhaust: Number(audioPrefs.exhaust ?? 0.85),
-  tires: Number(audioPrefs.tires ?? 0.8),
-  rain: Number(audioPrefs.rain ?? 0.85),
-  ambience: Number(audioPrefs.ambience ?? 0.8),
-  music: Number(audioPrefs.music ?? 0.9),
+  engine: bounded(audioPrefs.engine??0.85,0,1,0.85),
+  exhaust: bounded(audioPrefs.exhaust??0.85,0,1,0.85),
+  tires: bounded(audioPrefs.tires??0.8,0,1,0.8),
+  rain: bounded(audioPrefs.rain??0.85,0,1,0.85),
+  ambience: bounded(audioPrefs.ambience??0.8,0,1,0.8),
+  music: bounded(audioPrefs.music??0.9,0,1,0.9),
 };
 function syncAudioPrefs() {
-  localStorage.togeAudio = JSON.stringify({
+  try{localStorage.togeAudio = JSON.stringify({
     preset: eqPreset,
     eq: eqBands,
     sub: subLevel,
     balance: balLevel,fader:fadeLevel,memory:eqMemory,
     ...mixerState,
-  });
+  })}catch{}
   if (sound) {
     sound.applyEQ(eqBands, subLevel, balLevel,fadeLevel);
     Object.assign(sound.mixer, mixerState);
@@ -505,7 +513,7 @@ const recorder = createRecorder(
   $("game") as unknown as HTMLCanvasElement,
   () => {
     ensureSound();
-    return sound!.recordStream;
+    return sound?.recordStream??null;
   },
   (st) => {
     const b = $("btnRec");
@@ -574,7 +582,7 @@ function settings() {
   deck.sync(paused, radio, !$("stereo").hidden, sound?.isMediaAttached ?? false);
   $("radio").textContent = deck.source + "   /   " + (radio && !deck.pausedByUser ? "ON" : "OFF");
   $("btnMute").textContent = radio && !deck.pausedByUser ? "🔊" : "🔇";
-  localStorage.toge = JSON.stringify({
+  try{localStorage.toge = JSON.stringify({
     weather,
     radio,
     hud,
@@ -597,7 +605,7 @@ function settings() {
     fov: $("fov").value,
     quality: $("quality").value,
     seed,
-  });
+  })}catch{}
 }
 onresize = settings;
 settings();
@@ -684,13 +692,11 @@ function menu() {
 menu();
 let firstTipShown = !!localStorage.tipsSeen;
 function go() {
-  ensureSound();
-  paused = false;
-  deck.sync(false, radio, false, sound?.isMediaAttached ?? false);
-  main.hidden = true;
+  paused=false;main.hidden=true;acc=0;prev=performance.now();
+  ensureSound();try{deck.sync(false,radio,false,sound?.isMediaAttached??false)}catch{audioWarning()}
   if (!firstTipShown) {
     firstTipShown = true;
-    localStorage.tipsSeen = "1";
+    try{localStorage.tipsSeen = "1"}catch{}
     tip = performance.now() + 4500;
   } else tip = 0;
 }

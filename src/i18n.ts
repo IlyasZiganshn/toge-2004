@@ -92,6 +92,7 @@ const strings={
  finish:['Финиш','Finish','ゴール'],
  unsupported:['Формат записи не поддерживается','Unsupported audio file','未対応の音声ファイルです'],
  temporary:['Записи доступны до закрытия страницы','Tracks are available only in this session','このセッションのみ再生できます'],
+ audioUnavailable:['Звук игры недоступен. Поездка продолжается.','Game audio unavailable. Driving continues.','ゲーム音声を使用できません。走行は続行します。'],
  lowBeam:['Ближний свет','Dipped headlights','ロービーム'],padSetup:['Геймпад и руль','Gamepad and wheel','ゲームパッド / ハンドル'],
  padAuto:['Автовыбор','Automatic','自動選択'],padNone:['Подключите устройство и нажмите кнопку','Connect a device and press a button','接続してボタンを押してください'],
  padLearn:['Отпустите, затем нажмите нужную кнопку или педаль. Для руля поверните вправо.','Release controls, then press a button or pedal. For steering, turn right.','離してからボタン・ペダルを押すか、ハンドルを右へ。'],

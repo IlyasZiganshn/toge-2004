@@ -1,3 +1,4 @@
+import {rainSamples} from './rain-samples';
 import {cover,village,chainage,portals,PERIOD} from './district-plan';
 import type {AudioMixer} from './audio';
 export type AcousticContacts={distance:number;offset:number;brake:number;lever:number;sweep:number;wheelSpeed:number[];slipRatio:number[];throttle:number};
@@ -16,16 +17,23 @@ export class CabinAcoustics{
    const d=c.createDelay(.3),lp=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();d.delayTime.value=delay;lp.type='lowpass';lp.frequency.value=hz;g.gain.value=gain;p.pan.value=pan;
    this.ext.connect(d).connect(lp).connect(g).connect(p).connect(this.wetEcho);
   }this.wetEcho.connect(bus);
-  this.grain=c.createBuffer(2,c.sampleRate*3,c.sampleRate);for(let ch=0;ch<2;ch++){const a=this.grain.getChannelData(ch);let p=0;for(let j=0;j<a.length;j++){const n=this.random()*2-1;p+=.19*(n-p);a[j]=.33*n+.67*p;}}
+  this.grain=c.createBuffer(2,Math.min(32000,c.sampleRate)*3,Math.min(32000,c.sampleRate));for(let ch=0;ch<2;ch++){const a=this.grain.getChannelData(ch);let p=0;for(let j=0;j<a.length;j++){const n=this.random()*2-1;p+=.19*(n-p);a[j]=.33*n+.67*p;}}
   const loop=(buffer:AudioBuffer,filter:BiquadFilterType,hz:number,q:number,pan:number,dest:AudioNode)=>{
    const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();src.buffer=buffer;src.loop=true;f.type=filter;f.frequency.value=hz;f.Q.value=q;g.gain.value=0;p.pan.value=pan;src.connect(f).connect(g).connect(p).connect(dest);src.start(0,this.random()*buffer.duration);return {src,g,f};};
   // Impact process against glass and damped sheet metal. Samples write modulo
   // the loop, including their decay tails; no clipped splash at the join.
-  const rain=(glass:boolean)=>{const sr=c.sampleRate,N=Math.round(sr*(glass?5.7:6.9)),buf=c.createBuffer(2,N,sr);for(let j=0;j<(glass?290:205);j++){const at=Math.floor(this.random()*N),amp=.05+.32*this.random()**2.1,pan=this.random(),f=(glass?1550:450)*(1+.64*this.random()),dt=(glass?.004:.014)*(1+.95*this.random()),len=Math.ceil(6*dt*sr);
-    for(let i=0;i<len;i++){const t=i/sr,env=(1-Math.exp(-t/.00052))*Math.exp(-t/dt),zz=amp*env*(.57*Math.sin(tau*f*t)+.25*Math.sin(tau*f*1.62*t)+.39*(this.random()*2-1));const k=(at+i)%N;buf.getChannelData(0)[k]+=zz*Math.sqrt(1-pan);buf.getChannelData(1)[k]+=zz*Math.sqrt(pan);}}
-   return buf;};
-  let z=loop(rain(false),'lowpass',2100,.68,-.12,bus);this.roof=z.g;z=loop(rain(true),'lowpass',3000,.55,.08,bus);this.glass=z.g;this.rainLP=z.f;
-  const sr=c.sampleRate,treadBuf=c.createBuffer(1,Math.round(sr*1.4),sr),td=treadBuf.getChannelData(0);const blocks=465;
+  const layer=(glass:boolean)=>{
+   const f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();
+   f.type='lowpass';f.frequency.value=glass?3000:2100;f.Q.value=glass?.55:.68;g.gain.value=0;p.pan.value=glass?.08:-.12;
+   f.connect(g).connect(p).connect(bus);return {g,f,attach:(m:Awaited<ReturnType<typeof rainSamples>>)=>{
+    if(c.state==='closed')return;const buf=c.createBuffer(2,m.N,m.sr);buf.copyToChannel(m.a,0);buf.copyToChannel(m.b,1);
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.connect(f);src.start(0,.13);
+   }};};
+  const roof=layer(false),screen=layer(true);this.roof=roof.g;this.glass=screen.g;this.rainLP=screen.f;
+  // Neither the driver's first click nor one event-loop turn generates a whole rain plate.
+  setTimeout(()=>{void(async()=>{roof.attach(await rainSamples(false,c.sampleRate));screen.attach(await rainSamples(true,c.sampleRate));})().catch(()=>{});},0);
+  let z;
+  const sr=Math.min(32000,c.sampleRate),treadBuf=c.createBuffer(1,Math.round(sr*1.4),sr),td=treadBuf.getChannelData(0);const blocks=465;
   for(let i=0;i<blocks;i++){const at=Math.round((i+.31*this.random())/blocks*td.length),am=.32+.51*this.random();for(let j=0;j<92;j++){const t=j/sr,e=Math.exp(-t/.00040)*(1-Math.exp(-t/.00011));td[(at+j)%td.length]+=am*e*(.82*Math.cos(t*tau*630)+.45*(this.random()*2-1));}}
   z=loop(treadBuf,'lowpass',760,.64,-.08,this.ext);this.tread=z.g;this.rollSource=z.src;
   z=loop(this.grain,'bandpass',920,1.55,.15,this.ext);this.rubber=z.g;this.rubberFilter=z.f;
