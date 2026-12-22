@@ -28,7 +28,7 @@ for(const file of (await readdir('models')).filter(f=>f.endsWith(".glb") && (!pr
  }
  if(file==="Cabin.glb"){
   const names=test.getRoot().listNodes().map(n=>n.getName())
-  if(!names.includes("Selector")||!names.includes("Handbrake"))throw Error('Missing pivot')
+  if(!names.includes("Selector")||!names.includes("Handbrake")||!names.includes("DriverSeat"))throw Error('Missing pivot')
  }
  if(file==="Cockpit.glb"){
   const names=test.getRoot().listNodes().map(n=>n.getName())

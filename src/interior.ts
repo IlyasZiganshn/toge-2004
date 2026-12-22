@@ -5,6 +5,7 @@ import cabin from "../models/packed/Cabin.glb?url&inline";
 
 export async function interior(rig: T.Group) {
   const scene=await asset(cabin);
+  const seat=scene.getObjectByName("DriverSeat")!;
   const selector = scene.getObjectByName("Selector")!,
     brake = scene.getObjectByName("Handbrake")!;
   rig.add(scene);
@@ -63,8 +64,10 @@ export async function interior(rig: T.Group) {
     mat.bumpScale = isMetal ? .00024 : isCloth ? .00125 : .00072;
     mat.roughness = isMetal ? .39 : isCloth ? .91 : .7;
   });
-  const knob = new T.Vector3();
-  return (dt: number, gear: number, shift: number, hand: boolean, oldGear: number) => {
+  const grips = {selector:new T.Vector3(),brake:new T.Vector3()};
+
+  return (dt: number, gear: number, shift: number, hand: boolean, oldGear: number, seatZ:number, seatY:number) => {
+    seat.position.set(0,seatY,seatZ);
     const phase = 1 - shift / shiftDuration;
     const fore = (g:number) => (g % 2 ? -1 : 1)*.12;
     const gate = (g:number) => (1 - Math.floor((g-1)/2))*.116;
@@ -77,6 +80,8 @@ export async function interior(rig: T.Group) {
       14,
       dt,
     );
-    return knob.set(0,.213,0).applyQuaternion(selector.quaternion).add(selector.position);
+    grips.selector.set(0,.213,0).applyQuaternion(selector.quaternion).add(selector.position);
+    grips.brake.set(0,.073,-.18).applyQuaternion(brake.quaternion).add(brake.position);
+    return grips;
   };
 }

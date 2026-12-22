@@ -10,7 +10,7 @@ with sync_playwright() as p:
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.on('console',lambda m:errors.append(m.text[:500]) if m.type=='error' else None)
- t.add_init_script('localStorage.toge=JSON.stringify({hud:false,mirrorsOn:true,radio:false,optics:false,motion:0})')
+ t.add_init_script('localStorage.toge=JSON.stringify({hud:false,mirrorsOn:true,radio:false,optics:false,motion:0,fov:64,seat:0,seatZ:0})')
  t.goto(Path('dist/Play.html').resolve().as_uri()+'?qa=1&s=40#route=2004&weather=1')
  t.click('[data-mode=free]')
  t.evaluate('qaCar.toggleEngine()')

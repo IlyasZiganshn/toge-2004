@@ -1,3 +1,4 @@
+import {wheelAngle} from "./grip";
 import { mirrors } from "./mirrors";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -633,7 +634,7 @@ export async function cockpit(
     tach(rpm / 1000);
     wheelNode.quaternion
       .copy(wheelBaseQ)
-      .multiply(wheelTurnQ.setFromAxisAngle(wheelAxis, -steer * 2.42));
+      .multiply(wheelTurnQ.setFromAxisAngle(wheelAxis, wheelAngle(steer)));
     if (last !== gear) {
       last = gear;
       gears.map!.dispose();

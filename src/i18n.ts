@@ -66,6 +66,7 @@ const strings={
  assist:["Автоподруливание и торможение","Auto steer and brake","自動操舵・ブレーキ"],
  steering:['Чувствительность руля','Steering sensitivity','ステアリング感度'],
  motion:['Движение камеры','Camera motion','視点の揺れ'],
+ speedZoom:['Расширение обзора на скорости','Speed FOV increase','速度による視野角の拡大'],
  fov:['Поле зрения','Field of view','視野角'],
  quality:['Масштаб рендера','Render scale','描画解像度'],
  back:['Применить','Apply','適用'],

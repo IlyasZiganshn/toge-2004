@@ -10,7 +10,7 @@ with sync_playwright() as p:
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.on('console',lambda m:errors.append(m.text[:500]) if m.type=='error' else None)
- t.add_init_script('localStorage.toge=JSON.stringify({quality:1,hud:false,mirrorsOn:true,radio:false,optics:false,motion:0})')
+ t.add_init_script('localStorage.toge=JSON.stringify({quality:1,hud:false,mirrorsOn:true,radio:false,optics:false,motion:0,fov:64,seat:0,seatZ:0})')
  t.add_init_script('''const raf=requestAnimationFrame.bind(window);
  window.requestAnimationFrame=f=>f.toString().includes("pacenote")&&window.lock?window.advance=f:raf(f);
  window.go=n=>{while(n-->0)advance(sim+=1000/15)}''')

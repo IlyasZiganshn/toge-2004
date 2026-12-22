@@ -1,3 +1,4 @@
+import {driverFov} from "./viewport";
 import { assist } from "./assist";
 import {race,grade,raceId,timed,tokyoDate} from "./events"
 import {tr,setLanguage} from "./i18n"
@@ -114,7 +115,7 @@ let weather = Number(hashParams.get("weather") ?? prefs.weather ?? 0) % 5 || 0,
   manualWiper = false,
   high = false;
 $("seed").value = String(seed);
-$("fov").value = prefs.fov || 64;
+$("fov").value = prefs.fov || 58;
 const qualityControl = document.querySelector<HTMLSelectElement>("#quality")!;
 const qualityOptions = Array.from(qualityControl.options, option => option.value);
 qualityControl.value = pickScale(prefs.quality, qualityOptions);
@@ -124,13 +125,14 @@ $("playerName").oninput = () => {
   localStorage.togePlayer = $("playerName").value.trim().slice(0, 20);
 };
 for (const [name, initial] of Object.entries({
-  seat: 0,
+  seat: 2,
   seatX: 0,
-  seatZ: 0,
+  seatZ: 8,
   lookPitch: 0,
   horizon: 50,
   steering: 100,
   motion: 100,
+  speedZoom: 45,
   brightness: 100,
   padDeadzone: 5,
   padCurve: 120,
@@ -600,7 +602,7 @@ function resizeView() {
     viewport = next;
   }
   camera.aspect = next.width / next.height;
-  camera.fov = +$("fov").value;
+  camera.fov = driverFov(+$("fov").value,camera.aspect,car.v,+$("speedZoom").value/100);
   camera.updateProjectionMatrix();
 }
 function settings() {
@@ -636,6 +638,7 @@ function settings() {
     lookPitch: $("lookPitch").value,
     horizon: $("horizon").value,
     motion: $("motion").value,
+    speedZoom: $("speedZoom").value,
     touringAssist: $("assist").checked,
     steering: $("steering").value,
     fov: $("fov").value,
@@ -1011,7 +1014,7 @@ function frame(now: number) {
   );
   // Subtle dynamic speed FOV (+0..+6.5 deg) for natural sense of speed.
   const baseFov = +$("fov").value;
-  const speedFov = baseFov + Math.min(6.5, (Math.abs(v) * 3.6) / 160 * 6.5) * (0.4 + 0.6 * motion);
+  const speedFov = driverFov(baseFov,camera.aspect,v,+$("speedZoom").value/100);
   if (Math.abs(camera.fov - speedFov) > 0.04) {
     camera.fov = T.MathUtils.damp(camera.fov, speedFov, 4, dt);
     camera.updateProjectionMatrix();
@@ -1079,8 +1082,8 @@ function frame(now: number) {
   );
   resetGeometry = false;
   const hand = hb && !paused;
-  const knob = cabin(dt, car.gear, car.shiftTime, hand, car.previousGear);
-  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake, knob, dt);
+  const grips = cabin(headDt, car.gear, car.shiftTime, hand, car.previousGear,+$("seatZ").value/100,+$("seat").value/100);
+  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake, grips, headDt);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist, wetNight);
   dash(

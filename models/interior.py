@@ -65,7 +65,9 @@ def pipe(name,m,r,pts,parent=None,n=8):
    if j:fs.append((k-n,l-n,l,k))
  fs.extend([tuple(reversed(range(n))),tuple(range(len(vs)-n,len(vs)))])
  return mesh(name,m,vs,fs,parent)
+driverSeat=obj('DriverSeat',None,(0,0,0))
 for x in [0,-.735]:
+ before=set(b.context.scene.objects)
  pad("Bucket base",hide,x,-.78,-.115,.506,.126,.54)
  pad("Lumbar",hide,x,-.427,.167,.493,.66,.118,tilt=.135)
  for i in range(7):
@@ -79,6 +81,9 @@ for x in [0,-.735]:
   pad("Buckle",rubber,x+d*.262,-.652,-.022,.035,.082,.063)
   pad("Release",wine,x+d*.262,-.611,-.022,.024,.009,.045)
  pad("Headrest",hide,x,.001,.218,.252,.197,.129,tilt=.028)
+ if x==0:
+  for o in set(b.context.scene.objects)-before:
+   o.parent=driverSeat
 pad("Carpet",rubber,-.366,-.958,-.03,1.538,.104,1.97)
 pad("Tunnel",hide,-.37,-.825,-.104,.263,.225,.953)
 pad("Armrest",cloth2,-.398,-.686,.175,.189,.145,.354)
@@ -129,7 +134,7 @@ for side in [-1,1]:
  pad("Rear quarter",cloth2,x,-.387,.501,.117,.66,.5)
 b.ops.wm.save_as_mainfile(filepath=str(out/'Cabin.blend'))
 # Merge by material under each pivot only in the runtime copy.
-for parent in [None,lever,brake]:
+for parent in [None,lever,brake,driverSeat]:
  for m in b.data.materials:
   objects=[o for o in b.context.scene.objects if o.type=='MESH' and o.parent==parent and o.active_material==m]
   if len(objects)<2:continue

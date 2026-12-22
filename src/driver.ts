@@ -1,3 +1,4 @@
+import {GripCycle,wheelAngle} from "./grip";
 import { shiftDuration } from "./vehicle";
 ﻿import * as T from "three";
 import { asset } from "./assets";
@@ -177,15 +178,18 @@ export async function driver(rig: T.Group) {
   );
   const hub = new T.Vector3(0, -0.362, -0.493);
   const axis = new T.Vector3(0, 0, 1);
-  const knob = new T.Vector3();
+  const brakeRotation = new T.Quaternion().setFromEuler(new T.Euler(-1.12,.04,-.32));
+  const gripRotation = new T.Quaternion();
   const target = new T.Vector3();
   const rotation = new T.Quaternion();
   const shiftRotation = new T.Quaternion().setFromEuler(
-    new T.Euler(0.38, -0.18, -0.58),
+    new T.Euler(-1.12, .28, -.46),
   );
-  const arms = [-1, 1].map((side) => {
+  const cycle=new GripCycle();
+  const arms = [-1, 1].map((side,index) => {
     // Wrap cloned glTF nodes so Meshopt quantization scale/translation inside them is NEVER overwritten!
     const hand = new T.Group();
+    hand.name=side<0?"DriverLeftGrip":"DriverRightGrip";
     hand.add(gloveProto.clone(true));
     const arm = new T.Group();
     arm.add(sleeveProto.clone(true));
@@ -193,12 +197,11 @@ export async function driver(rig: T.Group) {
     // Driver.glb is authored directly in metres for the right hand; mirror X for left hand.
     hand.scale.set(side, 1, 1);
     const elbow = new T.Vector3();
-    return (turn: number, reach: number, brake: boolean) => {
+    return (turn: number, reach: number) => {
       const local = turn * side;
-      // Release the trailing hand, lift over the rim and grip again on large turns.
-      const slip = local > 0 ? T.MathUtils.smoothstep(local, .72, 1.46) : T.MathUtils.smoothstep(-local, 1.53, 2.35);
-      const angle = (0.51 + local - Math.sign(local) * slip * 1.93) * side;
-      const lift = Math.sin(slip * Math.PI);
+      const slip=cycle.offset(index);
+      const angle=(.51+local-slip*1.93)*side;
+      const lift=Math.sin(Math.abs(slip)*Math.PI)*(side===1?1-reach:1);
       hand.position
         .set(side * (0.178 + 0.037 * lift), 0, 0.058 * lift)
         .applyAxisAngle(axis, angle)
@@ -208,15 +211,9 @@ export async function driver(rig: T.Group) {
         .copy(wheel)
         .multiply(rotation.setFromAxisAngle(axis, angle));
       if (side < 0 && reach > 0) {
-        target.set(
-          brake ? -0.265 : -0.359,
-          brake ? -0.63 : -0.503,
-          brake ? -0.155 : -0.31,
-        );
-        if (!brake) target.copy(knob);
         hand.position.lerp(target, reach);
         hand.position.z += .065 * Math.sin(Math.PI * reach);
-        hand.quaternion.slerp(shiftRotation, reach);
+        hand.quaternion.slerp(gripRotation, reach);
       }
       arm.position
         .set(0.017 * side, -0.028, 0.075)
@@ -235,7 +232,7 @@ export async function driver(rig: T.Group) {
     handbrake: boolean,
     gas: number,
     footBrake: number,
-    selector: T.Vector3,
+    grips: {selector:T.Vector3,brake:T.Vector3},
     dt: number,
   ) => {
     root.visible = enabled;
@@ -243,14 +240,19 @@ export async function driver(rig: T.Group) {
     legs[1].position.x = T.MathUtils.lerp(
       legs[1].position.x,
       footBrake ? -0.114 : -0.02,
-      0.23,
+      1-Math.exp(-dt*16),
     );
     legs[1].position.z = -0.008 * (gas + footBrake);
-    knob.copy(selector);
+
     brake = T.MathUtils.damp(brake, handbrake ? 1 : 0, 13, dt);
     const phase = 1 - shift / shiftDuration;
     const travel = T.MathUtils.smoothstep(phase,0,.32)*(1-T.MathUtils.smoothstep(phase,.68,1));
-    for (const arm of arms)
-      arm(-2.42 * steer, Math.max(travel, brake), brake > 0.1);
+    const reach=brake+travel*(1-brake);
+    const bias=reach>.0001?brake/reach:0;
+    target.copy(grips.selector).lerp(grips.brake,bias);
+    target.y+=.009*(1-bias);
+    gripRotation.copy(shiftRotation).slerp(brakeRotation,bias);
+    cycle.step(steer,dt);
+    for(const arm of arms)arm(wheelAngle(steer),reach);
   };
 }
