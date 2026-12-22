@@ -1,3 +1,4 @@
+import {visibleInstances} from "./instance-view";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -569,7 +570,7 @@ export async function cockpit(
           const {cam,target,normal}=paths[j];
           ray.copy(cam.position).sub(eye.position).normalize().reflect(normal);
           cam.quaternion.setFromRotationMatrix(viewRotation.lookAt(origin,ray,upwards));
-          renderer.setRenderTarget(target); renderer.render(scene,cam);
+          renderer.setRenderTarget(target); visibleInstances(scene,cam,false,()=>renderer.render(scene,cam));
         }
       }finally{renderer.setRenderTarget(saved);base.visible=old;renderer.shadowMap.autoUpdate=auto;}
     }

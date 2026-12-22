@@ -1,3 +1,5 @@
+import {GUARDRAIL_INPUT} from "./lamp-transport";
+import {visibleInstances} from "./instance-view";
 import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as T from "three";
 import { loadPBR } from "./pbr";
@@ -220,6 +222,11 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     magFilter: T.LinearFilter,
   });
   const reflCam = new T.PerspectiveCamera(64, 16 / 9, 0.25, 135);
+  // Disabling a branch with a uniform does not unbind its sampler. WebGL
+  // rejects even a non-sampling branch if the active colour attachment is
+  // bound as a texture: gravel and shoulders then silently vanish in puddles.
+  const neutral=new T.DataTexture(new Uint8Array([12,14,16,255]),1,1);neutral.needsUpdate=true;
+  const reflSampler:{value:T.Texture}={value:reflTex.texture};
   const reflActive = { value: 0 };
   const reflMatrix = new T.Matrix4();
   const surface = pavement(false);
@@ -239,7 +246,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       shader.uniforms.uScanNor = { value: scanAsphalt.normalMap };
       shader.uniforms.uScanRough = { value: scanAsphalt.roughnessMap };
       shader.uniforms.uUseScan = { value: useAsphaltScan ? 1.0 : 0.0 };
-      shader.uniforms.uReflTex = { value: reflTex.texture };
+      shader.uniforms.uReflTex = reflSampler;
       shader.uniforms.uReflActive = reflActive;
       shader.uniforms.uReflMatrix = { value: reflMatrix };
       shader.vertexShader =
@@ -448,6 +455,8 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       side: T.DoubleSide,
     }),
     amber = new T.MeshStandardMaterial({color:0xe5a23a,roughness:.30,metalness:.12,emissive:0x1d0c00,emissiveIntensity:.16});
+  rail.name="W-beam weathered galvanizing";
+  rail.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace("#include <lights_fragment_begin>",T.ShaderChunk.lights_fragment_begin.replace("#undef SPOT_LIGHT_MAP_INDEX",GUARDRAIL_INPUT+"\n#undef SPOT_LIGHT_MAP_INDEX"));};
   const delineator = new T.CylinderGeometry(.047,.046,.025,12);
   delineator.rotateX(Math.PI/2);
   const markerBacking = new T.CylinderGeometry(.056,.050,.065,12);
@@ -670,15 +679,15 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     renderer.info.autoReset = false;
     renderer.shadowMap.autoUpdate = false;
     rig.visible = false;
-    reflActive.value = 0;
+    reflActive.value = 0;reflSampler.value=neutral;
     try {
       renderer.setRenderTarget(reflTex);
       renderer.clear();
-      renderer.render(scene, reflCam);
+      visibleInstances(scene,reflCam,false,()=>renderer.render(scene,reflCam));
     } finally {
       for (const ch of hiddenRoad) ch.visible = true;
       rig.visible = true;
-      reflActive.value = 1;
+      reflActive.value = 1;reflSampler.value=reflTex.texture;
       renderer.shadowMap.autoUpdate = prevShadow;
       renderer.setRenderTarget(saved);
       renderer.info.autoReset = prevAuto;

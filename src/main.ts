@@ -1,3 +1,4 @@
+import {visibleInstances} from "./instance-view";
 import {FrameWindow,gpuScope} from "./frame-profile";
 import {factory,validatedMap,choosePad,axisShape,readPad,conflict,learnPad,snapshot,padActions,type PadLike,type PadMap,type PadAction} from "./pad";
 import { atmosphereUniforms,exteriorTransport } from "./valley-light";
@@ -280,7 +281,7 @@ const { point, angle, height,configure } = route(seed),
   track = road(scene, point),
   env = await world(scene, point),
   dash = await cockpit(rig, scene, renderer, camera),
-  rain = glass(document.querySelector("#glass")!, camera, rig);
+  rain = glass(camera, rig);
 const lamps = lighting(scene, rig, point),
   arms = await driver(rig),
   cabin = await interior(rig),
@@ -288,7 +289,7 @@ const lamps = lighting(scene, rig, point),
   wipers3D = createWipers3D(rig),
   windshield3D = createWindshield3D(rig),
   optics = createOptics(renderer, scene, camera);
-optimizeCabin(rig);
+optimizeCabin(rig,camera);
 const valleyAtmosphere=exteriorTransport(scene,rig,valleyUniforms);
 let fogLights = false,
   headlightsOn = url.get("lights") !== "off",
@@ -501,7 +502,6 @@ const cg=renderer.getContext(),ce=cg.getExtension('WEBGL_debug_renderer_info');
 const softwareCapture=ce?/swiftshader|llvmpipe|software raster|softpipe/i.test(String(cg.getParameter(ce.UNMASKED_RENDERER_WEBGL))):false;
 const recorder = createRecorder(
   $("game") as unknown as HTMLCanvasElement,
-  $("glass") as unknown as HTMLCanvasElement,
   () => {
     ensureSound();
     return sound!.recordStream;
@@ -1072,26 +1072,16 @@ function frame(now: number) {
     +$("brightness").value / 100,
     wiperState,
     tunnel,
+    lampState.position,
   );
+  rain(paused?0:dt,water,wiperState.moving?wiperState.strokes:[],v*3.6,car.steer,tunnel,lampState.localPower,lampState.fixtureColor,night,lampState.position);
   track.reflect(renderer,camera,rig,q>=.85?wet:0);
-  optics.render(
+  visibleInstances(scene,camera,true,()=>optics.render(
     $("optics").checked && +$("quality").value >= 0.8,
     now / 1000,
     night,
     Math.abs(v) * 3.6,
-  );
-  rain(
-    dt,
-    water,
-    wiperState.moving ? wiperState.strokes : [],
-    v * 3.6,
-    car.steer,
-    tunnel,
-    lampState.level,
-    lampState.color,
-    night,
-    +$("brightness").value / 100,
-  );
+  ));
   gpuTimer.end();passTotals.calls=renderer.info.render.calls;passTotals.triangles=renderer.info.render.triangles;
   recorder.frame();
   const showHud = hud && !paused;

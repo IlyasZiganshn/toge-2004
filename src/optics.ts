@@ -66,7 +66,9 @@ const OpticalLensShader = {
           vec3 sCol = texture2D(tDiffuse, clamp(uv + vec2(off, 0.0), 0.0, 1.0)).rgb;
           float sLum = max(0.0, dot(sCol, vec3(0.2126, 0.7152, 0.0722)) - 1.15);
           float w = 1.0 - abs(float(i)) / 7.0;
-          streak += sCol * sLum * w;
+          // Diffraction scatters a fraction of entering energy, not radiance squared.
+          float lum=max(.0001,dot(sCol,vec3(.2126,.7152,.0722)));
+          streak+=sCol/lum*(sLum/(1.+sLum/3.5))*w;
         }
         col += streak * vec3(1.0, 0.94, 0.86) * flareAmt * 0.55;
       }
@@ -121,6 +123,10 @@ export function createOptics(
     0.45,
     0.92,
   );
+  // A near-field specular glint keeps its HDR scene core. Only the energy
+  // admitted into the broad bloom pyramid has a finite optical shoulder.
+  bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader.replace("gl_FragColor = mix( outputColor, texel, alpha );",
+   "float excess=max(0.0,v-luminosityThreshold); float shoulder=excess/(1.+excess/3.0); vec3 scatter=texel.rgb*(shoulder/max(.0001,v)); gl_FragColor=vec4(scatter*alpha,alpha);");
   composer.addPass(bloom);
   const lens = new ShaderPass(OpticalLensShader);
   composer.addPass(lens);

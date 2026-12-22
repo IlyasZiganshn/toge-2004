@@ -1,3 +1,4 @@
+import {CABIN_TRANSPORT} from "./lamp-transport";
 import * as T from "three";
 
 const aperture = 0.62;
@@ -118,7 +119,7 @@ export function lighting(
   const cabinWash = new T.PointLight(0xffa452, 0, 2.4, 2.0);
   cabinWash.position.set(-0.08, 0.34, -0.82);
   rig.add(cabinWash);
-  const lampState = { level: 0, color: 0xffa858 };
+  const lampState = { level: 0, color: 0xffa858,position:new T.Vector3(),localPower:0,fixtureColor:0xffa858 };
   const beams = [-0.64, 0.64].map((side) => {
     const lamp = new T.SpotLight(0xffebd0, 0, 102, aperture, 0.64, 1.65);
     // Rig anchored at driver's eyes, 31 cm right of vehicle centre.
@@ -168,6 +169,7 @@ export function lighting(
     for (const lamp of beams) {
       lamp.intensity = level * gain * beamMult;
       lamp.map = map;
+      if(lamp.shadow.camera.near!==.10){lamp.shadow.camera.near=.10;lamp.shadow.camera.updateProjectionMatrix();}
       lamp.distance = high ? 148 : 102;
     }
     const showVol = volumetric && level > 0.25 && beamMult > 0.1;
@@ -217,12 +219,13 @@ export function lighting(
         pool.lamp.shadow.needsUpdate=true;
       }
     }
-    let bestWash = 0;
+    let bestWash = 0,bestDistance=Infinity;lampState.localPower=0;
     let bestColor = 0xff9e48;
     for (const pool of pools) {
       const d = pool.distance - s;
       const intensity = level * 250 * smooth(d, -18, -5) * (1 - smooth(d, 110, 152));
       pool.lamp.intensity = intensity;
+      const ad=Math.abs(d);if(intensity>1&&ad<bestDistance){bestDistance=ad;lampState.localPower=level;lampState.fixtureColor=pool.colorHex;lampState.position.copy(pool.lamp.position);}
       const shadow=contactShadows && intensity>1;
       if(shadow && (!pool.lamp.castShadow||refreshShadow))pool.lamp.shadow.needsUpdate=true;
       pool.lamp.castShadow=shadow;
@@ -238,7 +241,7 @@ export function lighting(
       }
     }
     cabinWash.color.setHex(bestColor);
-    cabinWash.intensity = level * bestWash * 0.72;
+    cabinWash.intensity = level * bestWash * 0.065;
     lampState.level = level * bestWash;
     lampState.color = bestColor;
     return lampState;
@@ -248,13 +251,13 @@ export function lighting(
 
 // Only the two headlamps use projected maps. The cabin sits behind both emitters.
 // Keep street and traffic lights. Three unrolls this loop before compiling GLSL.
-export function optimizeCabin(rig: T.Group) {
+export function optimizeCabin(rig: T.Group,eye:T.PerspectiveCamera) {
   const chunk = T.ShaderChunk.lights_fragment_begin;
   const start = chunk.indexOf("spotLight = spotLights[ i ];");
   const end = chunk.indexOf("#pragma unroll_loop_end", start);
   if (start < 0 || end < 0) return;
   const close = chunk.lastIndexOf("}", end);
-  const filtered =
+  const selected =
     chunk.slice(0, start) +
     "\n#if ( UNROLLED_LOOP_INDEX >= NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS && UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS ) || UNROLLED_LOOP_INDEX >= ( NUM_SPOT_LIGHT_SHADOWS + NUM_SPOT_LIGHT_MAPS - NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS )\n" +
     chunk
@@ -262,17 +265,17 @@ export function optimizeCabin(rig: T.Group) {
       .replace("RE_Direct(", "if ( directLight.visible ) RE_Direct(") +
     "\n#endif\n" +
     chunk.slice(close);
+  const filtered=selected.replace('getPointLightInfo( pointLight, geometryPosition, directLight );','getPointLightInfo( pointLight, geometryPosition, directLight ); if(directLight.visible)directLight.color*=kasCabin(geometryPosition,pointLight.position);')
+    .replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','getSpotLightInfo( spotLight, geometryPosition, directLight ); if(directLight.visible)directLight.color*=kasCabin(geometryPosition,spotLight.position);');
+  const bound=new Set<T.Material>();
   rig.traverse((o) => {
-    if (!(o instanceof T.Mesh)) return;
+    if (!(o instanceof T.Mesh)||o.userData.opticalLayer) return;
     o.renderOrder = -5;
-    const m = o.material;
-    if (m instanceof T.MeshStandardMaterial) {
-      m.onBeforeCompile = (shader) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          "#include <lights_fragment_begin>",
-          filtered,
-        );
-      };
+    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof T.MeshStandardMaterial&&!bound.has(m)){
+      bound.add(m);const old=m.onBeforeCompile,prevKey=m.customProgramCacheKey();
+      m.onBeforeCompile=(shader,r)=>{old.call(m,shader,r);shader.uniforms.uViewToCabin={value:eye.matrix};
+        shader.fragmentShader=CABIN_TRANSPORT+"\n"+shader.fragmentShader.replace("#include <lights_fragment_begin>",filtered);};
+      m.customProgramCacheKey=()=>prevKey+"-kasumi-aperture";
     }
   });
 }

@@ -10,7 +10,7 @@ export function fitCapture(w:number,h:number){
  const ratio=Math.min(OUTPUT.w/Math.max(1,w),OUTPUT.h/Math.max(1,h));const width=Math.max(2,Math.round(w*ratio/2)*2),height=Math.max(2,Math.round(h*ratio/2)*2);
  return {x:Math.floor((OUTPUT.w-width)/2),y:Math.floor((OUTPUT.h-height)/2),width,height};
 }
-export function createRecorder(game:HTMLCanvasElement,glass:HTMLCanvasElement,audio:()=>MediaStream|null,update:(s:RecorderState)=>void){
+export function createRecorder(game:HTMLCanvasElement,audio:()=>MediaStream|null,update:(s:RecorderState)=>void){
  const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d',{alpha:false});
  let mr:MediaRecorder|null=null,chunks:Blob[]=[],vt:CanvasCaptureMediaStreamTrack|null=null,active=false,mixed:MediaStreamTrack[]=[],startMs=0,earliest=0,mime='';
  const emit=(failed=false)=>update({recording:active,elapsed:active?(performance.now()-startMs)/1000:0,mime,failed});
@@ -51,7 +51,7 @@ export function createRecorder(game:HTMLCanvasElement,glass:HTMLCanvasElement,au
   try{
    // Aspect is preserved. Native scene resolution is negotiated by main while active.
    ctx.fillStyle='#000';ctx.fillRect(0,0,OUTPUT.w,OUTPUT.h);
-   ctx.drawImage(game,r.x,r.y,r.width,r.height);ctx.drawImage(glass,r.x,r.y,r.width,r.height);
+   ctx.drawImage(game,r.x,r.y,r.width,r.height);
    const rec=mr??armStream();if(!rec)return;if(rec.state==='inactive'){rec.start(500);startMs=at;}vt?.requestFrame?.();earliest=at+1000/30-1;emit();
   }catch{stop();emit(true);}
  }

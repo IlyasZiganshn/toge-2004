@@ -1,231 +1,59 @@
-import { PerspectiveCamera, Vector3, Group } from "three";
-import {swept,type Sweep} from "./pane-contact";
-type Drop = { x: number; y: number; r: number; v: number; trail: number };
-export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:Group) {
-  const c = canvas.getContext("2d")!;
-  let drops: Drop[] = [],
-    refresh = 1,
-    wet = false;
-  const game = document.querySelector<HTMLCanvasElement>("#game")!;
-  const sample = document.createElement("canvas");
-  const lens = sample.getContext("2d", { alpha: false })!;
-  const bead = document.createElement("canvas");
-  bead.width = bead.height = 32;
-  const b = bead.getContext("2d")!;
-  const shine = b.createRadialGradient(16, 15, 2, 16, 16, 15);
-  shine.addColorStop(0, "rgba(147,175,205,.04)");
-  shine.addColorStop(0.68, "rgba(34,42,55,.27)");
-  shine.addColorStop(0.9, "rgba(0,0,8,.55)");
-  shine.addColorStop(1, "rgba(95,126,157,.2)");
-  b.fillStyle = shine;
-  b.beginPath();
-  b.arc(16, 16, 15, 0, 7);
-  b.fill();
-  b.strokeStyle = "rgba(216,239,255,.81)";
-  b.lineCap = "round";
-  b.lineWidth = 2.8;
-  b.beginPath();
-  b.arc(16, 16, 12, 1, 2.08);
-  b.stroke();
-  b.fillStyle = "#fff7";
-  b.beginPath();
-  b.arc(10, 8, 2, 0, 7);
-  b.fill();
-  function spawn(w: number) {
-    drops.push({
-      x: Math.random() * w,
-      y: Math.random() * 655,
-      r: 0.8 + Math.random() ** 3 * 5,
-      v: 0,
-      trail: 0,
-    });
-  }
-  return (
-    dt: number,
-    rain: number,
-    strokes: {from:{inner:{x:number;y:number;z:number};outer:{x:number;y:number;z:number}};to:{inner:{x:number;y:number;z:number};outer:{x:number;y:number;z:number}}}[],
-    speedKmh: number,
-    steer: number,
-    sheltered = false,
-    lampLevel = 0,
-    lampColor = 0xffb466,
-    night = false,
-    dashBright = 1,
-  ) => {
-    const h = Math.min(1440, Math.round(innerHeight * devicePixelRatio)),
-      width = Math.round((innerWidth * h) / innerHeight);
-    if (canvas.height !== h || canvas.width !== width) {
-      canvas.height = h;
-      canvas.width = width;
-    }
-    const w = 1800;
-    const f = 500 / Math.tan(((camera?.fov ?? 64) * Math.PI) / 360);
-    const zoom = f / 800;
-    const yaw = camera?.rotation.y ?? 0;
-    const center = (width * 500) / h;
-    // Project the glazing in driver coordinates, then crop the cabin trim.
-    const sx = center - f * Math.tan(yaw) * -1;
-    const offset = 900 + (center - sx) / zoom;
-    c.setTransform(h / 1000, 0, 0, h / 1000, 0, 0);
-    c.clearRect(0, 0, center * 2, 1000);
-    c.translate(sx, 500 + f * Math.tan((camera?.rotation.x ?? -0.105) + 0.105));
-    c.scale(zoom, zoom);
-    c.translate(-900, -500);
-    refresh += dt;
-    if ((drops.length || rain) && refresh >= 1 / 16) {
-      refresh = 0;
-      const sw = Math.round(2 * center * 0.28);
-      if (sw > 0 && game.width > 0 && game.height > 0) {
-        if (sample.width !== sw) {
-          sample.width = sw;
-          sample.height = 280;
-        }
-        // Capture the current WebGL backbuffer once, inverted like a short-focus lens.
-        lens.setTransform(-1, 0, 0, -1, sw, 280);
-        lens.drawImage(game, 0, 0, sw, 280);
-      }
-    }
-    dt = Math.min(dt, 0.12);
-
-    if (rain && !sheltered) {
-      if (!wet) for (let i = 0; i < 620 * rain; i++) spawn(w);
-      for (
-        let n = Math.floor(Math.random() + dt * rain * (96 + speedKmh));
-        n > 0 && drops.length < 1900;
-        n--
-      )
-        spawn(w);
-    }
-    wet = rain > 0 && !sheltered;
-    const sweeps:Sweep[]=[];
-    if(strokes.length && drops.length){
-      rig.updateWorldMatrix(true,false);camera.updateWorldMatrix(true,false);
-      const inv=c.getTransform().inverse();
-      const project=(p:{x:number;y:number;z:number})=>{
-        const v=new Vector3(p.x,p.y,p.z).applyMatrix4(rig.matrixWorld).project(camera);
-        const x=(v.x+1)*width/2,y=(1-v.y)*h/2;
-        return {x:inv.a*x+inv.c*y+inv.e,y:inv.b*x+inv.d*y+inv.f};
-      };
-      for(const s of strokes)sweeps.push({from:{inner:project(s.from.inner),outer:project(s.from.outer)},to:{inner:project(s.to.inner),outer:project(s.to.outer)}});
-    }
-    c.save();
-    c.beginPath();
-    c.moveTo(-260, 40);
-    c.lineTo(1680, 40);
-    c.quadraticCurveTo(1560, 340, 1420, 626);
-    c.lineTo(-260, 626);
-    c.closePath();
-    // Snug cutout covering rearview mirror housing, upper button mount, and lower day/night tab.
-    c.moveTo(202, 166);
-    c.lineTo(652, 198);
-    c.lineTo(652, 330);
-    c.lineTo(202, 310);
-    c.closePath();
-    c.clip("evenodd");
-
-    // Soft speed-reactive falling rain streaks strictly on the glazing (never over mirror or dash).
-    if (rain > 0.05 && !sheltered) {
-      c.save();
-      const litAlpha = 0.04 + rain * 0.09 + lampLevel * 0.12;
-      const lr = (lampColor >> 16) & 255, lg = (lampColor >> 8) & 255, lb = lampColor & 255;
-      c.strokeStyle = lampLevel > 0.08
-        ? `rgba(${lr},${lg},${lb},${Math.min(0.22, litAlpha)})`
-        : `rgba(186,200,218,${Math.min(0.14, litAlpha)})`;
-      c.lineWidth = 0.9;
-      const count = Math.round(22 + rain * 36);
-      const streak = 14 + speedKmh * 0.42;
-      for (let i = 0; i < count; i++) {
-        const sx0 = Math.random() * 1600 - 80;
-        const sy0 = Math.random() * 610;
-        const dx = steer * -4 - (sx0 - 900) * (0.01 + speedKmh * 0.0005);
-        c.beginPath();
-        c.moveTo(sx0, sy0);
-        c.lineTo(sx0 + dx, sy0 + streak);
-        c.stroke();
-      }
-      c.restore();
-    }
-    const bins = new Map<number, Drop>();
-    const dropAlpha = night ? Math.min(1, 0.56 + lampLevel * 0.48) : 0.88;
-    for (const d of drops) {
-      const wind = speedKmh * 0.004;
-      d.r -= dt * (rain ? 0.09 : 2.4);
-      if (d.r < 0.45) continue;
-      d.v += dt * (Math.max(0, d.r - 4.4) * 64 * (1 - wind) - d.v * 4);
-      d.y += dt * d.v;
-      d.x +=
-        dt *
-        (d.v * (steer * wind + Math.sin(d.y * 0.045 + d.x) * 0.14) +
-          wind * (d.x / w - 0.5) * 8);
-      if (d.y > 616) {
-        d.r = 0;
-        continue;
-      }
-      const key = Math.floor(d.x / 6) + Math.floor(d.y / 6) * 10000;
-      const other = bins.get(key);
-      if (
-        other &&
-        Math.hypot(other.x - d.x, other.y - d.y) < (d.r + other.r) * 0.74
-      ) {
-        other.r = Math.min(9, Math.hypot(d.r, other.r));
-        d.r = 0;
-        continue;
-      }
-      bins.set(key, d);
-      if(sweeps.some(s=>swept(s,d)))d.r=0;
-      if (d.r <= 0 || d.y > 622 || d.x > 1420 || d.x < 0) continue;
-      d.trail = Math.min(62, d.trail + d.v * dt);
-      if (d.trail > 1) {
-        c.strokeStyle = `rgba(171,205,228,${0.10 * dropAlpha})`;
-        c.lineWidth = d.r * 0.48;
-        c.beginPath();
-        c.moveTo(d.x, d.y);
-        c.lineTo(d.x - d.trail * steer * wind, d.y - d.trail);
-        c.stroke();
-      }
-      const r = d.r;
-      if (r > 2.4) {
-        const x = sample.width - (center + (d.x - offset) * zoom) * 0.28;
-        const y = 280 - (500 + (d.y - 500) * zoom) * 0.28;
-        const size = r * 3.6;
-        c.save();
-        c.globalAlpha = 0.78 * dropAlpha;
-        c.beginPath();
-        c.arc(d.x, d.y, r * 0.94, 0, Math.PI * 2);
-        c.clip();
-        c.drawImage(
-          sample,
-          x - size / 2,
-          y - size / 2,
-          size,
-          size,
-          d.x - r,
-          d.y - r,
-          2 * r,
-          2 * r,
-        );
-        c.restore();
-      }
-      c.save();
-      c.globalAlpha = dropAlpha;
-      c.drawImage(
-        bead,
-        d.x - r,
-        d.y - r,
-        r * 2,
-        r * (2 + Math.min(0.8, d.v * 0.012)),
-      );
-      if (lampLevel > 0.14 && r > 1.8) {
-        const lr = (lampColor >> 16) & 255, lg = (lampColor >> 8) & 255, lb = lampColor & 255;
-        c.fillStyle = `rgba(${lr},${lg},${lb},${Math.min(0.55, lampLevel * 0.5)})`;
-        c.beginPath();
-        c.arc(d.x - r * 0.28, d.y - r * 0.3, r * 0.32, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.restore();
-    }
-    drops = drops.filter((d) => d.r > 0.45);
-    // Wipers & glass reflections now run as real 3D geometry in wipers3d.ts + windshield3d.ts.
-    c.restore();
-  };
+// Outer water is projected by the same curved surface / camera as the rubber
+// lip. One GPU-to-GPU copy on wet driver frames only. No Canvas2D readback,
+// screenshot-space clip polygon, fixed reflection sprite or inverted old frame.
+import * as T from "three";
+import {BeadField} from "./bead-field";
+import type {Sweep} from "./pane-contact";
+export function glass(camera:T.PerspectiveCamera,rig:T.Group){
+ const field=new BeadField(),g=new T.InstancedBufferGeometry(),quad=new T.PlaneGeometry(2,2);
+ g.setIndex(quad.index);g.setAttribute('position',quad.getAttribute('position'));const beads=new T.InstancedBufferAttribute(new Float32Array(1400*4),4).setUsage(T.DynamicDrawUsage);
+ g.setAttribute('bead',beads);g.instanceCount=0;
+ const U={uBack:{value:null as T.Texture|null},uSize:{value:new T.Vector2(1,1)},uFixture:{value:new T.Vector3()},uColour:{value:new T.Color()},uDark:{value:1},uShine:{value:0}};
+ const m=new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,uniforms:U,
+ vertexShader:`attribute vec4 bead; varying vec2 lens; varying vec3 pv; varying float streak; uniform vec3 uFixture; varying vec3 lampV;
+ void main(){lens=position.xy;float x=-1.36+2.02*bead.x+position.x*bead.z;float dx=(x+.35)/.95;
+ float v=bead.y+position.y*(bead.z*1.04+bead.w*.27)/.72;
+ float y=-.322+v*.72+.016*(1.-dx*dx),z=-1.142+v*.44-.072*dx*dx-.0011;
+ vec4 eye=modelViewMatrix*vec4(x,y,z,1.);pv=eye.xyz;lampV=(viewMatrix*vec4(uFixture,1.)).xyz-eye.xyz;
+ streak=bead.w*28.;gl_Position=projectionMatrix*eye;}`,
+ fragmentShader:`uniform sampler2D uBack;uniform vec2 uSize;uniform float uDark,uShine;uniform vec3 uColour;varying vec2 lens;varying vec3 pv,lampV;varying float streak;
+ void main(){vec2 q=lens;q.x*=1.+.16*q.y+.12*streak*q.y;float rr=dot(q,q);
+ if(rr>=1.)discard;float z=sqrt(max(0.,1.-rr)),aa=max(.045,fwidth(rr)*.9);
+ vec2 uv=gl_FragCoord.xy/uSize;vec3 V=normalize(-pv);
+ // A convex outer bead bends the actual neighbouring scene in screen space.
+ // Normalized offsets account for viewport aspect, not the browser window size.
+ vec2 disp=q*(.0048+.009*rr)*vec2(uSize.y/uSize.x,1.)*(.67+.33*z);
+ vec3 refr=texture2D(uBack,clamp(uv-disp,.001,.999)).rgb;
+ vec3 back=texture2D(uBack,uv).rgb;
+ vec3 N=normalize(vec3(q.x,-q.y*.91,z+.32)); vec3 L=normalize(lampV);float dist2=max(1.,dot(lampV,lampV));
+ float hl=pow(max(0.,dot(N,normalize(L+V))),32.)*uShine*min(1.,58./dist2);
+ float rim=smoothstep(.54,.97,rr);float sky=(.018+.068*(1.-uDark))*max(0.,-q.y+.18)*rim;
+ vec3 outc=mix(refr,back,.10)*(1.-.21*rim)+vec3(.69,.80,.95)*sky+uColour*(.38*hl);
+ gl_FragColor=vec4(outc,(1.-smoothstep(1.-aa,1.,rr))*(.77+.16*rim));}`});
+ const mesh=new T.Mesh(g,m);mesh.name='Kasumi physical water lenses';mesh.userData.opticalLayer=true;mesh.frustumCulled=false;mesh.renderOrder=110;mesh.layers.set(7);camera.layers.enable(7);rig.add(mesh);const size=new T.Vector2();
+ // Rain suspended in the air is independent of the pane. Fixed world-space
+ // cells descend coherently; head movement does not respawn random streaks.
+ const rg=new T.BufferGeometry(),aa=new Float32Array(164*6),ends=new Float32Array(328);
+ let seed=39107;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(let i=0;i<164;i++){const xx=rand()*9,yy=rand()*6,zz=rand()*13;for(let j=0;j<2;j++){aa.set([xx,yy,zz],(2*i+j)*3);ends[2*i+j]=j;}}
+ rg.setAttribute('position',new T.BufferAttribute(aa,3));rg.setAttribute('endPt',new T.BufferAttribute(ends,1));
+ const rr={uT:{value:0},uEye:{value:new T.Vector3()},uPower:{value:0},uDay:{value:0},uLamp:U.uFixture,uTint:U.uColour};
+ const rm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:rr,vertexShader:`
+ attribute float endPt;uniform vec3 uEye,uLamp,uTint;uniform float uT,uPower,uDay;varying vec4 vRain;
+ void main(){vec3 box=vec3(9.,6.,13.);float v=6.8+.17*position.z;vec3 wp=uEye+mod(position+vec3(-.48,-v,.12)*uT-uEye+box*.5,box)-box*.5;
+ wp+=vec3(.003,.079+position.x*.004,-.002)*endPt;
+ float d=length(wp-uEye),light=1./(1.+.12*dot(wp-uLamp,wp-uLamp));
+ vRain=vec4(mix(vec3(.40,.51,.66),uTint,light*.72),uPower*smoothstep(1.7,2.55,d)*(.033+.073*uDay+.16*light));
+ gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,fragmentShader:`varying vec4 vRain;void main(){gl_FragColor=vRain;}`});
+ const falling=new T.LineSegments(rg,rm);falling.name='Kasumi freefall in the world';falling.layers.set(7);falling.frustumCulled=false;falling.renderOrder=107;rig.add(falling);
+ let copy:T.FramebufferTexture|null=null,lastW=0,lastH=0;
+ mesh.onBeforeRender=(r,_,cam)=>{if(cam!==camera)return;const target=r.getRenderTarget();if(target)size.set(target.width,target.height);else r.getDrawingBufferSize(size);
+   const fmt=target?.texture.type??T.UnsignedByteType;
+   if(!copy||lastW!==size.x||lastH!==size.y||copy.type!==fmt){copy?.dispose();lastW=size.x;lastH=size.y;copy=new T.FramebufferTexture(lastW,lastH);copy.type=fmt;copy.minFilter=copy.magFilter=T.LinearFilter;copy.generateMipmaps=false;copy.needsUpdate=true;U.uBack.value=copy;}
+   U.uSize.value.copy(size);r.copyFramebufferToTexture(copy);};
+ return(dt:number,water:number,strokes:Sweep[],speed:number,steer:number,roof:boolean,level:number,color:number,night:boolean,position:T.Vector3)=>{
+  falling.visible=water>.045&&!roof;rr.uEye.value.copy(rig.position);rr.uT.value+=dt;rr.uPower.value=roof?0:water;rr.uDay.value=night?0:1;
+  field.update(dt,water,speed,steer,strokes,roof);let i=0;for(const b of field.items)beads.setXYZW(i++,b.x,b.y,b.r,b.tail);g.instanceCount=i;mesh.visible=i>0;if(i){beads.clearUpdateRanges();beads.addUpdateRange(0,i*4);beads.needsUpdate=true}
+  U.uFixture.value.copy(position);U.uColour.value.setHex(color);U.uShine.value=level;U.uDark.value=night?1:0;
+ };
 }

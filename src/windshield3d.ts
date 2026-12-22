@@ -37,7 +37,7 @@ export function createWindshield3D(rig: T.Group) {
   waterTex.wrapT = T.ClampToEdgeWrapping;
 
   const uniforms = {
-    uWater: { value: waterTex },
+    uWater: { value: waterTex },uFixture:{value:new T.Vector3()},
     uRain: { value: 0 },
     uNight: { value: 0 },
     uLampLevel: { value: 0 },
@@ -64,7 +64,7 @@ export function createWindshield3D(rig: T.Group) {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform sampler2D uWater;
+      uniform sampler2D uWater;uniform vec3 uFixture;
       uniform float uRain;
       uniform float uNight;
       uniform float uLampLevel;
@@ -99,8 +99,8 @@ export function createWindshield3D(rig: T.Group) {
 
         // Crisp droplet normal specular catch from passing sodium/mercury streetlights & sky.
         vec3 dNorm = normalize(vec3(dn.x * 3.6, dn.y * 3.6, 1.0));
-        vec3 L = normalize(vec3(-0.25 + 0.25 * uLampLevel, 0.58, 0.72));
-        vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+        vec3 L = normalize((viewMatrix*vec4(uFixture,1.)).xyz+vViewPos);
+        vec3 H=normalize(L+V);
         float spec = pow(max(dot(dNorm, H), 0.0), 26.0) * smoothstep(0.14, 0.55, mass);
         float rim = length(dn) * smoothstep(0.09, 0.42, mass);
 
@@ -149,9 +149,9 @@ export function createWindshield3D(rig: T.Group) {
     lampColor: number,
     dashBright: number,
     wiperState: { sweep: number; prevSweep: number; moving: boolean; strokes:Sweep[] },
-    sheltered = false,
+    sheltered = false,fixture=new T.Vector3(),
   ) => {
-    const safeDt = Math.min(dt, 0.1);
+    uniforms.uFixture.value.copy(fixture);const safeDt = Math.min(dt, 0.1);
     uniforms.uRain.value = sheltered ? 0 : rain;
     uniforms.uNight.value = night ? 1 : 0;
     uniforms.uLampLevel.value = lampLevel;
