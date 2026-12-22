@@ -4,10 +4,37 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><link rel="icon" href="data:," /><title>峠 TŌGE 2004</title>
-  <script type="module" crossorigin src="./assets/index-B7qWvJk_.js"></script>
+  <script type="module" crossorigin src="./assets/index-DkB474W_.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BbdLoDNF.css">
 
   <body>
+    <style>#passBoot{z-index:9000;color:#eee7d9;background:#111b20;place-items:center;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#passBoot[hidden]{display:none}#passBoot>div{width:min(82vw,35rem)}#passBoot small{color:#8bb7b5;letter-spacing:.15em}#passBoot strong,#passBoot span{margin:1rem 0;display:block}#passBoot progress{accent-color:#db9c60;width:100%}#passBoot button{color:#fff;background:#26363c;border:1px solid #84999c;min-height:42px;margin-top:1rem;padding:.5rem 1rem}</style>
+    <aside id="passBoot" aria-busy="true" aria-label="Подготовка поездки"><div><small>峠　TŌGE 2004</small><strong id="bootPhase" role="status">Загружаем игру…</strong><progress id="bootBar" max="7" value="0"></progress><span id="bootDetail">Загрузка программы и оформление меню</span><button id="bootControl" type="button">Приостановить подготовку</button></div></aside>
+    <script>
+    (()=>{const box=document.getElementById('passBoot'),phase=document.getElementById('bootPhase'),bar=document.getElementById('bootBar'),info=document.getElementById('bootDetail'),btn=document.getElementById('bootControl');let hold=false,bad=false,done=false,phaseName=phase.textContent;const waiting=new Set();const resumeWaiters=()=>{for(const next of waiting)next();waiting.clear()};
+    let lang='ru';try{lang=localStorage.language||'ru'}catch{}const code=lang==='ja'?2:lang==='en'?1:0;
+    const M=[
+     ['Загружаем игру…','Loading the game…','ゲームを読み込み中…'],['Загрузка программы и оформление меню','Loading the program and menu','プログラムとメニューを読み込み中'],
+     ['Оформление и профиль','Interface and saved profile','画面と保存データ'],['Подготовка 3D-сцены','Preparing the 3D scene','3Dシーンを準備中'],
+     ['Горы, салон, освещение и материалы','Mountains, cockpit, lighting and materials','山・コックピット・照明・素材'],
+     ['Машины, окружение и сохранённая поездка','Cars, setting and saved drive','車両・環境・保存したドライブ'],
+     ['Покрытие дороги и следующие участки','Road surface and next sectors','路面と次の区間'],
+     ['Загрузка текстур в видеопамять','Uploading textures to the GPU','GPUにテクスチャを転送中'],
+     ['Прогрев освещения, зеркал и оптики','Warming lights, mirrors and optics','照明・ミラー・光学効果の準備'],
+     ['Подготовка звуков салона','Preparing cabin sound','車内音を準備中'],
+     ['Дождь по крыше и стеклу; разрешение на звук пока не требуется','Rain on roof and glass; no audio permission required yet','屋根と窓の雨音。音声の許可はまだ不要です'],
+     ['Готовим выбранный маршрут','Preparing the selected route','選択したコースを準備中'],['Проверяем шейдеры выбранного маршрута','Warming the selected route','選択したコースの描画準備'],['Маршрут готов','Route ready','コースの準備完了'],
+     ['Приостановить подготовку','Pause preparation','準備を一時停止'],['Продолжить подготовку','Resume preparation','準備を再開'],['Подготовка приостановлена','Preparation paused','準備を一時停止しました'],
+     ['Не удалось подготовить поездку','The drive could not be prepared','走行の準備に失敗しました'],['Повторить загрузку','Retry loading','再読み込み'],
+     ['Ресурсы загружены: ','Resources loaded: ','読み込み済み: '],['Дорожные участки: ','Road segments: ','道路区間: '],['Текстуры в видеопамяти: ','Textures on GPU: ','GPUテクスチャ: '],['Проверяем кадр из кабины: ','Cockpit passes: ','コックピット描画: '],['Участки нового старта: ','New route segments: ','新しいコース区間: '],['Склоны и лес: ','Terrain and forest: ','斜面と森: '],['Склоны выбранного маршрута: ','Selected route terrain: ','コースの斜面: '],['Не загружен ресурс: ','Resource failed: ','読み込み失敗: '],
+     ['Не все файлы маршрута загрузились. Проверьте соединение и повторите.','Some files did not load. Check your connection and retry.','一部のファイルを読み込めません。接続を確認して再試行してください。'],['Видеодрайвер не завершил подготовку шейдеров.','The graphics driver did not finish shader preparation.','シェーダーの準備が完了しませんでした。']
+    ];const tr=t=>{if(!code)return t;for(const r of M)if(t.startsWith(r[0]))return r[code]+t.slice(r[0].length);return t};phaseName=tr(phaseName);phase.textContent=phaseName;info.textContent=tr(info.textContent);btn.textContent=tr(btn.textContent);
+    const state=window.passBoot={metrics:{},again(){done=false;bad=false;hold=false;box.hidden=false;box.setAttribute('aria-busy','true');document.querySelector('main').inert=true;btn.textContent=tr('Приостановить подготовку');},phase(n,s,d){if(done||bad)return;phaseName=tr(s);phase.textContent=hold?tr('Подготовка приостановлена'):phaseName;bar.value=n-1;bar.setAttribute('aria-valuetext',n+' / 7');info.textContent=d?tr(d):n+' / 7';},detail(s){if(!done&&!bad)info.textContent=tr(s);},gate(){return hold?new Promise(r=>{waiting.add(r)}):Promise.resolve()},finish(){done=true;bar.value=7;box.setAttribute('aria-busy','false');box.hidden=true;document.querySelector('main').inert=false;},fail(s){if(done||bad)return;bad=true;hold=false;resumeWaiters();box.hidden=false;box.setAttribute('aria-busy','false');phase.textContent=tr('Не удалось подготовить поездку');info.textContent=tr(s||'Не все файлы маршрута загрузились. Проверьте соединение и повторите.');btn.textContent=tr('Повторить загрузку');}};
+    btn.onclick=()=>{if(bad){location.reload();return;}hold=!hold;if(!hold)resumeWaiters();phase.textContent=hold?tr('Подготовка приостановлена'):phaseName;btn.textContent=tr(hold?'Продолжить подготовку':'Приостановить подготовку');};
+    addEventListener('error',e=>{if(e.target instanceof HTMLScriptElement||(e instanceof ErrorEvent&&e.message)){state.fail(String(e.message||'Не загрузился файл игры').slice(0,180))}},true);
+    addEventListener('unhandledrejection',e=>state.fail(String(e.reason?.message||'Ошибка при подготовке игры').slice(0,180)));
+    })();
+    </script>
     <canvas id="game"></canvas>
     <div id="hud"></div><small role="status" id="audioStatus" hidden></small>
     <div id="pacenote" hidden><span id="paceArrow"></span><div><b id="paceDist"></b><small id="paceSpd"></small></div></div>
@@ -25,7 +52,7 @@
       <div class="touchL"><button data-touch="left">◀</button><button data-touch="right">▶</button></div>
       <div class="touchR"><button data-touch="handbrake">HB</button><button data-touch="brake">■</button><button data-touch="gas">▲</button></div>
     </div>
-    <main>
+    <main inert>
       <header>
         <span><i></i> 群馬県　 /　 GUNMA　 36° 29' N</span
         ><div class="tools"><button id="help" data-i18n="help"></button>
