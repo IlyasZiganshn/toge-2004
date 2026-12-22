@@ -322,6 +322,32 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const earthBump = new T.CanvasTexture(bankBump);
   earthBump.wrapS = earthBump.wrapT = T.RepeatWrapping;
   earthBump.repeat.set(2, 4);
+  // Concrete Japanese U-gutter drainage curb along the mountain wall side (Section 17).
+  const gutterCanvas = document.createElement("canvas");
+  gutterCanvas.width = 128;
+  gutterCanvas.height = 512;
+  const gc = gutterCanvas.getContext("2d")!;
+  gc.fillStyle = "#5f625d";
+  gc.fillRect(0, 0, 128, 512);
+  for (let y = 0; y < 512; y += 64) {
+    gc.fillStyle = "#3c3e3a";
+    gc.fillRect(0, y, 128, 4);
+    if ((y / 64) % 4 === 0) {
+      // Recessed galvanized steel drainage grate every ~4m.
+      gc.fillStyle = "#181a1c";
+      gc.fillRect(16, y + 8, 96, 46);
+      gc.fillStyle = "#6c7278";
+      for (let gx = 20; gx < 108; gx += 11) gc.fillRect(gx, y + 8, 4, 46);
+    }
+  }
+  const gutterMap = new T.CanvasTexture(gutterCanvas);
+  gutterMap.colorSpace = T.SRGBColorSpace;
+  gutterMap.wrapT = T.RepeatWrapping;
+  const gutterMat = new T.MeshStandardMaterial({
+    map: gutterMap,
+    roughness: 0.86,
+    metalness: 0.08,
+  });
   const earth = new T.MeshStandardMaterial({
       map: earthMap,
       bumpMap: earthBump,
@@ -405,7 +431,8 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       a.setIndex(ix);
       a.computeVertexNormals();
       const mesh = new T.Mesh(a, mat);
-      mesh.receiveShadow = mat === asphalt || mat === shoulder || mat === earth || mat === bay;
+      mesh.receiveShadow =
+        mat === asphalt || mat === shoulder || mat === earth || mat === bay || mat === gutterMat;
       g.add(mesh);
     }
     strip(
@@ -508,6 +535,15 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         [5.4 * d, -0.04],
       ];
       strip(d === 1 ? verge : verge.reverse(), shoulder);
+      if (d === 1) {
+        strip(
+          [
+            [4.56, -0.015],
+            [5.18, -0.035],
+          ],
+          gutterMat,
+        );
+      }
       strip(
         [
           [4.42, 0.43],

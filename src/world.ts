@@ -389,9 +389,28 @@ export async function world(
   };
   const solid = batch(cube, new T.MeshLambertMaterial(), 4800);
   const lit = batch(cube, new T.MeshBasicMaterial(), 1400);
-  const barkMat = new T.MeshLambertMaterial({
-    color: 0x705642,
+  // Vertical bark ridge texture so trunks never look smooth in bright daylight (Section 15).
+  const barkBump = paint(128, 256, (c) => {
+    const r = rng(887);
+    c.fillStyle = "#686868";
+    c.fillRect(0, 0, 128, 256);
+    for (let i = 0; i < 420; i++) {
+      const x = r() * 128;
+      const v = Math.floor(38 + r() * 165);
+      c.fillStyle = `rgb(${v},${v},${v})`;
+      c.fillRect(x, r() * 256, 1.5 + r() * 3.5, 18 + r() * 54);
+    }
+  });
+  barkBump.colorSpace = T.NoColorSpace;
+  barkBump.wrapS = barkBump.wrapT = T.RepeatWrapping;
+  barkBump.repeat.set(2, 3);
+  const barkMat = new T.MeshStandardMaterial({
+    color: 0x6b523e,
     vertexColors: true,
+    bumpMap: barkBump,
+    bumpScale: 0.08,
+    roughness: 0.94,
+    metalness: 0.0,
   });
   const cedarBark = batch(extractGeo(cedarGlb, "Bark"), barkMat, 1200, true);
   const cedarLeaf = batch(

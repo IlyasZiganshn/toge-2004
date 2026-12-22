@@ -341,5 +341,29 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
         c.restore();
       }
     c.restore();
+    // Subtle micro-droplets on the right side mirror face during rain (locked to forward mirror projection).
+    if (rain > 0.08 && !sheltered && Math.abs(yaw) < 0.12) {
+      c.save();
+      const mr = (lampColor >> 16) & 255, mg = (lampColor >> 8) & 255, mb = lampColor & 255;
+      c.beginPath();
+      c.roundRect(1435, 515, 285, 130, 12);
+      c.clip();
+      const mAlpha = night ? Math.min(0.46, 0.18 + lampLevel * 0.28) : 0.34;
+      c.fillStyle = lampLevel > 0.1
+        ? `rgba(${mr},${mg},${mb},${mAlpha})`
+        : `rgba(195,214,232,${mAlpha * 0.68})`;
+      const tick = Math.floor(performance.now() / 1600);
+      for (let i = 0; i < 20; i++) {
+        const s = Math.sin(i * 12.9898 + tick * 0.17) * 43758.5453;
+        const u = s - Math.floor(s);
+        const s2 = Math.sin(i * 78.233 + tick * 0.09) * 19341.13;
+        const v = s2 - Math.floor(s2);
+        const dr = 1.0 + u * v * 2.4;
+        c.beginPath();
+        c.arc(1450 + u * 255, 526 + v * 108, dr, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
   };
 }
