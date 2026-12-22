@@ -2,6 +2,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { asset } from "./assets";
+import { loadPBR } from "./pbr";
 import cockpitUrl from "../models/packed/Cockpit.glb?url&inline";
 
 export async function cockpit(
@@ -250,6 +251,10 @@ export async function cockpit(
     }
   }, 24, 24);
 
+  // Real CC0 photogrammetric leather/grain scan (Poly Haven fabric_leather_02) for dash/wheel/doors.
+  const scanLeather = loadPBR("leather", 18, 18);
+  const scanDash = loadPBR("leather", 26, 26);
+
   // Mount sculpted Blender Cockpit.glb (dashboard, cowl, binnacle, console, vents, pillars, stalks, Wheel).
   model.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
@@ -258,23 +263,29 @@ export async function cockpit(
     m.emissive.setHex(0x000000);
     m.emissiveIntensity = 0;
     if (m.name === "DashVinyl" || m.name === "DashUpper") {
-      m.bumpMap = vinylBump;
-      m.bumpScale = m.name === "DashVinyl" ? 0.0014 : 0.0011;
-      m.roughnessMap = vinylRough;
-      m.roughness = m.name === "DashVinyl" ? 0.96 : 1.0;
+      // Anti-glare matte automotive dash vinyl (no shiny leather patches on upper deck!).
+      m.normalMap = scanDash.normalMap;
+      m.normalScale.set(0.14, 0.14);
+      m.roughnessMap = null;
+      m.roughness = m.name === "DashUpper" ? 0.94 : 0.88;
+      m.metalness = 0.0;
+      m.aoMap = scanDash.aoMap;
+      m.aoMapIntensity = 0.65;
     } else if (m.name === "SportLeather") {
-      m.bumpMap = leatherBump;
-      m.bumpScale = 0.0013;
-      m.roughnessMap = leatherRough;
-      m.roughness = 0.95;
+      m.normalMap = scanLeather.normalMap;
+      m.normalScale.set(0.45, 0.45);
+      m.roughnessMap = scanLeather.roughnessMap;
+      m.roughness = 0.92;
+      m.aoMap = scanLeather.aoMap;
+      m.aoMapIntensity = 0.65;
     } else if (m.name === "PerfLeather") {
       m.bumpMap = perfBump;
       m.bumpScale = 0.0022;
-      m.roughnessMap = leatherRough;
+      m.roughnessMap = scanLeather.roughnessMap;
       m.roughness = 1.0;
     } else if (m.name === "SoftRubber") {
-      m.bumpMap = vinylBump;
-      m.bumpScale = 0.00075;
+      m.normalMap = scanDash.normalMap;
+      m.normalScale.set(0.22, 0.22);
       m.roughness = 0.88;
     } else if (m.name === "BrushedAlloy" || m.name === "SatinTrim") {
       m.bumpMap = brushedBump;

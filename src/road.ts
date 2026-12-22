@@ -1,4 +1,5 @@
 import * as T from "three";
+import { loadPBR } from "./pbr";
 const { sin, cos } = Math;
 import type {Profile} from './events'
 export function route(seed: number, profile:Profile="normal") {
@@ -213,20 +214,55 @@ function pavement(gravel: boolean) {
 }
 export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const moisture = { value: 0 };
+  const reflTex = new T.WebGLRenderTarget(192, 108, {
+    minFilter: T.LinearFilter,
+    magFilter: T.LinearFilter,
+  });
+  const reflCam = new T.PerspectiveCamera(64, 16 / 9, 0.25, 135);
+  const reflActive = { value: 0 };
+  const reflMatrix = new T.Matrix4();
   const surface = pavement(false);
-  function material(maps: ReturnType<typeof pavement>) {
+  // Real CC0 Poly Haven photogrammetric scans blended in shader for asphalt aggregate, forest floor & concrete curb.
+  const scanAsphalt = loadPBR("asphalt", 2, 2);
+  const scanGround = loadPBR("ground", 4, 4);
+  const scanConcrete = loadPBR("concrete", 2, 2);
+  function material(maps: ReturnType<typeof pavement>, useAsphaltScan = false) {
     const m = new T.MeshStandardMaterial(maps);
+    if (useAsphaltScan) {
+      m.aoMap = scanAsphalt.aoMap;
+      m.aoMapIntensity = 0.45;
+    }
     m.onBeforeCompile = (shader) => {
       shader.uniforms.roadWet = moisture;
+      shader.uniforms.uScanDiff = { value: scanAsphalt.map };
+      shader.uniforms.uScanNor = { value: scanAsphalt.normalMap };
+      shader.uniforms.uScanRough = { value: scanAsphalt.roughnessMap };
+      shader.uniforms.uUseScan = { value: useAsphaltScan ? 1.0 : 0.0 };
+      shader.uniforms.uReflTex = { value: reflTex.texture };
+      shader.uniforms.uReflActive = reflActive;
+      shader.uniforms.uReflMatrix = { value: reflMatrix };
       shader.vertexShader =
-        "varying vec3 vRoadWorld;\n" +
+        "uniform mat4 uReflMatrix;\nvarying vec3 vRoadWorld;\nvarying vec4 vReflClip;\n" +
         shader.vertexShader.replace(
           "#include <worldpos_vertex>",
-          "#include <worldpos_vertex>\nvRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+          "#include <worldpos_vertex>\nvRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvReflClip = uReflMatrix * vec4(vRoadWorld, 1.0);",
         );
       shader.fragmentShader =
-        "uniform float roadWet;\nvarying vec3 vRoadWorld;\n" +
+        "uniform float roadWet, uUseScan, uReflActive;\nuniform sampler2D uScanDiff, uScanNor, uScanRough, uReflTex;\nvarying vec3 vRoadWorld;\nvarying vec4 vReflClip;\n" +
         shader.fragmentShader
+          .replace(
+            "#include <map_fragment>",
+            `
+     #include <map_fragment>
+     if (uUseScan > 0.5) {
+       vec2 scanUvA = vRoadWorld.xz * 0.28;
+       vec2 scanUvB = vRoadWorld.xz * 0.075;
+       vec3 sd = mix(texture2D(uScanDiff, scanUvA).rgb, texture2D(uScanDiff, scanUvB).rgb, 0.35);
+       float isPaint = texture2D(roughnessMap, vRoughnessMapUv).a;
+       diffuseColor.rgb = mix(diffuseColor.rgb * (0.48 + sd * 1.12), diffuseColor.rgb, isPaint * 0.85);
+     }
+    `,
+          )
           .replace(
             "#include <roughnessmap_fragment>",
             `
@@ -235,11 +271,13 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
      float macroA=sin(vRoadWorld.x*0.17+vRoadWorld.z*0.09)*0.5+0.5;
      float macroB=sin(vRoadWorld.z*0.037-vRoadWorld.x*0.11)*0.5+0.5;
      float macro=0.84+0.32*(macroA*0.6+macroB*0.4);
+     float scanR = uUseScan > 0.5 ? texture2D(uScanRough, vRoadWorld.xz * 0.28).g : 0.75;
      float patchWet=clamp(roadWet*(0.76+0.44*macroA),0.0,1.0);
      float retained=clamp(patchWet+aggregate.b*patchWet*(1.0-patchWet)*2.8,0.0,1.0);
-     // Localized puddles get glossy while surrounding damp aggregate stays textured.
-     float roughnessFactor=mix(aggregate.r,mix(aggregate.g*0.92,0.075,aggregate.b*aggregate.b),retained);
-     diffuseColor.rgb*=macro*(1.0-retained*(1.0-aggregate.a)*(0.28+0.30*aggregate.b));
+     // Localized puddles get glossy while surrounding damp scanned aggregate stays textured.
+     float dryR = mix(aggregate.r, scanR * 0.96 + 0.08, uUseScan * 0.65);
+     float roughnessFactor=mix(dryR,mix(aggregate.g*0.92,0.11,aggregate.b*aggregate.b),retained);
+     diffuseColor.rgb*=macro*(1.0-retained*(1.0-aggregate.a)*(0.18+0.16*aggregate.b));
      // Subtle retroreflective sheen on painted edge/center markings.
      diffuseColor.rgb+=vec3(0.055,0.050,0.038)*aggregate.a*retained*0.65;
     `,
@@ -249,26 +287,43 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             T.ShaderChunk.normal_fragment_maps.replace(
               "mapN.xy *= normalScale;",
               `
-      mapN.xy *= normalScale * mix(0.86,0.48-0.43*aggregate.b,retained);
+      if (uUseScan > 0.5) {
+        vec2 sn = texture2D(uScanNor, vRoadWorld.xz * 0.28).xy * 2.0 - 1.0;
+        mapN.xy = mix(mapN.xy, sn, 0.58);
+      }
+      mapN.xy *= normalScale * mix(0.92,0.48-0.43*aggregate.b,retained);
     `,
             ),
           )
           .replace(
             "#include <dithering_fragment>",
             `
-     // Grazing-angle wet Fresnel sky/ambient reflection without turning the road into a mirror.
+     // Grazing-angle wet Fresnel sky + real-time planar puddle reflection (lights, konbini, trees).
      vec3 vw=normalize(vViewPosition);
      float ndv=clamp(abs(dot(normal,vw)),0.0,1.0);
-     float fres=pow(1.0-ndv,3.4)*retained*(0.35+0.65*aggregate.b);
-     gl_FragColor.rgb+=vec3(0.045,0.052,0.068)*fres*0.42;
+     float fres=pow(1.0-ndv,3.2)*retained*(0.32+0.68*aggregate.b);
+     gl_FragColor.rgb+=vec3(0.055,0.064,0.080)*fres*0.42;
+     if (uUseScan > 0.5 && uReflActive > 0.5 && vReflClip.w > 0.05) {
+       vec2 ruv = vReflClip.xy / vReflClip.w * 0.5 + 0.5;
+       ruv += mapN.xy * mix(0.028, 0.010, aggregate.b);
+       if (ruv.x > 0.0 && ruv.x < 1.0 && ruv.y > 0.0 && ruv.y < 1.0) {
+         vec3 reflCol = (
+           texture2D(uReflTex, ruv).rgb * 0.5 +
+           texture2D(uReflTex, clamp(ruv + vec2(0.006, 0.0), 0.0, 1.0)).rgb * 0.25 +
+           texture2D(uReflTex, clamp(ruv - vec2(0.006, 0.0), 0.0, 1.0)).rgb * 0.25
+         );
+         float mask = clamp(fres * (0.48 + 0.72 * aggregate.b) * (1.0 - aggregate.a * 0.6), 0.0, 0.50);
+         gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb + reflCol * 0.85, mask);
+       }
+     }
      #include <dithering_fragment>
     `,
           );
     };
     return m;
   }
-  const asphalt = material(surface),
-    shoulder = material(pavement(true));
+  const asphalt = material(surface, true),
+    shoulder = material(pavement(true), false);
   // Layered mossy mountain soil, rock strata and fallen cedar litter for embankments.
   const bankColor = document.createElement("canvas");
   bankColor.width = bankColor.height = 512;
@@ -345,14 +400,21 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   gutterMap.wrapT = T.RepeatWrapping;
   const gutterMat = new T.MeshStandardMaterial({
     map: gutterMap,
-    roughness: 0.86,
+    normalMap: scanConcrete.normalMap,
+    normalScale: new T.Vector2(0.7, 0.7),
+    roughnessMap: scanConcrete.roughnessMap,
+    roughness: 0.88,
     metalness: 0.08,
   });
   const earth = new T.MeshStandardMaterial({
-      map: earthMap,
-      bumpMap: earthBump,
-      bumpScale: 0.14,
-      roughness: 0.95,
+      map: scanGround.map,
+      normalMap: scanGround.normalMap,
+      normalScale: new T.Vector2(1.2, 1.2),
+      roughnessMap: scanGround.roughnessMap,
+      aoMap: scanGround.aoMap,
+      aoMapIntensity: 0.55,
+      color: 0x8e9a84,
+      roughness: 0.96,
       metalness: 0.0,
       side: T.DoubleSide,
     });
@@ -404,7 +466,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       side: T.DoubleSide,
     }),
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
-  const bay = material(surface);
+  const bay = material(surface, true);
   const chunks = new Map<number, T.Group>();
   function chunk(k: number) {
     let g = new T.Group();
@@ -571,7 +633,67 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     scene.add(g);
     chunks.set(k, g);
   }
-  return (s: number, wet: number,reset=false) => {
+  let reflFrame = 0;
+  const reflUpdate = (
+    renderer: T.WebGLRenderer,
+    camera: T.PerspectiveCamera,
+    rig: T.Group,
+    wet: number,
+  ) => {
+    reflActive.value = wet > 0.08 ? 1 : 0;
+    if (wet <= 0.08 || reflFrame++ % 4 !== 0) return;
+    const roadY = rig.position.y - 1.19;
+    camera.getWorldPosition(reflCam.position);
+    reflCam.position.y = roadY * 2 - reflCam.position.y;
+    const dir = new T.Vector3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new T.Quaternion()));
+    dir.y = -dir.y;
+    const up = new T.Vector3(0, 1, 0).applyQuaternion(camera.getWorldQuaternion(new T.Quaternion()));
+    up.y = -up.y;
+    reflCam.fov = camera.fov;
+    reflCam.aspect = camera.aspect;
+    reflCam.up.copy(up);
+    reflCam.lookAt(reflCam.position.clone().add(dir));
+    reflCam.updateProjectionMatrix();
+    reflCam.updateMatrixWorld(true);
+    reflMatrix.multiplyMatrices(reflCam.projectionMatrix, reflCam.matrixWorldInverse);
+
+    const saved = renderer.getRenderTarget();
+    const prevAuto = renderer.info.autoReset;
+    const prevShadow = renderer.shadowMap.autoUpdate;
+    const hiddenRoad: T.Object3D[] = [];
+    for (const g of chunks.values()) {
+      for (const ch of g.children) {
+        if (ch instanceof T.Mesh && (ch.material === asphalt || ch.material === bay)) {
+          ch.visible = false;
+          hiddenRoad.push(ch);
+        }
+      }
+    }
+    // Skip dense foliage InstancedMeshes in the tiny puddle pass (~85% faster, keeps lights/signs/buildings/cars reflected).
+    for (const obj of scene.children) {
+      if (obj instanceof T.InstancedMesh && obj.count > 200 && obj.visible) {
+        obj.visible = false;
+        hiddenRoad.push(obj);
+      }
+    }
+    renderer.info.autoReset = false;
+    renderer.shadowMap.autoUpdate = false;
+    rig.visible = false;
+    reflActive.value = 0;
+    try {
+      renderer.setRenderTarget(reflTex);
+      renderer.clear();
+      renderer.render(scene, reflCam);
+    } finally {
+      for (const ch of hiddenRoad) ch.visible = true;
+      rig.visible = true;
+      reflActive.value = 1;
+      renderer.shadowMap.autoUpdate = prevShadow;
+      renderer.setRenderTarget(saved);
+      renderer.info.autoReset = prevAuto;
+    }
+  };
+  const step = (s: number, wet: number, reset = false) => {
     moisture.value = T.MathUtils.clamp(wet, 0, 1);
     let k = Math.floor(s / 64);
     for (let [j, g] of chunks)
@@ -585,4 +707,5 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       }
     for (let i = k - 2; i <= k + 4; i++) if (!chunks.has(i)) chunk(i);
   };
+  return Object.assign(step, { reflect: reflUpdate });
 }

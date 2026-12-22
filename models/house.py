@@ -134,6 +134,19 @@ for sx in (-1, 1):
 box("ACUnit", steel, 3.35, 0.56, 2.62, 0.86, 0.58, 0.36)
 box("ACGrille", dark_wood, 3.22, 0.56, 2.81, 0.44, 0.44, 0.02)
 
+# Japanese rain-shutter boxes (tobukuro), eaves brackets, meter box & low yard fence.
+for sx, wx in ((-1, -3.55), (1, 3.45)):
+    box("Tobukuro1", dark_wood, wx, 1.72, 2.45, 0.36, 1.32, 0.12)
+for bx in (-3.2, -1.8, 1.8, 3.2):
+    box("EaveBracket", dark_wood, bx, 2.82, 2.55, 0.09, 0.28, 0.38)
+box("MeterBox", steel, -3.88, 1.42, 2.42, 0.28, 0.38, 0.16)
+for fx in (-3.8, -2.5, -1.3, 1.3, 2.5, 3.8):
+    box("FencePost", dark_wood, fx, 0.52, 3.38, 0.09, 1.04, 0.09)
+for side_x in (-2.55, 2.55):
+    box("FenceRailTop", wood, side_x, 0.92, 3.38, 2.62, 0.07, 0.06)
+    box("FenceRailMid", wood, side_x, 0.52, 3.38, 2.62, 0.07, 0.06)
+box("PorchLamp", window, 0.72, 2.18, 2.49, 0.14, 0.22, 0.12)
+
 for (name, m), (vs, fs) in groups.items():
     data = bpy.data.meshes.new(name)
     data.from_pydata(vs, [], fs)

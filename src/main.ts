@@ -15,6 +15,8 @@ import { traffic } from "./traffic";
 import { replay } from "./replay";
 import { createOptics } from "./optics";
 import { createCharm } from "./charm";
+import { createWipers3D } from "./wipers3d";
+import { createWindshield3D } from "./windshield3d";
 import { createRecorder } from "./recorder";
 import {
   DEFAULT_BINDS,
@@ -241,6 +243,8 @@ const lamps = lighting(scene, rig, point),
   arms = await driver(rig),
   cabin = await interior(rig),
   charm = createCharm(rig),
+  wipers3D = createWipers3D(rig),
+  windshield3D = createWindshield3D(rig),
   optics = createOptics(renderer, scene, camera);
 optimizeCabin(rig);
 let fogLights = false,
@@ -978,6 +982,20 @@ function frame(now: number) {
     !$("stereo").hidden,
     radio && !deck.pausedByUser,
   );
+  const wiperState = wipers3D(paused ? 0 : dt, wiper);
+  windshield3D(
+    paused ? 0 : dt,
+    water,
+    v * 3.6,
+    car.steer,
+    night,
+    lampState.level,
+    lampState.color,
+    +$("brightness").value / 100,
+    wiperState,
+    tunnel,
+  );
+  if (q >= 0.85) track.reflect(renderer, camera, rig, wet);
   optics.render(
     $("optics").checked && +$("quality").value >= 0.8,
     now / 1000,

@@ -76,13 +76,15 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     if ((drops.length || rain) && refresh >= 1 / 16) {
       refresh = 0;
       const sw = Math.round(2 * center * 0.28);
-      if (sample.width !== sw) {
-        sample.width = sw;
-        sample.height = 280;
+      if (sw > 0 && game.width > 0 && game.height > 0) {
+        if (sample.width !== sw) {
+          sample.width = sw;
+          sample.height = 280;
+        }
+        // Capture the current WebGL backbuffer once, inverted like a short-focus lens.
+        lens.setTransform(-1, 0, 0, -1, sw, 280);
+        lens.drawImage(game, 0, 0, sw, 280);
       }
-      // Capture the current WebGL backbuffer once, inverted like a short-focus lens.
-      lens.setTransform(-1, 0, 0, -1, sw, 280);
-      lens.drawImage(game, 0, 0, sw, 280);
     }
     dt = Math.min(dt, 0.12);
 
@@ -121,28 +123,6 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
     c.lineTo(202, 310);
     c.closePath();
     c.clip("evenodd");
-
-    // Subtle 2004 JDM green-smoke top sunstrip band spanning past both A-pillars.
-    const strip = c.createLinearGradient(0, 40, 0, 185);
-    strip.addColorStop(0, night ? "rgba(5,9,11,0.28)" : "rgba(16,34,30,0.16)");
-    strip.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = strip;
-    c.fillRect(-260, 40, 1940, 150);
-
-    // Seamless elliptical amber dashboard reflection along lower glass edge at night (no box seam).
-    if (night && dashBright > 0.1) {
-      c.save();
-      c.translate(840, 635);
-      c.scale(2.8, 0.85);
-      const ref = c.createRadialGradient(0, 0, 12, 0, 0, 110);
-      ref.addColorStop(0, `rgba(255,108,34,${Math.min(0.052, 0.036 * dashBright * (1 + rain * 0.35))})`);
-      ref.addColorStop(1, "rgba(255,108,34,0)");
-      c.fillStyle = ref;
-      c.beginPath();
-      c.arc(0, 0, 110, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-    }
 
     // Soft speed-reactive falling rain streaks strictly on the glazing (never over mirror or dash).
     if (rain > 0.05 && !sheltered) {
@@ -263,107 +243,8 @@ export function glass(canvas: HTMLCanvasElement, camera?: PerspectiveCamera) {
       c.restore();
     }
     drops = drops.filter((d) => d.r > 0.45);
-    const prevAngle = old;
     old = angle;
-    // Mechanically anchored wipers rising from cowl pivots at y=678 (zero floating arms).
-    if (phase > 0)
-      for (const pivot of pivots) {
-        c.save();
-        c.translate(pivot, pivotY);
-        c.rotate(angle);
-        c.lineCap = "round";
-        c.lineJoin = "round";
-        function line(color: string, size: number, ...points: number[]) {
-          c.beginPath();
-          c.moveTo(-points[0], points[1]);
-          for (let i = 2; i < points.length; i += 2)
-            c.lineTo(-points[i], points[i + 1]);
-          c.lineWidth = size;
-          c.strokeStyle = color;
-          c.stroke();
-        }
-        // Flexible rubber lip, sprung frame and four pressure points.
-        line("#090a0c", 7, 130, 0, 680, 0);
-        line("#484f58", 1, 132, -2, 678, -2);
-        for (const mid of [256, 558]) {
-          line(
-            "#0b0b0f",
-            5,
-            mid - 82,
-            1,
-            mid - 24,
-            9,
-            mid + 24,
-            9,
-            mid + 82,
-            1,
-          );
-          line(
-            "#41444a",
-            1,
-            mid - 82,
-            0,
-            mid - 24,
-            7,
-            mid + 24,
-            7,
-            mid + 82,
-            0,
-          );
-        }
-        line("#09090d", 7, 252, 8, 330, 18, 456, 18, 560, 8);
-        line("#35363c", 1.3, 252, 6, 330, 16, 456, 16, 560, 6);
-        // Solid arm connected straight to the pivot cap at (0, 0).
-        line("#07070a", 13, 0, 0, 185, 32, 396, 17);
-        line("#16171b", 6, 0, -2, 185, 30, 396, 15);
-        line("#313339", 1, 0, -5, 185, 27, 396, 12);
-        line("#131419", 18, 366, 15, 412, 15);
-        c.fillStyle = "#484a52";
-        c.beginPath();
-        c.arc(-392, 15, 3.6, 0, Math.PI * 2);
-        c.fill();
-        if (rain && !sheltered) {
-          // Soft translucent water film left behind the sweeping rubber lip.
-          const film = Math.max(-0.22, Math.min(0.22, (angle - prevAngle) * 3.4));
-          if (Math.abs(film) > 0.01) {
-            c.strokeStyle = `rgba(195,216,238,${Math.min(0.085, Math.abs(film) * 0.35)})`;
-            c.lineWidth = 44;
-            c.beginPath();
-            c.arc(0, 0, 445, Math.PI, Math.PI - film * 1.15, film > 0);
-            c.stroke();
-            c.strokeStyle = "rgba(216,232,248,.11)";
-            c.lineWidth = 2;
-            c.beginPath();
-            c.arc(0, 0, 680, Math.PI, Math.PI - film * 1.35, film > 0);
-            c.stroke();
-          }
-        }
-        c.restore();
-      }
+    // Wipers & glass reflections now run as real 3D geometry in wipers3d.ts + windshield3d.ts.
     c.restore();
-    // Subtle micro-droplets on the right side mirror face during rain (locked to forward mirror projection).
-    if (rain > 0.08 && !sheltered && Math.abs(yaw) < 0.12) {
-      c.save();
-      const mr = (lampColor >> 16) & 255, mg = (lampColor >> 8) & 255, mb = lampColor & 255;
-      c.beginPath();
-      c.roundRect(1435, 515, 285, 130, 12);
-      c.clip();
-      const mAlpha = night ? Math.min(0.46, 0.18 + lampLevel * 0.28) : 0.34;
-      c.fillStyle = lampLevel > 0.1
-        ? `rgba(${mr},${mg},${mb},${mAlpha})`
-        : `rgba(195,214,232,${mAlpha * 0.68})`;
-      const tick = Math.floor(performance.now() / 1600);
-      for (let i = 0; i < 20; i++) {
-        const s = Math.sin(i * 12.9898 + tick * 0.17) * 43758.5453;
-        const u = s - Math.floor(s);
-        const s2 = Math.sin(i * 78.233 + tick * 0.09) * 19341.13;
-        const v = s2 - Math.floor(s2);
-        const dr = 1.0 + u * v * 2.4;
-        c.beginPath();
-        c.arc(1450 + u * 255, 526 + v * 108, dr, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.restore();
-    }
   };
 }

@@ -91,6 +91,22 @@ for rx in (-2.4, 2.2):
 for sx in (-1, 1):
     box("SideGreen", band_top, sx * 4.78, 3.55, 0.25, 0.08, 0.22, 4.7)
     box("SideOrange", band_bot, sx * 4.78, 2.58, 0.25, 0.08, 0.18, 4.7)
+    box("SideTrim", frame, sx * 4.75, 1.35, -0.35, 0.08, 2.45, 0.10)
+
+# Entrance canopy overhang, steel support columns, parking wheel-stops & poster frames.
+box("EntryAwning", frame, 0.0, 2.48, 2.95, 2.65, 0.11, 0.92)
+box("EntryAwningLip", band_top, 0.0, 2.48, 3.41, 2.68, 0.12, 0.06)
+for cx in (-1.22, 1.22):
+    box("AwningPost", frame, cx, 1.28, 3.32, 0.08, 2.38, 0.08)
+for px in (-3.2, -1.6, 1.6, 3.2):
+    box("WheelStop", concrete, px, 0.16, 3.25, 0.62, 0.12, 0.16)
+for fx in (-3.25, 3.05):
+    box("PosterFrame", frame, fx, 1.62, 2.34, 0.62, 0.88, 0.04)
+    box("PosterCard", sign_box, fx, 1.62, 2.37, 0.54, 0.80, 0.02)
+box("ATMBox", concrete, -2.55, 1.05, 2.15, 0.58, 1.55, 0.44)
+box("VentDuct", frame, 0.35, 4.22, -0.85, 0.46, 0.58, 1.25)
+box("CornerPost", frame, -4.74, 1.45, 2.44, 0.14, 2.88, 0.14)
+box("CornerPostR", frame, 4.74, 1.45, 2.44, 0.14, 2.88, 0.14)
 
 for (name, m), (vs, fs) in groups.items():
     data = bpy.data.meshes.new(name)

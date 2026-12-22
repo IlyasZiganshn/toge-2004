@@ -1,5 +1,6 @@
 import * as T from "three";
 import { asset } from "./assets";
+import { loadPBR } from "./pbr";
 import drinksUrl from "../models/packed/Drinks.glb?url&inline";
 import ramenUrl from "../models/packed/Ramen.glb?url&inline";
 import houseUrl from "../models/packed/House.glb?url&inline";
@@ -389,26 +390,18 @@ export async function world(
   };
   const solid = batch(cube, new T.MeshLambertMaterial(), 4800);
   const lit = batch(cube, new T.MeshBasicMaterial(), 1400);
-  // Vertical bark ridge texture so trunks never look smooth in bright daylight (Section 15).
-  const barkBump = paint(128, 256, (c) => {
-    const r = rng(887);
-    c.fillStyle = "#686868";
-    c.fillRect(0, 0, 128, 256);
-    for (let i = 0; i < 420; i++) {
-      const x = r() * 128;
-      const v = Math.floor(38 + r() * 165);
-      c.fillStyle = `rgb(${v},${v},${v})`;
-      c.fillRect(x, r() * 256, 1.5 + r() * 3.5, 18 + r() * 54);
-    }
-  });
-  barkBump.colorSpace = T.NoColorSpace;
-  barkBump.wrapS = barkBump.wrapT = T.RepeatWrapping;
-  barkBump.repeat.set(2, 3);
+  // Real CC0 Poly Haven photogrammetric cedar bark scan (chinese_cedar_bark) + mossy retaining wall concrete.
+  const scanBark = loadPBR("bark", 2, 3);
+  const scanWall = loadPBR("concrete", 3, 2);
   const barkMat = new T.MeshStandardMaterial({
-    color: 0x6b523e,
+    map: scanBark.map,
+    normalMap: scanBark.normalMap,
+    normalScale: new T.Vector2(1.15, 1.15),
+    roughnessMap: scanBark.roughnessMap,
+    aoMap: scanBark.aoMap,
+    aoMapIntensity: 0.65,
+    color: 0x9b8672,
     vertexColors: true,
-    bumpMap: barkBump,
-    bumpScale: 0.08,
     roughness: 0.94,
     metalness: 0.0,
   });
@@ -666,13 +659,53 @@ export async function world(
   const wallUV = new T.BufferAttribute(new Float32Array(8190 * 2), 2);
   wallGeometry.setAttribute("position", wallPoints);
   wallGeometry.setAttribute("uv", wallUV);
+  // Subtle galvanized diamond rockfall mesh overlay for retaining-wall cliff faces (Section 17).
+  const netTex = paint(256, 256, (c) => {
+    c.strokeStyle = "rgba(38,44,48,0.52)";
+    c.lineWidth = 2;
+    for (let i = -256; i < 512; i += 24) {
+      c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 256, 256); c.stroke();
+      c.beginPath(); c.moveTo(i + 256, 0); c.lineTo(i, 256); c.stroke();
+    }
+    c.strokeStyle = "rgba(110,118,122,0.28)";
+    c.lineWidth = 1;
+    for (let i = 0; i < 256; i += 128) {
+      c.beginPath(); c.moveTo(0, i); c.lineTo(256, i); c.stroke();
+    }
+  });
+  netTex.wrapS = netTex.wrapT = T.RepeatWrapping;
   const wall = new T.Mesh(
     wallGeometry,
-    new T.MeshLambertMaterial({ map: masonry, side: T.DoubleSide }),
+    new T.MeshStandardMaterial({
+      map: masonry,
+      normalMap: scanWall.normalMap,
+      normalScale: new T.Vector2(0.85, 0.85),
+      roughnessMap: scanWall.roughnessMap,
+      aoMap: scanWall.aoMap,
+      aoMapIntensity: 0.5,
+      roughness: 0.92,
+      metalness: 0.04,
+      side: T.DoubleSide,
+    }),
   );
+  // Second delicate rockfall wire-mesh skirt on upper wall segments.
+  const netMat = new T.MeshStandardMaterial({
+    map: netTex,
+    transparent: true,
+    opacity: 0.48,
+    roughness: 0.62,
+    metalness: 0.48,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -2,
+    side: T.DoubleSide,
+  });
+  const rockNet = new T.Mesh(wallGeometry, netMat);
+  rockNet.frustumCulled = false;
   wall.frustumCulled = false;
   wall.receiveShadow = true;
-  scene.add(wall);
+  scene.add(wall, rockNet);
   const shrub = batch(
     extractGeo(shrubGlb, "Foliage"),
     new T.MeshLambertMaterial({
@@ -899,6 +932,11 @@ export async function world(
         solid(pole(a, 0.27 + j * 0.31), 0.25, 0.12, 0.25, yaw, 0xf6a722);
       for (const y of [6.9, 8.5])
         solid(pole(a, y), 2.5, 0.095, 0.11, yaw, 0x393632);
+      // Pole-mounted cylindrical distribution transformer on every third Japanese utility pole (Section 17).
+      if (i % 3 === 0) {
+        solid(pos(a, poleX(k) - 0.34, 6.25), 0.46, 0.72, 0.46, yaw, 0x62666b);
+        solid(pos(a, poleX(k) - 0.34, 6.66), 0.52, 0.08, 0.52, yaw, 0x45494e);
+      }
       for (const off of [-1, 0, 1, 2]) {
         const x = poleX(k) + (off === 2 ? -0.7 : off),
           y = off === 2 ? 6.9 : 8.64;
