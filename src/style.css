@@ -345,3 +345,5 @@ kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5
 #touchPad button.active{background:#ff5a3688;border-color:#fff}
 
 .cdItem,.cdMemory{display:inline-flex;align-items:center;gap:3px}.cdMemory{flex-wrap:wrap;gap:5px;font-size:11px;margin:.2em 0}.cdMemory button,#playlistChips .cdEject{min-width:28px}.cdMemory small{opacity:.8}.cdItem button:first-child{text-align:left}
+
+#padSetup{margin:.7em 0;padding:.6em;border:1px solid #55605c}#padSetup summary{cursor:pointer}#padSetup select,#padState,#keyNotice{display:block;margin:.4em 0;max-width:100%}#padBindings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px}#controls{overflow-y:auto;max-height:62vh}#padBindings button{font-size:.84em;min-height:34px}

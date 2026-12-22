@@ -139,7 +139,7 @@ export function createOptics(
       night: boolean,
       speedKmh: number,
     ) {
-      renderer.info.reset();
+      // Reset by main before mirror/road passes so whole-frame submission work is visible.
       if (!enabled) {
         renderer.render(scene, camera);
         stats.calls = renderer.info.render.calls;

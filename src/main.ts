@@ -1,3 +1,5 @@
+import {FrameWindow,gpuScope} from "./frame-profile";
+import {factory,validatedMap,choosePad,axisShape,readPad,conflict,learnPad,snapshot,padActions,type PadLike,type PadMap,type PadAction} from "./pad";
 import { atmosphereUniforms,exteriorTransport } from "./valley-light";
 import {race,grade,raceId,timed,tokyoDate} from "./events"
 import {tr,setLanguage} from "./i18n"
@@ -21,7 +23,7 @@ import { createWindshield3D } from "./windshield3d";
 import { createRecorder,fitCapture } from "./recorder";
 import {
   DEFAULT_BINDS,
-  isActionDown,
+  bindProblem,isActionDown,
   loadBinds,
   prettyKey,
   saveBinds,
@@ -50,6 +52,38 @@ const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
 const binds = loadBinds();
 let rebindAction: Action | null = null;
 const touchState: Record<string, boolean> = {};
+const padPrefs=readOptions(localStorage.togePads);
+let prefSlot=Number.isInteger(padPrefs.slot)?padPrefs.slot:-1, lastPad=-1,padKey='',deviceList='',priorButtons=new Set<PadAction>();
+const layouts:Record<string,PadMap>=Object.create(null);
+if(padPrefs.maps&&typeof padPrefs.maps==='object')for(const [k,v]of Object.entries(padPrefs.maps))if(k.startsWith('pad:'))layouts[k]=validatedMap(v);
+let liveMap=validatedMap(null),capturePad:{act:PadAction,neutral:ReturnType<typeof snapshot>,settled:boolean}|null=null,livePad:PadLike|null=null;
+const padLabels:Record<PadAction,Parameters<typeof tr>[0]>={steer:'padSteer',gas:'gas',brake:'brakePedal',handbrake:'brake',shiftUp:'shiftUp',shiftDown:'shiftDown',wipers:'glass',lights:'beam',radio:'song',pause:'pauseMenu'};
+function writePad(){try{localStorage.togePads=JSON.stringify({slot:prefSlot,maps:layouts})}catch{}}
+function drawPad(){const host=$("padBindings");host.replaceChildren();
+ for(const a of padActions){const b=document.createElement('button'),q=liveMap[a];b.dataset.padAction=a;b.disabled=!livePad;
+ b.textContent=(capturePad?.act===a?'…':(q.kind==='axis'?tr('padAxis'):tr('padButton'))+' '+q.index+(q.kind==='axis'?(q.sign>0?' +':' −'):''))+' · '+tr(padLabels[a]);
+ b.onclick=()=>{if(!livePad)return;capturePad=capturePad?.act===a?null:{act:a,neutral:snapshot(livePad),settled:false};$("padState").textContent=capturePad?tr('padLearn'):livePad.id||'';drawPad()};host.append(b)}}
+$("padDevice").onchange=()=>{prefSlot=+$("padDevice").value;writePad();padKey='';capturePad=null};
+$("padReset").onclick=()=>{capturePad=null;if(padKey){liveMap=validatedMap(null);layouts[padKey]=liveMap;writePad()}drawPad()};
+$("padSetup").ontoggle=()=>{deviceList='';drawPad()};
+function updatePad(){let pool:ReadonlyArray<PadLike|null>=[];try{pool=navigator.getGamepads?.()||[]}catch{}
+ const p=choosePad(pool,prefSlot,lastPad);livePad=p;
+ const key=p?'pad:'+(p.id||p.mapping||'standard'):'';const changed=key!==padKey||(p?.index??-1)!==lastPad;
+ if(changed){padKey=key;lastPad=p?.index??-1;liveMap=layouts[key]??validatedMap(null);capturePad=null;priorButtons=new Set();$("padState").textContent=p?.id||tr('padNone');drawPad()}
+ if(!$("controls").hidden){const menu=$("padDevice") as unknown as HTMLSelectElement;const sig=pool.filter(Boolean).map(g=>g!.index+':'+g!.id).join('|')+';'+prefSlot+';'+document.documentElement.lang;
+ if(sig!==deviceList){deviceList=sig;menu.replaceChildren(new Option(tr('padAuto'),'-1'));for(const g of pool)if(g&&g.connected!==false)menu.add(new Option('#'+(g.index+1)+' '+(g.id||'Gamepad'),String(g.index)));if(prefSlot>=0&&!pool.some(g=>g?.index===prefSlot))menu.add(new Option('#'+(prefSlot+1)+' · '+tr('padNone'),String(prefSlot)));menu.value=String(prefSlot);$("padState").textContent=p?.id||tr('padNone');drawPad()}}
+ if(p&&capturePad&&!$("controls").hidden){const c=capturePad;
+ if(!c.settled){c.neutral=snapshot(p);c.settled=true}
+ else{const binding=learnPad(p,c.neutral,c.act);if(binding){if(conflict(liveMap,c.act,binding)){$("padState").textContent=tr('duplicate');c.neutral=snapshot(p)}
+ else{liveMap={...liveMap,[c.act]:binding};layouts[key]=liveMap;writePad();capturePad=null;$("padState").textContent=p.id||'';drawPad()}}}}
+ else if($("controls").hidden)capturePad=null;
+ const gates=new Set<PadAction>();for(const a of ['pause','shiftUp','shiftDown','wipers','lights','radio'] as const)if(readPad(p,a,liveMap[a])>.6)gates.add(a);
+ if(!changed&&!capturePad&&$("controls").hidden)for(const a of gates)if(!priorButtons.has(a)){
+ if(a==='pause'){if(!paused)menu();else if(mode&& !$("menu").hidden)go()}
+ else if(!paused)drivingCode(binds[a as 'shiftUp'|'shiftDown'|'wipers'|'lights'|'radio'])}
+ priorButtons=gates;return p;
+}
+
 function renderKeys() {
   const host = $("keys");
   host.replaceChildren();
@@ -63,7 +97,7 @@ function renderKeys() {
     ["shiftDown", "shiftDown"],
     ["shiftUp", "shiftUp"],
     ["engine", "engine"],
-    ["lights", "beam"],
+    ["lights", "beam"],["lowBeam","lowBeam"],["previousSong","previous"],["nextSong","next"],
     ["fog", "fog"],
     ["turnL", "turnL"],
     ["hazards", "hazards"],
@@ -78,7 +112,7 @@ function renderKeys() {
     btn.className = "bind" + (rebindAction === act ? " wait" : "");
     btn.textContent = rebindAction === act ? tr("pressKey") : prettyKey(binds[act]);
     btn.onclick = () => {
-      rebindAction = rebindAction === act ? null : act;
+      $("keyNotice").textContent="";rebindAction = rebindAction === act ? null : act;
       renderKeys();
     };
     line.append(btn, tr(key));
@@ -152,6 +186,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-touch]").forEach((btn) => {
   const act = btn.dataset.touch!;
   const on = (e: Event) => {
     e.preventDefault();
+    if(e instanceof PointerEvent){try{btn.setPointerCapture(e.pointerId)}catch{}}
     touchState[act] = true;
     btn.classList.add("active");
   };
@@ -161,7 +196,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-touch]").forEach((btn) => {
   };
   btn.addEventListener("pointerdown", on);
   btn.addEventListener("pointerup", off);
-  btn.addEventListener("pointerleave", off);
+  btn.addEventListener("lostpointercapture", off);
   btn.addEventListener("pointercancel", off);
 });
 $("shareRoute").onclick = async () => {
@@ -177,6 +212,8 @@ $("shareRoute").onclick = async () => {
 };
 let hud = prefs.hud ?? true;
 const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
+const rollingFrames=new FrameWindow(240),gpuTimer=gpuScope(renderer.getContext() as WebGL2RenderingContext);
+let displayStats=rollingFrames.read();const passTotals={calls:0,triangles:0};
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
@@ -282,6 +319,7 @@ if (url.get("qa") === "1")
         paused,
         textures: renderer.info.memory.textures,
         geometries: renderer.info.memory.geometries,
+        displayStats,gpuTimeMs:gpuTimer.ms,frameTotals:passTotals,
         calls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
       }),
@@ -685,10 +723,11 @@ onkeydown = (e) => {
   if (rebindAction) {
     e.preventDefault();
     if (e.code !== "Escape") {
+      const problem=bindProblem(binds,rebindAction,e.code);if(problem){$("keyNotice").textContent=tr(problem);return}
       binds[rebindAction] = e.code;
       saveBinds(binds);
     }
-    rebindAction = null;
+    rebindAction = null;$("keyNotice").textContent="";
     renderKeys();
     return;
   }
@@ -704,39 +743,42 @@ onkeydown = (e) => {
     else if (mode) go();
     return;
   }
+  drivingCode(e.code);
+};
+function drivingCode(code:string){
   if (paused) return;
   ensureSound();
-  if (e.code === binds.engine && !timed(mode)) car.toggleEngine();
-  if (e.code === binds.hud) {
+  if (code === binds.engine && !timed(mode)) car.toggleEngine();
+  if (code === binds.hud) {
     hud = !hud;
     settings();
   }
-  if (e.code === binds.turnL || e.code === binds.hazards || e.code === binds.turnR) {
-    const direction = e.code === binds.turnL ? -1 : e.code === binds.turnR ? 1 : 2;
+  if (code === binds.turnL || code === binds.hazards || code === binds.turnR) {
+    const direction = code === binds.turnL ? -1 : code === binds.turnR ? 1 : 2;
     signal = signal === direction ? 0 : direction;
     cycle = 0;
     turned = false;
     flashing = false;
   }
-  if (e.code === "KeyO") headlightsOn = !headlightsOn;
-  if (e.code === binds.fog) fogLights = !fogLights;
-  if (e.code === binds.lights) high = !high;
-  if (e.code === binds.wipers) {
+  if (code === binds.lowBeam) headlightsOn = !headlightsOn;
+  if (code === binds.fog) fogLights = !fogLights;
+  if (code === binds.lights) high = !high;
+  if (code === binds.wipers) {
     manualWiper = true;
     wiper = (wiper + 1) % 3;
   }
-  if (e.code === "BracketLeft" || e.code === "BracketRight") {
+  if (code === binds.previousSong || code === binds.nextSong) {
     radio = true;
-    deck.next(e.code === "BracketRight" ? 1 : -1);
+    deck.next(code === binds.nextSong ? 1 : -1);
   }
-  if (e.code === binds.radio) $("radio").click();
-  if (e.code === binds.gearbox) car.auto = !car.auto;
-  if (e.code === binds.shiftUp) car.shift(1);
-  if (e.code === binds.shiftDown) car.shift(-1);
-};
+  if (code === binds.radio) $("radio").click();
+  if (code === binds.gearbox) car.auto = !car.auto;
+  if (code === binds.shiftUp) car.shift(1);
+  if (code === binds.shiftDown) car.shift(-1);
+}
 onkeyup = (e) => keys.delete(e.code);
 onblur = () => {
-  keys.clear();
+  keys.clear();Object.keys(touchState).forEach(k=>touchState[k]=false);
   if (!paused) menu();
 };
 onpagehide = persist;
@@ -772,13 +814,13 @@ function frame(now: number) {
     requestAnimationFrame(frame);
     return;
   }
-  const frameMs = Math.max(0.1, now - prev);
+  const frameMs = Math.max(0.1, now - prev);if(!paused)rollingFrames.add(frameMs);
   let dt = Math.min(0.15, frameMs / 1000);
   prev = now;
   fpsFrames++;
   if (frameMs > worstMs && !paused) worstMs = frameMs;
   if (now - fpsClock >= 500) {
-    fpsVal = (fpsFrames * 1000) / (now - fpsClock);
+    fpsVal = (fpsFrames * 1000) / (now - fpsClock);if(!paused)displayStats=rollingFrames.read();
     fpsFrames = 0;
     fpsClock = now;
     if (!$("stereo").hidden) {
@@ -794,7 +836,7 @@ function frame(now: number) {
       $("telemetry").textContent =
         `FPS   ${fpsVal.toFixed(1)}\n` +
         `FRAME ${frameMs.toFixed(1)} ms  (peak ${worstMs.toFixed(1)} ms)\n` +
-        `DRAW  ${optics.stats.calls} calls / ${(optics.stats.tris / 1000).toFixed(0)}k tris\n` +
+        `P50/P95/P99 ${displayStats.p50.toFixed(1)} / ${displayStats.p95.toFixed(1)} / ${displayStats.p99.toFixed(1)} ms\nGPU ${gpuTimer.ms===null?"n/a":gpuTimer.ms.toFixed(1)+" ms"}\nALL PASSES  ${passTotals.calls} calls / ${(passTotals.triangles / 1000).toFixed(0)}k tris\n` +
         `HEAP  ${mb}`;
       worstMs *= 0.85;
     }
@@ -812,22 +854,17 @@ function frame(now: number) {
   const steering = +$("steering").value / 100;
   const dz = (+$("padDeadzone").value || 0) / 100;
   const curve = (+$("padCurve").value || 120) / 100;
-  const pad = navigator.getGamepads?.()[0];
-  const rawAxis = pad?.axes[0] || 0;
-  const absA = Math.abs(rawAxis);
-  const padSteer =
-    absA > dz
-      ? Math.sign(rawAxis) * Math.pow((absA - dz) / Math.max(0.01, 1 - dz), curve)
-      : 0;
+  const pad=updatePad();const map=liveMap;
+  const padSteer=axisShape(readPad(pad,"steer",map.steer),dz,curve);
   const gas = Math.max(
       +(isActionDown(keys, binds, "gas") || !!touchState.gas),
-      pad?.buttons[7]?.value || 0,
+      readPad(pad,"gas",map.gas),
     ),
     brake = Math.max(
       +(isActionDown(keys, binds, "brake") || !!touchState.brake),
-      pad?.buttons[6]?.value || 0,
+      readPad(pad,"brake",map.brake),
     ),
-    hb = isActionDown(keys, binds, "handbrake") || !!touchState.handbrake,
+    hb = isActionDown(keys, binds, "handbrake") || !!touchState.handbrake || readPad(pad,"handbrake",map.handbrake)>.45,
     right =
       padSteer !== 0
         ? padSteer
@@ -972,6 +1009,7 @@ function frame(now: number) {
   arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake,paused?0:dt);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist);
+  renderer.info.reset();gpuTimer.begin($("telemetryOn").checked||url.get("qa")==="1");
   dash(
     v * 3.6,
     car.rpm,
@@ -1021,7 +1059,7 @@ function frame(now: number) {
     wiperState,
     tunnel,
   );
-  if (q >= 0.85) track.reflect(renderer, camera, rig, wet);
+  track.reflect(renderer,camera,rig,q>=.85?wet:0);
   optics.render(
     $("optics").checked && +$("quality").value >= 0.8,
     now / 1000,
@@ -1040,6 +1078,7 @@ function frame(now: number) {
     night,
     +$("brightness").value / 100,
   );
+  gpuTimer.end();passTotals.calls=renderer.info.render.calls;passTotals.triangles=renderer.info.render.triangles;
   recorder.frame();
   const showHud = hud && !paused;
   $("hud").hidden = !showHud;

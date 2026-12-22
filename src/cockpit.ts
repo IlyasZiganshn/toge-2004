@@ -534,8 +534,8 @@ export async function cockpit(
   ) => {
     if (mirrorsOn && (++frame === 1 || frame % 2 === 0)) {
       // One off-screen pass per refresh; both lenses initialized on entry.
-      const first=frame===1, saved=renderer.getRenderTarget(), old=base.visible;
-      base.visible=false;
+      const first=frame===1, saved=renderer.getRenderTarget(), old=base.visible,auto=renderer.shadowMap.autoUpdate;
+      base.visible=false;renderer.shadowMap.autoUpdate=false; // same world/light map as the main view; never rerender depth per mirror
       try {
         for(let j=0;j<paths.length;j++){
           if(!first && j!==((frame>>1)&1))continue;
@@ -544,7 +544,7 @@ export async function cockpit(
           cam.quaternion.setFromRotationMatrix(viewRotation.lookAt(origin,ray,upwards));
           renderer.setRenderTarget(target); renderer.render(scene,cam);
         }
-      }finally{renderer.setRenderTarget(saved);base.visible=old;}
+      }finally{renderer.setRenderTarget(saved);base.visible=old;renderer.shadowMap.autoUpdate=auto;}
     }
     fuelGauge(fuel);
     temperature(temp);

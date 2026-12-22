@@ -16,6 +16,7 @@ export async function replay(
       opacity: 0.32,
       depthWrite: false,
     });
+  g.name="Personal best ghost";
   const shape = new T.Shape();
   shape.moveTo(-2, 0.18);
   shape.lineTo(-2, 0.7);
