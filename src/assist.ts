@@ -11,9 +11,15 @@ export function assist(car: Vehicle, angle:(s:number)=>number, wet:number,
   const delta = .026+.31/(1+.018*v*v);
   const steer = ((3.15+.0028*v*v)*bend - .66*yaw - .105*(yawRate-v*bend)
     - (touring ? .038 : .009)*limit(x+2,2.8))/delta;
-  const driver = input*(.76-.24*Math.min(1,v/23));
+  // Yield to countersteering and throttle modulation after handbrake release.
+  const slip = Math.abs(Math.atan2(car.lateral,v));
+  const blend = Math.max(0,Math.min(1,(slip-.045)/.115));
+  const authority = blend*blend*(3-2*blend);
+  const driver = input*(.94-.14*Math.min(1,v/23));
   const correction = limit(steer,touring ? 1 : .48);
-  const right = car.rail ? limit(input-car.rail*.85) : limit(driver+correction*(1-.4*Math.abs(limit(input))));
+  const assisted = car.rail ? limit(input-car.rail*.85) : limit(driver+correction*(1-.4*Math.abs(limit(input))));
+  const right = car.rail ? assisted : limit(assisted+(input-assisted)*authority);
+  const pedal = gas;
   if (touring && gas>0 && !brake) {
     let target = 25;
     for(let d=0;d<=Math.max(12,v*2.6);d+=5) {
@@ -22,7 +28,8 @@ export function assist(car: Vehicle, angle:(s:number)=>number, wet:number,
     }
     gas = Math.min(gas, .57+Math.min(.43,Math.max(0,v-11)*.08));
     gas *= Math.max(0,Math.min(1,(target-v)*.58+.12));
-    brake = Math.min(.58,Math.max(0,(v-target-.25)*.2));
+    gas += (pedal-gas)*authority;
+    brake = Math.min(.58,Math.max(0,(v-target-.25)*.2))*(1-authority);
   }
   return {right,gas,brake};
 }

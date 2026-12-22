@@ -55,3 +55,6 @@ Section 16 in progress after 3be870a. Three local maps embedded for offline use,
 
 ## Wet road lighting review
 After 707b1aa. Local reflection work. Real scene clipped about a tangent plane over the next 9 m, mipmapped HDR target and roughness-dependent Fresnel weighting. Updated for motion, cached at rest. Approximate on hills. Two dipped traffic lamps replace central emitter. Section 16.1 still needs dense forest cases, hill transitions, performance. Goal in ../FreeRide/промпт.txt remains active.
+
+
+Local Woodland and control changes. Build then run scripts/forest_check.py forest-culled and scripts/drive_check.py handling using Python with Playwright, Edge and Pillow. 37 tests passed. Reverse now waits for clutch, touring yields during slips, speed filter 24/s. Check manual shifts under load and forest LOD transitions next. Pages unchanged.

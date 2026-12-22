@@ -44,3 +44,6 @@ Original field recording via PDSounds. Used loop_0.wav only, normalised and cros
 Rob Tuytel, Poly Haven. https://polyhaven.com/a/asphalt_02
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ per https://polyhaven.com/license
 Reuse, adaptation and redistribution permitted without attribution. Diffuse and OpenGL normals encoded as WebP. Occlusion, roughness and displacement repacked at 512 px. Source checksums, download and conversion in scripts/pavement.py. Acquisition method not confirmed by catalogue.
+
+
+Woodland - original generated Blender trees, bamboo, grass and fern. models/woodland.py and botany.py -> Woodland.blend, GLB and Meshopt packed GLB. Twig alpha maps generated in world.ts.

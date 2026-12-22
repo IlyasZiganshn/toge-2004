@@ -32,3 +32,6 @@ GitHub Pages d384a50. 30 тестов, автономный и сетевой с
 - 30-минутный заезд endurance.py (на сборке 0.3 до последних 6 GLB): 22,70 км, 72,35 FPS (1920 x 1080, Intel UHD Graphics), 0 ударов, 0 ошибок, стабильная память (38,6 -> 50,9 МБ, 32 текстуры).
 
 Открытые цели для следующих версий см. в ROADMAP.md и KNOWN_ISSUES.md.
+
+
+Edge reverse to forward and right turn passed. At 12.06 m/s display measured 42.53 km/h. Two 12 s Vitest launches verify speed error below 1.5 km/h at each step on dry and wet straights.

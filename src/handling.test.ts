@@ -46,10 +46,20 @@ it.each([0,1])("measures acceleration and gear transitions at wetness %i",wet=>{
   const gear=c.displayedGear
   c.step(dt,1,0,0,false,wet,0,0)
   if(gear!==c.displayedGear){shifts++;expect(c.shiftTime).toBeLessThan(.24)}
+  expect(Math.abs(c.indicatedSpeed-c.v*3.6)).toBeLessThan(1.5)
   if(!hundred && c.v*3.6>=100)hundred=i/120
  }
  console.log('sprint',wet,hundred,c.v*3.6,c.rpm)
  expect(shifts).toBeGreaterThanOrEqual(2)
  expect(hundred).toBeGreaterThan(4)
  expect(Math.abs(c.indicatedSpeed-c.v*3.6)).toBeLessThan(2)
+})
+
+it("waits for reverse engagement before moving and turns wheels backwards",()=>{
+ const c=new Vehicle()
+ c.shift(-1)
+ for(let i=0;i<30;i++)c.step(dt,0,1,0,false,0,0,0)
+ expect(c.s).toBe(0)
+ for(let i=0;i<90;i++)c.step(dt,0,1,0,false,0,0,0)
+ expect(c.wheels.every(w=>(w.omega??0)<0)).toBe(true)
 })

@@ -38,3 +38,6 @@
 
 ## Wet road lighting review
 Edge, Intel UHD 0xA7A8 D3D11, 1920x1080, High, HUD and decorative optics off, stopped on damp road. 60 successive frame intervals averaged 24.51 ms without and 23.47 ms with the planar pass. Changes in scene and scheduling noise prevent isolating GPU cost from this short pair. Neither reaches 16.67 ms. See qa/reflection-final/timings-*.json.
+
+
+Forest sectors - Edge, route 2004, mirrors enabled. Before/after sector culling, triangles for bend 734604/631404, left 684536/657072, grove 761590/636018, night 620888/517688. Still heavier than legacy bend 574408. Counts do not establish FPS.

@@ -118,3 +118,6 @@ Chromium 147.0.7727.15, SwiftShader, 896×504, 65%, зеркала и посто
 
 ## Wet road lighting review
 scripts/reflection_check.py controls animation callbacks in offline Edge at 15 simulated steps/s then restores browser scheduling for timings. qa/reflection-before and qa/reflection-after show identical simulated traffic times at 1440x810. White wash across centre stripe reduced, brightest core remains. qa/reflection-final is Full HD. In comparison.png upper crop disables the probe, lower enables it. The two daylight crops are one simulation step apart. Subtle change along the gutter, insufficient to certify forest detail.
+
+
+Edge 1920x1080 offline route 2004. Compare qa/forest-before/sheet.jpg and qa/forest-culled/sheet.jpg at 93, 65, 690 m and 93 m at night. Trees now show branch tiers, bamboo and finer crowns. Some foliage still looks planar. qa/handling/moving.jpg captures the steering input after reversing.

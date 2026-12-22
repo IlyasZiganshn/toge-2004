@@ -5,8 +5,10 @@ import drinksUrl from "../models/packed/Drinks.glb?url&inline";
 import ramenUrl from "../models/packed/Ramen.glb?url&inline";
 import houseUrl from "../models/packed/House.glb?url&inline";
 import konbiniUrl from "../models/packed/Konbini.glb?url&inline";
-import cedarUrl from "../models/packed/Cedar.glb?url&inline";
-import broadleafUrl from "../models/packed/Broadleaf.glb?url&inline";
+import woodlandUrl from "../models/packed/Woodland.glb?url&inline";
+import barkUrl from "./bark/diff.webp?inline";
+import barkNormal from "./bark/nor_gl.webp?inline";
+
 import shrub3dUrl from "../models/packed/Shrub3D.glb?url&inline";
 type Context = CanvasRenderingContext2D;
 function rng(n: number) {
@@ -25,100 +27,73 @@ function paint(width: number, height: number, draw: (c: Context) => void) {
   tex.anisotropy = 4;
   return tex;
 }
-// High-res botanical alpha-cutout sprays (512x512, delicate twig-to-needle/leaf with airy gaps).
-function sprayTex(kind: "cedar" | "broadleaf" | "shrub") {
-  const r = rng(kind === "cedar" ? 411 : kind === "broadleaf" ? 523 : 631);
-  const tex = paint(512, 512, (c) => {
-    const twig = (x: number, y: number, ang: number, len: number, depth: number) => {
-      const ex = x + Math.sin(ang) * len;
-      const ey = y - Math.cos(ang) * len;
-      c.strokeStyle = depth > 2 ? "#3d3024" : "#2f2c1f";
-      c.lineWidth = Math.max(1.2, depth * depth * 0.85);
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(ex, ey);
-      c.stroke();
-      if (depth > 1) {
-        const spread = kind === "cedar" ? 0.85 : 0.72;
-        for (let k = -1; k <= 1; k++) {
-          twig(ex, ey, ang * 0.78 + spread * (k * 0.72 + (r() - 0.5) * 0.35), len * (0.58 + r() * 0.24), depth - 1);
+// Paint botanical branchlets in local twig coordinates, from the petiole out.
+function sprayTex(species:number) {
+  const random=rng(991+species*337);
+  const tex=paint(512,512,c=>{
+    function branch(x:number,y:number,angle:number,length:number,width:number){
+      c.save();c.translate(x,y);c.rotate(angle);
+      c.beginPath();c.moveTo(0,0);
+      c.quadraticCurveTo(-length*.065,-length*.45,0,-length);
+      c.strokeStyle=width>3?"#433727":"#544a30";
+      c.lineWidth=width;c.stroke();
+      if(width>2){
+        const count=species===3?11:15;
+        for(let i=0;i<count;i++){
+          const t=.07+.88*(i+random()*.42)/count;
+          const side=i%2===0?1:-1;
+          const tilt=side*(.56+.7*(1-t)+random()*.25);
+          branch(-length*.13*t*(1-t),-length*t,tilt,
+            length*(.22+.24*(1-t))*(.78+.32*random()),width*.48);
         }
-      } else {
-        const count = kind === "cedar" ? 38 : 34;
-        const rad = kind === "cedar" ? 34 : 38;
-        for (let i = 0; i < count; i++) {
-          const a = r() * Math.PI * 2;
-          const d = Math.sqrt(r()) * rad;
-          const lx = ex + Math.sin(a) * d;
-          const ly = ey + Math.cos(a) * d * 0.85;
-          const hue = kind === "cedar" ? 116 + r() * 26 : kind === "broadleaf" ? 84 + r() * 36 : 82 + r() * 40;
-          const sat = 19 + r() * 20;
-          const litV = 14 + (1 - ly / 512) * 14 + r() * 11;
-          c.fillStyle = `hsl(${hue}, ${sat}%, ${litV}%)`;
+      }else{
+        const conifer=species<3;
+        const count=conifer?28:11;
+        for(let j=0;j<count;j++){
+          const t=random(),side=j%2?1:-1;
+          c.save();
+          c.translate(-length*.13*t*(1-t),-length*t);
+          c.rotate((.23+random()*1.08)*side);
+          const hue=[104,89,97,79,85,82][species]+random()*15;
+          const light=17+random()*17+t*5;
+          c.fillStyle='hsl('+hue+','+(14+random()*15)+'%,'+light+'%)';
+          const l=(conifer?(species===2?43:26):28)*(.56+random()*.68);
+          const w=(conifer?(species===1?4:2.4):10)*(.65+random()*.56);
           c.beginPath();
-          const rw = kind === "cedar" ? 5 + r() * 9 : 6 + r() * 8;
-          const rh = kind === "cedar" ? 1.8 + r() * 2.2 : 2.6 + r() * 3.0;
-          c.ellipse(lx, ly, rw, rh, a + (r() - 0.5) * 0.6, 0, Math.PI * 2);
-          c.fill();
+          c.moveTo(0,0);
+          if(species===3){
+            for(let leaf=-2;leaf<=2;leaf++){
+              const a=leaf*.54;
+              c.lineTo(Math.sin(a)*l,-Math.cos(a)*l);
+              c.lineTo(Math.sin(a+.27)*l*.36,-Math.cos(a+.27)*l*.36);
+            }
+          }else{
+            c.bezierCurveTo(-w,-l*.3,-w*.7,-l*.8,0,-l);
+            c.bezierCurveTo(w*.92,-l*.64,w,-l*.36,0,0);
+          }
+          c.closePath();c.fill();c.restore();
         }
       }
-    };
-    if (kind === "cedar") {
-      // Lush feathered Sugi bough filling cleanly across the central stem
-      c.strokeStyle = "#3a2e22";
-      c.lineWidth = 6;
-      c.beginPath();
-      c.moveTo(256, 512);
-      c.lineTo(256, 36);
-      c.stroke();
-      for (let i = 0; i < 12; i++) {
-        const y = 472 - i * 36;
-        const s = 1 - i * 0.062;
-        twig(256, y, -(0.85 + r() * 0.35), (84 + r() * 34) * s, 2);
-        twig(256, y - 8, 0.85 + r() * 0.35, (84 + r() * 34) * s, 2);
-        // Inner needle tufts along the spine so there's no hollow V gap
-        for (let k = 0; k < 24; k++) {
-          const lx = 256 + (r() - 0.5) * 140 * s;
-          const ly = y + (r() - 0.5) * 34;
-          const hue = 116 + r() * 26;
-          const sat = 19 + r() * 18;
-          const litV = 12 + (1 - ly / 512) * 13 + r() * 10;
-          c.fillStyle = `hsl(${hue}, ${sat}%, ${litV}%)`;
-          c.beginPath();
-          c.ellipse(lx, ly, 6 + r() * 8, 2 + r() * 2.2, (r() - 0.5) * 1.4, 0, Math.PI * 2);
-          c.fill();
-        }
-      }
-      twig(256, 120, 0, 58, 2);
-    } else if (kind === "broadleaf") {
-      // Airy multi-twig Japanese deciduous cluster
-      twig(256, 512, (r() - 0.5) * 0.14, 152, 3);
-      for (let j = 0; j < 4; j++) {
-        twig(256, 420 - j * 36, (j % 2 ? 1 : -1) * (0.62 + r() * 0.38), 108 + r() * 28, 2);
-      }
-    } else {
-      // Roadside fern / low shrub frond cluster springing from bottom center
-      for (let f = 0; f < 7; f++) {
-        const lean = (f / 6 - 0.5) * 1.45 + (r() - 0.5) * 0.18;
-        twig(256, 512, lean, 165 + r() * 45, 2);
-      }
+      c.restore();
     }
+    if(species===5){
+      for(let i=0;i<6;i++)branch(256,512,(i-2.5)*.31,235+random()*160,4);
+    }else branch(256,512,0,436,6);
   });
-  tex.flipY = false;
+  tex.flipY=false;
   return tex;
 }
 export async function world(
   scene: T.Scene,
   point: (s: number, x: number) => T.Vector3,
 ) {
-  const [drinksBase, ramen, houseBase, konbini, cedarGlb, broadleafGlb, shrubGlb] =
+  const [drinksBase, ramen, houseBase, konbini, woodland, shrubGlb] =
     await Promise.all([
       asset(drinksUrl),
       asset(ramenUrl),
       asset(houseUrl),
       asset(konbiniUrl),
-      asset(cedarUrl),
-      asset(broadleafUrl),
+      asset(woodlandUrl),
       asset(shrub3dUrl),
     ]);
   const extractGeo = (root: T.Object3D, name: string) => {
@@ -367,6 +342,7 @@ export async function world(
     const mesh = new T.InstancedMesh(geo, material, max);
     mesh.frustumCulled = false;
     mesh.castShadow = castShadow;
+    mesh.receiveShadow=castShadow;
     batches.push(mesh);
     scene.add(mesh);
     return (
@@ -390,52 +366,69 @@ export async function world(
   };
   const solid = batch(cube, new T.MeshLambertMaterial(), 4800);
   const lit = batch(cube, new T.MeshBasicMaterial(), 1400);
-  const barkMat = new T.MeshLambertMaterial({
-    color: 0x705642,
-    vertexColors: true,
+  const loader=new T.TextureLoader();
+  const [bark,normal]=await Promise.all([barkUrl,barkNormal].map(x=>loader.loadAsync(x)));
+  for(const t of [bark,normal]){
+    t.wrapS=t.wrapT=T.RepeatWrapping;
+    t.flipY=false;t.anisotropy=4;
+  }
+  bark.colorSpace=T.SRGBColorSpace;
+  const barkMat=new T.MeshStandardMaterial({
+    map:bark,normalMap:normal,normalScale:new T.Vector2(.62,.62),
+    color:0xd6cbc1,vertexColors:true,roughness:.94,
   });
-  const cedarBark = batch(extractGeo(cedarGlb, "Bark"), barkMat, 1200, true);
-  const cedarLeaf = batch(
-    extractGeo(cedarGlb, "Foliage"),
-    new T.MeshLambertMaterial({
-      map: sprayTex("cedar"),
-      side: T.DoubleSide,
-      alphaTest: 0.36,
-      vertexColors: true,
-    }),
-    1200,
-    true,
-  );
-  const broadBark = batch(extractGeo(broadleafGlb, "Bark"), barkMat, 1200, true);
-  const broadLeaf = batch(
-    extractGeo(broadleafGlb, "Foliage"),
-    new T.MeshLambertMaterial({
-      map: sprayTex("broadleaf"),
-      side: T.DoubleSide,
-      alphaTest: 0.36,
-      vertexColors: true,
-    }),
-    1200,
-    true,
-  );
-  const placeTree = (
-    kind: 0 | 1,
-    p: T.Vector3,
-    w: number,
-    h: number,
-    yaw: number,
-    shade = 0xffffff,
-    depth = 1,
-    lean = 0,
-  ) => {
-    if (kind === 0) {
-      cedarBark(p, w, h, w * depth, yaw, 0xffffff, lean);
-      cedarLeaf(p, w, h, w * depth, yaw, shade, lean);
-    } else {
-      broadBark(p, w, h, w * depth, yaw, 0xffffff, lean);
-      broadLeaf(p, w, h, w * depth, yaw, shade, lean);
-    }
+  const distantBark=new T.MeshLambertMaterial({map:bark,vertexColors:true,color:0xd6cbc1});
+  const wind={value:0};
+  function canopy(kind:number){
+    const m=new T.MeshLambertMaterial({map:sprayTex(kind),alphaTest:.32,
+      side:T.DoubleSide,vertexColors:true});
+    m.onBeforeCompile=shader=>{
+      shader.uniforms.breeze=wind;
+      shader.vertexShader="uniform float breeze;\n"+shader.vertexShader.replace("#include <begin_vertex>",`
+        #include <begin_vertex>
+        float phase=dot(instanceMatrix[3].xz,vec2(.24,.15))+position.y*4.;
+        float wave=sin(phase+breeze)*.004+sin(phase*2.2+breeze*1.81)*.002;
+        transformed.x+=wave*(1.-uv.y)*position.y;
+        transformed.z+=wave*.44*(1.-uv.y);
+      `);
+      shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
+        outgoingLight+=diffuseColor.rgb*.065*reflectedLight.directDiffuse.g;
+        #include <opaque_fragment>
+      `);
+    };
+    return m;
+  }
+  const crowns=[0,1,2,3,4].map(canopy);
+  // Separate rear, near and distant clusters so every mirror can cull independently.
+  let sector=0;
+  function woodlandBatch(geo:T.BufferGeometry,material:T.Material,max:number,cast=false){
+    const buckets=Array.from({length:3},()=>{
+      const put=batch(geo,material,max,cast);
+      batches[batches.length-1].frustumCulled=true;
+      return put;
+    });
+    return (...args:Parameters<typeof buckets[number]>)=>buckets[sector](...args);
+  }
+  const variants=Array.from({length:10},(_,index)=>{
+    const far=index>=5,id=index%5;
+    const tag=id+(far?"Far":"Near");
+    return {
+      wood:woodlandBatch(extractGeo(woodland,"Wood"+tag),far?distantBark:barkMat,650,!far),
+      crown:woodlandBatch(extractGeo(woodland,"Crown"+tag),crowns[id],650,!far)
+    };
+  });
+  const placeTree=(kind:0|1,p:T.Vector3,w:number,h:number,yaw:number,
+    shade=0xffffff,depth=1,lean=0,near=false)=>{
+    const distribution=Math.sin(p.x*.13+p.z*.26)+Math.cos(p.z*.44)+Math.sin(yaw*7);
+    const species=kind===0?(distribution>.98?2:distribution<-.44?1:0):distribution>0?3:4;
+    const variant=variants[species+(near?0:5)];
+    const width=w*(species===2?1.14:species===1?.88:1);
+    variant.wood(p,width,h,width*depth,yaw,0xffffff,lean);
+    variant.crown(p,width,h,width*depth,yaw,shade,lean);
   };
+  const understory = (name:string,count:number)=>woodlandBatch(extractGeo(woodland,name),
+    new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),count);
+  const fern=understory("Fern",240),tuft=understory("Tuft",360),bamboo=understory("Bamboo",48);
   const grass = batch(
     tile,
     new T.MeshLambertMaterial({
@@ -665,7 +658,7 @@ export async function world(
       side: T.DoubleSide,
       alphaTest: 0.36,
       vertexColors: true,
-      map: sprayTex("shrub"),
+      map: sprayTex(5),
     }),
     1900,
   );
@@ -674,6 +667,7 @@ export async function world(
   let last = -Infinity,
     dark = false;
   return (s: number, night: boolean,reset=false) => {
+    wind.value=performance.now()*.00094;
     const start = Math.floor(s / 32);
     if (!reset && start === last && dark === night) return;
     dark = night;
@@ -715,6 +709,7 @@ export async function world(
       wallUV.setXY(cursor++, s / 8, v);
     };
     for (let i = start - 2; i <= start + 8; i++) {
+      sector=i<start?0:i<=start+1?1:2;
       const k = ((i % 20) + 20) % 20,
         r = rng(i * 7919),
         a = i * 32;
@@ -838,6 +833,25 @@ export async function world(
           }
 
         if (!town && !(side < 0 && valley)) {
+          const brush=rng(i*5471+side*337);
+          if(i>=start-1 && i<=start+2){
+            for(let j=0;j<24;j++){
+              const b=a+(j+brush())*32/24;
+              const scale=.42+brush()*.71;
+              const d=4.76+brush()*.55;
+              const azimuth=brush()*Math.PI*2;
+              if(Math.sin(b*.18+side*2)+brush()>.32)
+                fern(pos(b,side*d,-.035),scale,scale,scale,azimuth,0x536034);
+              tuft(pos(b,side*(4.68+brush()*.5),-.03),scale,scale,scale,azimuth,
+                brush()<.32?0x88774e:0x697344);
+            }
+          }
+          if((side<0 && (k===2||k===9))||(side>0 && k===3)){
+            for(let j=0;j<8;j++){
+              const b=a+4+brush()*17,scale=.8+brush()*.48;
+              bamboo(pos(b,side*(6.3+brush()*1.95),-.03),scale,scale,scale,brush()*6.28,0x697745);
+            }
+          }
           // Distinct, contiguous patches of planted sugi and mixed deciduous woodland.
           // Each tier has its own spacing and silhouette; forestry gaps stay open.
           const forest = rng(i * 8317 + (side < 0 ? 193 : 801));
@@ -872,7 +886,7 @@ export async function world(
             const foot = hill && d < 14.6
               ? Math.max(slope(d), T.MathUtils.lerp(top(b), 3.18, (d - 7.08) / (14.6 - 7.08)))
               : slope(d);
-            placeTree(kind, pos(b, d * side, foot - 0.16), width, h, azimuth, tint, depth, lean);
+            placeTree(kind, pos(b, d * side, foot - 0.16), width, h, azimuth, tint, depth, lean,layer===0 && i>=start-1 && i<=start+2);
           }
         }
         for (let j = 0; j < 18; j++) {
@@ -884,7 +898,7 @@ export async function world(
             const dx = 4.88 + q() * 0.94;
             const tall = 0.53 + q() * 0.71;
             const azimuth = yaw + 1.25 + q() * 1.12;
-            if (rooted > -0.22 || q() > 0.76) {
+            if ((rooted > -0.22 || q() > 0.76) && (i<start-1 || i>start+2)) {
               grass(pos(bx, side * dx, tall * 0.5 - 0.035),
                 2.22 + q() * 0.94, tall, 1, azimuth,
                 shift > 0.6 ? 0xd9d9bf : 0xc6d0b9, (q() - 0.5) * 0.25);
@@ -1062,6 +1076,11 @@ export async function world(
     wallPoints.needsUpdate = wallUV.needsUpdate = true;
     wallGeometry.computeVertexNormals();
     for (const m of batches) {
+      m.visible=m.count>0;
+      if(m.visible && m.frustumCulled){
+        m.computeBoundingSphere();
+        m.boundingSphere!.radius+=1;
+      }
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }

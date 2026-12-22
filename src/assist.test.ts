@@ -38,3 +38,13 @@ it("unloads the clutch and drops revs smoothly during an upshift",()=>{
   expect(car.clutch).toBe(1);
   expect(car.rpm).toBeLessThan(4700);
 });
+
+it("preserves throttle and countersteer in a slide with touring enabled",()=>{
+  const car = new Vehicle();
+  car.v=26;
+  const straight=()=>0;
+  expect(assist(car,straight,1,1,1,0,true).right).toBeGreaterThan(.75);
+  car.lateral=-5;
+  car.yaw=.35;
+  expect(assist(car,straight,1,-1,.85,0,true)).toEqual({right:-1,gas:.85,brake:0});
+});

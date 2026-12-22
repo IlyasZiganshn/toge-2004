@@ -25,7 +25,7 @@ export class Vehicle {
   private updateInstruments(dt:number){
     const speed=Math.hypot(this.v,this.lateral)*3.6;
     this.travelMeters += dt*speed/3.6;
-    this.indicatedSpeed += (speed-this.indicatedSpeed)*(1-Math.exp(-dt*8.8));
+    this.indicatedSpeed += (speed-this.indicatedSpeed)*(1-Math.exp(-dt*24));
     this.indicatedRpm += (this.rpm-this.indicatedRpm)*(1-Math.exp(-dt*16));
     if(speed<.1 && this.indicatedSpeed<.5)this.indicatedSpeed=0;
   }
@@ -167,8 +167,9 @@ export class Vehicle {
         this.shiftRpm = this.rpm;
         this.v = this.reverseWait = this.brakePressure = this.throttle = 0;
       } else {
-        const reverse = gas>0 || hand ? 0 : brake;
-        this.throttle = approach(this.throttle, reverse, 4);
+        const engaged = this.shiftTime < shiftDuration*.38 ? this.clutch : 0;
+        const reverse = gas>0 || hand ? 0 : brake*engaged;
+        this.throttle = approach(this.throttle, reverse, 3.5);
         const target = -5.2*reverse;
         const rate = gas>0 || hand ? 6.5 : target<this.v ? 2.65*this.throttle : 1.65;
         this.v += clamp(target-this.v,-rate*dt,rate*dt);
@@ -176,7 +177,7 @@ export class Vehicle {
         this.rpm = approach(this.rpm, 860+this.throttle*470+Math.abs(this.v)*295,8);
         this.yawRate *= Math.min(1,-this.v*3);
         this.lateral=0;
-        for(const w of this.wheels){w.omega=0; w.slipRatio=w.slipAngle=0;}
+        for(const w of this.wheels){w.omega=this.v/radius; w.slipRatio=w.slipAngle=0;}
         const revCurv = this.v * Math.sin(delta) / wheelbase;
         this.yawRate = approach(this.yawRate, revCurv, 6);
         // The streamed road also extends behind the starting position.
@@ -197,7 +198,7 @@ export class Vehicle {
       }
     } else if (v <= 0.08 && brake > 0.2 && gas < 0.05) {
       this.reverseWait += dt;
-      if (this.reverseWait >= 0.62) {
+      if (this.reverseWait >= 0.50) {
         this.previousGear=this.gear;
         this.shiftTime=shiftDuration;
         this.v=this.throttle=0;
