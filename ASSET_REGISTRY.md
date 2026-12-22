@@ -39,3 +39,8 @@ https://opengameart.org/content/racing-car-engine-sound-loops
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 Original field recording via PDSounds. Used loop_0.wav only, normalised and crossfaded for low RPM. No attribution required.
 
+
+## Asphalt 02
+Rob Tuytel, Poly Haven. https://polyhaven.com/a/asphalt_02
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ per https://polyhaven.com/license
+Reuse, adaptation and redistribution permitted without attribution. Diffuse and OpenGL normals encoded as WebP. Occlusion, roughness and displacement repacked at 512 px. Source checksums, download and conversion in scripts/pavement.py. Acquisition method not confirmed by catalogue.

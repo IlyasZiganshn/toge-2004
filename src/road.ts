@@ -1,3 +1,6 @@
+import stone from "./pavement/stone.webp?inline";
+import micro from "./pavement/micro.webp?inline";
+import pores from "./pavement/pores.webp?inline";
 import * as T from "three";
 const { sin, cos } = Math;
 import type {Profile} from './events'
@@ -214,15 +217,26 @@ function pavement(gravel: boolean) {
     normalMap: texture(norm),
   };
 }
-export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
+export async function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const moisture = { value: 0 };
+  const loader=new T.TextureLoader();
+  const [albedo,detail,cavity]=await Promise.all([stone,micro,pores].map(url=>loader.loadAsync(url)));
+  for(const t of [albedo,detail,cavity]){
+    t.wrapS=t.wrapT=T.RepeatWrapping;
+    t.anisotropy=8;
+  }
+  albedo.colorSpace=T.SRGBColorSpace;
   const surface = pavement(false);
   function material(maps: ReturnType<typeof pavement>) {
     const m = new T.MeshStandardMaterial(maps);
     m.onBeforeCompile = (shader) => {
       shader.uniforms.roadWet = moisture;
+      shader.uniforms.stones={value:albedo};
+      shader.uniforms.grains={value:detail};
+      shader.uniforms.pores={value:cavity};
+      shader.uniforms.paved={value:maps===surface?1:0};
       shader.fragmentShader =
-        "uniform float roadWet;\n" +
+        "uniform float roadWet,paved; uniform sampler2D stones,grains,pores;\n" +
         shader.fragmentShader
           .replace(
             "#include <roughnessmap_fragment>",
@@ -233,11 +247,23 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
      float travel = vRoughnessMapUv.y;
      float macro = 0.5 + 0.24 * sin(travel * 2.31 + 0.6)
                        + 0.20 * sin(travel * 0.87 + 1.3);
+     vec2 metres=vRoughnessMapUv*vec2(8.2,32.);
+     vec2 grainUV=metres/3.;
+     vec2 coarseUV=mat2(.8,-.6,.6,.8)*metres/8.43;
+     vec3 macroPores=texture2D(pores,coarseUV).rgb;
+     vec3 pore=texture2D(pores,grainUV).rgb;
+     float bare=(1.-aggregate.a)*paved;
+     float depression=clamp((.64-macroPores.b)*2.8+.4,0.,1.);
+     vec3 chips=texture2D(stones,grainUV).rgb;
+     vec3 dust=texture2D(stones,coarseUV).rgb;
+     vec3 rock=clamp(chips*6.4+dust*1.75+.08,vec3(.31),vec3(2.3));
+     diffuseColor.rgb*=mix(vec3(1.),rock*(.57+.54*pore.r),bare);
      float saturation = smoothstep(0.0, 0.8, roadWet);
-     float film = roadWet * smoothstep(0.57, 0.92, aggregate.b * 0.78 + macro * 0.22
+     float film = roadWet * smoothstep(0.57, 0.92, aggregate.b * 0.64 + macro * 0.13 + depression*.23
                                                                + roadWet * 0.15);
-     film *= 1.0 - aggregate.a;
+     film *= bare;
      float roughnessFactor = mix(mix(aggregate.r, aggregate.g, saturation), 0.15, film);
+     roughnessFactor=clamp(roughnessFactor+bare*(pore.g-.78)*(.9-.6*film),.12,1.);
      float asphaltOnly = 1.0 - aggregate.a;
      diffuseColor.rgb *= (1.0 + asphaltOnly * (macro - 0.5) * 0.13)
                        * (1.0 - asphaltOnly * (saturation * 0.17 + film * 0.25));
@@ -248,7 +274,9 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             T.ShaderChunk.normal_fragment_maps.replace(
               "mapN.xy *= normalScale;",
               `
-      mapN.xy *= normalScale * mix(mix(0.85, 0.59, saturation), 0.17, film);
+      vec2 grit=texture2D(grains,grainUV).rg*2.-1.;
+      mapN.xy = (mapN.xy*normalScale*.67 + grit*bare*.56)*mix(mix(.94,.55,saturation),.12,film);
+      mapN.z=sqrt(max(.05,1.-dot(mapN.xy,mapN.xy)));
     `,
             ),
           );
@@ -366,10 +394,58 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       side: T.DoubleSide,
     }),
     amber = new T.MeshBasicMaterial({ color: 0xffad44 });
+  const litter = new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.83});
   const bay = material(surface);
   const chunks = new Map<number, T.Group>();
   function chunk(k: number) {
     let g = new T.Group();
+    // Build folded leaves directly on the road triangles. A single draw per
+    // chunk, with deterministic clusters confined mostly to the gutters.
+    function leaves(vertices:number[]){
+      let state=(Math.imul(k,1597334677)^0xf125b9)>>>0;
+      const rand=()=> (state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
+      const positions:number[]=[],colors:number[]=[],indices:number[]=[];
+      const p=new T.Vector3(),va=new T.Vector3(),vb=new T.Vector3(),vc=new T.Vector3();
+      for(let cluster=0;cluster<13;cluster++){
+        const side=rand()<.5?-1:1, centre=2+60*rand(), count=4+Math.floor(rand()*17);
+        for(let i=0;i<count;i++){
+          const s=centre+3*(rand()-.5), x=side*(4.01-rand()**3*(rand()<.1?2.2:.45));
+          const turn=rand()*Math.PI*2, length=.055+.089*rand(), width=length*(.16+.13*rand());
+          const tint=new T.Color().setHSL(.052+rand()*.16,.28+rand()*.38,.043+rand()*.084);
+          const base=positions.length/3;
+          for(let row=0;row<=6;row++){
+            const f=row/6;
+            for(let rib=-1;rib<=1;rib++){
+              const u=(f-.5)*length, v=width*(rib+.08)*Math.sin(Math.PI*f)**.78;
+              const a=16+(x+u*Math.cos(turn)-v*Math.sin(turn))*16/4.1;
+              const b=(s+u*Math.sin(turn)+v*Math.cos(turn))/2;
+              const col=Math.floor(a),line=Math.floor(b),j=line*33+col;
+              // Same diagonal as strip(): lower-left to upper-right.
+              const h=a-col,t=b-line;
+              va.fromArray(vertices,j*3);
+              vb.fromArray(vertices,(j+(h>t?1:33))*3);
+              vc.fromArray(vertices,(j+34)*3);
+              p.copy(va).multiplyScalar(1-Math.max(h,t)).addScaledVector(vb,Math.abs(h-t)).addScaledVector(vc,Math.min(h,t));
+              positions.push(p.x,p.y+.002+.004*Math.abs(rib)*Math.sin(f*Math.PI)+.007*f**4,p.z);
+              const shade=rib===0?1.18:.64+.24*rand();
+              colors.push(tint.r*shade,tint.g*shade,tint.b*shade);
+              if(row&&rib>-1){
+                const n=base+row*3+rib+1;
+                indices.push(n-4,n-3,n,n-4,n,n-1);
+              }
+            }
+          }
+        }
+      }
+      const geometry=new T.BufferGeometry();
+      geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+      geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      const mesh=new T.Mesh(geometry,litter);
+      mesh.receiveShadow=true;
+      g.add(mesh);
+    }
     function strip(profile: number[][], mat: T.Material, step = 2) {
       const pos: number[] = [],
         uv: number[] = [],
@@ -379,14 +455,18 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
           let p = point(k * 64 + i, x),
             n = pos.length / 3,
             m = profile.length;
-          pos.push(p.x, p.y + h, p.z);
+          const rut=Math.abs(Math.abs(x)-2.05)-.865;
+          const crown=mat===asphalt ? .047*(1-(x/4.1)**2)
+            -.011*Math.exp(-rut*rut/.078)*(.75+.25*sin((k*64+i)*.41)):0;
+          pos.push(p.x,p.y+h+crown,p.z);
           uv.push(
-            mat === bay ? 0.12 + j * 0.26 : j,
+            mat === asphalt ? x/8.2+.5 : mat === bay ? 0.12 + j * 0.26 : j,
             (mat === asphalt || mat === bay || mat === shoulder ? k * 64 + i : i)
               / (mat === shoulder ? 8 : mat === asphalt || mat === bay ? 32 : 16),
           );
           if (i && j) ix.push(n - m - 1, n - m, n, n - m - 1, n, n - 1);
         });
+      if(mat===asphalt && (k%10+10)%10!==7 && (k%10+10)%10!==8)leaves(pos);
       let a = new T.BufferGeometry();
       a.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
       a.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
@@ -397,10 +477,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       g.add(mesh);
     }
     strip(
-      [
-        [-4.1, 0],
-        [4.1, 0],
-      ],
+      Array.from({length:33},(_,j)=>[(j-16)*4.1/16,0]),
       asphalt,
     );
     strip(
