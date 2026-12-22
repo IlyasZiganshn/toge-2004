@@ -51,3 +51,5 @@ The driver's full body, coupe interior, front bonnet, wheels, tail optics, glove
 
 ### Original coupe coachwork
 `models/coachwork.py` authors actual wheel apertures, near fender returns and wheel buckets, independent laminated panes, soft curvature, seats and headrests, open lower apertures, reflector headlamps, the boot panel and exhaust surrounding geometry. `models/coach-lod.mjs` generates the low-poly distance/ghost variant from this same author-owned geometry (not redistributed third-party files). The 2.55 m rendered axle spacing agrees with the driving simulation. All prior cockpit, driver and scan notices remain valid.
+
+Tenohira: models/tenohira.py and models/tenohira_wheel.py are original procedural Blender sculpts encoded in metres, independent of Pioneer art. Skin folds and per-vertex pigment/ambient occlusion are authored locally. Nails conform by ray projection to the final skin, with their own Release shapes. models/Driver.blend and Cockpit.blend remain editable. The knitted flexing cuff uses actual three-dimensional wrist and elbow tangents. Only the previously documented CC0 leather normal is reused on the wheel.

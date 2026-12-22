@@ -441,6 +441,8 @@ def build_cockpit():
     sys.path.insert(0,str(out))
     from coupe99_cabin import build_coupe99
     build_coupe99(globals())
+    from tenohira_wheel import build as make_wheel
+    make_wheel(globals(),wheel_grp)
     # Save blend source for inspection/editing
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "Cockpit.blend"))
 

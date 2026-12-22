@@ -1,3 +1,4 @@
+import {knitCuff} from "./knit-cuff";
 import { twoBones,gripPose } from "./arm-ik";
 import * as T from "three";
 import { asset } from "./assets";
@@ -100,6 +101,14 @@ export async function driver(rig: T.Group) {
     const v=diagonal===0?(weft?248:194):(warp?240:189);weave[i]=weave[i+1]=weave[i+2]=v;weave[i+3]=255;}
   const twill=new T.DataTexture(weave,96,96);twill.wrapS=twill.wrapT=T.RepeatWrapping;twill.repeat.set(4,7);
   twill.magFilter=T.LinearFilter;twill.minFilter=T.LinearMipmapLinearFilter;twill.generateMipmaps=true;twill.needsUpdate=true;
+  // Micrometre-scale epidermal furrows. The shape/vascular variation is baked
+  // in the actual hand's linear vertex colours, not painted over as noise.
+  const skinTile=new Uint8Array(128*128*4);
+  for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=x*Math.PI/64,b=y*Math.PI/64;
+    const p=Math.sin(a*7+b*3+.52*Math.sin(b*3))+.42*Math.sin(b*9-a*4)+.17*Math.cos(a*18+b*11);
+    const j=(x+y*128)*4,v=Math.max(0,Math.min(255,144+36*p));skinTile[j]=skinTile[j+1]=skinTile[j+2]=v;skinTile[j+3]=255;}
+  const epidermis=new T.DataTexture(skinTile,128,128);epidermis.wrapS=epidermis.wrapT=T.RepeatWrapping;epidermis.repeat.set(5,5);
+  epidermis.minFilter=T.LinearMipmapLinearFilter;epidermis.magFilter=T.LinearFilter;epidermis.generateMipmaps=true;epidermis.needsUpdate=true;
   const palm = finish(0x16171b, 0.84, 0.0);
   // Apply crisp PBR micro-grain to imported Blender Driver.glb materials (no emissive glow!).
   model.traverse((o) => {
@@ -109,6 +118,8 @@ export async function driver(rig: T.Group) {
     m.emissive.setHex(0x000000);
     m.emissiveIntensity = 0;
     m.bumpMap = grain;
+    if(m.name==="Tenohira skin"){m.vertexColors=true;m.color.setRGB(.95,.91,.87);m.bumpMap=epidermis;m.bumpScale=.000055;m.roughness=.67;m.metalness=0;m.side=T.FrontSide;return;}
+    if(m.name==="Translucent nail bed"||m.name==="Nail free margin"){m.bumpMap=null;m.roughness=m.name==="Nail free margin"?.56:.39;m.metalness=0;return;}
     if(m.name==="DriverJacket"||m.name==="SleeveCuff"){m.map=twill;m.bumpMap=twill;m.bumpScale=.00024;m.roughness=.94;return}
     if(m.name==="ExposedSkin"){m.bumpScale=.00012;m.roughness=.69;return;}
     if(m.name==="NaturalNail"){m.bumpScale=.00002;m.roughness=.41;return;}
@@ -195,7 +206,8 @@ export async function driver(rig: T.Group) {
   let selector:T.Object3D|undefined,brakeLever:T.Object3D|undefined;
   const worldContact=new T.Vector3(),wristOffset=new T.Vector3();
   const palmTwist=new T.Quaternion(), twistAxis=new T.Vector3(1,0,.28).normalize();
-  const upperMat=finish(0x353a3a,.93);upperMat.map=twill;upperMat.bumpMap=twill;upperMat.bumpScale=.00024;
+  const upperMat=finish(0x444b49,.93);upperMat.map=twill;upperMat.bumpMap=twill;upperMat.bumpScale=.00024;
+  const binding=finish(0x363d3d,.91);binding.map=twill;binding.bumpMap=twill;binding.bumpScale=.00015;
   const arms = [-1, 1].map((side) => {
     // Wrap cloned glTF nodes so Meshopt quantization scale/translation inside them is NEVER overwritten!
     const hand = new T.Group();
@@ -212,6 +224,7 @@ export async function driver(rig: T.Group) {
     const elbow=new T.Vector3(),wrist=new T.Vector3(),requested=new T.Vector3(),direction=new T.Vector3();
     const morphs:{inf:number[];index:number}[]=[];hand.traverse(o=>{if(o instanceof T.Mesh&&o.morphTargetInfluences&&o.morphTargetDictionary&&o.morphTargetDictionary.Release!==undefined)morphs.push({inf:o.morphTargetInfluences,index:o.morphTargetDictionary.Release});});
 
+    const bendCuff=knitCuff(root,side,upperMat,binding);
     return (turn: number, reach: number, brake: boolean) => {
       const {angle,lift,release}=gripPose(turn,side,side>0?T.MathUtils.smoothstep(reach,0,.26):0,side>0&&reach>.010);
       hand.position
@@ -242,7 +255,7 @@ export async function driver(rig: T.Group) {
       requested.copy(hand.position).add(wristOffset);
       twoBones(shoulder,requested,pole,.302,.278,elbow,wrist);
       if(wrist.distanceToSquared(requested)>1e-8)hand.position.add(direction.subVectors(wrist,requested));
-      arm.position.copy(wrist);arm.scale.set(1,1,.278/.34);arm.quaternion.setFromUnitVectors(axis,direction.subVectors(elbow,wrist).normalize());
+      bendCuff(hand,wrist,elbow);direction.subVectors(elbow,wrist).normalize();arm.position.copy(wrist).addScaledVector(direction,.035);arm.scale.set(1,1,(.278-.035)/.34);arm.quaternion.setFromUnitVectors(axis,direction);
       upper.position.copy(elbow);upper.scale.set(.001,.001,.302/294);upper.quaternion.setFromUnitVectors(axis,direction.subVectors(shoulder,elbow).normalize());
     };
   });

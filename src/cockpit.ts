@@ -278,6 +278,11 @@ export async function cockpit(
       const tex=paint(128,128,c=>{const img=c.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4,warp=((x>>2)+(y>>2))&1,v=(warp?.84:1.10)*(1+.10*Math.cos((warp?y:x)*1.3))*(.92+.14*hash2(x,y,516));img.data[i]=181*v;img.data[i+1]=179*v;img.data[i+2]=170*v;img.data[i+3]=255}c.putImageData(img,0,0)});tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,20);m.map=tex;
     } else if(m.name==="Moulded graphite"||m.name==="Warm French grey moulding"){
       m.normalMap=scanDash.normalMap;m.normalScale.set(.16,.16);m.roughness=m.name==="Moulded graphite"?.62:.74;
+    } else if(m.name==="Wheel worn hide"||m.name==="Wheel side hide"||m.name==="Wheel horn urethane"){
+      m.normalMap=m.name==="Wheel horn urethane"?scanDash.normalMap:scanLeather.normalMap;
+      m.normalScale.setScalar(m.name==="Wheel side hide"?.30:.16);
+      m.roughness=m.name==="Wheel worn hide"?.51:m.name==="Wheel side hide"?.63:.71;
+      m.metalness=0;
     } else if (m.name === "SportLeather") {
       m.normalMap = scanLeather.normalMap;
       m.normalScale.set(0.45, 0.45);

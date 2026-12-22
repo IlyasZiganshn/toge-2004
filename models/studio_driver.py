@@ -140,7 +140,7 @@ def build_driver():
     accent = make_mat("GloveAccent", (57, 48, 45), rough=0.68, metal=0.02)
     knuckle = make_mat("GloveKnuckle", (48, 46, 42), rough=0.72, metal=0.0)
     stitch = make_mat("GloveStitch", (102, 92, 79), rough=0.78, metal=0.0)
-    jacket = make_mat("DriverJacket", (53, 58, 58), rough=0.94, metal=0.0)
+    jacket = make_mat("DriverJacket", (68, 75, 73), rough=0.94, metal=0.0)
 
     glove_grp = bpy.data.objects.new("Glove", None)
     bpy.context.collection.objects.link(glove_grp)
@@ -309,7 +309,7 @@ def build_driver():
                 l=(i-1)*ns+j;m=(i-1)*ns+(j+1)%ns
                 fs.append((l,m,m+ns,l+ns))
     fs.append(tuple(reversed(range(ns))));fs.append(tuple(range((rn-1)*ns,rn*ns)))
-    sleeve_obj=add_mesh("Sleeve",jacket,vs,fs);surface=make_mat('SleeveCuff',(35,38,39),.97)
+    sleeve_obj=add_mesh("Sleeve",jacket,vs,fs);surface=make_mat('SleeveCuff',(50,54,52),.97)
     sleeve_obj.data.materials.append(surface)
     for f in list(sleeve_obj.data.polygons)[:(rn-1)*ns]:
         if (f.index//ns)*.34/(rn-1)<.034:f.material_index=1
@@ -322,7 +322,7 @@ def build_driver():
             if len(f.vertices)==4 and f.index%ns==ns-1 and j==0:u=1
             layer.data[li].uv=(u,i/(rn-1))
     # Coverstitch on the outside and two understated corded cuff hems, following folds.
-    trim=make_mat('SleeveSeam',(68,71,69),.94)
+    trim=make_mat('SleeveSeam',(80,84,78),.94)
     for aa in [1.18,1.22]:
         pts=[profile(.036+i*.298/40,aa+.18*sin(i*.063)) for i in range(41)]
         sweep_tapered('Felled seam',trim,pts,.00076,sides=7,parent=sleeve_obj)
@@ -330,6 +330,10 @@ def build_driver():
         pts=[profile(z,2*pi*i/64) for i in range(65)]
         sweep_tapered('Cuff binding',surface,pts,.0012,sides=7,parent=sleeve_obj)
 
+    import sys
+    sys.path.insert(0,str(out))
+    from tenohira import sculpt
+    sculpt(globals(),glove_grp)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "Driver.blend"))
 
