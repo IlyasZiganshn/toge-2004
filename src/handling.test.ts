@@ -19,7 +19,7 @@ it("keeps reverse progressive and reports absolute speed",()=>{
 it("responds promptly to turn in and opposite lock",()=>{
  const c=new Vehicle()
  for(let i=0;i<15;i++)c.step(dt,0,0,1,false,0,0,0)
- expect(c.steer).toBeGreaterThan(.53)
+ expect(c.steer).toBeGreaterThan(.65)
  for(let i=0;i<6;i++)c.step(dt,0,0,-1,false,0,0,0)
  expect(c.steer).toBeLessThan(0)
 })
@@ -62,4 +62,18 @@ it("waits for reverse engagement before moving and turns wheels backwards",()=>{
  expect(c.s).toBe(0)
  for(let i=0;i<90;i++)c.step(dt,0,1,0,false,0,0,0)
  expect(c.wheels.every(w=>(w.omega??0)<0)).toBe(true)
+})
+
+it("blips the intake during a downshift without driving through the open clutch",()=>{
+ const c=new Vehicle()
+ c.auto=false;c.gear=3;c.v=20;c.rpm=3400
+ c.shift(-1)
+ let peak=0
+ for(let i=0;i<60;i++){
+   c.step(dt,0,0,0,false,0,0,0)
+   if(c.clutch===0)peak=Math.max(peak,c.engineLoad)
+ }
+ expect(peak).toBeGreaterThan(.35)
+ expect(c.engineLoad).toBe(0)
+ expect(c.rpm).toBeGreaterThan(4400)
 })

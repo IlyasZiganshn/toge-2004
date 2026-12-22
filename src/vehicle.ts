@@ -36,6 +36,19 @@ export class Vehicle {
     const u = clamp(Math.max(1 - f / .38, (f - .86) / .14), 0, 1);
     return u*u*(3-2*u);
   }
+  get shiftProgress(){
+    return clamp((1-this.shiftTime/shiftDuration-.12)/.66,0,1);
+  }
+  get revBlip(){
+    if(this.gear<1 || this.previousGear<=this.gear || !this.shiftTime)return 0;
+    const roadRpm=this.v*ratios[this.gear]*finalDrive*30/(radius*Math.PI);
+    const lift=clamp((roadRpm-this.shiftRpm)/2200,0,1);
+    const pulse=Math.sin(Math.PI*this.shiftProgress);
+    return lift*pulse*pulse;
+  }
+  get engineLoad(){
+    return this.clutch*this.throttle+(1-this.clutch)*this.revBlip*.72;
+  }
   s = 0;
   x = -2.0;
   v = 0;
@@ -149,7 +162,7 @@ export class Vehicle {
     this.steer = approach(
       this.steer,
       clamp(right, -1, 1),
-      right * this.steer < 0 ? 15 : right === 0 ? 10 : 6.7,
+      right * this.steer < 0 ? 18 : right === 0 ? 12 : 8.6,
     );
     const absV = Math.abs(v);
     const sideSlip = Math.atan2(lateral, Math.max(3,absV));
@@ -163,7 +176,7 @@ export class Vehicle {
       if (gas > 0.1 && this.v > -0.12) {
         this.previousGear = 0;
         this.gear = 1;
-        this.shiftTime = .24;
+        this.shiftTime = shiftDuration;
         this.shiftRpm = this.rpm;
         this.v = this.reverseWait = this.brakePressure = this.throttle = 0;
       } else {
@@ -228,8 +241,8 @@ export class Vehicle {
     const axle = radius*((this.wheels[2].omega ?? v/radius)+(this.wheels[3].omega ?? v/radius))*.5;
     const locked = Math.max(v*.82,axle)*ratio*finalDrive*30/(radius*Math.PI);
     const target = Math.max(860 + this.throttle * 480, locked + this.throttle * 760 * clamp(1 - v/7,0,1));
-    const u = clamp((1 - this.shiftTime / shiftDuration - .12) / .66, 0, 1);
-    const revMatch = this.previousGear>this.gear ? 210*Math.sin(u*Math.PI) : 0;
+    const u = this.shiftProgress;
+    const revMatch = 210*this.revBlip;
     this.rpm = approach(this.rpm,Math.min(7780,this.shiftRpm+(target-this.shiftRpm)*u*u*(3-2*u)+revMatch), 18);
     const torque =
       (158 +

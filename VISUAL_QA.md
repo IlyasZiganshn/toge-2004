@@ -121,3 +121,4 @@ scripts/reflection_check.py controls animation callbacks in offline Edge at 15 s
 
 
 Edge 1920x1080 offline route 2004. Compare qa/forest-before/sheet.jpg and qa/forest-culled/sheet.jpg at 93, 65, 690 m and 93 m at night. Trees now show branch tiers, bamboo and finer crowns. Some foliage still looks planar. qa/handling/moving.jpg captures the steering input after reversing.
+Edge drive_check.py handling (335 m, manual steering) and curve (93 m, assist on) passed with zero hits. Same 93 m bend coasting without steering or assist previously hit the rail. E then Q shifted 1-2-1. On the straight, RPM rose from 3017 to 4774 with an intake load peak of 0.61. Audio quality not auditioned.

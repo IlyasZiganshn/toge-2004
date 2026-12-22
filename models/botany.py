@@ -114,5 +114,3 @@ def export_model(name):
     doc = json.loads(raw[20 : 20 + struct.unpack_from("<I", raw, 12)[0]])
     tris = sum(doc["accessors"][p["indices"]]["count"] // 3 for mesh in doc["meshes"] for p in mesh["primitives"])
     print(f"{name}.glb: {len(doc['meshes'])} meshes, {tris} triangles, {len(raw)} bytes")
-
-

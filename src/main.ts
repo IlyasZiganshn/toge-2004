@@ -1104,7 +1104,7 @@ function frame(now: number) {
   sound?.update(
     car.rpm,
     v * 3.6,
-    car.clutch * car.throttle,
+    car.engineLoad,
     water,
     paused,
     car.impact,
