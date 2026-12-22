@@ -1,3 +1,4 @@
+import {retainingMasonry,stoneCut,cutTop} from "./cutstone";
 import { ridgeline } from "./ridgeline";
 import * as T from "three";
 import { asset } from "./assets";
@@ -662,6 +663,7 @@ export async function world(
       shrubFallback(p,w*.79,h*.82,d*.83,ang,tint);
     }
   };
+  const stone=await retainingMasonry(scene,point).catch(err=>{console.warn("Stone scan unavailable; preserving original shotcrete face.",err);return null});
   const distantWood=ridgeline(scene,point);
   let last = -Infinity,
     dark = false;
@@ -669,6 +671,7 @@ export async function world(
     skyWater.value=water;
     skyCrown.value=night?1:0;
     const start = Math.floor(s / 32);
+    stone?.(start,water,reset);
     if (!reset && start === last && dark === night) return;
     dark = night;
     last = start;
@@ -702,8 +705,7 @@ export async function world(
       return v;
     };
     let cursor = 0;
-    const top = (s: number) =>
-      3.7 + 0.64 * Math.sin(s * 0.062) + 0.47 * Math.sin(s * 0.094);
+    const top=cutTop;
     const vertex = (s: number, x: number, h: number, v: number) => {
       const p = pos(s, x, h);
       wallPoints.setXYZ(cursor, p.x, p.y, p.z);
@@ -722,12 +724,13 @@ export async function world(
       const retaining = k <= 2 || (k >= 5 && k <= 8) || k === 13 || k >= 18;
       const q = rng(i * 7901 + 122);
       if (retaining) {
+        const stoneFace=!!stone&&stoneCut(i);
         for(let n=0;n<4;n++){
           const b=a+4+n*8, y=.46+.06*Math.sin(b*.19), h=top(b);
           const x=5.42+1.24*(y+.22)/(h+.22);
           const roll=Math.atan2(h+.22,1.24);
-          weepPipe(pos(b,x-.052,y),1,1,1,yaw,0xffffff,roll);
-          weepBack(pos(b,x-.055,y-.005),1,1,1,yaw,0xffffff,roll);
+          weepPipe(pos(b,x-(stoneFace?.078:.052),y),1,1,1,yaw,0xffffff,roll);
+          weepBack(pos(b,x-(stoneFace?.081:.055),y-.005),1,1,1,yaw,0xffffff,roll);
         }
         for (let b = a; b < a + 32; b += 2) {
           const h = top(b),
@@ -739,6 +742,7 @@ export async function world(
             [14.6, 3.18, 0.32],
           ];
           for (let j = 1; j < profile.length; j++) {
+            if(j===1 && stoneFace)continue;
             const [x, y, t] = profile[j - 1],
               [u, v, z] = profile[j];
             const y2 = j === 1 ? y : end,

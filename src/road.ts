@@ -1,3 +1,4 @@
+import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as T from "three";
 import { loadPBR } from "./pbr";
 const { sin, cos } = Math;
@@ -377,35 +378,16 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const earthBump = new T.CanvasTexture(bankBump);
   earthBump.wrapS = earthBump.wrapT = T.RepeatWrapping;
   earthBump.repeat.set(2, 4);
-  // Concrete Japanese U-gutter drainage curb along the mountain wall side (Section 17).
-  const gutterCanvas = document.createElement("canvas");
-  gutterCanvas.width = 128;
-  gutterCanvas.height = 512;
-  const gc = gutterCanvas.getContext("2d")!;
-  gc.fillStyle = "#5f625d";
-  gc.fillRect(0, 0, 128, 512);
-  for (let y = 0; y < 512; y += 64) {
-    gc.fillStyle = "#3c3e3a";
-    gc.fillRect(0, y, 128, 4);
-    if ((y / 64) % 4 === 0) {
-      // Recessed galvanized steel drainage grate every ~4m.
-      gc.fillStyle = "#181a1c";
-      gc.fillRect(16, y + 8, 96, 46);
-      gc.fillStyle = "#6c7278";
-      for (let gx = 20; gx < 108; gx += 11) gc.fillRect(gx, y + 8, 4, 46);
-    }
-  }
-  const gutterMap = new T.CanvasTexture(gutterCanvas);
-  gutterMap.colorSpace = T.SRGBColorSpace;
-  gutterMap.wrapT = T.RepeatWrapping;
-  const gutterMat = new T.MeshStandardMaterial({
-    map: gutterMap,
-    normalMap: scanConcrete.normalMap,
-    normalScale: new T.Vector2(0.7, 0.7),
-    roughnessMap: scanConcrete.roughnessMap,
-    roughness: 0.88,
-    metalness: 0.08,
-  });
+  // A real U-shaped concrete channel below carriageway grade, not a picture of a grate.
+  const gutterMat=new T.MeshStandardMaterial({name:'Ishi precast U-channel',map:scanConcrete.map,color:0x777b74,normalMap:scanConcrete.normalMap,normalScale:new T.Vector2(.44,.44),roughnessMap:scanConcrete.roughnessMap,roughness:.91,metalness:0,side:T.DoubleSide});
+  const drainWater=new T.MeshStandardMaterial({name:'Rain standing in channel',color:0x26342e,roughness:.20,metalness:.08,envMapIntensity:.57});
+  const zinc=new T.MeshStandardMaterial({name:'Ishi galvanized crossed grating',color:0x757a71,metalness:.58,roughness:.55});
+  const members:T.BufferGeometry[]=[];const bar=(x:number,y:number,z:number,w:number,h:number,d:number)=>{members.push(new T.BoxGeometry(w,h,d).translate(x,y,z))};
+  for(const x of [-.227,.227])bar(x,-.010,0,.023,.040,.72);
+  for(const z of [-.350,.350])bar(0,-.010,z,.475,.038,.021);
+  for(let i=0;i<11;i++)bar(-.193+i*.0386,-.014,0,.008,.040,.68);
+  for(const z of [-.221,0,.221])bar(0,-.023,z,.432,.011,.009);
+  const grating=mergeGeometries(members)!;grating.userData.keepAcrossRoadCells=true;for(const m of members)m.dispose();
   const earth = new T.MeshStandardMaterial({
       map: scanGround.map,
       normalMap: scanGround.normalMap,
@@ -514,6 +496,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       [
         [-27, -11.45],
         [-8.6, -0.05],
+        [4.43,-.05],[4.53,-.31],[5.20,-.31],[5.31,-.05],
         [8.6, -0.05],
         [26, 10.75],
       ],
@@ -598,20 +581,19 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         g.add(posts);
         continue;
       }
-      const verge = [
-        [4.1 * d, 0],
-        [5.4 * d, -0.04],
-      ];
-      strip(d === 1 ? verge : verge.reverse(), shoulder);
-      if (d === 1) {
-        strip(
-          [
-            [4.56, -0.015],
-            [5.18, -0.035],
-          ],
-          gutterMat,
-        );
-      }
+      if(d===1){
+        strip([[4.1,0],[4.55,-.016]],shoulder);strip([[5.19,-.035],[5.4,-.04]],shoulder);
+        strip([[4.545,-.013],[4.611,-.013],[4.645,-.223],[4.677,-.239],[5.055,-.239],[5.094,-.218],[5.132,-.028],[5.193,-.028]],gutterMat,1);
+        strip([[4.65,-.207],[5.09,-.207]],drainWater,2);
+        const grid=new T.InstancedMesh(grating,zinc,10);grid.name='Ishi galvanised storm grids';grid.castShadow=grid.receiveShadow=true;
+        const m=new T.Object3D();let num=0;for(let j=0;j<8;j++){
+          const base=k*64+4+j*8;
+          for(const ss of (j%5===1?[base,base+.731]:[base])){
+           const p=point(ss,4.87),q=point(ss+.25,4.87),v=q.sub(p);
+           p.y-=.012;m.position.copy(p);m.rotation.set(-Math.atan2(v.y,Math.hypot(v.x,v.z)),Math.atan2(v.x,v.z),-.022,'YXZ');m.updateMatrix();grid.setMatrixAt(num++,m.matrix);
+          }
+        }grid.count=num;grid.computeBoundingSphere();g.add(grid);
+      }else{strip([[-5.4,-.04],[-4.1,0]],shoulder)}
       strip(
         [
           [4.42, 0.43],
@@ -703,13 +685,13 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     }
   };
   const step = (s: number, wet: number, reset = false) => {
-    moisture.value = T.MathUtils.clamp(wet, 0, 1);
+    moisture.value = T.MathUtils.clamp(wet, 0, 1);drainWater.visible=wet>.28;
     let k = Math.floor(s / 64);
     for (let [j, g] of chunks)
       if (reset||j < k - 2 || j > k + 4) {
         scene.remove(g);
         g.children.forEach((a) => {
-          (a as T.Mesh).geometry.dispose();
+          if(!(a as T.Mesh).geometry.userData.keepAcrossRoadCells)(a as T.Mesh).geometry.dispose();
           if (a instanceof T.InstancedMesh) a.dispose();
         });
         chunks.delete(j);

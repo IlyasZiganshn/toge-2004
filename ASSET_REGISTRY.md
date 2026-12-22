@@ -42,3 +42,6 @@ Distant cluster masters: `models/botany/bake_mikage.py` creates two original met
 
 ## Driver Studio — original garment / gloves
 Source: models/studio_driver.py, editable models/Driver.blend; runtime models/packed/Driver.glb. Original geometry, exposed fingertips with release shape keys, palm/hand patterns, asymmetric garment folds and sleeve seams. Materials authored in Blender and the original runtime weave. No imported third-party character mesh, texture or recording.
+
+### Ishi Cut
+- Mossy Stone Wall, photogrammetry by Amal Kumar for [Poly Haven](https://polyhaven.com/a/mossy_stone_wall), [CC0](https://polyhaven.com/license). Measured scan area 2 m. Albedo, tangent-space normal, ambient occlusion/roughness/metallic and displacement derivatives authored from the original maps. Download provenance, original hashes, derivatives and conversion recipe in `models/surface/`. Original retaining profiles, geometry LOD, drainage cut, welded grates and weather response are authored for TŌGE. This asset is not represented as a scan of Japan.

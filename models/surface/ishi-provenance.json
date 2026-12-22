@@ -1,0 +1,45 @@
+{
+  "asset": "Mossy Stone Wall",
+  "author": "Amal Kumar",
+  "license": "CC0",
+  "license_and_reference": "https://polyhaven.com/a/mossy_stone_wall",
+  "capture_scale_metres": 2,
+  "components": [
+    [
+      "Diffuse",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_diff_1k.jpg",
+      "7240e55cfc662ea403600fc7d5143f72983fbe8098d55fc6ccae75d21421dce4",
+      [
+        1024,
+        1024
+      ]
+    ],
+    [
+      "nor_gl",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_nor_gl_1k.jpg",
+      "e159e429269bc933743ee47051b4081261e6131e994242bf26e05ab0a0df4542",
+      [
+        1024,
+        1024
+      ]
+    ],
+    [
+      "arm",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_arm_1k.jpg",
+      "c76fd89a80b95a1daa63af4b467a97117322207a04f7d59b86a5db160bbe8001",
+      [
+        1024,
+        1024
+      ]
+    ],
+    [
+      "Displacement",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_disp_1k.jpg",
+      "9787b907ae2e0be092d0a3a80db13c330e054c43b6db1ae4c892ab356997f7b3",
+      [
+        144,
+        144
+      ]
+    ]
+  ]
+}

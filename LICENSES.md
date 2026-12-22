@@ -8,3 +8,5 @@
 - Шрифты - ASSET_REGISTRY.md, public/zen.txt и public/barlow.txt.
 - Фотограмметрические PBR-текстуры (Poly Haven, CC0 1.0 Public Domain) - полный перечень авторов и правок в ASSET_REGISTRY.md и public/textures/manifest.json.
 - Снимки референса предназначены только для локального анализа. Исключены из dist и архива.
+
+Ishi Cut: Mossy Stone Wall by Amal Kumar (Poly Haven, CC0 1.0), https://polyhaven.com/a/mossy_stone_wall . Derivative albedo/normal/ORM/height textures; origin and conversion record: models/surface/ishi-provenance.json.
