@@ -15,3 +15,7 @@ export async function rainSamples(glass:boolean,deviceRate:number,turn:()=>Promi
  }
  return {a,b,sr,N,maxSlice:Math.max(maxSlice,clock()-start),slices};
 }
+
+const plates=new Map<string,ReturnType<typeof rainSamples>>();
+export function readyRain(glass:boolean,rate:number){const key=(glass?'g':'r')+Math.max(8000,Math.min(24000,Math.round(rate)||24000));let p=plates.get(key);if(!p){p=rainSamples(glass,rate);plates.set(key,p);p.catch(()=>plates.delete(key))}return p;}
+export async function preloadRain(){await readyRain(false,24000);await readyRain(true,24000);}

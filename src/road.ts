@@ -467,7 +467,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const backMat=new T.MeshStandardMaterial({color:0x626762,roughness:.65,metalness:.25});
   const bay = material(surface, true);
   const chunks = new Map<number, T.Group>();
-  function chunk(k: number) {
+  function chunk(k: number,active=true) {
     let g = new T.Group();
     function strip(profile: number[][], mat: T.Material, step = 2,mode:''|'ground'|'steel'|'shoulder'|'curb'='') {
       const pos: number[] = [],
@@ -636,7 +636,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         g.add(inst);
       }
     }
-    scene.add(g);
+    g.visible=active;scene.add(g);
     chunks.set(k, g);
   }
   let reflFrame = 0;
@@ -699,19 +699,24 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       renderer.info.autoReset = prevAuto;
     }
   };
-  const step = (s: number, wet: number, reset = false) => {
-    moisture.value = T.MathUtils.clamp(wet, 0, 1);drainWater.visible=wet>.28;
-    let k = Math.floor(s / 64);
-    for (let [j, g] of chunks)
-      if (reset||j < k - 2 || j > k + 4) {
-        scene.remove(g);
-        g.children.forEach((a) => {
-          if(!(a as T.Mesh).geometry.userData.keepAcrossRoadCells)(a as T.Mesh).geometry.dispose();
-          if (a instanceof T.InstancedMesh) a.dispose();
-        });
-        chunks.delete(j);
-      }
-    for (let i = k - 2; i <= k + 4; i++) if (!chunks.has(i)) chunk(i);
+  let center=NaN,job=0,lastWet=-1;
+  const pending=new Set<number>();let built=0;
+  const dispose=(j:number,g:T.Group)=>{scene.remove(g);for(const a of g.children){if(!(a as T.Mesh).geometry.userData.keepAcrossRoadCells)(a as T.Mesh).geometry.dispose();if(a instanceof T.InstancedMesh)a.dispose()}chunks.delete(j)};
+  const background=(k:number,id:number)=>{if(id!==job||chunks.has(k)||pending.has(k))return;pending.add(k);const run=()=>{pending.delete(k);if(id!==job||chunks.has(k)||k<center-4||k>center+10)return;chunk(k,false);built++;};
+   if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:360});else setTimeout(run,40);};
+  const step=(s:number,wet:number,reset=false)=>{
+    moisture.value=T.MathUtils.clamp(wet,0,1);drainWater.visible=wet>.28;lastWet=wet;
+    const k=Math.floor(s/64);if(k===center&&!reset)return;
+    if(reset){job++;pending.clear();for(const [i,g]of chunks)dispose(i,g);}
+    center=k;for(const [i,g]of chunks){if(i<k-4||i>k+10){dispose(i,g);continue;}g.visible=i>=k-2&&i<=k+4;}
+    for(let i=k-2;i<=k+4;i++){if(!chunks.has(i))chunk(i);else chunks.get(i)!.visible=true;}
+    background(k+5,job);if(!chunks.has(k-3))background(k-3,job);
   };
-  return Object.assign(step, { reflect: reflUpdate });
+  const clear=()=>{job++;pending.clear();for(const [i,g] of chunks)dispose(i,g);center=NaN;};
+  const prepare=async(s:number,ahead:number,tick:(i:number,n:number)=>Promise<void>)=>{
+    const k=Math.floor(s/64),n=ahead+3;center=NaN;for(let i=-2;i<=ahead;i++){if(!chunks.has(k+i)){chunk(k+i,i<=4);built++;}await tick(i+3,n);}
+    // Active and prefetched geometry share their exact native resources; never a simplified pre-start mesh.
+    return n;
+  };
+  return Object.assign(step,{reflect:reflUpdate,prepare,clear,preloadStats:()=>({cached:chunks.size,built,lastWet})});
 }

@@ -1,3 +1,4 @@
+import{warmPlates,toBuffer}from'./sound-plates';
 import {chamberMotor} from "./motor-bank";
 import {CabinAcoustics,noContacts,type AcousticContacts} from "./cabin-acoustics";
 import {coupeSpeakers} from "./stereo-field";
@@ -211,9 +212,9 @@ export class Sound {
     this.idleSrc.start();
     this.loadSrc.start();
 
-    const noise = (this.noise = c.createBuffer(2, 4 * Math.min(32000,c.sampleRate), Math.min(32000,c.sampleRate)));
+    const plates=warmPlates();const noise=(this.noise=plates?toBuffer(c,plates.noise,plates.sr):c.createBuffer(2,4*Math.min(32000,c.sampleRate),Math.min(32000,c.sampleRate)));
     // Soft pink-filtered noise buffer.
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; !plates && i < 2; i++) {
       const channel = noise.getChannelData(i);
       let b0 = 0, b1 = 0, b2 = 0;
       for (let j = 0; j < channel.length; j++) {

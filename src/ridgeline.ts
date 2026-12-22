@@ -31,21 +31,31 @@ export async function ridgeline(scene:T.Scene,point:(s:number,x:number)=>T.Vecto
  const matH=new T.MeshLambertMaterial({color:0xffffff});matH.userData.ridge=true;const homes=cap(new T.BoxGeometry(),matH,48,'Valley timber homes'),panes=cap(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xffffff}),45,'Valley occupied windows');
  const g=new T.BufferGeometry(),slots=2*NROW*NC;const vp=new Float32Array(slots*3),vc=new Float32Array(slots*3),uv=new Float32Array(slots*2),gr=new Float32Array(slots*2),ix:number[]=[];
  for(let n=0;n<2;n++)for(let i=1;i<NROW;i++)for(let j=1;j<NC;j++){const v=(n*NROW+i)*NC+j;const a=v-NC-1,b=v-NC,d=v,c=v-1;if(n===0)ix.push(a,d,b,a,c,d);else ix.push(a,b,d,a,d,c);}
- for(const [name,b,d]of [['position',vp,3],['color',vc,3],['uv',uv,2],['localGround',gr,2]] as const)g.setAttribute(name,new T.BufferAttribute(b,d).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const ground=new T.Mesh(g,soil);ground.name='Mikage folded ravine sides';ground.userData.tanigawa=true;ground.frustumCulled=false;ground.receiveShadow=true;scene.add(ground);
+ for(const [name,b,d]of [['position',vp,3],['color',vc,3],['uv',uv,2],['localGround',gr,2]] as const)g.setAttribute(name,new T.BufferAttribute(new Float32Array(b.length),d).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const ground=new T.Mesh(g,soil);ground.name='Mikage folded ravine sides';ground.userData.tanigawa=true;ground.frustumCulled=false;ground.receiveShadow=true;scene.add(ground);
  const obj=new T.Object3D(),tint=new T.Color(),tintWhite=new T.Color(0xffffff);const nearBase=(x:number)=>x<0?-.05-.62*Math.max(0,-x-8.6):-.05+.62*Math.max(0,x-8.6);
  const tones=[0x8d9c83,0x9ca99a,0xaaa987,0x9b9d7c,0x8a9a85,0x969b93];
+ const hm=new Map<number,ReturnType<typeof watershed>[]>(),biology=new Map<string,ReturnType<typeof ecology>>();
+ const hillRow=(t:number,side:number)=>{const key=t*2+(side>0?1:0),got=hm.get(key);if(got)return got;const row=widths.map(d=>watershed(t,d,side));hm.set(key,row);if(hm.size>430)hm.delete(hm.keys().next().value!);return row;};
+ const habitat=(key:string,t:number,d:number,side:number)=>{const hit=biology.get(key);if(hit)return hit;const b=ecology(t,d,side);biology.set(key,b);if(biology.size>1450)biology.delete(biology.keys().next().value!);return b;};
  let row0=0;
  function sample(t:number,d:number,side:number){const n=side<0?0:1,r=clamp((t-row0)/STEP,0,NROW-1.00001),i=Math.floor(r),a=r-i;let k=0;while(k<NC-2&&d>widths[k+1])k++;const b=clamp((d-widths[k])/(widths[k+1]-widths[k])),v=((n*NROW+i)*NC+k)*3;
   // Diagonal A--D is shared by triangle mesh and vegetation/stone footings.
   const p=new T.Vector3();for(let j=0;j<3;j++){const A=vp[v+j],B=vp[v+NC*3+j],C=vp[v+3+j],D=vp[v+(NC+1)*3+j];p.setComponent(j,a>=b?(1-a)*A+(a-b)*B+b*D:(1-b)*A+(b-a)*C+a*D);}return p;}
- function paint(target:T.InstancedMesh,p:T.Vector3,w:number,h:number,d:number,yaw:number,pitch:number,roll:number,col:T.Color){if(target.count>=target.instanceMatrix.count)return;obj.position.copy(p);obj.rotation.set(pitch,yaw,roll,'YXZ');obj.scale.set(w,h,d);obj.updateMatrix();target.setMatrixAt(target.count,obj.matrix);target.setColorAt(target.count++,col);}
- return (s:number,night:boolean)=>{const base=Math.floor(s/cell)-5;row0=base*cell;for(const x of [...woods,...cores,...rocks,homes,panes])x.count=0;
- for(let n=0;n<2;n++){const side=n?1:-1;for(let i=0;i<NROW;i++){const t=row0+i*STEP,anchor=point(t,side*32);
-  for(let k=0;k<NC;k++){const d=widths[k],h=watershed(t,d,side),idx=(n*NROW+i)*NC+k,v=idx*3;vp[v]=anchor.x+side*d;vp[v+1]=anchor.y+h.y-.025;vp[v+2]=anchor.z;uv[idx*2]=vp[v]*.31;uv[idx*2+1]=vp[v+2]*.31;gr[idx*2]=h.rock;gr[idx*2+1]=h.moisture;
-   const wet=h.moisture;const soilShade=.78+.10*h.ribs+.07*h.spur;vc[v]=(.72-.11*wet)*soilShade;vc[v+1]=(.85+.03*wet)*soilShade;vc[v+2]=(.63+.10*wet)*soilShade;}}}
+ const population=[...woods,...cores,...rocks,homes,panes];
+ const scratch=new Map<T.InstancedMesh,{m:Float32Array,c:Float32Array,n:number}>(population.map(o=>[o,{m:new Float32Array(o.instanceMatrix.count*16),c:new Float32Array(o.instanceMatrix.count*3),n:0}]));
+ const normalStage=new T.BufferGeometry();normalStage.setIndex(g.index!);normalStage.setAttribute('position',new T.BufferAttribute(vp,3));normalStage.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(vp.length),3));
+ g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(vp.length),3));
+ function paint(target:T.InstancedMesh,p:T.Vector3,w:number,h:number,d:number,yaw:number,pitch:number,roll:number,col:T.Color){
+   const b=scratch.get(target)!;if(b.n>=target.instanceMatrix.count)return;obj.position.copy(p);obj.rotation.set(pitch,yaw,roll,'YXZ');obj.scale.set(w,h,d);obj.updateMatrix();
+   obj.matrix.toArray(b.m,b.n*16);col.toArray(b.c,b.n*3);b.n++;
+ }
+ function* build(s:number,night:boolean){const base=Math.floor(s/cell)-5;row0=base*cell;for(const p of scratch.values())p.n=0;
+ for(let n=0;n<2;n++){const side=n?1:-1;for(let i=0;i<NROW;i++){const t=row0+i*STEP,anchor=point(t,side*32),profile=hillRow(t,side);
+  for(let k=0;k<NC;k++){const d=widths[k],h=profile[k],idx=(n*NROW+i)*NC+k,v=idx*3;vp[v]=anchor.x+side*d;vp[v+1]=anchor.y+h.y-.025;vp[v+2]=anchor.z;uv[idx*2]=vp[v]*.31;uv[idx*2+1]=vp[v+2]*.31;gr[idx*2]=h.rock;gr[idx*2+1]=h.moisture;
+   const wet=h.moisture;const soilShade=.78+.10*h.ribs+.07*h.spur;vc[v]=(.72-.11*wet)*soilShade;vc[v+1]=(.85+.03*wet)*soilShade;vc[v+2]=(.63+.10*wet)*soilShade;}if(i%12===11)yield;}}
  for(let n=0;n<2;n++){const side=n?1:-1;for(let q=0;q<RANGE;q++){const i=base+q,t0=i*cell,r=field(Math.imul(i+15431,79483)+8447*side);
   // Organised groves radiate from their own local seed, with saplings on the fringe.
-  for(let patch=0;patch<18;patch++){const r=field(Math.imul(i+15431,79483)+8447*side+Math.imul(patch+27,331999));const parentT=t0+cell*r(),anchorD=patch<7?2+42*r():patch<13?25+85*r():85+190*r(),hab=ecology(parentT,anchorD,side);const age=.72+.48*r();const screenDistance=Math.hypot(parentT-s,anchorD+32);const limit=screenDistance>240?4:screenDistance>125?5:7;
+  for(let patch=0;patch<18;patch++){const r=field(Math.imul(i+15431,79483)+8447*side+Math.imul(patch+27,331999));const parentT=t0+cell*r(),anchorD=patch<7?2+42*r():patch<13?25+85*r():85+190*r(),hab=habitat(i+':'+side+':'+patch,parentT,anchorD,side);const age=.72+.48*r();const screenDistance=Math.hypot(parentT-s,anchorD+32);const limit=screenDistance>240?4:screenDistance>125?5:7;
    for(let j=0;j<limit;j++){const u=r(),ang=r()*6.283,rad=Math.sqrt(r())*(7+r()*7);const t=clamp(parentT+cos(ang)*rad,row0,row0+(NROW-1)*STEP-1e-4),d=clamp(anchorD+sin(ang)*rad,.38,294);const choice=r();if(u>Math.min(.97,hab.density*(j===0?1.34:1.12)+.13))continue;let type=hab.species;if(choice<.12)type=hab.moisture>.59?2:1;else if(choice>.95&&hab.rock>.22)type=5;else if(choice>.86)type=(type+1)%5;
     const v=sample(t,d,side);let h=(12.7+r()*10.3)*age*(j>2?.89:1);if(type===5)h*=.88;v.y-=h*.029;const w=h*(type<2?.93:type===4?1.35:1.28)*(.83+r()*.23),distant=Math.hypot(t-s,d+32)>114;const occl=.84+.17*(1-hab.rav)+.12*r();tint.setHex(tones[type]).lerp(tintWhite,.36+.17*age).offsetHSL((r()-.5)*.025,(r()-.5)*.07,.028*r()).multiplyScalar(occl*1.23);const az=r()*6.28,dep=w*(.78+.29*r());
     paint(woods[(distant?6:0)+type],v,w,h,dep,az,.038*(r()-.5),.12*(r()-.5),tint);
@@ -78,7 +88,40 @@ export async function ridgeline(scene:T.Scene,point:(s:number,x:number)=>T.Vecto
   if(side>0&&verge(t0+12,side)<.09&&cover(t0+12)!=='bore'&&sin(t0*.027+.8)+.53*cos(t0*.049)>.59){for(let j=0;j<2;j++){const t=t0+4+j*7+r()*4,x=12.9+r()*5.7,p=point(t,x);p.y+=grade(t,x,nearBase(x))-.68;const yaw=point(t,1).sub(point(t,0));const y=Math.atan2(-yaw.z,yaw.x)-Math.PI/2;paint(rocks[Math.abs(t-s)<60?0:1],p,1.57+r()*1.09,1.35+r()*.80,.78+r()*.49,y+(r()-.5)*.39,.13*(r()-.5),.28*(r()-.5),tint.setHex(0xd1c9ac));}}
   // Only build homes on the valley floor's landable benches, never on a vertical cliff face.
   if(side<0&&((i%6)+6)%6===2){const t=t0+5+14*r(),d=31+29*r(),h=terrainAngle(t,d,side);if(h.rock<.22&&Math.abs(h.grade)<.29&&Math.abs(h.along)<.34){const p=sample(t,d,side),yaw=.85*r(),w=6+r()*1.8,dep=4.1+r(),hh=2.85;const b=p.clone();b.y+=hh*.46;paint(homes,b,w,hh,dep,yaw,0,0,tint.setHex(0xa99a83));for(const a of [-1,1]){b.copy(p);b.y+=hh+.10;b.x+=sin(yaw)*a*dep*.24;b.z+=cos(yaw)*a*dep*.24;paint(homes,b,w+.55,.20,dep*.58,yaw,a*.33,0,tint.setHex(0x515754));}if(night){b.copy(p);b.y+=1.6;b.x+=sin(yaw)*dep*.505;b.z+=cos(yaw)*dep*.505;paint(panes,b,1.64,.71,.07,yaw,0,0,tint.setHex(0xb79966));}}}
+ yield;
  }}
- for(const key of ['position','uv','color','localGround'])g.attributes[key].needsUpdate=true;g.computeVertexNormals();for(const t of [...woods,...cores,...rocks,homes,panes]){t.instanceMatrix.needsUpdate=true;if(t.instanceColor)t.instanceColor.needsUpdate=true;}
+ normalStage.computeVertexNormals();
+ const fields=[vp.slice(),vc.slice(),uv.slice(),gr.slice(),Float32Array.from(normalStage.attributes.normal.array)];
+ const instances=population.map(o=>{const b=scratch.get(o)!;return {m:b.m.slice(0,b.n*16),c:b.c.slice(0,b.n*3),n:b.n};});
+ const bytes=fields.reduce((v,a)=>v+a.byteLength,0)+instances.reduce((v,a)=>v+a.m.byteLength+a.c.byteLength,0);
+ return {fields,instances,bytes};
+ }
+ type Plan=ReturnType<typeof build> extends Generator<unknown,infer P,unknown>?P:never;
+ const cache=new Map<string,Plan>(),key=(i:number,night:boolean)=>i+':'+Number(night);let resident=0,epoch=0,lastCell=0,lastNight=false;
+ let partial:{id:string,it:ReturnType<typeof build>}|null=null,queued=false;
+ const stats={hits:0,syncBuilds:0,slices:0,peakSlice:0,resident:0,entries:0};
+ const store=(id:string,p:Plan)=>{if(cache.has(id))return;cache.set(id,p);resident+=p.bytes;while(cache.size>14||resident>12*1024*1024){const k=cache.keys().next().value!;resident-=cache.get(k)!.bytes;cache.delete(k)}stats.resident=resident;stats.entries=cache.size};
+ function commit(p:Plan){
+   const names=['position','color','uv','localGround','normal'];for(let i=0;i<names.length;i++){const v=g.attributes[names[i]];v.array.set(p.fields[i]);v.needsUpdate=true;}
+   for(let j=0;j<population.length;j++){const o=population[j],a=p.instances[j];o.count=a.n;if(!o.instanceColor)o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count*3),3);
+    o.instanceMatrix.array.set(a.m);o.instanceColor.array.set(a.c);o.instanceMatrix.clearUpdateRanges();o.instanceColor.clearUpdateRanges();if(a.n){o.instanceMatrix.addUpdateRange(0,a.n*16);o.instanceColor.addUpdateRange(0,a.n*3);}o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true;}
+ }
+ const newJob=(i:number,n:boolean)=>({id:key(i,n),it:build(i*32,n)});
+ function advance(i:number,n:boolean,slice:number){const id=key(i,n);if(cache.has(id))return true;
+   if(partial?.id!==id)partial=newJob(i,n);const st=performance.now();let finished=false;
+   do{const next=partial.it.next();if(next.done){store(id,next.value);partial=null;finished=true;break;}}while(performance.now()-st<slice);
+   if(Number.isFinite(slice)){stats.slices++;stats.peakSlice=Math.max(stats.peakSlice,performance.now()-st);}return finished;
+ }
+ function schedule(){if(queued)return;queued=true;const stamp=epoch;const run=()=>{queued=false;if(stamp!==epoch)return;let i=lastCell+1;while(i<=lastCell+5&&cache.has(key(i,lastNight)))i++;if(i>lastCell+5)return;advance(i,lastNight,2.4);schedule();};
+   if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:120});else setTimeout(run,24);
+ }
+ const update=(s:number,n:boolean)=>{const i=Math.floor(s/32),id=key(i,n);lastCell=i;lastNight=n;
+  if(cache.has(id))stats.hits++;else {stats.syncBuilds++;advance(i,n,Infinity);}commit(cache.get(id)!);ground.userData.streaming=stats;schedule();};
+ const reset=()=>{epoch++;partial=null;cache.clear();resident=0;queued=false;};
+ const prewarm=async(s:number,n:boolean,ahead:number,tick:(cur:number,total:number)=>Promise<void>)=>{
+  // Work in separate typed storage. The driver's current geometry and GPU attributes
+  // remain unchanged while the next terrain window is composed over multiple turns.
+  epoch++;partial=null;queued=false;const i=Math.floor(s/32);for(let k=0;k<=ahead;k++){while(!advance(i+k,n,4)){await new Promise<void>(r=>setTimeout(r,0));}await tick(k+1,ahead+1);}
  };
+ return Object.assign(update,{prewarm,reset});
 }

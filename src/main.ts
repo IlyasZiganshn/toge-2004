@@ -1,3 +1,6 @@
+import{prebuildSound}from'./sound-plates';
+import {boot,phase,waitAssets,uploadTextures,compileVariants,turn} from './pass-ready';
+import {preloadRain} from './rain-samples';
 import{cover}from './district-plan';
 import {visibleInstances} from "./instance-view";
 import {FrameWindow,gpuScope} from "./frame-profile";
@@ -42,6 +45,7 @@ import { Sound, EQ_PRESETS, type EQPreset } from "./audio";
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
 const main = document.querySelector("main")!,
   url = new URLSearchParams(location.search);
+await phase(1,'Оформление и профиль');
 await document.fonts.load(
   '700 30px "Zen Kaku Gothic New"',
   "峠群馬高崎温泉前橋榛名湖渋川山注意らーめん中華そば手打ち食堂営業マート時間",
@@ -212,6 +216,7 @@ $("shareRoute").onclick = async () => {
   $("shareRoute").textContent = tr("copied");
   setTimeout(() => { $("shareRoute").textContent = orig; }, 1600);
 };
+await phase(2,'Подготовка 3D-сцены','Горы, салон, освещение и материалы');
 let hud = prefs.hud ?? true;
 const renderer = new T.WebGLRenderer({ canvas: $("game"), antialias: true });
 const rollingFrames=new FrameWindow(240),gpuTimer=gpuScope(renderer.getContext() as WebGL2RenderingContext);
@@ -298,6 +303,7 @@ let fogLights = false,
   cycle = 0,
   flashing = false,
   turned = false;
+await phase(3,'Машины, окружение и сохранённая поездка');
 const oncoming = await traffic(scene, point, angle, () => {
     if (!paused) sound?.passBy(car.v * 3.6);
   }),
@@ -703,7 +709,8 @@ function go() {
 $("resume").onclick = go;
 document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
   (b) =>
-    (b.onclick = () => {
+    (b.onclick = async () => {
+      if(routeBusy)return;const departed=car.s;
       resultTime=0;ghost.reset();
       splitUntil = 0;
       high = false;
@@ -713,7 +720,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
       closePanel()
       mode = b.dataset.mode!;
       event=race(mode,seed,weather)
-      resetGeometry=configure(event.seed,event.profile)||resetGeometry
+      const profileChanged=configure(event.seed,event.profile);resetGeometry=profileChanged||resetGeometry
       resetTraffic=true
       bestKey="drive"+raceId(event)
       ghost.select("ghost"+raceId(event))
@@ -727,11 +734,20 @@ document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
         car.s = Math.max(0, Math.min(10000, Number(url.get("s")) || 0));
       tripId = crypto.randomUUID?.() ?? String(Date.now());
       start = car.s;
+      if(profileChanged||Math.abs(departed-car.s)>192){
+       routeBusy=true;boot.again();ensureSound();
+       try{await phase(4,'Готовим выбранный маршрут');if(profileChanged){track.clear();env.resetForest();}
+        await track.prepare(car.s,timed(mode)?10:7,async(i,n)=>{boot.detail('Участки нового старта: '+i+' / '+n);await boot.gate();await turn()});
+        const sky=climate(currentWeather(),time,event.seed,mode==='endless');await env.prepForest(car.s,sky.night,timed(mode)?9:6,async(i,n)=>{boot.detail('Склоны выбранного маршрута: '+i+' / '+n);await boot.gate();await turn()});env(car.s,sky.night,true,sky.rain);track(car.s,wet,false);resetGeometry=false;
+        await phase(6,'Проверяем шейдеры выбранного маршрута');await compileVariants(scene,camera,renderer);await phase(7,'Маршрут готов');boot.finish();
+       }catch(e){boot.fail(e instanceof Error?e.message:'Не удалось подготовить маршрут.');return;}finally{routeBusy=false}
+      }
       go();
     }),
 );
 const keys = new Set<string>();
 onkeydown = (e) => {
+  if(!document.body.dataset.ready||routeBusy)return;
   if (rebindAction) {
     e.preventDefault();
     if (e.code !== "Escape") {
@@ -820,10 +836,12 @@ let split = "",
   fpsClock = performance.now(),
   fpsVal = 0,
   worstMs = 0;
+let warming=true,routeBusy=false;
 function frame(now: number) {
+  if(routeBusy&&!warming){requestAnimationFrame(frame);return;}
   const cap = +$("fpsCap").value || 0;
   if (cap > 0 && now - prev < 1000 / cap - 1.5) {
-    requestAnimationFrame(frame);
+    if(!warming)requestAnimationFrame(frame);
     return;
   }
   const frameMs = Math.max(0.1, now - prev);if(!paused)rollingFrames.add(frameMs);
@@ -1165,7 +1183,15 @@ function frame(now: number) {
   if (!paused && now < splitUntil) $("hud").textContent += "    " + split;
   $("hud").hidden = !showHud;
   $("tips").hidden = !hud;
-  if (!document.body.dataset.ready) document.body.dataset.ready = "1";
-  requestAnimationFrame(frame);
+  if(!warming)requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+try{
+ await phase(4,'Покрытие дороги и следующие участки');await waitAssets();
+ const s=car.s;await track.prepare(s,Math.max(5,timed(mode)?10:7),async(i,n)=>{boot.detail('Дорожные участки: '+i+' / '+n);await boot.gate();await turn()});
+ const sky=climate(currentWeather(),time,event.seed,mode==='endless');await env.prepForest(s,sky.night,timed(mode)?9:6,async(i,n)=>{boot.detail('Склоны и лес: '+i+' / '+n);await boot.gate();await turn()});env(s,sky.night,true,sky.rain);track(s,wet,false);resetGeometry=false;
+ await phase(5,'Загрузка текстур в видеопамять');await uploadTextures(scene,renderer);
+ await phase(6,'Прогрев освещения, зеркал и оптики');await compileVariants(scene,camera,renderer);
+ for(let i=0;i<4;i++){boot.detail('Проверяем кадр из кабины: '+(i+1)+' / 4');await boot.gate();await turn();prev=performance.now()-34;frame(performance.now());}
+ await phase(7,'Подготовка звуков салона','Дождь по крыше и стеклу; разрешение на звук пока не требуется');await preloadRain();await prebuildSound();await boot.gate();
+ boot.metrics.readyMs=performance.now();boot.finish();document.body.dataset.ready='1';warming=false;prev=performance.now();requestAnimationFrame(frame);
+}catch(err){boot.fail(err instanceof Error?err.message:'Загрузка не завершена.');}

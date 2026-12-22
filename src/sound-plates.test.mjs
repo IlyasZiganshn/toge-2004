@@ -1,0 +1,2 @@
+import{it,expect}from'vitest';import{prebuildSound,warmPlates}from'./sound-plates';
+it('can prepare the audio bank with no window or audio device; reuses the exact same typed storage',async()=>{const r=await prebuildSound();expect(await prebuildSound()).toBe(r);expect(warmPlates()).toBe(r);let bytes=0;for(const a of [...r.grain,...r.noise,r.hum,r.tread]){bytes+=a.byteLength;let e=0;for(const x of a)e+=x*x;expect(e/a.length).toBeGreaterThan(.00005)}expect(bytes).toBeLessThan(2500000)});

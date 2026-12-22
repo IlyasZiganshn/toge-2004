@@ -666,12 +666,15 @@ export async function world(
   };
   const stone=await retainingMasonry(scene,point).catch(err=>{console.warn("Stone scan unavailable; preserving original shotcrete face.",err);return null});
   const distantWood=await ridgeline(scene,point);const precincts=await kaido(scene,point);
+  type Tile={b:{i:number,m:Float32Array,c:Float32Array|null}[],p:Float32Array,uv:Float32Array,bytes:number};
+  const tileCache=new Map<string,Tile>();let tileBytes=0,hits=0,misses=0;
+  const store=(key:string,t:Tile)=>{tileCache.set(key,t);tileBytes+=t.bytes;while(tileBytes>12*1024*1024||tileCache.size>32){const first=tileCache.keys().next().value!;tileBytes-=tileCache.get(first)!.bytes;tileCache.delete(first)}};
   let last = -Infinity,
     dark = false;
-  return (s: number, night: boolean,reset=false,water=0) => {
+  const update = (s: number, night: boolean,reset=false,water=0) => {
     skyWater.value=water;
     skyCrown.value=night?1:0;
-    const start = Math.floor(s / 32);
+    const start = Math.floor(s / 32);if(reset){tileCache.clear();tileBytes=0;}
     stone?.(start,water,reset);
     if (!reset && start === last && dark === night) return;
     dark = night;
@@ -716,6 +719,13 @@ export async function world(
       const k = ((i % 20) + 20) % 20,
         r = rng(i * 7919),
         a = i * 32;
+      // The same overlapping forest cell used to allocate and reseed its individual
+      // trees on every crossing. Saved GPU-ready rows are byte-identical, not a lower LOD.
+      const canCache=!village(a+8)&&chainage(a)!==192&&cover(a+8)==='sky';
+      const tileKey=i+':'+Number(night)+':'+Number(i-start>3),cached=canCache?tileCache.get(tileKey):undefined;
+      if(cached){for(const z of cached.b){const o=batches[z.i],n=Math.min(z.m.length/16,o.instanceMatrix.count-o.count);if(n<=0)continue;o.instanceMatrix.array.set(z.m.subarray(0,n*16),o.count*16);if(z.c&&o.instanceColor)o.instanceColor.array.set(z.c.subarray(0,n*3),o.count*3);o.count+=n;}
+        wallPoints.array.set(cached.p,cursor*3);wallUV.array.set(cached.uv,cursor*2);cursor+=cached.p.length/3;hits++;continue;}
+      const prior=canCache?batches.map(o=>o.count):[],from=cursor;
       const tangent = point(a, 1).sub(point(a, 0)),
         yaw = Math.atan2(-tangent.z, tangent.x);
       if (cover(a+8)!=="sky") continue;
@@ -1040,7 +1050,10 @@ export async function world(
         }
         placeDrinks(pos(a + (k === 11 ? 2.8 : 2.2), -6.15, 0), yaw + 1);
       }
+      if(canCache&&!batches.some(o=>o.count>=o.instanceMatrix.count)){const b:Tile['b']=[];let size=0;for(let j=0;j<batches.length;j++){const o=batches[j],n=prior[j];if(o.count===n)continue;const m=Float32Array.from(o.instanceMatrix.array.subarray(n*16,o.count*16)),c=o.instanceColor?Float32Array.from(o.instanceColor.array.subarray(n*3,o.count*3)):null;b.push({i:j,m,c});size+=m.byteLength+(c?.byteLength||0);}
+       const p=Float32Array.from(wallPoints.array.subarray(from*3,cursor*3)),uv=Float32Array.from(wallUV.array.subarray(from*2,cursor*2));store(tileKey,{b,p,uv,bytes:size+p.byteLength+uv.byteLength});misses++;}
     }
+    scene.userData.streamTiles={hits,misses,bytes:tileBytes,tiles:tileCache.size};
     wallGeometry.setDrawRange(0, cursor);
     wallPoints.needsUpdate = wallUV.needsUpdate = true;
     wallGeometry.computeVertexNormals();
@@ -1048,5 +1061,5 @@ export async function world(
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-  };
+  }; return Object.assign(update,{prepForest:distantWood.prewarm,resetForest:distantWood.reset});
 }

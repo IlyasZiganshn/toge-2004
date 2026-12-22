@@ -1,4 +1,5 @@
-import {rainSamples} from './rain-samples';
+import{warmPlates,toBuffer}from'./sound-plates';
+import {rainSamples,readyRain} from './rain-samples';
 import {cover,village,chainage,portals,PERIOD} from './district-plan';
 import type {AudioMixer} from './audio';
 export type AcousticContacts={distance:number;offset:number;brake:number;lever:number;sweep:number;wheelSpeed:number[];slipRatio:number[];throttle:number};
@@ -17,7 +18,9 @@ export class CabinAcoustics{
    const d=c.createDelay(.3),lp=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();d.delayTime.value=delay;lp.type='lowpass';lp.frequency.value=hz;g.gain.value=gain;p.pan.value=pan;
    this.ext.connect(d).connect(lp).connect(g).connect(p).connect(this.wetEcho);
   }this.wetEcho.connect(bus);
+  const rates=warmPlates();if(rates){this.grain=toBuffer(c,rates.grain,rates.sr);}else{
   this.grain=c.createBuffer(2,Math.min(32000,c.sampleRate)*3,Math.min(32000,c.sampleRate));for(let ch=0;ch<2;ch++){const a=this.grain.getChannelData(ch);let p=0;for(let j=0;j<a.length;j++){const n=this.random()*2-1;p+=.19*(n-p);a[j]=.33*n+.67*p;}}
+}
   const loop=(buffer:AudioBuffer,filter:BiquadFilterType,hz:number,q:number,pan:number,dest:AudioNode)=>{
    const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();src.buffer=buffer;src.loop=true;f.type=filter;f.frequency.value=hz;f.Q.value=q;g.gain.value=0;p.pan.value=pan;src.connect(f).connect(g).connect(p).connect(dest);src.start(0,this.random()*buffer.duration);return {src,g,f};};
   // Impact process against glass and damped sheet metal. Samples write modulo
@@ -31,9 +34,9 @@ export class CabinAcoustics{
    }};};
   const roof=layer(false),screen=layer(true);this.roof=roof.g;this.glass=screen.g;this.rainLP=screen.f;
   // Neither the driver's first click nor one event-loop turn generates a whole rain plate.
-  setTimeout(()=>{void(async()=>{roof.attach(await rainSamples(false,c.sampleRate));screen.attach(await rainSamples(true,c.sampleRate));})().catch(()=>{});},0);
+  setTimeout(()=>{void(async()=>{roof.attach(await readyRain(false,c.sampleRate));screen.attach(await readyRain(true,c.sampleRate));})().catch(()=>{});},0);
   let z;
-  const sr=Math.min(32000,c.sampleRate),treadBuf=c.createBuffer(1,Math.round(sr*1.4),sr),td=treadBuf.getChannelData(0);const blocks=465;
+  const sr=Math.min(32000,c.sampleRate),treadBuf=rates?toBuffer(c,[rates.tread],rates.sr):c.createBuffer(1,Math.round(sr*1.4),sr),td=treadBuf.getChannelData(0);const blocks=rates?0:465;
   for(let i=0;i<blocks;i++){const at=Math.round((i+.31*this.random())/blocks*td.length),am=.32+.51*this.random();for(let j=0;j<92;j++){const t=j/sr,e=Math.exp(-t/.00040)*(1-Math.exp(-t/.00011));td[(at+j)%td.length]+=am*e*(.82*Math.cos(t*tau*630)+.45*(this.random()*2-1));}}
   z=loop(treadBuf,'lowpass',760,.64,-.08,this.ext);this.tread=z.g;this.rollSource=z.src;
   z=loop(this.grain,'bandpass',920,1.55,.15,this.ext);this.rubber=z.g;this.rubberFilter=z.f;
@@ -41,7 +44,7 @@ export class CabinAcoustics{
   z=loop(this.grain,'lowpass',390,.72,-.35,this.ext);this.gust=z.g;
   const wipeP=c.createStereoPanner();wipeP.connect(bus);this.bladePan=wipeP;
   z=loop(this.grain,'bandpass',930,.65,.02,wipeP);this.blade=z.g;
-  const hum=c.createBuffer(1,sr,sr),h=hum.getChannelData(0);for(let i=0;i<h.length;i++){const ph=tau*i/sr;h[i]=.36*Math.sin(100*ph)+.14*Math.sin(300*ph)+.12*Math.sin(495*ph)+.22*(this.random()*2-1);}
+  const hum=rates?toBuffer(c,[rates.hum],rates.sr):c.createBuffer(1,sr,sr),h=hum.getChannelData(0);for(let i=0;!rates&&i<h.length;i++){const ph=tau*i/sr;h[i]=.36*Math.sin(100*ph)+.14*Math.sin(300*ph)+.12*Math.sin(495*ph)+.22*(this.random()*2-1);}
   z=loop(hum,'lowpass',720,.67,.56,this.ext);this.plant=z.g;
  }
  private random(){this.rng=(Math.imul(this.rng,1664525)+1013904223)>>>0;return this.rng/4294967296;}
