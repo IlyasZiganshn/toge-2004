@@ -1,4 +1,5 @@
-﻿import * as T from "three";
+import { twoBones,gripPose } from "./arm-ik";
+import * as T from "three";
 import { asset } from "./assets";
 import driverUrl from "../models/packed/Driver.glb?url&inline";
 
@@ -92,6 +93,13 @@ export async function driver(rig: T.Group) {
       emissive: color,
       emissiveIntensity: 0.0,
     });
+  // Directional woven twill, generated once in linear-intensity space on a tiling 96px repeat.
+  const weave=new Uint8Array(96*96*4);
+  for(let y=0;y<96;y++)for(let x=0;x<96;x++){const i=(x+y*96)*4;
+    const warp=(x%4)<2,weft=(y%4)<2,diagonal=(Math.floor(x/4)+Math.floor(y/4))%3;
+    const v=diagonal===0?(weft?248:194):(warp?240:189);weave[i]=weave[i+1]=weave[i+2]=v;weave[i+3]=255;}
+  const twill=new T.DataTexture(weave,96,96);twill.wrapS=twill.wrapT=T.RepeatWrapping;twill.repeat.set(4,7);
+  twill.magFilter=T.LinearFilter;twill.minFilter=T.LinearMipmapLinearFilter;twill.generateMipmaps=true;twill.needsUpdate=true;
   const palm = finish(0x16171b, 0.84, 0.0);
   // Apply crisp PBR micro-grain to imported Blender Driver.glb materials (no emissive glow!).
   model.traverse((o) => {
@@ -101,6 +109,9 @@ export async function driver(rig: T.Group) {
     m.emissive.setHex(0x000000);
     m.emissiveIntensity = 0;
     m.bumpMap = grain;
+    if(m.name==="DriverJacket"||m.name==="SleeveCuff"){m.map=twill;m.bumpMap=twill;m.bumpScale=.00024;m.roughness=.94;return}
+    if(m.name==="ExposedSkin"){m.bumpScale=.00012;m.roughness=.69;return;}
+    if(m.name==="NaturalNail"){m.bumpScale=.00002;m.roughness=.41;return;}
     if (m.name === "GloveLeather") {
       m.bumpScale = 0.00085;
       m.roughness = 0.56;
@@ -117,7 +128,7 @@ export async function driver(rig: T.Group) {
   const gloveProto = model.getObjectByName("Glove");
   const sleeveProto = model.getObjectByName("Sleeve");
   if (!gloveProto || !sleeveProto) throw new Error("Missing Glove/Sleeve in Driver.glb");
-  const root = new T.Group();
+  const root = new T.Group();root.name="Driver articulated body";
   const jeans = finish(0x272b37, 0.92);
   const legs = [-1, 1].map((side) => {
     const leg = new T.Mesh(
@@ -181,6 +192,9 @@ export async function driver(rig: T.Group) {
   const shiftRotation = new T.Quaternion().setFromEuler(
     new T.Euler(0.38, -0.18, -0.58),
   );
+  let selector:T.Object3D|undefined,brakeLever:T.Object3D|undefined;
+  const worldContact=new T.Vector3(),wristOffset=new T.Vector3();
+  const upperMat=finish(0x353a3a,.93);upperMat.map=twill;upperMat.bumpMap=twill;upperMat.bumpScale=.00024;
   const arms = [-1, 1].map((side) => {
     // Wrap cloned glTF nodes so Meshopt quantization scale/translation inside them is NEVER overwritten!
     const hand = new T.Group();
@@ -190,13 +204,15 @@ export async function driver(rig: T.Group) {
     root.add(hand, arm);
     // Driver.glb is authored directly in metres for the right hand; mirror X for left hand.
     hand.scale.set(side, 1, 1);
-    const elbow = new T.Vector3();
+    hand.name="Driver grip "+side;arm.name="Driver forearm "+side;
+    const upper=new T.Mesh(sections([[0,0,0,53,50],[14,0,0,57,55],[95,0,-1,63,61],[166,1,0,65,60],[238,0,0,63,59],[294,0,0,59,57]],true),upperMat);
+    upper.scale.setScalar(.001);upper.name="Driver upper sleeve "+side;root.add(upper);
+    const shoulder=new T.Vector3(side*.187,-.316,.062),pole=new T.Vector3(side*.37,-.65,.09);
+    const elbow=new T.Vector3(),wrist=new T.Vector3(),requested=new T.Vector3(),direction=new T.Vector3();
+    const morphs:{inf:number[];index:number}[]=[];hand.traverse(o=>{if(o instanceof T.Mesh&&o.morphTargetInfluences&&o.morphTargetDictionary&&o.morphTargetDictionary.Release!==undefined)morphs.push({inf:o.morphTargetInfluences,index:o.morphTargetDictionary.Release});});
+
     return (turn: number, reach: number, brake: boolean) => {
-      const local = turn * side;
-      // Release the trailing hand, lift over the rim and grip again on large turns.
-      const slip = T.MathUtils.smoothstep(Math.abs(turn), 1.04, 1.95);
-      const angle = (0.235 + local - Math.sign(local) * slip * 1.93) * side;
-      const lift = Math.sin(slip * Math.PI);
+      const {angle,lift,release}=gripPose(turn,side);
       hand.position
         .set(side * (0.178 + 0.037 * lift), 0, 0.058 * lift)
         .applyAxisAngle(axis, angle)
@@ -206,24 +222,29 @@ export async function driver(rig: T.Group) {
         .copy(wheel)
         .multiply(rotation.setFromAxisAngle(axis, angle));
       if (side < 0 && reach > 0) {
+        selector??=rig.getObjectByName("Selector");brakeLever??=rig.getObjectByName("Handbrake");
+        const object=brake?brakeLever:selector;
         target.set(
           brake ? -0.265 : -0.359,
           brake ? -0.63 : -0.503,
           brake ? -0.155 : -0.31,
         );
-        hand.position.lerp(target, reach);
+        if(object){worldContact.set(0,brake?.076:.211,brake?-.177:0);object.localToWorld(worldContact);rig.worldToLocal(worldContact);target.copy(worldContact);}
+        hand.position.lerp(target, reach);hand.position.y+=Math.sin(Math.PI*reach)*.040;
         hand.quaternion.slerp(shiftRotation, reach);
       }
-      arm.position
-        .set(0.017 * side, -0.028, 0.075)
-        .applyQuaternion(hand.quaternion)
-        .add(hand.position);
-      elbow.set(0.239 * side, -0.53, -0.031).sub(arm.position);
-      arm.scale.set(1, 1, elbow.length() / 0.34);
-      arm.quaternion.setFromUnitVectors(axis, elbow.normalize());
+      // Distal fingers loosen during transfer, then close around the actual lever.
+      const open=Math.max(release,side<0?Math.sin(Math.PI*reach)*.95:0);
+      for(const m of morphs)m.inf[m.index]=open;
+      wristOffset.set(.018*side,-.037,.104).applyQuaternion(hand.quaternion);
+      requested.copy(hand.position).add(wristOffset);
+      twoBones(shoulder,requested,pole,.302,.278,elbow,wrist);
+      if(wrist.distanceToSquared(requested)>1e-8)hand.position.add(direction.subVectors(wrist,requested));
+      arm.position.copy(wrist);arm.scale.set(1,1,.278/.34);arm.quaternion.setFromUnitVectors(axis,direction.subVectors(elbow,wrist).normalize());
+      upper.position.copy(elbow);upper.scale.set(.001,.001,.302/294);upper.quaternion.setFromUnitVectors(axis,direction.subVectors(shoulder,elbow).normalize());
     };
   });
-  let brake = 0;
+  let brake=0,shiftPhase=1,previousShift=0;
   return (
     steer: number,
     enabled: boolean,
@@ -231,6 +252,7 @@ export async function driver(rig: T.Group) {
     handbrake: boolean,
     gas: number,
     footBrake: number,
+    dt:number,
   ) => {
     root.visible = enabled;
     if (!enabled) return;
@@ -240,9 +262,10 @@ export async function driver(rig: T.Group) {
       0.23,
     );
     legs[1].position.z = -0.008 * (gas + footBrake);
-    brake = T.MathUtils.lerp(brake, handbrake ? 1 : 0, 0.2);
-    const travel = Math.sin(Math.PI * T.MathUtils.clamp(shift / 0.21, 0, 1));
-    for (const arm of arms)
-      arm(-2.42 * steer, Math.max(travel, brake), brake > 0.1);
+    brake=T.MathUtils.damp(brake,handbrake?1:0,14,dt);
+    if(shift>previousShift+.035)shiftPhase=0;
+    previousShift=shift;shiftPhase=Math.min(1,shiftPhase+dt/.48);
+    const travel=T.MathUtils.smoothstep(shiftPhase,0,.32)*(1-T.MathUtils.smoothstep(shiftPhase,.61,1));
+    for(const arm of arms)arm(-2.42*steer,Math.max(travel,brake),brake>travel);
   };
 }

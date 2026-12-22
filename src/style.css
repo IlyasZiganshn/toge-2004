@@ -343,3 +343,5 @@ kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5
 .touchL,.touchR{display:flex;gap:12px;pointer-events:auto}
 #touchPad button{width:58px;height:58px;border-radius:50%;border:1.5px solid #ffffff66;background:#090d1488;color:#fff;font:700 18px "Barlow Condensed",sans-serif;touch-action:none;user-select:none}
 #touchPad button.active{background:#ff5a3688;border-color:#fff}
+
+.cdItem,.cdMemory{display:inline-flex;align-items:center;gap:3px}.cdMemory{flex-wrap:wrap;gap:5px;font-size:11px;margin:.2em 0}.cdMemory button,#playlistChips .cdEject{min-width:28px}.cdMemory small{opacity:.8}.cdItem button:first-child{text-align:left}

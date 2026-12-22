@@ -18,7 +18,7 @@ import { createOptics } from "./optics";
 import { createCharm } from "./charm";
 import { createWipers3D } from "./wipers3d";
 import { createWindshield3D } from "./windshield3d";
-import { createRecorder } from "./recorder";
+import { createRecorder,fitCapture } from "./recorder";
 import {
   DEFAULT_BINDS,
   isActionDown,
@@ -341,12 +341,13 @@ function ensureSound() {
   return sound;
 }
 const audioPrefs=readOptions(localStorage.togeAudio);
-let eqPreset: EQPreset = audioPrefs.preset || "flat";
+let eqPreset: EQPreset | "custom" = audioPrefs.preset || "flat";
 let eqBands: number[] = Array.isArray(audioPrefs.eq) && audioPrefs.eq.length === 5
   ? audioPrefs.eq
   : [...EQ_PRESETS.flat];
 let subLevel = Number(audioPrefs.sub ?? 0.35);
 let balLevel = Number(audioPrefs.balance ?? 0);
+let fadeLevel=Number(audioPrefs.fader??-.18);let eqMemory:number[]=Array.isArray(audioPrefs.memory)&&audioPrefs.memory.length===5?audioPrefs.memory.slice():[...EQ_PRESETS.flat];
 const mixerState = {
   engine: Number(audioPrefs.engine ?? 0.85),
   exhaust: Number(audioPrefs.exhaust ?? 0.85),
@@ -360,11 +361,11 @@ function syncAudioPrefs() {
     preset: eqPreset,
     eq: eqBands,
     sub: subLevel,
-    balance: balLevel,
+    balance: balLevel,fader:fadeLevel,memory:eqMemory,
     ...mixerState,
   });
   if (sound) {
-    sound.applyEQ(eqBands, subLevel, balLevel);
+    sound.applyEQ(eqBands, subLevel, balLevel,fadeLevel);
     Object.assign(sound.mixer, mixerState);
   }
   document.querySelectorAll<HTMLInputElement>("[data-band]").forEach((el) => {
@@ -391,7 +392,8 @@ function renderPlaylist() {
       deck.select(idx);
       settings();
     };
-    box.append(b);
+    if(idx<3)box.append(b);
+    else {const item=document.createElement("span");item.className="cdItem";const remove=document.createElement("button");remove.className="cdEject";remove.textContent="×";remove.title=tr("removeTrack")+": "+label;remove.setAttribute("aria-label",remove.title);remove.onclick=()=>{void deck.remove(idx-3)};item.append(b,remove);box.append(item)}
   });
 }
 function fmtTime(sec: number) {
@@ -410,6 +412,9 @@ $("sub").value = String(subLevel * 100);
 $("sub").oninput = () => { subLevel = +$("sub").value / 100; syncAudioPrefs(); };
 $("balance").value = String(balLevel * 100);
 $("balance").oninput = () => { balLevel = +$("balance").value / 100; syncAudioPrefs(); };
+$("fader").value=String(fadeLevel*100);$("fader").oninput=()=>{fadeLevel=+$("fader").value/100;syncAudioPrefs()};
+$("eqStore").onclick=()=>{eqMemory=[...eqBands];syncAudioPrefs();$("eqFeedback").textContent=tr("memorySaved")};
+$("eqRecall").onclick=()=>{eqBands=[...eqMemory];eqPreset="custom";syncAudioPrefs();$("eqFeedback").textContent=tr("memoryRecall")};
 for (const [id, ch] of [
   ["mixEngine", "engine"],
   ["mixExhaust", "exhaust"],
@@ -434,7 +439,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((btn) => {
 document.querySelectorAll<HTMLInputElement>("[data-band]").forEach((el) => {
   el.oninput = () => {
     eqBands[+el.dataset.band!] = +el.value;
-    eqPreset = "flat";
+    eqPreset = "custom";
     syncAudioPrefs();
   };
 });
@@ -451,22 +456,26 @@ $("playPause").onclick = () => {
 };
 syncAudioPrefs();
 renderPlaylist();
+let captureNative=false;
 const recorder = createRecorder(
   $("game") as unknown as HTMLCanvasElement,
   $("glass") as unknown as HTMLCanvasElement,
   () => {
-    sound ??= new Sound();
-    syncAudioPrefs();
-    return sound.recordStream;
+    ensureSound();
+    return sound!.recordStream;
   },
   (st) => {
     const b = $("btnRec");
+    if(captureNative!==st.recording){captureNative=st.recording;resizeBuffers();}
+    b.setAttribute("aria-pressed",String(st.recording));b.title=tr(st.failed?"recError":st.recording?"recStop":"recStart");
+    if(st.failed){$("tips").textContent=tr("recError");}
     b.classList.toggle("on", st.recording);
     b.textContent = st.recording ? `● ${fmtTime(st.elapsed)}` : "●";
   },
 );
 $("btnRec").hidden = !recorder.supported;
 $("btnRec").onclick = () => recorder.toggle();
+$("btnRec").title=tr("recStart");
 $("next").onclick = () => { ensureSound(); radio = true; deck.next(1); };
 $("previous").onclick = () => { ensureSound(); radio = true; deck.next(-1); };
 $("import").onclick = () => { ensureSound(); $("files").click(); };
@@ -499,10 +508,13 @@ function closePanel() {
 document
   .querySelectorAll<HTMLButtonElement>(".close")
   .forEach((b) => (b.onclick = closePanel));
+function resizeBuffers(){
+ const box=fitCapture(innerWidth,innerHeight);
+ const w=captureNative?box.width:innerWidth,h=captureNative?box.height:innerHeight,pr=captureNative?1:+$("quality").value;
+ renderer.setPixelRatio(pr);renderer.setSize(w,h,false);optics.resize(w,h,pr);
+}
 function settings() {
-  renderer.setPixelRatio(+$("quality").value);
-  renderer.setSize(innerWidth, innerHeight, false);
-  optics.resize(innerWidth, innerHeight, +$("quality").value);
+  resizeBuffers();
   camera.aspect = innerWidth / innerHeight;
   camera.fov = +$("fov").value;
   camera.updateProjectionMatrix();
@@ -957,7 +969,7 @@ function frame(now: number) {
   resetGeometry = false;
   const hand = hb && !paused;
   cabin(dt, car.gear, car.shiftTime, hand);
-  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake);
+  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake,paused?0:dt);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist);
   dash(
@@ -1028,6 +1040,7 @@ function frame(now: number) {
     night,
     +$("brightness").value / 100,
   );
+  recorder.frame();
   const showHud = hud && !paused;
   $("hud").hidden = !showHud;
   $("topActions").hidden = !showHud;

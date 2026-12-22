@@ -1,3 +1,4 @@
+import {coupeSpeakers} from "./stereo-field";
 /** Realistic muffled in-cabin 4-cyl combustion-pulse engine, 5-band JDM stereo EQ, 6-ch mixer & recorder tap. */
 export type EQPreset = "flat" | "bass" | "club" | "night" | "vocal" | "cabin";
 export const EQ_BANDS = [60, 230, 910, 3600, 14000] as const;
@@ -101,6 +102,7 @@ export class Sound {
   private musicEQNodes: BiquadFilterNode[] = [];
   private subFilter = this.ctx.createBiquadFilter();
   private panner = this.ctx.createStereoPanner();
+  private setFader:(x:number,smooth?:boolean)=>void;
   private mediaAttached = false;
 
   // Dual-layer real combustion-pulse engine synth (warm idle/cruise + load throat layer).
@@ -162,7 +164,7 @@ export class Sound {
     this.subFilter.type = "lowshelf";
     this.subFilter.frequency.value = 85;
     this.subFilter.gain.value = this.sub * 7;
-    head.connect(this.subFilter).connect(this.panner).connect(this.bus);
+    head.connect(this.subFilter).connect(this.panner);this.setFader=coupeSpeakers(c,this.panner,this.bus);this.setFader(-.18,false);
     this.music.gain.value = 0;
     this.music.connect(this.musicBus);
 
@@ -253,7 +255,7 @@ export class Sound {
       // Fallback: element continues playing directly if already captured.
     }
   }
-  applyEQ(bands: number[], sub: number, balance: number) {
+  applyEQ(bands: number[], sub: number, balance: number,fader=-.18) {
     this.eq = bands.slice(0, 5);
     this.sub = Math.max(0, Math.min(1, sub));
     this.balance = Math.max(-1, Math.min(1, balance));
@@ -262,7 +264,7 @@ export class Sound {
       node.gain.setTargetAtTime(Math.max(-10, Math.min(10, this.eq[i] || 0)), t, 0.04);
     });
     this.subFilter.gain.setTargetAtTime(this.sub * 7.5, t, 0.05);
-    this.panner.pan.setTargetAtTime(this.balance, t, 0.04);
+    this.panner.pan.setTargetAtTime(this.balance, t, 0.04);this.setFader(fader);
   }
 
   // Gentle pneumatic air release (no harsh synthetic bang).

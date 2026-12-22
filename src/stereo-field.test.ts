@@ -1,0 +1,4 @@
+import {it,expect} from 'vitest';
+import {faderWeights,speakerPaths} from './stereo-field';
+it('keeps front/rear gain bounded without centre boost or hard silencing',()=>{for(const x of [-8,-.94,-.5,0,.25,.8,2,NaN]){const [f,r]=faderWeights(x);expect(f+r).toBeCloseTo(1);expect(Math.min(f,r)).toBeGreaterThanOrEqual(0)}expect(faderWeights(-1)).toEqual([1,0]);expect(faderWeights(1)).toEqual([0,1])});
+it('models the closer driver-side first arrival, far-ear crosstalk and limited glass returns',()=>{for(const row of [0,1]){const direct=(a:number,b:number)=>speakerPaths.filter(p=>p.row===row&&p.channel===a&&p.to===b).sort((a,b)=>a.m-b.m);expect(direct(1,1)[0].m).toBeLessThan(direct(0,0)[0].m);expect(direct(1,0)[0].m).toBeGreaterThan(direct(1,1)[0].m);expect(direct(1,0)[0].hz).toBeLessThan(direct(1,1)[0].hz);expect(direct(0,0)[1].g).toBeLessThan(direct(0,0)[0].g*.13)}});

@@ -6,13 +6,28 @@ const tracks = ["AFTER RAIN", "LAKE MIST", "REDLINE"];
 export class Radio {
   station = Number(localStorage.station) || 0;
   volume = Number(localStorage.volume ?? 0.75);
-  pausedByUser = false;
+  pausedByUser = localStorage.togeCDPaused === '1';
+  private loaded: File | null = null;
+  private objectURL='';
+  private positions: Record<string,number> = (()=>{try{return JSON.parse(localStorage.togeCDTimes||'{}')||{}}catch{return {}}})();
+  private id(f:File){return JSON.stringify([f.name,f.size,f.lastModified])}
+  private remember(force=false){
+    if(!this.loaded || this.player.readyState<1)return;
+    const pos=this.player.currentTime,id=this.id(this.loaded);
+    if(!Number.isFinite(pos)||(!force&&Math.abs((this.positions[id]||0)-pos)<2))return;
+    this.positions[id]=this.player.ended?0:pos; try{localStorage.togeCDTimes=JSON.stringify(this.positions)}catch{}
+  }
+  private async savePlaylist(){try{await set("playlist",this.playlist)}catch{this.notice(tr("temporary"))}}
   private player = new Audio();
   private playlist: File[] = [];
   private current = -1;
   active = false;
   constructor(private refresh: () => void) {
-    this.player.onended = () => this.next(1);
+    this.player.preload='metadata';
+    this.player.ontimeupdate=()=>this.remember();
+    window.addEventListener('pagehide',()=>this.remember(true));
+    this.player.onloadedmetadata=()=>{if(!this.loaded)return;const t=this.positions[this.id(this.loaded)];if(t>0 && t<this.player.duration-.15)this.player.currentTime=t};
+    this.player.onended = () => {this.remember(true);this.next(1)};
     this.player.onerror = () => {
       this.active = false;
       this.station = 0;
@@ -36,12 +51,12 @@ export class Radio {
     this.refresh();
   }
   togglePause() {
-    this.pausedByUser = !this.pausedByUser;
+    this.pausedByUser = !this.pausedByUser; this.remember(true);
     this.refresh();
   }
   seek(ratio: number) {
     if (this.isExternal && isFinite(this.player.duration) && this.player.duration > 0) {
-      this.player.currentTime = Math.max(0, Math.min(1, ratio)) * this.player.duration;
+      this.player.currentTime = Math.max(0, Math.min(1, ratio)) * this.player.duration;this.remember(true);
     }
   }
   progress() {
@@ -49,7 +64,7 @@ export class Radio {
     return { cur: this.player.currentTime || 0, dur, paused: this.pausedByUser };
   }
   async restore() {
-    this.playlist = (await get("playlist").catch(() => [])) || [];
+    const saved=await get("playlist").catch(()=>[]);this.playlist=Array.isArray(saved)?saved.filter(f=>f instanceof File):[];
     if (this.station >= 3 + this.playlist.length) this.station = 0;
     this.refresh();
   }
@@ -77,29 +92,33 @@ export class Radio {
   }
   async load(files: FileList) {
     if (!files.length) return;
-    this.playlist = Array.from(files);
-    this.current = -1;
-    this.station = 3;
-    this.pausedByUser = false;
-    this.refresh();
-    try {
-      await set("playlist", this.playlist);
-    } catch {
-      this.notice(tr("temporary"));
-    }
+    const existing=new Map(this.playlist.map((f,i)=>[this.id(f),i]));let first=-1;
+    for(const f of Array.from(files)){const k=this.id(f);let i=existing.get(k);if(i===undefined){i=this.playlist.length;existing.set(k,i);this.playlist.push(f)}if(first<0)first=i}
+    this.select(3+first);await this.savePlaylist();
   }
+  async remove(index:number){
+    if(!Number.isInteger(index)||index<0||index>=this.playlist.length)return;
+    this.remember(true);const [gone]=this.playlist.splice(index,1);delete this.positions[this.id(gone)];
+    if(this.station===3+index){this.station=this.playlist.length?3+Math.min(index,this.playlist.length-1):0}
+    else if(this.station>3+index)this.station--;
+    this.refresh();await this.savePlaylist();
+  }
+
   sync(paused: boolean, radio: boolean, preview = false, routedToBus = false) {
     localStorage.station = String(this.station);
     localStorage.volume = String(this.volume);
     // Avoid squaring volume when Web Audio musicBus already scales the signal.
     this.player.volume = routedToBus ? 1 : this.volume;
-    if (this.current !== this.station) {
-      this.player.pause();
-      if (this.player.src) URL.revokeObjectURL(this.player.src);
-      this.current = this.station;
-      if (this.station >= 3)
-        this.player.src = URL.createObjectURL(this.playlist[this.station - 3]);
+    localStorage.togeCDPaused=this.pausedByUser?'1':'0';
+    const target=this.isExternal?this.playlist[this.station-3]:null;
+    if (this.loaded !== target || this.current !== this.station && !target) {
+      this.remember(true);this.player.pause();
+      this.loaded=target||null;
+      if(this.objectURL){URL.revokeObjectURL(this.objectURL);this.objectURL=''}
+      if(this.loaded){this.objectURL=URL.createObjectURL(this.loaded);this.player.src=this.objectURL}
+      else if(this.player.hasAttribute('src')){this.player.removeAttribute('src');this.player.load()}
     }
+    this.current=this.station;
     this.active = (!paused || preview) && radio && !this.pausedByUser && this.station >= 3;
     if (!this.active) this.player.pause();
     else if (this.player.paused) void this.player.play().catch(() => {});

@@ -39,3 +39,6 @@ Botanical pass (private). models/botany/SugiNeedleStudy.blend and bake_canopy.py
 Mikage Pass: original route-streamed ravine geometry, three procedural tree recovery shapes, interlocking crown geometry, gabled valley homes with paired inhabited windows; src/ridgeline.ts. Ground uses the existing bundled CC0 soil scan. Herbarium / cockpit / optics assets are retained. No model, texture, recording or code from the Pioneer comparison has been imported.
 
 Distant cluster masters: `models/botany/bake_mikage.py` creates two original metre-scale multi-tree stands from individually bent terminal sprays and forked wood. Their `mikage-{cedar,mixed}.webp` transparent orthographic Cycles bakes populate three-axis stable folded meshes beyond the full-resolution roadside trees. Both the generator and source textures are included. No external tree art used in these assets.
+
+## Driver Studio — original garment / gloves
+Source: models/studio_driver.py, editable models/Driver.blend; runtime models/packed/Driver.glb. Original geometry, exposed fingertips with release shape keys, palm/hand patterns, asymmetric garment folds and sleeve seams. Materials authored in Blender and the original runtime weave. No imported third-party character mesh, texture or recording.

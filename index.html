@@ -66,6 +66,7 @@
             <button data-preset="vocal">VOCAL</button>
             <button data-preset="cabin">CABIN</button>
           </div>
+          <div class="cdMemory"><button id="eqStore" data-i18n="saveEQ"></button><button id="eqRecall" data-i18n="recallEQ"></button><small id="eqFeedback" aria-live="polite"></small></div>
           <div class="eqBands">
             <label><span>60</span><input data-band="0" type="range" min="-10" max="10" step="0.5" value="0" /></label>
             <label><span>230</span><input data-band="1" type="range" min="-10" max="10" step="0.5" value="0" /></label>
@@ -76,6 +77,7 @@
           <div class="mixerGrid">
             <label data-i18n="volume">Громкость <input id="volume" type="range" min="0" max="100" /></label>
             <label data-i18n="subwoofer">Сабвуфер <input id="sub" type="range" min="0" max="100" value="35" /></label>
+            <label data-i18n="fader">Фейдер <input id="fader" type="range" min="-100" max="100" value="-18" /></label>
             <label data-i18n="balance">Баланс L/R <input id="balance" type="range" min="-100" max="100" value="0" /></label>
             <label data-i18n="mixEngine">Двигатель <input id="mixEngine" type="range" min="0" max="100" value="85" /></label>
             <label data-i18n="mixExhaust">Выхлоп <input id="mixExhaust" type="range" min="0" max="100" value="85" /></label>
