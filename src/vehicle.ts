@@ -237,17 +237,17 @@ export class Vehicle {
     const { v, lateral, yawRate } = this;
     const approach = (value: number, target: number, rate: number) =>
       value + (target - value) * (1 - Math.exp(-dt * rate));
-    // Exact critically damped rack: finite acceleration, no overshoot, quick opposite lock.
+    // Exact critically damped rack: crisp turn-in, no overshoot, quick opposite lock.
     const request=clamp(right,-1,1);
-    const w=request*this.steer<0?34:request===0?14:26;
+    const w=request*this.steer<0?36:request===0?20:28;
     const offset=this.steer-request,carry=(this.rackVelocity+w*offset)*dt,decay=Math.exp(-w*dt);
     this.rackVelocity=(this.rackVelocity-w*carry)*decay;
     this.steer=clamp(request+(offset+carry)*decay,-1,1);
     const absV = Math.abs(v);
     const sideSlip = Math.atan2(lateral, Math.max(3,absV));
     const slipWeight = clamp((Math.abs(sideSlip)-.035)/.085,0,1)*(1-.85*this.brakePressure);
-    const counterLock = sideSlip*this.steer>0 ? Math.min(.29,Math.abs(sideSlip)*.95)*slipWeight : 0;
-    const delta = this.steer*(.032+.34/(1+.018*absV*absV)+counterLock);
+    const counterLock = sideSlip*this.steer>0 ? Math.min(.30,Math.abs(sideSlip)*.95)*slipWeight : 0;
+    const delta = this.steer*(.044+.34/(1+.0135*absV*absV)+counterLock);
     // Smooth automatic reverse engagement when holding brake at rest (and exit on gas).
     this.shiftTime = Math.max(0, this.shiftTime - dt);
     this.shiftCooldown = Math.max(0,this.shiftCooldown-dt);
@@ -380,7 +380,7 @@ export class Vehicle {
     const drive=hand?0:this.clutchTorque*reduction*coupe.efficiency;
     const inertia = independent?coupe.wheelInertia[1]:1.55+.095*(reduction*radius)**2*this.clutch*clamp((axle-v*.6)/3,0,1);
     const diff = clamp(((this.wheels[2].omega??0)-(this.wheels[3].omega??0))*28,-570,570);
-    const mu = 1.08 - wet * (0.29 + 0.23 * clamp((v - 23) / 20, 0, 1));
+    const mu = 1.09 - wet * (0.24 + 0.16 * clamp((v - 23) / 21, 0, 1));
     let vertical=-mass*g,rollMoment=0,pitchMoment=0,rolling=0;
     // The chassis moves relative to the road tangent. A crest reduces the
     // tangent velocity while the chassis retains its vertical momentum.
@@ -447,9 +447,9 @@ export class Vehicle {
       (lateral + dt * (fy / mass - v * yawRate)) * Math.min(1, this.v / 2);
     this.yawRate =
       clamp(
-        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.45 : 1.55)),
-        -1.55,
-        1.55,
+        yawRate + dt * (moment / 2150 - yawRate * (hand ? 0.44 : 1.42)),
+        -1.60,
+        1.60,
       ) * Math.min(1, this.v / 2);
     const progress = Math.max(
       0,

@@ -13,7 +13,7 @@ export const coupe={
     status:"calibration",source:"simulation tuning",
     pitchInertia:1930,rollInertia:570,damping:3000,
     bar:[6600,4400],stop:175000,extension:.095,compression:.085,
-    airDensity:1.225,dragArea:.653,relaxation:.19
+    airDensity:1.225,dragArea:.653,relaxation:.13
   }
 };
 export type Surface="asphalt"|"paint"|"gravel"|"grass"|"mud";

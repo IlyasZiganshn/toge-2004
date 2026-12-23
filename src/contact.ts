@@ -24,9 +24,9 @@ export function contact(tire: {
   tire.relaxedAngle+=(alpha-tire.relaxedAngle)*(1-Math.exp(-reference*dt/coupe.calibration.relaxation));
   const demand = previous+k*drive;
   const free = Math.max(-k*limit,demand-k*brake);
-  const lateral = limit * Math.sin(1.42*Math.atan((front?8.8:11.5)*tire.relaxedAngle/mu))
+  const lateral = limit * Math.sin(1.44*Math.atan((front?9.4:11.7)*tire.relaxedAngle/mu))
     * Math.min(1,Math.abs(vx)/2);
-  const stiffness = limit * 10.2 / (mu*reference);
+  const stiffness = limit * 10.6 / (mu*reference);
   const linear = (free-vx)*stiffness/(1+k*stiffness);
   const combined = Math.hypot(linear,lateral);
   const scale = Math.min(1,limit/Math.max(1,combined));
@@ -37,11 +37,11 @@ export function contact(tire: {
   const fx = linear*scale*residual;
   const surface = Math.max(0,free-k*fx);
   const slip = (surface-vx)/reference;
-  const slide = Math.min(1, Math.max(0,Math.abs(slip)-.11)*1.6);
+  const slide = Math.min(1, Math.max(0,Math.abs(slip)-.12)*1.5);
   tire.omega = surface/radius;
   tire.slipRatio = slip;
   tire.slipAngle = alpha;
   tire.gripLimit = limit;
   tire.longitudinalForce = fx;
-  tire.corneringForce = lateral*scale*(1-.8*slide);
+  tire.corneringForce = lateral*scale*(1-.68*slide);
 }

@@ -264,15 +264,15 @@ function makeEnv(top: number, horizon: number, ground: number) {
   mat.dispose();
   return rt.texture;
 }
-const envDay = makeEnv(0x6d9fd6, 0xdfe9ee, 0x3f4739);
+const envDay = makeEnv(0x528ad0, 0xd8e5ee, 0x2c2e24);
 const envDusk = makeEnv(0x4b4f82, 0xe89b6e, 0x2c2726);
 const envNight = makeEnv(0x030508, 0x0f141c, 0x050608);
 scene.environment = envNight;
 scene.environmentIntensity = 0.22;
 const valleyUniforms=atmosphereUniforms();
 const panorama = sky(scene,valleyUniforms);
-const hemi = new T.HemisphereLight(0xbcd8ff, 0x3b3833),
-  sun = new T.DirectionalLight(0xffe9ce);
+const hemi = new T.HemisphereLight(0xbcd8ff, 0x3b3228),
+  sun = new T.DirectionalLight(0xfff0d4);
 sun.position.set(-25, 32, -14);
 sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.near = 2;
@@ -283,7 +283,7 @@ sun.shadow.camera.top = 36;
 sun.shadow.camera.bottom = -36;
 sun.shadow.bias = -0.0005;
 scene.add(hemi, sun, sun.target);
-const dayFog = new T.Color(0x637f88),
+const dayFog = new T.Color(0x7e99ab),
   goldFog = new T.Color(0xad8980),
   mistFog = new T.Color(0xc8ced0),
   amberSun = new T.Color(0xff8844);
@@ -1046,7 +1046,7 @@ function frame(now: number) {
     .lerp(dayFog, light)
     .lerp(goldFog, 0.6 * dusk)
     .lerp(mistFog, mist);
-  fog.density = 0.0115 + 0.0025 * (1 - light) + 0.0022 * water + 0.025 * mist;
+  fog.density = 0.0072 + 0.0055 * (1 - light) + 0.0028 * water + 0.024 * mist;
   const roof=cover(s),tunnel=roof==="bore",sheltered=roof!=="sky";
   const modS = ((s % 640) + 640) % 640;
   const tunnelMix =
@@ -1065,11 +1065,11 @@ function frame(now: number) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
-  scene.environmentIntensity = q < 0.8 ? 0.16 : T.MathUtils.lerp(0.18 + 0.78 * light, 0.24, tunnelMix);
-  renderer.toneMappingExposure = T.MathUtils.lerp(0.96 + 0.14 * light - 0.06 * mist, 1.14, tunnelMix);
-  const openSun = (0.025 + 2.35 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
+  scene.environmentIntensity = q < 0.8 ? 0.16 : T.MathUtils.lerp(0.18 + 0.62 * light, 0.24, tunnelMix);
+  renderer.toneMappingExposure = T.MathUtils.lerp(0.95 + 0.09 * light - 0.05 * mist, 1.16, tunnelMix);
+  const openSun = (0.025 + 3.15 * light) * (1 - 0.76 * mist) * (1 - 0.40 * water);
   sun.intensity = T.MathUtils.lerp(openSun, 0.02, tunnelMix);
-  hemi.intensity = T.MathUtils.lerp(0.16 + 1.05 * light, 0.46, tunnelMix);
+  hemi.intensity = T.MathUtils.lerp(0.10 + 0.68 * light, 0.46, tunnelMix);
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {
