@@ -1,0 +1,3 @@
+# Asset credits / attribution
+
+The game uses Three.js (MIT): three.txt; idb-keyval (Apache 2.0): idb.txt; meshoptimizer (MIT): meshoptimizer.txt; Zen and Barlow fonts: zen.txt, barlow.txt. Source recording credits and license notices: LICENSES.md, spec/FIELD-LICENSES.md, spec/FOLEY-SOURCES.md, spec/JAPANESE-FIELD-PROVENANCE.json. Source PBR texture credits, creators and individual asset links: textures/manifest.json. Original meshes were authored for TŌGE 2004. Timber and rock donor credits: models/kaido/wood-license.json; models/tanigawa/rock-license.json; models/tanigawa/outcrop-license.json.
