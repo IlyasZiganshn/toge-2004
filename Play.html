@@ -8,8 +8,8 @@
 <script defer src="./assets/portable-models1-5628fdd45559.js"></script>
 <script defer src="./assets/portable-textures0-eb0cdab5eeb5.js"></script>
 <script defer src="./assets/portable-textures1-ee785ffc2e42.js"></script>
-<script defer src="./assets/portable-game-d231807dcc8e.js"></script>
-  <link rel="stylesheet" href="./assets/index-BbdLoDNF.css">
+<script defer src="./assets/portable-game-0d32dd9e6854.js"></script>
+  <link rel="stylesheet" href="./assets/index-z86YdCU1.css">
 
   <body>
     <style>#passBoot{z-index:9000;color:#eee7d9;background:#111b20;place-items:center;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#passBoot[hidden]{display:none}#passBoot>div{width:min(82vw,35rem)}#passBoot small{color:#8bb7b5;letter-spacing:.15em}#passBoot strong,#passBoot span{margin:1rem 0;display:block}#passBoot progress{accent-color:#db9c60;width:100%}#passBoot button{color:#fff;background:#26363c;border:1px solid #84999c;min-height:42px;margin-top:1rem;padding:.5rem 1rem}</style>
@@ -49,6 +49,7 @@
       <button id="btnFullHud" title="Полный экран">⛶</button>
       <button id="btnPause" title="Пауза">❚❚</button>
     </div>
+    <div id="directionPod" hidden><button id="directionButton" type="button"></button><span id="directionHelp" role="status" aria-live="polite"></span></div>
     <div id="gaugeCluster" hidden><span id="hudGear">1</span><b id="hudSpeed">0</b><small id="hudUnit" data-i18n="kmh">км/ч</small></div>
     <div id="driftBox" hidden><em data-i18n="drift">ЗАНОС</em><span id="driftVal">0° · 0.0 м</span></div>
     <div id="telemetry" hidden></div>
@@ -178,6 +179,9 @@
             >Телеметрия FPS
             <input id="telemetryOn" type="checkbox"
           /></label>
+          <div><button type="button" id="download-csv" disabled>↓ CSV</button> <button type="button" id="download-json" disabled>↓ JSON</button></div>
+          <label data-i18n="autoClutch">Автосцепление в МКПП <input id="autoClutch" type="checkbox"></label>
+          <label data-i18n="assist">Помощь в поворотах <input id="assist" type="checkbox"></label>
           <label data-i18n="steering"
             >Руль <input id="steering" type="range" min="50" max="150"
           /></label>
