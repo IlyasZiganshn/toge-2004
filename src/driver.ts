@@ -227,8 +227,9 @@ export async function driver(rig: T.Group) {
     const bendCuff=knitCuff(root,side,upperMat,binding);
     return (turn: number, reach: number, brake: boolean) => {
       const {angle,lift,release}=gripPose(turn,side,side>0?T.MathUtils.smoothstep(reach,0,.26):0,side>0&&reach>.010);
+      // Clear the upper wheel rim cleanly during hand-over-wheel transfers (ANI-003).
       hand.position
-        .set(side * (0.178 + 0.019 * lift), -.001, -.003 + 0.031 * lift)
+        .set(side * (0.178 + 0.028 * lift), -.001 + 0.014 * lift, -.003 + 0.052 * lift)
         .applyAxisAngle(axis, angle)
         .applyQuaternion(wheel)
         .add(hub);
@@ -251,12 +252,12 @@ export async function driver(rig: T.Group) {
       // Distal fingers loosen during transfer, then close around the actual lever.
       const open=Math.max(release,side<0?Math.sin(Math.PI*reach)*.95:0);
       for(const m of morphs)m.inf[m.index]=open;
-      wristOffset.set(.018*side,-.037,.104).applyQuaternion(hand.quaternion);
+      wristOffset.set(.018*side,-.034,.098).applyQuaternion(hand.quaternion);
       requested.copy(hand.position).add(wristOffset);
-      twoBones(shoulder,requested,pole,.302,.278,elbow,wrist);
+      twoBones(shoulder,requested,pole,.308,.285,elbow,wrist);
       if(wrist.distanceToSquared(requested)>1e-8)hand.position.add(direction.subVectors(wrist,requested));
-      bendCuff(hand,wrist,elbow);direction.subVectors(elbow,wrist).normalize();arm.position.copy(wrist).addScaledVector(direction,.035);arm.scale.set(1,1,(.278-.035)/.34);arm.quaternion.setFromUnitVectors(axis,direction);
-      upper.position.copy(elbow);upper.scale.set(.001,.001,.302/294);upper.quaternion.setFromUnitVectors(axis,direction.subVectors(shoulder,elbow).normalize());
+      bendCuff(hand,wrist,elbow);direction.subVectors(elbow,wrist).normalize();arm.position.copy(wrist).addScaledVector(direction,.035);arm.scale.set(1,1,(.285-.035)/.34);arm.quaternion.setFromUnitVectors(axis,direction);
+      upper.position.copy(elbow);upper.scale.set(.001,.001,.308/294);upper.quaternion.setFromUnitVectors(axis,direction.subVectors(shoulder,elbow).normalize());
     };
   });
   let brake=0,shiftPhase=1,previousShift=0;

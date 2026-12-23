@@ -22,14 +22,17 @@ export function glass(camera:T.PerspectiveCamera,rig:T.Group){
  vec2 uv=gl_FragCoord.xy/uSize;vec3 V=normalize(-pv);
  // A convex outer bead bends the actual neighbouring scene in screen space.
  // Normalized offsets account for viewport aspect, not the browser window size.
- vec2 disp=q*(.0048+.009*rr)*vec2(uSize.y/uSize.x,1.)*(.67+.33*z);
+ vec2 disp=q*(.0088+.0135*rr)*vec2(uSize.y/uSize.x,1.)*(.62+.38*z);
  vec3 refr=texture2D(uBack,clamp(uv-disp,.001,.999)).rgb;
  vec3 back=texture2D(uBack,uv).rgb;
  vec3 N=normalize(vec3(q.x,-q.y*.91,z+.32)); vec3 L=normalize(lampV);float dist2=max(1.,dot(lampV,lampV));
- float hl=pow(max(0.,dot(N,normalize(L+V))),32.)*uShine*min(1.,58./dist2);
- float rim=smoothstep(.54,.97,rr);float sky=(.018+.068*(1.-uDark))*max(0.,-q.y+.18)*rim;
- vec3 outc=mix(refr,back,.10)*(1.-.21*rim)+vec3(.69,.80,.95)*sky+uColour*(.38*hl);
- gl_FragColor=vec4(outc,(1.-smoothstep(1.-aa,1.,rr))*(.77+.16*rim));}`});
+ float hl=pow(max(0.,dot(N,normalize(L+V))),20.)*uShine*min(1.1,90./dist2);
+ float skyHl=pow(max(0.,dot(N,normalize(vec3(-0.18,0.84,0.52)))),10.)*(.12+.24*(1.-uDark));
+ float headGlint=pow(max(0.,dot(N,normalize(vec3(0.,-0.45,0.88)))),14.)*uDark*0.09*smoothstep(0.1,0.9,rr);
+ float rim=smoothstep(.46,.96,rr);float sky=(.095+.14*(1.-uDark))*max(0.,-q.y+.28)*rim;
+ float darkRing=smoothstep(.58,.93,rr)*(1.-max(0.,-q.y))*0.28;
+ vec3 outc=mix(refr,back,.08)*(1.-darkRing)+vec3(.68,.79,.94)*(sky+skyHl)+vec3(1.,.90,.72)*headGlint+uColour*(.62*hl);
+ gl_FragColor=vec4(outc,(1.-smoothstep(1.-aa,1.,rr))*(.82+.16*rim));}`});
  const mesh=new T.Mesh(g,m);mesh.name='Kasumi physical water lenses';mesh.userData.opticalLayer=true;mesh.frustumCulled=false;mesh.renderOrder=110;mesh.layers.set(7);camera.layers.enable(7);rig.add(mesh);const size=new T.Vector2();
  // Rain suspended in the air is independent of the pane. Fixed world-space
  // cells descend coherently; head movement does not respawn random streaks.
@@ -40,10 +43,10 @@ export function glass(camera:T.PerspectiveCamera,rig:T.Group){
  const rr={uT:{value:0},uEye:{value:new T.Vector3()},uPower:{value:0},uDay:{value:0},uLamp:U.uFixture,uTint:U.uColour};
  const rm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:rr,vertexShader:`
  attribute float endPt;uniform vec3 uEye,uLamp,uTint;uniform float uT,uPower,uDay;varying vec4 vRain;
- void main(){vec3 box=vec3(9.,6.,13.);float v=6.8+.17*position.z;vec3 wp=uEye+mod(position+vec3(-.48,-v,.12)*uT-uEye+box*.5,box)-box*.5;
- wp+=vec3(.003,.079+position.x*.004,-.002)*endPt;
- float d=length(wp-uEye),light=1./(1.+.12*dot(wp-uLamp,wp-uLamp));
- vRain=vec4(mix(vec3(.40,.51,.66),uTint,light*.72),uPower*smoothstep(1.7,2.55,d)*(.033+.073*uDay+.16*light));
+ void main(){vec3 box=vec3(9.,6.,13.);float v=7.6+.22*position.z;vec3 wp=uEye+mod(position+vec3(-.55,-v,.18)*uT-uEye+box*.5,box)-box*.5;
+ wp+=vec3(.006,.19+position.x*.008,-.008)*endPt;
+ float d=length(wp-uEye),light=1./(1.+.075*dot(wp-uLamp,wp-uLamp));
+ vRain=vec4(mix(vec3(.56,.67,.82),uTint,light*.75),uPower*smoothstep(1.5,2.45,d)*(.115+.14*uDay+.30*light));
  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,fragmentShader:`varying vec4 vRain;void main(){gl_FragColor=vRain;}`});
  const falling=new T.LineSegments(rg,rm);falling.name='Kasumi freefall in the world';falling.layers.set(7);falling.frustumCulled=false;falling.renderOrder=107;rig.add(falling);
  let copy:T.FramebufferTexture|null=null,lastW=0,lastH=0;

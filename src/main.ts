@@ -305,6 +305,11 @@ const lamps = lighting(scene, rig, point),
 optimizeCabin(rig,camera);
 const valleyAtmosphere=exteriorTransport(scene,rig,valleyUniforms);
 let fogLights = false,
+  weatherReady = false,
+  smoothLight = 0,
+  smoothDusk = 0,
+  smoothMist = 0,
+  smoothWater = 0,
   headlightsOn = url.get("lights") !== "off",
   signal = 0,
   cycle = 0,
@@ -903,14 +908,15 @@ function frame(now: number) {
       worstMs *= 0.85;
     }
   }
-  const {
-    night,
-    light,
-    dusk,
-    clock,
-    mist,
-    rain: water,
-  } = climate(currentWeather(), time, event.seed, mode === "endless");
+  const targetClimate = climate(currentWeather(), time, event.seed, mode === "endless");
+  const clock = targetClimate.clock, night = targetClimate.night;
+  const blend = weatherReady ? Math.min(1, dt * 1.4) : 1;
+  weatherReady = true;
+  smoothLight += (targetClimate.light - smoothLight) * blend;
+  smoothDusk += (targetClimate.dusk - smoothDusk) * blend;
+  smoothMist += (targetClimate.mist - smoothMist) * blend;
+  smoothWater += (targetClimate.rain - smoothWater) * blend;
+  const light = smoothLight, dusk = smoothDusk, mist = smoothMist, water = smoothWater;
   if (!manualWiper) wiper = water > 0.04 ? 1 : 0;
   wet = T.MathUtils.damp(wet, water, water > wet ? 0.25 : 0.045, dt);
   const steering = +$("steering").value / 100;
@@ -1042,6 +1048,10 @@ function frame(now: number) {
     .lerp(mistFog, mist);
   fog.density = 0.0115 + 0.0025 * (1 - light) + 0.0022 * water + 0.025 * mist;
   const roof=cover(s),tunnel=roof==="bore",sheltered=roof!=="sky";
+  const modS = ((s % 640) + 640) % 640;
+  const tunnelMix =
+    T.MathUtils.smoothstep(modS, 434, 456) *
+    (1 - T.MathUtils.smoothstep(modS, 568, 590));
   const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
   if (scene.environment !== targetEnv) scene.environment = targetEnv;
   const q = +$("quality").value;
@@ -1049,18 +1059,17 @@ function frame(now: number) {
   // in the scene (~5-8 s freeze at tunnel portals). Toggle shadowMap.autoUpdate instead.
   const wantShadow = q >= 0.85;
   if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
-  const activeShadows = wantShadow && !tunnel && light > 0.25;
+  const activeShadows = wantShadow && tunnelMix < 0.7 && light > 0.25;
   renderer.shadowMap.autoUpdate = activeShadows;
   if (activeShadows) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
-  scene.environmentIntensity = q < 0.8 ? 0.16 : tunnel ? 0.18 : 0.18 + 0.78 * light;
-  renderer.toneMappingExposure = tunnel ? 1.12 : 0.96 + 0.14 * light - 0.06 * mist;
-  sun.intensity = tunnel
-    ? 0.02
-    : (0.025 + 2.35 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
-  hemi.intensity = tunnel ? 0.42 : 0.16 + 1.05 * light;
+  scene.environmentIntensity = q < 0.8 ? 0.16 : T.MathUtils.lerp(0.18 + 0.78 * light, 0.24, tunnelMix);
+  renderer.toneMappingExposure = T.MathUtils.lerp(0.96 + 0.14 * light - 0.06 * mist, 1.14, tunnelMix);
+  const openSun = (0.025 + 2.35 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
+  sun.intensity = T.MathUtils.lerp(openSun, 0.02, tunnelMix);
+  hemi.intensity = T.MathUtils.lerp(0.16 + 1.05 * light, 0.46, tunnelMix);
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {

@@ -107,6 +107,20 @@ export async function world(
   registerEmissive(drinksBase, 0.08, 1.05);
   registerEmissive(ramen, 0.1, 1.15);
   registerEmissive(houseBase, 0.02, 1.05);
+  // Weather pure-white plaster/stucco walls slightly so village houses blend into 2004 Gunma daylight & dusk.
+  houseBase.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!(m instanceof T.MeshStandardMaterial)) continue;
+      if (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0) continue;
+      const lum = 0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
+      if (lum > 0.62) {
+        m.color.multiplyScalar(0.76).multiply(new T.Color(0xf4efe4));
+        m.roughness = Math.max(m.roughness, 0.88);
+      }
+    }
+  });
   registerEmissive(konbini, 0.1, 0.85);
   // Tone down flat white interior box so the detailed storefront texture leads.
   konbini.traverse((o) => {
@@ -431,7 +445,7 @@ export async function world(
           const x = r() * 512,
             y = r() * 112;
           c.fillStyle =
-            "hsl(" + (72 + r() * 48) + ",40%," + (17 + r() * 25) + "%)";
+            "hsl(" + (70 + r() * 34) + ",26%," + (10 + r() * 14) + "%)";
           c.beginPath();
           c.moveTo(x, 128);
           c.lineTo(x + r() * 90 - 45, y);
@@ -574,8 +588,10 @@ export async function world(
   const wallGeometry = new T.BufferGeometry();
   const wallPoints = new T.BufferAttribute(new Float32Array(8190 * 3), 3);
   const wallUV = new T.BufferAttribute(new Float32Array(8190 * 2), 2);
+  const wallColors = new T.BufferAttribute(new Float32Array(8190 * 3), 3);
   wallGeometry.setAttribute("position", wallPoints);
   wallGeometry.setAttribute("uv", wallUV);
+  wallGeometry.setAttribute("color", wallColors);
   // Subtle galvanized diamond rockfall mesh overlay for retaining-wall cliff faces (Section 17).
   const netTex = paint(256, 256, (c) => {
     c.strokeStyle = "rgba(38,44,48,0.52)";
@@ -598,6 +614,7 @@ export async function world(
       normalMap: scanWall.normalMap,
       normalScale: new T.Vector2(0.85, 0.85),
       roughnessMap: scanWall.roughnessMap,
+      vertexColors: true,
       aoMap: scanWall.aoMap,
       aoMapIntensity: 0.5,
       roughness: 0.92,
@@ -666,9 +683,9 @@ export async function world(
   };
   const stone=await retainingMasonry(scene,point).catch(err=>{console.warn("Stone scan unavailable; preserving original shotcrete face.",err);return null});
   const distantWood=await ridgeline(scene,point);const precincts=await kaido(scene,point);
-  type Tile={b:{i:number,m:Float32Array,c:Float32Array|null}[],p:Float32Array,uv:Float32Array,bytes:number};
+  type Tile={b:{i:number,m:Float32Array,c:Float32Array|null}[],p:Float32Array,uv:Float32Array,col:Float32Array,bytes:number};
   const tileCache=new Map<string,Tile>();let tileBytes=0,hits=0,misses=0;
-  const store=(key:string,t:Tile)=>{tileCache.set(key,t);tileBytes+=t.bytes;while(tileBytes>12*1024*1024||tileCache.size>32){const first=tileCache.keys().next().value!;tileBytes-=tileCache.get(first)!.bytes;tileCache.delete(first)}};
+  const store=(key:string,t:Tile)=>{tileCache.set(key,t);tileBytes+=t.bytes;while(tileBytes>20*1024*1024||tileCache.size>48){const first=tileCache.keys().next().value!;tileBytes-=tileCache.get(first)!.bytes;tileCache.delete(first)}};
   let last = -Infinity,
     dark = false;
   const update = (s: number, night: boolean,reset=false,water=0) => {
@@ -713,7 +730,12 @@ export async function world(
     const vertex = (s: number, x: number, h: number, v: number) => {
       const p = pos(s, x, h);
       wallPoints.setXYZ(cursor, p.x, p.y, p.z);
-      wallUV.setXY(cursor++, s / 8, v);
+      wallUV.setXY(cursor, s / 8, v);
+      // Non-repeating macro weathering + base damp/moss darkening (ROAD-008).
+      const patch = 0.86 + 0.09 * Math.sin(s * 0.13) + 0.08 * Math.sin(s * 0.047 + 1.4);
+      const damp = v < 0.28 ? 0.72 + (v / 0.28) * 0.28 : v > 0.9 ? 0.86 : 1;
+      const shade = patch * damp;
+      wallColors.setXYZ(cursor++, shade * 0.97, shade, shade * (v < 0.28 ? 0.91 : 0.97));
     };
     for (let i = start - 2; i <= start + 8; i++) {
       const k = ((i % 20) + 20) % 20,
@@ -724,7 +746,7 @@ export async function world(
       const canCache=!village(a+8)&&chainage(a)!==192&&cover(a+8)==='sky';
       const tileKey=i+':'+Number(night)+':'+Number(i-start>3),cached=canCache?tileCache.get(tileKey):undefined;
       if(cached){for(const z of cached.b){const o=batches[z.i],n=Math.min(z.m.length/16,o.instanceMatrix.count-o.count);if(n<=0)continue;o.instanceMatrix.array.set(z.m.subarray(0,n*16),o.count*16);if(z.c&&o.instanceColor)o.instanceColor.array.set(z.c.subarray(0,n*3),o.count*3);o.count+=n;}
-        wallPoints.array.set(cached.p,cursor*3);wallUV.array.set(cached.uv,cursor*2);cursor+=cached.p.length/3;hits++;continue;}
+        wallPoints.array.set(cached.p,cursor*3);wallUV.array.set(cached.uv,cursor*2);wallColors.array.set(cached.col,cursor*3);cursor+=cached.p.length/3;hits++;continue;}
       const prior=canCache?batches.map(o=>o.count):[],from=cursor;
       const tangent = point(a, 1).sub(point(a, 0)),
         yaw = Math.atan2(-tangent.z, tangent.x);
@@ -828,16 +850,29 @@ export async function world(
               shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
             placeTree(kind, p, width, h, ang, shade,x<17);
           }
-          for (let j = 0; j < 10; j++) {
-            const x = 11.8 + q() * 4.8;
-            const sc = 1.8 + q() * 1.2;
+          for (let j = 0; j < 22; j++) {
+            const x = 11.4 + q() * 6.8;
+            const sc = 1.8 + q() * 1.3;
             shrub(
-              pos(a + (j * 32) / 10, x, Math.max(0, x - 8) * 0.6 - 0.08),
+              pos(a + (j * 32) / 22, x, Math.max(0, x - 8) * 0.6 + 0.06),
               sc,
-              1.3 + q() * 1.1,
+              1.1 + q() * 1.0,
               sc,
               yaw + q() * 3.14,
-              q() > 0.45 ? 0xb9c690 : 0x89a396,
+              q() > 0.45 ? 0xd0d9b8 : 0xb0c2b2,
+            );
+          }
+          // Low grass & moss tufts along bare soil skirt beside village houses (no dark multiply on pre-toned texture).
+          for (let j = 0; j < 18; j++) {
+            const b = a + (j * 32) / 18;
+            const gx = 10.6 + r() * 4.6;
+            grass(
+              pos(b, gx, Math.max(0, gx - 8) * 0.6 + 0.14),
+              2.0 + r() * 0.9,
+              0.42 + r() * 0.56,
+              1,
+              yaw + 1.4 + r() * 0.8,
+              r() > 0.45 ? 0xffffff : 0xe2e8d4,
             );
           }
         }
@@ -1051,12 +1086,12 @@ export async function world(
         placeDrinks(pos(a + (k === 11 ? 2.8 : 2.2), -6.15, 0), yaw + 1);
       }
       if(canCache&&!batches.some(o=>o.count>=o.instanceMatrix.count)){const b:Tile['b']=[];let size=0;for(let j=0;j<batches.length;j++){const o=batches[j],n=prior[j];if(o.count===n)continue;const m=Float32Array.from(o.instanceMatrix.array.subarray(n*16,o.count*16)),c=o.instanceColor?Float32Array.from(o.instanceColor.array.subarray(n*3,o.count*3)):null;b.push({i:j,m,c});size+=m.byteLength+(c?.byteLength||0);}
-       const p=Float32Array.from(wallPoints.array.subarray(from*3,cursor*3)),uv=Float32Array.from(wallUV.array.subarray(from*2,cursor*2));store(tileKey,{b,p,uv,bytes:size+p.byteLength+uv.byteLength});misses++;}
+       const p=Float32Array.from(wallPoints.array.subarray(from*3,cursor*3)),uv=Float32Array.from(wallUV.array.subarray(from*2,cursor*2)),col=Float32Array.from(wallColors.array.subarray(from*3,cursor*3));store(tileKey,{b,p,uv,col,bytes:size+p.byteLength+uv.byteLength+col.byteLength});misses++;}
     }
     scene.userData.streamTiles={hits,misses,bytes:tileBytes,tiles:tileCache.size};
     wallGeometry.setDrawRange(0, cursor);
-    wallPoints.needsUpdate = wallUV.needsUpdate = true;
-    wallGeometry.computeVertexNormals();
+    wallPoints.needsUpdate = wallUV.needsUpdate = wallColors.needsUpdate = true;
+    if (cursor > 0) wallGeometry.computeVertexNormals();
     for (const m of batches) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;

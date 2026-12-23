@@ -713,15 +713,17 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   let center=NaN,job=0,lastWet=-1;
   const pending=new Set<number>();let built=0;
   const dispose=(j:number,g:T.Group)=>{scene.remove(g);for(const a of g.children){if(!(a as T.Mesh).geometry.userData.keepAcrossRoadCells)(a as T.Mesh).geometry.dispose();if(a instanceof T.InstancedMesh)a.dispose()}chunks.delete(j)};
-  const background=(k:number,id:number)=>{if(id!==job||chunks.has(k)||pending.has(k))return;pending.add(k);const run=()=>{pending.delete(k);if(id!==job||chunks.has(k)||k<center-4||k>center+10)return;chunk(k,false);built++;};
-   if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:360});else setTimeout(run,40);};
+  const background=(k:number,id:number)=>{if(id!==job||chunks.has(k)||pending.has(k))return;pending.add(k);const run=()=>{pending.delete(k);if(id!==job||chunks.has(k)||k<center-4||k>center+10)return;chunk(k,k>=center-2&&k<=center+4);built++;};
+   if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:120});else setTimeout(run,16);};
   const step=(s:number,wet:number,reset=false)=>{
     moisture.value=T.MathUtils.clamp(wet,0,1);drainWater.visible=wet>.28;lastWet=wet;
     const k=Math.floor(s/64);if(k===center&&!reset)return;
     if(reset){job++;pending.clear();for(const [i,g]of chunks)dispose(i,g);}
     center=k;for(const [i,g]of chunks){if(i<k-4||i>k+10){dispose(i,g);continue;}g.visible=i>=k-2&&i<=k+4;}
-    for(let i=k-2;i<=k+4;i++){if(!chunks.has(i))chunk(i);else chunks.get(i)!.visible=true;}
-    background(k+5,job);if(!chunks.has(k-3))background(k-3,job);
+    for(let i=k-2;i<=k+3;i++){if(!chunks.has(i))chunk(i);else chunks.get(i)!.visible=true;}
+    if(chunks.has(k+4))chunks.get(k+4)!.visible=true;
+    else background(k+4,job);
+    background(k+5,job);background(k+6,job);if(!chunks.has(k-3))background(k-3,job);
   };
   const clear=()=>{job++;pending.clear();for(const [i,g] of chunks)dispose(i,g);center=NaN;};
   const prepare=async(s:number,ahead:number,tick:(i:number,n:number)=>Promise<void>)=>{
