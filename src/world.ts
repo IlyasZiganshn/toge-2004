@@ -1109,7 +1109,7 @@ export async function world(
     }
     wallGeometry.setDrawRange(0, cursor);
     wallPoints.needsUpdate = wallUV.needsUpdate = wallColors.needsUpdate = true;
-    wallGeometry.computeVertexNormals();
+    if (cursor > 0) wallGeometry.computeVertexNormals();
     for (const m of batches) {
       m.visible=m.count>0;
       if(m.visible && m.frustumCulled){

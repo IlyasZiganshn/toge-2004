@@ -1,0 +1,17 @@
+{
+  "frames": 701,
+  "avg_fps": 45.65,
+  "p50_ms": 20.8,
+  "p95_ms": 34.7,
+  "p99_ms": 48.7,
+  "low1_fps": 5.67,
+  "gt50ms": 7,
+  "gt100ms": 3,
+  "calls": 362,
+  "triangles": 597008,
+  "textures": 72,
+  "geometries": 267,
+  "distance_m": 136.2,
+  "end_kmh": 51.7,
+  "errors": []
+}

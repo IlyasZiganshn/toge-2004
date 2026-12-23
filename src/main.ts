@@ -29,7 +29,7 @@ import {
   type Action,
 } from "./bindings";
 import * as T from "three";
-import { get, set } from "idb-keyval";
+import { del, keys as idbKeys } from "idb-keyval";
 import { Vehicle } from "./vehicle";
 import { route, road } from "./road";
 import { cockpit } from "./cockpit";
@@ -300,6 +300,11 @@ let sound: Sound | undefined,
   lastSave = 0,
   tip = 0,
   wet = weather === 0 ? 1 : 0;
+// Pre-stream initial scenery and pre-compile WebGL shaders before unlocking controls
+// so there are no shader-compile hitches on the first driving frames.
+track(car.s, wet, true);
+env(car.s, weather === 0 || weather === 3, true);
+renderer.compile(scene, camera);
 let disableProbe=false,disableHeadlights=false,freezeTraffic=false;
 let weatherReady=false,smoothLight=0,smoothDusk=0,smoothMist=0,smoothWater=0;
 if (url.get("qa") === "1")
@@ -335,23 +340,12 @@ for(const ext of ["json","csv"] as const){
     setTimeout(()=>URL.revokeObjectURL(link.href),5000);
   };
 }
-const key = "drive" + seed,
-  save = await get(key).catch(() => null);
-if (save) {
-  const defaults=car.wheels;
-  Object.assign(car,save.car);
-  car.wheels=defaults.map((wheel,i)=>({...wheel,...save.car.wheels?.[i]}));
-  if(!save.car.ignition && !car.engine)car.ignition.phase="off";
-  car.travelMeters=save.car.travelMeters ?? Math.max(0,car.s-(save.start??0));
-  ghost.restore(save.trace || []);
-  mode = save.mode;
-  time = save.time;
-  wet = save.wet ?? wet;
-  high = save.high ?? false;
-  manualWiper = save.manualWiper ?? false;
-  wiper = save.wiper ?? wiper;
-}
-let event=race(mode,seed,save?.event?.weather??weather,save?.event?.date)
+const key = "drive" + seed;
+// Clear any persisted drive saves on every page load so reload always starts fresh.
+void idbKeys()
+  .then((all) => Promise.all(all.filter((k) => typeof k === "string" && k.startsWith("drive")).map((k) => del(k))))
+  .catch(() => {});
+let event=race(mode,seed,weather)
 let resetGeometry=configure(event.seed,event.profile),resetTraffic=true
 let bestKey="drive"+raceId(event)
 ghost.select("ghost"+raceId(event))
@@ -363,8 +357,8 @@ function brief(){
 }
 $("races").onclick=()=>{brief();$("menu").hidden=true;$("events").hidden=false}
 let resultTime=0
-let tripId = save?.tripId || (crypto.randomUUID?.() ?? String(Date.now())),
-  start = save?.start || 0;
+let tripId = crypto.randomUUID?.() ?? String(Date.now()),
+  start = 0;
 function logTrip(finished = false) {
   if (mode)
     record({
@@ -722,19 +716,7 @@ $("back").onclick = () => {
   $("panel").hidden = true;
 };
 function persist() {
-  if (mode)
-    void set(key, {
-      car,
-      mode,
-      time,
-      tripId,event,
-      start,
-      wet,
-      high,
-      wiper,
-      manualWiper,
-      trace: ghost.snapshot(),
-    }).catch(() => {});
+  // Drive saves are disabled so reloading the page always starts clean without stalls.
   lastSave = performance.now();
 }
 function refreshResult(){
@@ -1024,7 +1006,7 @@ function frame(now: number) {
         ).toFixed(2);
         logTrip(true);
         resultTime=time;mode = "";
-        void set(key, null);
+        void del(key).catch(() => {});
         menu();
         refreshResult();
         break;

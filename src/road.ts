@@ -413,7 +413,7 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
       metalness: 0.36,
       side: T.DoubleSide,
     }),
-    amber = new T.MeshBasicMaterial({ color: 0xffad44 });
+    amber = new T.MeshBasicMaterial({ color: 0xffad44, side: T.DoubleSide });
   const litter = new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.83});
   const bay = material(surface);
   const finish=new T.TextureLoader().load(aggregateDetail);
@@ -423,6 +423,9 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
     color:0xb0aba1,roughness:.93,side:T.DoubleSide});
   const drain=new T.MeshStandardMaterial({color:0x242523,roughness:.88,side:T.DoubleSide});
   const chunks = new Map<number, T.Group>();
+  const barrierList=barriers;
+  const sharedGrate=new T.PlaneGeometry().rotateX(-Math.PI/2);
+  const sharedJoint=new T.PlaneGeometry().rotateX(-Math.PI/2);
   function chunk(k: number) {
     let g = new T.Group();
     // Build folded leaves directly on the road triangles. A single draw per
@@ -530,51 +533,61 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
         ],
         earth,
       );
+      // Batch all low delineators and overhead sodium bays into a single mesh per chunk
+      // instead of 48 separate strip() meshes and normal passes.
+      const lampPos: number[] = [], lampUv: number[] = [], lampIx: number[] = [];
+      const addQuadBand = (a0: number[], a1: number[], start: number, end: number) => {
+        for (const [s0, s1] of [[start, end]]) {
+          const base = lampPos.length / 3;
+          const p00 = point(k * 64 + s0, a0[0]), p01 = point(k * 64 + s0, a1[0]);
+          const p10 = point(k * 64 + s1, a0[0]), p11 = point(k * 64 + s1, a1[0]);
+          lampPos.push(
+            p00.x, p00.y + a0[1], p00.z,
+            p01.x, p01.y + a1[1], p01.z,
+            p10.x, p10.y + a0[1], p10.z,
+            p11.x, p11.y + a1[1], p11.z,
+          );
+          lampUv.push(0, 0, 1, 0, 0, 1, 1, 1);
+          lampIx.push(base, base + 1, base + 3, base, base + 3, base + 2);
+        }
+      };
       for (const d of [-1, 1]) {
-        // Segmented low-level delineator markers (every 4 m) instead of unbroken glowing ribbons.
-        for (let i = 0; i < 64; i += 4) {
-          strip(
-            [
-              [5.01 * d, 0.92],
-              [5.01 * d, 1.05],
-            ],
-            amber,
-            1,
-            i + 1.0,
-            i + 2.1,
-          );
-        }
-        // Segmented overhead sodium tunnel luminaire bays centred between arch ribs (every 8 m).
-        for (let i = 0; i < 64; i += 8) {
-          strip(
-            [
-              [3.62 * d, 5.25],
-              [3.41 * d, 5.41],
-            ],
-            amber,
-            1,
-            i + 2.4,
-            i + 5.6,
-          );
-        }
-        if (d === 1)
-          for (let i = 0; i < 64; i += 8) {
-            const ring = new T.Mesh(
-              new T.TubeGeometry(
-                new T.CatmullRomCurve3(
-                  arch.map(([x, h]) =>
-                    point(64 * k + i, x).add(new T.Vector3(0, h, 0)),
-                  ),
-                ),
-                28,
-                0.075,
-                5,
-              ),
-              earth,
-            );
-            g.add(ring);
-          }
+        for (let i = 0; i < 64; i += 4)
+          addQuadBand([5.01 * d, 0.92], [5.01 * d, 1.05], i + 1.0, i + 2.1);
+        for (let i = 0; i < 64; i += 8)
+          addQuadBand([3.62 * d, 5.25], [3.41 * d, 5.41], i + 2.4, i + 5.6);
       }
+      const lampGeo = new T.BufferGeometry();
+      lampGeo.setAttribute("position", new T.Float32BufferAttribute(lampPos, 3));
+      lampGeo.setAttribute("uv", new T.Float32BufferAttribute(lampUv, 2));
+      lampGeo.setIndex(lampIx);
+      lampGeo.computeVertexNormals();
+      g.add(new T.Mesh(lampGeo, amber));
+      // Batch all 8 tunnel arch ribs into one lightweight ribbon BufferGeometry
+      // instead of 8 TubeGeometry(CatmullRomCurve3) allocations mid-drive.
+      const ribPos: number[] = [], ribUv: number[] = [], ribIx: number[] = [];
+      for (let i = 0; i < 64; i += 8) {
+        const s0 = k * 64 + i - 0.08, s1 = k * 64 + i + 0.08;
+        const base = ribPos.length / 3;
+        for (let j = 0; j < arch.length; j++) {
+          const [ax, ay] = arch[j];
+          const p0 = point(s0, ax), p1 = point(s1, ax);
+          const inset = 0.09, len = Math.hypot(ax, ay - 2.6) || 1;
+          const nx = (ax / len) * inset, ny = ((ay - 2.6) / len) * inset;
+          ribPos.push(p0.x - nx, p0.y + ay - ny, p0.z, p1.x - nx, p1.y + ay - ny, p1.z);
+          ribUv.push(0, j / (arch.length - 1), 1, j / (arch.length - 1));
+          if (j) {
+            const n = base + j * 2;
+            ribIx.push(n - 2, n - 1, n + 1, n - 2, n + 1, n);
+          }
+        }
+      }
+      const ribGeo = new T.BufferGeometry();
+      ribGeo.setAttribute("position", new T.Float32BufferAttribute(ribPos, 3));
+      ribGeo.setAttribute("uv", new T.Float32BufferAttribute(ribUv, 2));
+      ribGeo.setIndex(ribIx);
+      ribGeo.computeVertexNormals();
+      g.add(new T.Mesh(ribGeo, earth));
     }
     for (let d of [-1, 1]) {
       if (d < 0 && k % 10 === 3) {
@@ -600,10 +613,9 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
         walk([[4.36,-.04],[4.36,.124],[4.385,.15],[4.54,.15],
           [4.55,.134],[5.88,.116],[6.15,.04],[6.15,-.06]],concrete);
         // The grate sits flush in the channel. Its underside and ends are buried.
-        const grate=new T.PlaneGeometry().rotateX(-Math.PI/2);
-        const joint=new T.PlaneGeometry().rotateX(-Math.PI/2);
-        const parts=new T.InstancedMesh(joint,drain,villageEnd);
-        const bars=new T.InstancedMesh(grate,rail,villageEnd*14);
+        const parts=new T.InstancedMesh(sharedJoint,drain,villageEnd);
+        const bars=new T.InstancedMesh(sharedGrate,rail,villageEnd*14);
+        parts.userData.shared=bars.userData.shared=true;
         const stamp=new T.Object3D();
         let index=0;
         for(let i=0;i<villageEnd;i++){
@@ -646,12 +658,21 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
       if (reset||j < k - 2 || j > k + 4) {
         scene.remove(g);
         g.children.forEach((a) => {
-          barriers.release(a as T.Mesh);
+          if(!a.userData.shared)barrierList.release(a as T.Mesh);
           if (a instanceof T.InstancedMesh) a.dispose();
         });
         chunks.delete(j);
       }
-    for (let i = k - 2; i <= k + 4; i++) if (!chunks.has(i)) chunk(i);
+    // Build all chunks immediately on cold start/reset; while driving, amortize to at most
+    // 1 ahead chunk per frame so streaming never causes multi-chunk frame hitches.
+    const immediate = reset || chunks.size === 0;
+    let built = 0;
+    for (let i = k - 2; i <= k + 4; i++) {
+      if (!chunks.has(i)) {
+        chunk(i);
+        if (!immediate && ++built >= 1) break;
+      }
+    }
     barriers.update(s);
   };
   const hidden=[asphalt,shoulder,bay];

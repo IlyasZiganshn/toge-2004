@@ -20,7 +20,7 @@ export function reflectionProbe(scene:T.Scene,rig:T.Group,eye:T.PerspectiveCamer
     eye.getWorldDirection(line);
     const moved=pos.distanceToSquared(lastPosition)>.32 || line.dot(lastDirection)<.997;
     // Reproject cached radiance while stationary, refresh on head turns or travel.
-    const cadence=quality>1?1:pos.distanceToSquared(lastPosition)<.0025?4:2;
+    const cadence=quality>1?2:pos.distanceToSquared(lastPosition)<.0025?8:3;
     if(!active||moved||++age>=cadence){
       lastPosition.copy(pos);
       lastDirection.copy(line);
