@@ -24,7 +24,7 @@ export async function compileVariants(scene:T.Scene,camera:T.Camera,ren:T.WebGLR
  // Unhide pooled hidden objects (houses, traffic, lamps, gallery bays, ghost) and compile
  // asynchronously using KHR_parallel_shader_compile without freezing the UI thread.
  const changed:T.Object3D[]=[];
- scene.traverse(o=>{if(!o.visible&&(o.name.includes('Coachwork')||o.name.includes('Gallery Bay')||o.name.includes('Personal best ghost'))){changed.push(o);o.visible=true}});
+ scene.traverse(o=>{if(!o.visible&&(o.userData?.kaido||o.name.includes('Coachwork')||o.name.includes('Gallery Bay')||o.name.includes('Personal best ghost')||o.name.includes('Ramen')||o.name.includes('Konbini')||o.name.includes('House')||o.name.includes('Drinks'))){changed.push(o);o.visible=true}});
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{
   await Promise.race([ren.compileAsync(scene,camera),new Promise<void>(r=>{timer=setTimeout(r,15000)})]);
