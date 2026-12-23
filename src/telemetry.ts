@@ -1,7 +1,7 @@
 import type {Vehicle} from "./vehicle";
 import {coupe,type Surface} from "./dynamics";
 
-export const build="1.5.0-dev.1";
+export const build="1.7.0";
 const surfaces:Surface[]=["asphalt","paint","gravel","grass","mud"];
 const fields=["contact","surface","load_N","fx_N","fy_N","slipRatio","slipAngle_rad",
   "travel_m","vertical_mps","omega_radps","abs","drive_Nm","brake_Nm","steer_rad"];
