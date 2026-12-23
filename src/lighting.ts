@@ -141,6 +141,7 @@ export function lighting(
     lamp.shadow.camera.near=.45;lamp.shadow.camera.far=31;
     lamp.shadow.bias=-.00038;lamp.shadow.normalBias=.022;
     lamp.shadow.autoUpdate=false;
+    lamp.castShadow=true;
     const spill=new T.PointLight(0xffa44e,0,18,2);
     spill.name="Fixture side transmission";
     // A broad patch of road and shoulder reflects some light back into the
@@ -227,9 +228,10 @@ export function lighting(
       const intensity = level * 250 * smooth(d, -18, -5) * (1 - smooth(d, 110, 152));
       pool.lamp.intensity = intensity;
       const ad=Math.abs(d);if(intensity>1&&ad<bestDistance){bestDistance=ad;lampState.localPower=level;lampState.fixtureColor=pool.colorHex;lampState.position.copy(pool.lamp.position);}
-      const shadow=contactShadows && intensity>1;
-      if(shadow && (!pool.lamp.castShadow||refreshShadow))pool.lamp.shadow.needsUpdate=true;
-      pool.lamp.castShadow=shadow;
+      // Never toggle pool.lamp.castShadow mid-drive: changing NUM_SPOT_LIGHT_SHADOWS
+      // forces WebGL to recompile every shader in the scene (~30 s freeze at s=452).
+      const shadow = contactShadows && intensity > 1;
+      if (shadow && refreshShadow) pool.lamp.shadow.needsUpdate = true;
       pool.spill.intensity=intensity*.14;
       pool.bounce.intensity=intensity*(.038-.012*wet);
       pool.wallBounce.intensity=pool.hasWall?intensity*(.036-.008*wet):0;

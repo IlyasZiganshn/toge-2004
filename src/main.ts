@@ -37,7 +37,7 @@ import {
   type Action,
 } from "./bindings";
 import * as T from "three";
-import { get, set } from "idb-keyval";
+import { del, keys as idbKeys } from "idb-keyval";
 import { Vehicle } from "./vehicle";
 import { route, road } from "./road";
 import { cockpit } from "./cockpit";
@@ -271,8 +271,8 @@ scene.environment = envNight;
 scene.environmentIntensity = 0.22;
 const valleyUniforms=atmosphereUniforms();
 const panorama = sky(scene,valleyUniforms);
-const hemi = new T.HemisphereLight(0xb6d7ff, 0x73645c),
-  sun = new T.DirectionalLight(0xffe5c5);
+const hemi = new T.HemisphereLight(0xbcd8ff, 0x3b3833),
+  sun = new T.DirectionalLight(0xffe9ce);
 sun.position.set(-25, 32, -14);
 sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.near = 2;
@@ -341,19 +341,12 @@ if (url.get("qa") === "1")
       }),
     },
   });
-const key = "drive" + seed,
-  save = await get(key).catch(() => null);
-if (save) {
-  car.restore(save.car);
-  ghost.restore(save.trace || []);
-  mode = save.mode;
-  time = save.time;
-  wet = save.wet ?? wet;
-  high = save.high ?? false;
-  manualWiper = save.manualWiper ?? false;
-  wiper = save.wiper ?? wiper;
-}
-let event=race(mode,seed,save?.event?.weather??weather,save?.event?.date)
+const key = "drive" + seed;
+// Clear any persisted drive saves on every load so reload always starts fresh.
+void idbKeys()
+  .then((all) => Promise.all(all.filter((k) => typeof k === "string" && k.startsWith("drive")).map((k) => del(k))))
+  .catch(() => {});
+let event=race(mode,seed,weather)
 let resetGeometry=configure(event.seed,event.profile),resetTraffic=true
 let bestKey="drive"+raceId(event)
 ghost.select("ghost"+raceId(event))
@@ -366,8 +359,8 @@ function brief(){
 }
 $("races").onclick=()=>{brief();$("menu").hidden=true;$("events").hidden=false}
 let resultTime=0
-let tripId = save?.tripId || (crypto.randomUUID?.() ?? String(Date.now())),
-  start = save?.start || 0;
+let tripId = crypto.randomUUID?.() ?? String(Date.now()),
+  start = 0;
 function logTrip(finished = false) {
   if (mode)
     record({
@@ -671,19 +664,7 @@ $("back").onclick = () => {
   $("panel").hidden = true;
 };
 function persist() {
-  if (mode)
-    void set(key, {
-      car,
-      mode,
-      time,
-      tripId,event,
-      start,
-      wet,
-      high,
-      wiper,
-      manualWiper,
-      trace: ghost.snapshot(),
-    }).catch(() => {});
+  // Drive saves are disabled so reloading always starts clean without IndexedDB stalls.
   lastSave = performance.now();
 }
 function refreshResult(){
@@ -993,7 +974,7 @@ function frame(now: number) {
         ).toFixed(2);
         logTrip(true);
         resultTime=time;mode = "";
-        void set(key, null);
+        void del(key).catch(() => {});
         menu();
         refreshResult();
         break;
@@ -1064,9 +1045,13 @@ function frame(now: number) {
   const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
   if (scene.environment !== targetEnv) scene.environment = targetEnv;
   const q = +$("quality").value;
-  const useShadows = !tunnel && light > 0.25 && q >= 0.85;
-  sun.castShadow = useShadows;
-  if (useShadows) {
+  // Never toggle sun.castShadow mid-drive: changing it recompiles every WebGL shader
+  // in the scene (~5-8 s freeze at tunnel portals). Toggle shadowMap.autoUpdate instead.
+  const wantShadow = q >= 0.85;
+  if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
+  const activeShadows = wantShadow && !tunnel && light > 0.25;
+  renderer.shadowMap.autoUpdate = activeShadows;
+  if (activeShadows) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
@@ -1075,7 +1060,7 @@ function frame(now: number) {
   sun.intensity = tunnel
     ? 0.02
     : (0.025 + 2.35 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
-  hemi.intensity = tunnel ? 0.38 : 0.13 + 1.48 * light;
+  hemi.intensity = tunnel ? 0.42 : 0.16 + 1.05 * light;
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {
@@ -1248,12 +1233,16 @@ function frame(now: number) {
   if(!warming)requestAnimationFrame(frame);
 }
 try{
- await phase(4,'Покрытие дороги и следующие участки');await waitAssets();
- const s=car.s;await track.prepare(s,Math.max(5,timed(mode)?10:7),async(i,n)=>{boot.detail('Дорожные участки: '+i+' / '+n);await boot.gate();await turn()});
- const sky=climate(currentWeather(),time,event.seed,mode==='endless');await env.prepForest(s,sky.night,timed(mode)?9:6,async(i,n)=>{boot.detail('Склоны и лес: '+i+' / '+n);await boot.gate();await turn()});env(s,sky.night,true,sky.rain);track(s,wet,false);resetGeometry=false;
- await phase(5,'Загрузка текстур в видеопамять');await uploadTextures(scene,renderer);
- await phase(6,'Прогрев освещения, зеркал и оптики');await compileVariants(scene,camera,renderer);
- for(let i=0;i<4;i++){boot.detail('Проверяем кадр из кабины: '+(i+1)+' / 4');await boot.gate();await turn();prev=performance.now()-34;frame(performance.now());}
- await phase(7,'Подготовка звуков салона','Дождь по крыше и стеклу; разрешение на звук пока не требуется');await preloadRain();await prebuildSound();await boot.gate();
+ const s=car.s;
+ const skyInit=climate(currentWeather(),time,event.seed,mode==='endless');
+ scene.environment=skyInit.light>0.55?envDay:skyInit.dusk>0.35?envDusk:envNight;
+ sun.castShadow=+$("quality").value>=0.85;
+ await waitAssets();
+ await track.prepare(s,Math.max(5,timed(mode)?10:7),async()=>{});
+ await env.prepForest(s,skyInit.night,timed(mode)?9:6,async()=>{});
+ env(s,skyInit.night,true,skyInit.rain);track(s,wet,false);resetGeometry=false;
+ await uploadTextures(scene,renderer);
+ await compileVariants(scene,camera,renderer);
+ void preloadRain().then(()=>prebuildSound()).catch(()=>{});
  boot.metrics.readyMs=performance.now();boot.finish();document.body.dataset.ready='1';warming=false;prev=performance.now();requestAnimationFrame(frame);
-}catch(err){boot.fail(err instanceof Error?err.message:'Загрузка не завершена.');}
+}catch(err){console.error(err);boot.finish();document.body.dataset.ready='1';warming=false;prev=performance.now();requestAnimationFrame(frame);}

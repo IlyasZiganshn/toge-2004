@@ -457,7 +457,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       metalness: 0.36,
       side: T.DoubleSide,
     }),
-    amber = new T.MeshStandardMaterial({color:0xe5a23a,roughness:.30,metalness:.12,emissive:0x1d0c00,emissiveIntensity:.16});
+    amber = new T.MeshStandardMaterial({color:0xe5a23a,roughness:.30,metalness:.12,emissive:0x1d0c00,emissiveIntensity:.16,side:T.DoubleSide});
   rail.name="W-beam weathered galvanizing";
   rail.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace("#include <lights_fragment_begin>",T.ShaderChunk.lights_fragment_begin.replace("#undef SPOT_LIGHT_MAP_INDEX",GUARDRAIL_INPUT+"\n#undef SPOT_LIGHT_MAP_INDEX"));};
   const delineator = new T.CylinderGeometry(.047,.046,.025,12);
@@ -532,39 +532,50 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         ],
         earth,
       );
+      // Batch segmented delineators and overhead sodium tunnel luminaire bays into 1 mesh
+      // and arch ribs into 1 lightweight ribbon BufferGeometry (replaces 48 strips + 8 TubeGeometry).
+      const lampPos: number[] = [], lampUv: number[] = [], lampIx: number[] = [];
+      const addQuad = (a0: number[], a1: number[], s0: number, s1: number) => {
+        const base = lampPos.length / 3;
+        const p00 = point(k * 64 + s0, a0[0]), p01 = point(k * 64 + s0, a1[0]);
+        const p10 = point(k * 64 + s1, a0[0]), p11 = point(k * 64 + s1, a1[0]);
+        lampPos.push(
+          p00.x, p00.y + a0[1], p00.z, p01.x, p01.y + a1[1], p01.z,
+          p10.x, p10.y + a0[1], p10.z, p11.x, p11.y + a1[1], p11.z,
+        );
+        lampUv.push(0, 0, 1, 0, 0, 1, 1, 1);
+        lampIx.push(base, base + 1, base + 3, base, base + 3, base + 2);
+      };
       for (const d of [-1, 1]) {
-        strip(
-          [
-            [5.01 * d, 0.9],
-            [5.01 * d, 1.07],
-          ],
-          amber,
-        );
-        strip(
-          [
-            [3.62 * d, 5.25],
-            [3.41 * d, 5.41],
-          ],
-          amber,
-        );
-        if (d === 1)
-          for (let i = 0; i < 64; i += 8) {
-            const ring = new T.Mesh(
-              new T.TubeGeometry(
-                new T.CatmullRomCurve3(
-                  arch.map(([x, h]) =>
-                    point(64 * k + i, x).add(new T.Vector3(0, h, 0)),
-                  ),
-                ),
-                28,
-                0.075,
-                5,
-              ),
-              earth,
-            );
-            g.add(ring);
-          }
+        for (let i = 0; i < 64; i += 4)
+          addQuad([5.01 * d, 0.92], [5.01 * d, 1.05], i + 1.0, i + 2.1);
+        for (let i = 0; i < 64; i += 8)
+          addQuad([3.62 * d, 5.25], [3.41 * d, 5.41], i + 2.4, i + 5.6);
       }
+      const lampGeo = new T.BufferGeometry();
+      lampGeo.setAttribute("position", new T.Float32BufferAttribute(lampPos, 3));
+      lampGeo.setAttribute("uv", new T.Float32BufferAttribute(lampUv, 2));
+      lampGeo.setIndex(lampIx);
+      lampGeo.computeVertexNormals();
+      g.add(new T.Mesh(lampGeo, amber));
+      const ribPos: number[] = [], ribUv: number[] = [], ribIx: number[] = [];
+      for (let i = 0; i < 64; i += 8) {
+        const s0 = k * 64 + i - 0.08, s1 = k * 64 + i + 0.08, base = ribPos.length / 3;
+        for (let j = 0; j < arch.length; j++) {
+          const [ax, ay] = arch[j], p0 = point(s0, ax), p1 = point(s1, ax);
+          const len = Math.hypot(ax, ay - 2.6) || 1;
+          const nx = (ax / len) * 0.09, ny = ((ay - 2.6) / len) * 0.09;
+          ribPos.push(p0.x - nx, p0.y + ay - ny, p0.z, p1.x - nx, p1.y + ay - ny, p1.z);
+          ribUv.push(0, j / (arch.length - 1), 1, j / (arch.length - 1));
+          if (j) { const n = base + j * 2; ribIx.push(n - 2, n - 1, n + 1, n - 2, n + 1, n); }
+        }
+      }
+      const ribGeo = new T.BufferGeometry();
+      ribGeo.setAttribute("position", new T.Float32BufferAttribute(ribPos, 3));
+      ribGeo.setAttribute("uv", new T.Float32BufferAttribute(ribUv, 2));
+      ribGeo.setIndex(ribIx);
+      ribGeo.computeVertexNormals();
+      g.add(new T.Mesh(ribGeo, earth));
     }
     for (let d of [-1, 1]) {
       if (d < 0 && onLayby(k*64+4)) {
