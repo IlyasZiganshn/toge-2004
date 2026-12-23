@@ -112,6 +112,15 @@ const strings={
  turnR:['Правый поворотник','Right signal','右ウインカー'],
  brake:['Ручной тормоз','Handbrake','サイドブレーキ'],
  gearbox:['Автомат / механика','Automatic / manual','AT / MT'],
+ neutral:['Нейтраль','Neutral','ニュートラル'],
+ clutch:['Сцепление','Clutch','クラッチ'],
+ autoClutch:['Автосцепление в МКПП','Auto clutch in manual mode','MTの自動クラッチ'],
+ assist:['Помощь в поворотах','Cornering assist','コーナリング補助'],
+ direction:['Вперёд / назад','Drive / reverse','前進 / 後退'],
+ directionR:['Задний ход: газ едет назад','Reverse: throttle drives back','後退：アクセルで後ろへ'],
+ directionD:['Вперёд','Drive','前進'],
+ directionStop:['Сначала остановитесь','Stop first','先に停車してください'],
+ directionBusy:['Дождитесь включения передачи','Wait for the gear to engage','ギアの切替を待ってください'],
  shift:['Передачи вниз / вверх','Shift down / up','シフトダウン / アップ'],
  beam:['Ближний / дальний','Low / high beam','ロービーム / ハイビーム'],
  fog:['Противотуманные фары','Fog lamps','フォグランプ'],
@@ -142,7 +151,7 @@ export function setLanguage(code:string){
  document.getElementById("full")!.title=tr("full")
  const help=document.getElementById("keys")!
  help.replaceChildren()
- const keys:[string,Key][]=[['W A S D','drive'],['SPACE','brake'],['T','gearbox'],['Q / E','shift'],['I','engine'],['L','beam'],['F','fog'],['Z X C','turn'],['V','glass'],['M / [ ]','song'],['H','hud'],[tr("drag"),'look'],['ESC','pause']]
+ const keys:[string,Key][]=[['W A S D','drive'],['SPACE','brake'],['T','gearbox'],['1','direction'],['N','neutral'],['Shift','clutch'],['Q / E','shift'],['I','engine'],['L','beam'],['F','fog'],['Z X C','turn'],['V','glass'],['M / [ ]','song'],['H','hud'],[tr("drag"),'look'],['ESC','pause']]
  for(const [key,name] of keys){
   const line=document.createElement("div"),k=document.createElement("kbd")
   k.textContent=key;line.append(k,tr(name));help.append(line)

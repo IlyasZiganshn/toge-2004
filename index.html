@@ -42,6 +42,7 @@
       <button id="btnFullHud" title="Полный экран">⛶</button>
       <button id="btnPause" title="Пауза">❚❚</button>
     </div>
+    <div id="directionPod" hidden><button id="directionButton" type="button"></button><span id="directionHelp" role="status" aria-live="polite"></span></div>
     <div id="gaugeCluster" hidden><span id="hudGear">1</span><b id="hudSpeed">0</b><small id="hudUnit" data-i18n="kmh">км/ч</small></div>
     <div id="driftBox" hidden><em data-i18n="drift">ЗАНОС</em><span id="driftVal">0° · 0.0 м</span></div>
     <div id="telemetry" hidden></div>
@@ -171,6 +172,9 @@
             >Телеметрия FPS
             <input id="telemetryOn" type="checkbox"
           /></label>
+          <div><button type="button" id="download-csv" disabled>↓ CSV</button> <button type="button" id="download-json" disabled>↓ JSON</button></div>
+          <label data-i18n="autoClutch">Автосцепление в МКПП <input id="autoClutch" type="checkbox"></label>
+          <label data-i18n="assist">Помощь в поворотах <input id="assist" type="checkbox"></label>
           <label data-i18n="steering"
             >Руль <input id="steering" type="range" min="50" max="150"
           /></label>

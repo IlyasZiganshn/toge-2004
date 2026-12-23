@@ -1,4 +1,4 @@
-﻿* {
+* {
   box-sizing: border-box;
 }
 body {
@@ -349,3 +349,13 @@ kbd{font:600 1em 'Barlow Condensed','Zen Kaku Gothic New',sans-serif;min-width:5
 #padSetup{margin:.7em 0;padding:.6em;border:1px solid #55605c}#padSetup summary{cursor:pointer}#padSetup select,#padState,#keyNotice{display:block;margin:.4em 0;max-width:100%}#padBindings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px}#controls{overflow-y:auto;max-height:62vh}#padBindings button{font-size:.84em;min-height:34px}
 
 #audioStatus{position:absolute;left:1rem;bottom:1rem;color:white;background:#171a1de8;padding:.4em .65em;z-index:6;pointer-events:none}
+
+#directionPod{position:absolute;right:4%;bottom:calc(3.5% + 78px);display:flex;flex-direction:row-reverse;align-items:center;gap:10px;z-index:5}
+#directionPod[hidden]{display:none}
+#directionButton{min-width:64px;min-height:44px;border:1.5px solid #ffffff66;border-radius:22px;background:#090d1488;color:#fff;font:700 17px "Barlow Condensed",sans-serif;touch-action:manipulation;user-select:none}
+#directionButton.reverse{border-color:#ffaa44;color:#ffaa44}
+#directionButton:focus-visible{outline:2px solid #ffd3a7;outline-offset:2px}
+#directionHelp{color:#fff;font-size:13px;text-shadow:0 1px 4px #000}
+#driftBox{bottom:calc(3.5% + 132px)}
+#touchPad{bottom:calc(3.5% + 132px)}
+#autoClutch,#assist{width:1.15em;height:1.15em}

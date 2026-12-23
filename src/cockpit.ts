@@ -598,7 +598,7 @@ export async function cockpit(
         c.fillStyle = "#ff702b";
         c.font = "bold 52px monospace";
         c.textAlign = "center";
-        c.fillText(gear === 0 ? "R" : String(gear), 32, 51);
+        c.fillText(gear < 0 ? "N" : gear === 0 ? "R" : String(gear), 32, 51);
       });
     }
     if (

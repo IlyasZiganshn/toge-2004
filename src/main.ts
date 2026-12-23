@@ -1,3 +1,5 @@
+import {assist} from "./assist";
+import {Telemetry} from "./telemetry";
 import{prebuildSound}from'./sound-plates';
 import {boot,phase,waitAssets,uploadTextures,compileVariants,turn} from './pass-ready';
 import {preloadRain} from './rain-samples';
@@ -57,6 +59,7 @@ const prefs=readOptions(localStorage.toge);
 const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
 const binds = loadBinds();
 let rebindAction: Action | null = null;
+const traceLog=new Telemetry();
 const touchState: Record<string, boolean> = {};
 const padPrefs=readOptions(localStorage.togePads);
 let prefSlot=Number.isInteger(padPrefs.slot)?padPrefs.slot:-1, lastPad=-1,padKey='',deviceList='',priorButtons=new Set<PadAction>();
@@ -99,7 +102,7 @@ function renderKeys() {
     ["left", "steerL"],
     ["right", "steerR"],
     ["handbrake", "brake"],
-    ["gearbox", "gearbox"],
+    ["gearbox","gearbox"],["direction","direction"],["neutral","neutral"],["clutch","clutch"],
     ["shiftDown", "shiftDown"],
     ["shiftUp", "shiftUp"],
     ["engine", "engine"],
@@ -183,6 +186,10 @@ $("optics").checked = prefs.optics ?? true;
 $("optics").onchange = () => settings();
 $("telemetryOn").checked = prefs.telemetryOn ?? false;
 $("telemetryOn").onchange = () => settings();
+$("autoClutch").checked = prefs.autoClutch ?? true;
+$("autoClutch").onchange = () => settings();
+$("assist").checked = prefs.touringAssist ?? false;
+$("assist").onchange = () => settings();
 $("mirrorsOn").checked = prefs.mirrorsOn ?? true;
 $("mirrorsOn").onchange = () => settings();
 const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
@@ -337,7 +344,7 @@ if (url.get("qa") === "1")
 const key = "drive" + seed,
   save = await get(key).catch(() => null);
 if (save) {
-  Object.assign(car, save.car);
+  car.restore(save.car);
   ghost.restore(save.trace || []);
   mode = save.mode;
   time = save.time;
@@ -572,6 +579,7 @@ function resizeBuffers(){
  renderer.setPixelRatio(pr);renderer.setSize(w,h,false);optics.resize(w,h,pr);
 }
 function settings() {
+  $("download-csv").disabled=$("download-json").disabled=traceLog.count===0;
   resizeBuffers();
   camera.aspect = innerWidth / innerHeight;
   camera.fov = +$("fov").value;
@@ -607,6 +615,8 @@ function settings() {
     lookPitch: $("lookPitch").value,
     horizon: $("horizon").value,
     motion: $("motion").value,
+    autoClutch: $("autoClutch").checked,
+    touringAssist: $("assist").checked,
     steering: $("steering").value,
     fov: $("fov").value,
     quality: $("quality").value,
@@ -773,6 +783,45 @@ onkeydown = (e) => {
   }
   drivingCode(e.code);
 };
+let physicsMs=0,lostTime=0,directionNote="",directionUntil=0;
+for(const ext of ["csv","json"] as const)$("download-"+ext).onclick=()=>{
+  if(!traceLog.count)return;
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(traceLog.export(ext,event.seed));
+  link.download="toge-telemetry."+ext;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+function toggleDirection(){
+  if(paused)return;
+  const result=car.chooseDirection();
+  directionNote=tr(result==="moving"?"directionStop":result==="busy"?"directionBusy":result==="R"?"directionR":"directionD");
+  directionUntil=performance.now()+3200;
+}
+{
+  // Secondary fingers produce no click, so touch reacts to pointerdown directly.
+  const button=document.querySelector<HTMLButtonElement>("#directionButton")!;
+  let touched=-Infinity;
+  button.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse")return;
+    e.preventDefault();touched=e.timeStamp;toggleDirection();
+  });
+  button.addEventListener("click",e=>{
+    if(e.detail>0&&e.timeStamp-touched<1500)return;
+    toggleDirection();button.blur();
+  });
+}
+function drawDirection(now:number){
+  const touch=$("touchOn").checked,reverse=car.gear===0,forward=car.auto?"D":"1";
+  $("directionPod").hidden=paused||(!touch&&!hud);
+  const label=(reverse?"R ⇄ "+forward:forward+" ⇄ R")+(touch?"":"  ["+prettyKey(binds.direction)+"]");
+  const button=$("directionButton");
+  if(button.textContent!==label)button.textContent=label;
+  button.title=tr("direction");
+  button.classList.toggle("reverse",reverse);
+  const note=now<directionUntil?directionNote:"";
+  if($("directionHelp").textContent!==note)$("directionHelp").textContent=note;
+}
 function drivingCode(code:string){
   if (paused) return;
   ensureSound();
@@ -801,6 +850,8 @@ function drivingCode(code:string){
   }
   if (code === binds.radio) $("radio").click();
   if (code === binds.gearbox) car.auto = !car.auto;
+  if (code === binds.direction) toggleDirection();
+  if (code === binds.neutral) car.selectNeutral();
   if (code === binds.shiftUp) car.shift(1);
   if (code === binds.shiftDown) car.shift(-1);
 }
@@ -902,17 +953,25 @@ function frame(now: number) {
           +(isActionDown(keys, binds, "left") || !!touchState.left);
   $("touchPad").hidden = paused || !$("touchOn").checked;
   if (!paused) {
+    const physicsStart=performance.now();
+    lostTime+=Math.max(0,frameMs/1000-dt);
     acc += dt;
     while (acc >= 1 / 120) {
       time += 1 / 120;
       acc -= 1 / 120;
       let s = car.s;
+      car.autoClutch=car.auto||$("autoClutch").checked;
+      car.clutchPedal=+isActionDown(keys,binds,"clutch");
+      const manual=right*(car.rail?1:steering);
+      const control=car.gear>0&&$("assist").checked&&!hb&&padSteer===0
+        ?assist(car,angle,wet,manual,gas,brake,!timed(mode)&&car.auto)
+        :{right:manual,gas,brake};
       if (time >= 0)
         car.step(
           1 / 120,
-          gas,
-          brake,
-          right * (car.rail ? 1 : steering),
+          control.gas,
+          control.brake,
+          control.right,
           hb,
           wet,
           angle(s + 0.5) - angle(s - 0.5),
@@ -940,6 +999,8 @@ function frame(now: number) {
         break;
       }
     }
+    physicsMs=performance.now()-physicsStart;
+    if($("telemetryOn").checked)traceLog.sample(car,time,Math.max(.1,frameMs),physicsMs,lostTime,right,wet);
     if (now - lastSave > 3000) {
       persist();
       logTrip();
@@ -1042,7 +1103,8 @@ function frame(now: number) {
   valleyAtmosphere(s,light,water,tunnel,resetGeometry);
   resetGeometry = false;
   const hand = hb && !paused;
-  cabin(dt, car.gear, car.shiftTime, hand);
+  drawDirection(now);
+  cabin(dt, Math.max(0,car.displayedGear), car.shiftTime, hand);
   arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake,paused?0:dt);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist);
@@ -1050,7 +1112,7 @@ function frame(now: number) {
   dash(
     v * 3.6,
     car.rpm,
-    car.gear,
+    car.displayedGear,
     car.steer,
     night,
     radio,
@@ -1119,7 +1181,7 @@ function frame(now: number) {
     const kmh = Math.round(Math.abs(v) * 3.6);
     $("hudSpeed").textContent = String(kmh);
     const gearEl = $("hudGear");
-    gearEl.textContent = car.gear === 0 ? "R" : String(car.gear);
+    gearEl.textContent = car.displayedGear < 0 ? "N" : car.displayedGear === 0 ? "R" : String(car.displayedGear);
     gearEl.className = car.gear === 0 ? "rev" : car.rpm > 6800 ? "red" : "";
 
     // Upcoming curve pacenote predictor sampling curvature ahead (24..112 m)

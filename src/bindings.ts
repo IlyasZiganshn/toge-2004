@@ -6,6 +6,9 @@ export type Action =
   | "right"
   | "handbrake"
   | "gearbox"
+  | "direction"
+  | "neutral"
+  | "clutch"
   | "shiftDown"
   | "shiftUp"
   | "engine"
@@ -25,6 +28,9 @@ export const DEFAULT_BINDS: Record<Action, string> = {
   right: "KeyD",
   handbrake: "Space",
   gearbox: "KeyT",
+  direction: "Digit1",
+  neutral: "KeyN",
+  clutch: "ShiftLeft",
   shiftDown: "KeyQ",
   shiftUp: "KeyE",
   engine: "KeyI",
