@@ -416,7 +416,8 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
     amber = new T.MeshBasicMaterial({ color: 0xffad44, side: T.DoubleSide });
   const litter = new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.83});
   const bay = material(surface);
-  const finish=new T.TextureLoader().load(aggregateDetail);
+  const finish=await loader.loadAsync(aggregateDetail);
+  finish.colorSpace=T.SRGBColorSpace;
   finish.wrapS=finish.wrapT=T.RepeatWrapping;
   finish.anisotropy=4;
   const concrete=new T.MeshStandardMaterial({map:finish,bumpMap:finish,bumpScale:.005,
@@ -618,6 +619,7 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
         parts.userData.shared=bars.userData.shared=true;
         const stamp=new T.Object3D();
         let index=0;
+        const pA=new T.Vector3(),pB=new T.Vector3();
         for(let i=0;i<villageEnd;i++){
           const s=k*64+i;
           const axis=point(s,1).sub(point(s,0));
@@ -629,8 +631,11 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
           stamp.updateMatrix();
           parts.setMatrixAt(i,stamp.matrix);
           stamp.rotation.z=0;
+          // Interpolate between metre endpoints instead of calling point() 14 times per metre.
+          pA.copy(point(s,d*4.23));
+          pB.copy(point(s+1,d*4.23));
           for(let j=0;j<14;j++){
-            stamp.position.copy(point(s+(j+.5)/14,d*4.23));
+            stamp.position.lerpVectors(pA,pB,(j+.5)/14);
             stamp.position.y-=.001;
             stamp.scale.set(.235,1,.029);
             stamp.updateMatrix();

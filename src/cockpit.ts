@@ -77,11 +77,11 @@ export async function cockpit(
       emissiveIntensity: 0.0,
     });
   }
-  const vinyl = finish(0x22252b, 0.74, 0.02, 0.0011),
-    rubber = finish(0x101216, 0.84, 0.0, 0.00055),
-    hide = finish(0x191b20, 0.56, 0.06, 0.00072),
-    trim = finish(0x4b4f58, 0.30, 0.68, 0.0),
-    alloy = finish(0xa8acb2, 0.24, 0.82, 0.0);
+  const vinyl = finish(0x202329, 0.86, 0.0, 0.00145),
+    rubber = finish(0x0f1114, 0.94, 0.0, 0.00065),
+    hide = finish(0x181a1f, 0.44, 0.04, 0.00085),
+    trim = finish(0x4c515b, 0.28, 0.78, 0.0),
+    alloy = finish(0xb0b5bc, 0.20, 0.88, 0.0);
   const lit = (color: number) =>
     new T.MeshBasicMaterial({ color, toneMapped: false });
   const ember = lit(0xff6324),
@@ -637,15 +637,15 @@ export async function cockpit(
       .multiply(wheelTurnQ.setFromAxisAngle(wheelAxis, wheelAngle(steer)));
     if (last !== gear) {
       last = gear;
-      gears.map!.dispose();
-      gears.map = paint(64, 64, (c) => {
-        c.fillStyle = "#140e0b";
-        c.fillRect(0, 0, 64, 64);
-        c.fillStyle = "#ff702b";
-        c.font = "bold 52px monospace";
-        c.textAlign = "center";
-        c.fillText(gear < 0 ? "N" : gear === 0 ? "R" : String(gear), 32, 51);
-      });
+      const tex = gears.map as T.CanvasTexture;
+      const c = (tex.image as HTMLCanvasElement).getContext("2d")!;
+      c.fillStyle = "#140e0b";
+      c.fillRect(0, 0, 64, 64);
+      c.fillStyle = "#ff702b";
+      c.font = "bold 52px monospace";
+      c.textAlign = "center";
+      c.fillText(gear < 0 ? "N" : gear === 0 ? "R" : String(gear), 32, 51);
+      tex.needsUpdate = true;
     }
     if (
       radio !== wasRadio ||
@@ -655,25 +655,23 @@ export async function cockpit(
       wasSource = source + title;
       wasClock = clock;
       wasRadio = radio;
-      lcd.map!.dispose();
-      lcd.map = paint(512, 128, (c) => {
-        c.fillStyle = "#231109";
-        c.fillRect(0, 0, 512, 128);
-        c.fillStyle = "#ffb34a";
-        c.shadowBlur = 8;
-        c.shadowColor = "#ff5a00";
-        c.font = "bold 63px monospace";
-        c.fillText(clock, 300, 86);
-        c.font = "bold 44px monospace";
-        c.fillText(radio ? source : "STANDBY", 19, 63);
-        c.font = "24px monospace";
-        c.fillText(
-          radio ? title.slice(0, 17) : "STEREO   EQ  01",
-          17,
-          100,
-          262,
-        );
-      });
+      const tex = lcd.map as T.CanvasTexture;
+      const c = (tex.image as HTMLCanvasElement).getContext("2d")!;
+      c.fillStyle = "#231109";
+      c.fillRect(0, 0, 512, 128);
+      c.fillStyle = "#ffb34a";
+      c.font = "bold 63px monospace";
+      c.fillText(clock, 300, 86);
+      c.font = "bold 44px monospace";
+      c.fillText(radio ? source : "STANDBY", 19, 63);
+      c.font = "24px monospace";
+      c.fillText(
+        radio ? title.slice(0, 17) : "STEREO   EQ  01",
+        17,
+        100,
+        262,
+      );
+      tex.needsUpdate = true;
     }
     for (const m of [hide, trim, vinyl, rubber])
       m.emissiveIntensity = night ? 0.02 : 0.0;

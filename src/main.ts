@@ -252,8 +252,8 @@ const envNight = makeEnv(0x0c1428, 0x2b3850, 0x101318);
 scene.environment = envNight;
 scene.environmentIntensity = 0.72;
 const panorama = sky(scene);
-const hemi = new T.HemisphereLight(0xb6d7ff, 0x73645c),
-  sun = new T.DirectionalLight(0xffe5c5);
+const hemi = new T.HemisphereLight(0xc2dcff, 0x4d4942),
+  sun = new T.DirectionalLight(0xffe9ce);
 sun.position.set(-25, 32, -14);
 sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.near = 2;
@@ -264,7 +264,7 @@ sun.shadow.camera.top = 36;
 sun.shadow.camera.bottom = -36;
 sun.shadow.bias = -0.0005;
 scene.add(hemi, sun, sun.target);
-const dayFog = new T.Color(0x637f88),
+const dayFog = new T.Color(0x6d8794),
   goldFog = new T.Color(0xad8980),
   mistFog = new T.Color(0xc8ced0),
   amberSun = new T.Color(0xff8844);
@@ -300,11 +300,38 @@ let sound: Sound | undefined,
   lastSave = 0,
   tip = 0,
   wet = weather === 0 ? 1 : 0;
-// Pre-stream initial scenery and pre-compile WebGL shaders before unlocking controls
-// so there are no shader-compile hitches on the first driving frames.
+const initNight = weather === 0 || weather === 3;
+scene.environment = initNight ? envNight : weather === 2 ? envDusk : envDay;
+sun.castShadow = +$("quality").value >= 0.85;
+// Pre-stream initial scenery and compile shaders for ALL scene objects (including
+// pooled village buildings, traffic rigs and dash indicators that start hidden)
+// with the active shadow/environment configuration so nothing recompiles mid-drive.
 track(car.s, wet, true);
-env(car.s, weather === 0 || weather === 3, true);
-renderer.compile(scene, camera);
+env(car.s, initNight, true);
+const hiddenOnes: T.Object3D[] = [];
+const uploadedTex = new Set<T.Texture>();
+scene.traverse((o) => {
+  if (!o.visible) {
+    hiddenOnes.push(o);
+    o.visible = true;
+  }
+  const mat = (o as T.Mesh).material;
+  if (!mat) return;
+  for (const m of Array.isArray(mat) ? mat : [mat]) {
+    for (const key of ["map", "normalMap", "bumpMap", "roughnessMap", "metalnessMap", "emissiveMap"] as const) {
+      const tex = (m as unknown as Record<string, T.Texture | undefined>)[key];
+      if (tex && !uploadedTex.has(tex)) {
+        uploadedTex.add(tex);
+        renderer.initTexture(tex);
+      }
+    }
+  }
+});
+try {
+  renderer.compile(scene, camera);
+} finally {
+  for (const o of hiddenOnes) o.visible = false;
+}
 let disableProbe=false,disableHeadlights=false,freezeTraffic=false;
 let weatherReady=false,smoothLight=0,smoothDusk=0,smoothMist=0,smoothWater=0;
 if (url.get("qa") === "1")
@@ -1079,9 +1106,13 @@ function frame(now: number) {
   const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
   if (scene.environment !== targetEnv) scene.environment = targetEnv;
   const q = +$("quality").value;
-  const useShadows = tunnelMix < 0.7 && light > 0.25 && q >= 0.85;
-  sun.castShadow = useShadows;
-  if (useShadows) {
+  // Never toggle sun.castShadow mid-drive: changing it recompiles every WebGL shader
+  // in the scene (~5-8 s freeze at tunnel portals). Toggle shadowMap.autoUpdate instead.
+  const wantShadow = q >= 0.85;
+  if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
+  const activeShadows = wantShadow && tunnelMix < 0.7 && light > 0.25;
+  renderer.shadowMap.autoUpdate = activeShadows;
+  if (activeShadows) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
