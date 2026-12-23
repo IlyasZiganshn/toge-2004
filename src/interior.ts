@@ -69,8 +69,8 @@ export async function interior(rig: T.Group) {
   return (dt: number, gear: number, shift: number, hand: boolean, oldGear: number, seatZ:number, seatY:number) => {
     seat.position.set(0,seatY,seatZ);
     const phase = 1 - shift / shiftDuration;
-    const fore = (g:number) => (g % 2 ? -1 : 1)*.12;
-    const gate = (g:number) => (1 - Math.floor((g-1)/2))*.116;
+    const fore = (g:number) => g<0?0:(g % 2 ? -1 : 1)*.12;
+    const gate = (g:number) => g<0?0:(1 - Math.floor((g-1)/2))*.116;
     selector.rotation.x = fore(oldGear)*(1-T.MathUtils.smoothstep(phase,.32,.49))
       + fore(gear)*T.MathUtils.smoothstep(phase,.51,.68);
     selector.rotation.z = T.MathUtils.lerp(gate(oldGear),gate(gear),T.MathUtils.smoothstep(phase,.42,.58));

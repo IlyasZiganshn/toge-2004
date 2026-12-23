@@ -234,9 +234,11 @@ export async function driver(rig: T.Group) {
     footBrake: number,
     grips: {selector:T.Vector3,brake:T.Vector3},
     dt: number,
+    clutchPedal:number,
   ) => {
     root.visible = enabled;
     if (!enabled) return;
+    legs[0].position.z=T.MathUtils.damp(legs[0].position.z,-.043*clutchPedal,14,dt);
     legs[1].position.x = T.MathUtils.lerp(
       legs[1].position.x,
       footBrake ? -0.114 : -0.02,

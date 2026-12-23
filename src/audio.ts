@@ -1,3 +1,8 @@
+import buckleWav from "./samples/buckle.wav?inline";
+import {fields} from "./field-audio";
+import type {Vehicle} from "./vehicle";
+import type {PerspectiveCamera} from "three";
+import {cabinSpace,runningGear} from "./acoustics";
 import { motor } from "./motor";
 import { speakers } from "./speakers";
 /** Warm cabin-muffled four-cylinder engine, 5-band JDM stereo EQ, 6-channel mixer, panel rattle, and recorder tap. */
@@ -42,6 +47,22 @@ export class Sound {
   private noise: AudioBuffer;
   private ctx = new AudioContext();
   private bus = this.ctx.createGain();
+  // Named S16.1 buses routed into the cabin bus (and music directly into the limiter).
+  readonly buses = {
+    engine: this.ctx.createGain(),
+    intake: this.ctx.createGain(),
+    exhaust: this.ctx.createGain(),
+    transmission: this.ctx.createGain(),
+    tires: this.ctx.createGain(),
+    suspension: this.ctx.createGain(),
+    brakes: this.ctx.createGain(),
+    wind: this.ctx.createGain(),
+    cabin: this.ctx.createGain(),
+    impacts: this.ctx.createGain(),
+    weather: this.ctx.createGain(),
+    environment: this.ctx.createGain(),
+    music: this.ctx.createGain(),
+  };
   private cabinFilter = this.ctx.createBiquadFilter();
   private recordDest = this.ctx.createMediaStreamDestination();
   readonly meter = this.ctx.createAnalyser();
@@ -58,14 +79,21 @@ export class Sound {
   private intake: GainNode;
   private layers: { tone: OscillatorNode; level: GainNode; order: number }[] =
     [];
-  private skid: GainNode;
-  private tread: GainNode;
+  private space= cabinSpace(this.ctx,this.bus);
+  private field=fields(this.ctx,this.space.left,this.space.right);
+  readonly ready: Promise<void>;
+  private rolling: ReturnType<typeof runningGear>;
   private scrape: GainNode;
   private bump: GainNode;
   private rattle: GainNode;
-  private road: GainNode;
+
   private drops: GainNode;
   private air: GainNode;
+  private windowPos = 0;
+  private windowTarget = 0;
+  private windowMotor?: { osc: OscillatorNode; gain: GainNode };
+  private hornNodes?: { a: OscillatorNode; b: OscillatorNode; gain: GainNode };
+  private buckleBuffer?: AudioBuffer;
   private next = 0;
   private tick = 0;
   private cricketTimer = 0;
@@ -83,6 +111,9 @@ export class Sound {
     this.bus.connect(this.cabinFilter).connect(limiter);
     limiter.connect(c.destination);
     limiter.connect(this.recordDest);
+    for (const [name, node] of Object.entries(this.buses)) {
+      if (name !== "music") node.connect(this.bus);
+    }
 
     // AOZORA 2004 stereo bus: synth + custom files -> 5-band graphic EQ -> sub shelf -> L/R balance -> cabin bus.
     let head: AudioNode = this.musicBus;
@@ -117,9 +148,14 @@ export class Sound {
     this.exhaust.Q.value = 0.8;
     this.engineGain.gain.value = 0.65;
     this.exhaustGain.gain.value = 0.85;
-    this.exhaust.connect(this.exhaustGain).connect(this.bus);
-    this.engineGain.connect(this.bus);
-    this.recorded = motor(c, this.engineGain);
+    this.exhaust.connect(this.exhaustGain).connect(this.space.tail);
+    this.engineGain.connect(this.space.engine);
+    this.recorded = motor(c,this.engineGain,this.exhaust,this.space.column);
+    const buckleReady = c
+      .decodeAudioData(Uint8Array.from(atob(buckleWav.split(",")[1]), ch => ch.charCodeAt(0)).buffer)
+      .then(buf => { this.buckleBuffer = buf; })
+      .catch(() => {});
+    this.ready = Promise.all([this.recorded.loaded, this.field.loaded, buckleReady]).then(() => undefined);
     // Two firing events per crank revolution. Unequal pulses repeat over 720 degrees.
     const pulse = c.createPeriodicWave(new Float32Array(13),
       new Float32Array([0,.76,.61,.55,.44,.31,.27,.18,.14,.10,.07,.05,.03]));
@@ -149,7 +185,7 @@ export class Sound {
         channel[j] = (b0 + b1 + b2 + w * 0.06) * 2.2;
       }
     }
-    const wash = (type: BiquadFilterType, freq: number, q: number) => {
+    const wash = (type: BiquadFilterType, freq: number, q: number, target: AudioNode = this.bus) => {
       const source = c.createBufferSource(),
         filter = c.createBiquadFilter(),
         gain = c.createGain();
@@ -159,23 +195,68 @@ export class Sound {
       filter.frequency.value = freq;
       filter.Q.value = q;
       gain.gain.value = 0;
-      source.connect(filter).connect(gain).connect(this.bus);
+      source.connect(filter).connect(gain).connect(target);
       source.start(0, Math.random() * 3);
       return gain;
     };
-    this.intake = wash("bandpass", 420, 1.1);
-    this.skid = wash("bandpass", 1130, 7);
-    this.tread = wash("bandpass", 470, 2.2);
-    this.scrape = wash("bandpass", 920, 1.6);
-    this.bump = wash("lowpass", 120, 1.2);
-    this.rattle = wash("bandpass", 220, 3.2);
-    this.road = wash("lowpass", 220, 0.7);
-    this.drops = wash("bandpass", 1450, 0.75);
-    this.air = wash("lowpass", 480, 0.6);
+    this.intake = wash("bandpass", 420, 1.1, this.space.engine);
+    this.rolling=runningGear(c,this.space,noise,this.buses);
+    this.scrape = wash("bandpass", 920, 1.6, this.buses.impacts);
+    this.bump = wash("lowpass", 120, 1.2, this.buses.impacts);
+    this.rattle = wash("bandpass", 220, 3.2, this.buses.cabin);
+
+    this.drops = wash("bandpass", 1450, 0.75, this.buses.weather);
+    this.air = wash("lowpass", 480, 0.6, this.buses.wind);
+  }
+  get windowOpen() { return this.windowPos; }
+  toggleWindow() {
+    this.windowTarget = this.windowTarget > 0.5 ? 0 : 1;
+    this.resume();
+    if (!this.windowMotor) {
+      const c = this.ctx, osc = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.value = 185;
+      f.type = "lowpass";
+      f.frequency.value = 620;
+      g.gain.value = 0.0001;
+      osc.connect(f).connect(g).connect(this.space.right);
+      osc.start();
+      this.windowMotor = { osc, gain: g };
+    }
+  }
+  setHorn(active: boolean) {
+    const c = this.ctx, t = c.currentTime;
+    if (active) {
+      this.resume();
+      if (!this.hornNodes) {
+        const a = c.createOscillator(), b = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+        a.type = "sawtooth"; b.type = "sawtooth";
+        // Dual-tone 2004 Japanese passenger horn (approx. 410 Hz + 510 Hz).
+        a.frequency.value = 410; b.frequency.value = 510;
+        f.type = "bandpass"; f.frequency.value = 1150; f.Q.value = 1.1;
+        g.gain.value = 0.0001;
+        a.connect(f); b.connect(f); f.connect(g).connect(this.buses.cabin);
+        a.start(); b.start();
+        this.hornNodes = { a, b, gain: g };
+      }
+      this.hornNodes.gain.gain.setTargetAtTime(0.11, t, 0.012);
+    } else if (this.hornNodes) {
+      this.hornNodes.gain.gain.setTargetAtTime(0.0001, t, 0.018);
+    }
+  }
+  playBuckle() {
+    if (!this.buckleBuffer) return;
+    this.resume();
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = this.buckleBuffer;
+    g.gain.value = 0.34;
+    src.connect(g).connect(this.buses.cabin);
+    src.start(this.ctx.currentTime);
   }
   get recordStream() {
     return this.recordDest.stream;
   }
+  suspend(){if(this.ctx.state==='running')void this.ctx.suspend();}
   resume() {
     if (this.ctx.state !== "running") void this.ctx.resume().catch(() => {});
   }
@@ -378,20 +459,28 @@ export class Sound {
       this.next += beat * (n % 2 ? 0.46 : 0.54);
     }
   }
-  update(
-    rpm: number,
-    speedKmh: number,
-    gas: number,
-    rain: number,
-    paused: boolean,
-    impact: number,
-    rail: boolean,
-    night = true,
-    tunnel = false,
-    scrub = 0,
-    clutch = 1,
-  ) {
+  update(car:Vehicle,camera:PerspectiveCamera,rain:number,wet:number,paused:boolean,
+    night:boolean,tunnel:boolean,hand:boolean,phase:number,high:boolean){
+    const {clutch,rail,impact}=car;
+    const rpm=car.engine?car.rpm:0;
+    const speedKmh=Math.hypot(car.v,car.lateral)*3.6;
+    const gas=Math.max(car.engineLoad*.67,car.engineTorque/274);
+    this.space.update(camera,car.s,tunnel);
     const t = this.ctx.currentTime;
+    const movingWindow = !paused && Math.abs(this.windowTarget - this.windowPos) > 0.005;
+    if (movingWindow) {
+      const dir = Math.sign(this.windowTarget - this.windowPos);
+      this.windowPos = Math.max(0, Math.min(1, this.windowPos + dir * 0.012));
+    } else if (!paused) {
+      this.windowPos = this.windowTarget;
+    }
+    if (this.windowMotor) {
+      this.windowMotor.gain.gain.setTargetAtTime(movingWindow ? 0.022 : 0.0001, t, 0.03);
+      this.windowMotor.osc.frequency.setTargetAtTime(this.windowTarget > this.windowPos ? 178 : 208, t, 0.04);
+    }
+    // Open driver window progressively opens cabin HF filtering & exterior bleed (W05/W06/A05).
+    this.cabinFilter.frequency.setTargetAtTime(10500 + this.windowPos * 8500, t, 0.06);
+    this.rolling(car,wet,hand,this.mixer.tires,this.mixer.engine,this.mixer.ambience,paused,phase,high,this.windowPos);
     const adjust = (p: AudioParam, value: number, lag = 0.07) =>
       p.setTargetAtTime(value, t, lag);
     adjust(this.bus.gain, paused ? 0 : 0.72);
@@ -406,9 +495,10 @@ export class Sound {
 
     const musicVol = this.volume * m.music;
     const speed = Math.abs(speedKmh);
+    this.field(night,rain,tunnel,speed,m.ambience,m.rain);
     const idle = Math.max(0, 1 - rpm / 2200);
     const flutter = 1 + (.004 + .014 * idle) * Math.sin(t * 13) + .005 * Math.sin(t * 31);
-    this.recorded(rpm * flutter, load);
+    this.recorded.update(car,rpm * flutter, load,paused);
     const layerWeights = [
       .21 + .20 * load + .07 * rev,
       .036 + .035 * load,
@@ -417,24 +507,21 @@ export class Sound {
       .052 + .026 * load - .025 * rev,
       .026 + .024 * load + .031 * rev * load,
     ];
+    const cut = car.revCut ? 0.14 : 1;
     this.layers.forEach(({ tone, level, order }, i) => {
       adjust(tone.frequency, Math.max(12, rpm * flutter * order / 60), .023);
-      adjust(level.gain, rpm > 0 ? .68 * layerWeights[i] : 0, .034);
+      adjust(level.gain, rpm > 0 ? .42 * layerWeights[i] * cut : 0, car.revCut ? .007 : .034);
     });
-    adjust(this.intake.gain, rpm > 0 ? (.019 + .108 * load * rev) * m.engine : 0, .05);
+    adjust(this.intake.gain, rpm > 0 ? (.019 + .108 * load * rev) * cut * m.engine : 0, car.revCut ? .008 : .05);
     adjust(this.bump.gain, impact * 0.95, 0.012);
     // Subtle 2004 cabin trim rattle driven by heavy bass, high RPM, or road impact.
     const bassRattle = this.stereoSource !== "off" && !paused ? Math.max(0, this.sub - 0.35) * musicVol * 0.035 : 0;
     const rpmRattle = rev > 0.68 ? (rev - 0.68) * 0.032 * m.exhaust : 0;
-    adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045 + (1-clutch)*.018*m.engine), 0.05);
-    const traction = scrub * Math.min(1,speed/32) * m.tires;
-    adjust(this.skid.gain,traction*(.24-.16*rain),.043);
-    adjust(this.tread.gain,traction*(.09+.075*rain),.055);
+    adjust(this.rattle.gain, Math.min(0.08, bassRattle + rpmRattle + impact * 0.045 + (car.shiftTime>0?1-clutch:0)*.018*m.engine), 0.05);
     adjust(this.scrape.gain, rail ? Math.min(0.14, speed * 0.004) * m.tires : 0, 0.05);
-    adjust(this.road.gain, Math.min(0.15, speed * 0.0011) * (1 + 0.25 * rain) * m.tires, 0.08);
-    adjust(this.air.gain, ((tunnel ? 0.05 : 0.04) * rain + Math.min(0.18, speed ** 2 * 0.0000045)) * m.ambience, 0.08);
+    adjust(this.air.gain, ((tunnel ? 0.05 : 0.04) * rain + Math.min(0.07, speed ** 2 * 0.0000018)) * m.ambience, 0.08);
     // Steady cabin-muffled rain patter (no harsh per-frame Math.random crackling).
-    adjust(this.drops.gain, tunnel ? 0 : rain * 0.075 * m.rain, 0.12);
+    adjust(this.drops.gain, tunnel ? 0 : rain * 0.034 * m.rain, 0.12);
     // Subtle musical evening cricket chirp only when parked/slow at night outside tunnels.
     if (!paused && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
       this.cricketTimer = t + 2.4 + Math.random() * 2.2;

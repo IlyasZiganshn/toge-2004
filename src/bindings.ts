@@ -5,6 +5,8 @@ export type Action =
   | "left"
   | "right"
   | "handbrake"
+  | "neutral"
+  | "clutch"
   | "gearbox"
   | "shiftDown"
   | "shiftUp"
@@ -15,6 +17,8 @@ export type Action =
   | "hazards"
   | "turnR"
   | "wipers"
+  | "window"
+  | "horn"
   | "radio"
   | "hud";
 
@@ -24,6 +28,8 @@ export const DEFAULT_BINDS: Record<Action, string> = {
   left: "KeyA",
   right: "KeyD",
   handbrake: "Space",
+  neutral: "KeyN",
+  clutch: "ShiftLeft",
   gearbox: "KeyT",
   shiftDown: "KeyQ",
   shiftUp: "KeyE",
@@ -34,6 +40,8 @@ export const DEFAULT_BINDS: Record<Action, string> = {
   hazards: "KeyX",
   turnR: "KeyC",
   wipers: "KeyV",
+  window: "KeyG",
+  horn: "KeyB",
   radio: "KeyM",
   hud: "KeyH",
 };

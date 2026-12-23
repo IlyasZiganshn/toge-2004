@@ -195,7 +195,7 @@ box("Front splitter", trim, 0.0, 0.22, 2.13, 1.46, 0.055, 0.15)
 box("Lower intake", trim, 0.0, 0.36, 2.15, 1.06, 0.15, 0.04)
 box("Upper grille", trim, 0.0, 0.57, 2.155, 0.62, 0.09, 0.04)
 box("Front plate", plate, 0.0, 0.44, 2.175, 0.33, 0.165, 0.02)
-box("Plate green", trim, 0.0, 0.46, 2.187, 0.24, 0.03, 0.01)
+
 
 # Rear fascia: diffuser, plate, twin exhaust tips.
 box("Rear diffuser", trim, 0.0, 0.26, -2.165, 1.32, 0.12, 0.07)
@@ -214,18 +214,8 @@ for side in (-1, 1):
     cyl("Tail inner", tail, side * 0.43, 0.68, -2.182, 0.056, 0.025, 16, axis="z")
     box("Tail blink", amber, side * 0.69, 0.68, -2.175, 0.05, 0.10, 0.025)
 
-# Recessed dark wheel-well arches and 4 wheels with 5-spoke alloys & brake rotors.
-for side in (-1, 1):
-    for z in (-1.375, 1.37):
-        cyl("Wheel well", trim, side * 0.74, 0.33, z, 0.36, 0.24, 16, axis="x")
-        cyl("Tyre", trim, side * 0.805, 0.324, z, 0.324, 0.205, 22, axis="x")
-        cyl("Rim lip", alloy, side * 0.89, 0.324, z, 0.228, 0.035, 20, axis="x")
-        cyl("Brake drum", trim, side * 0.875, 0.324, z, 0.18, 0.03, 18, axis="x")
-        cyl("Rotor", alloy, side * 0.885, 0.324, z, 0.14, 0.025, 16, axis="x")
-        cyl("Hub", alloy, side * 0.915, 0.324, z, 0.055, 0.035, 12, axis="x")
-        for i in range(5):
-            a = 2 * pi * i / 5
-            box("Spoke", alloy, side * 0.907, 0.324 + 0.105 * sin(a), z + 0.105 * cos(a), 0.024, 0.042, 0.20, pitch=-a)
+from traffic_parts import refine,finish
+parents=refine(False,box,cyl,part,groups,paint,alloy,trim,head,mat)
 
 for (name, m), (vs, fs) in groups.items():
     data = bpy.data.meshes.new(name)
@@ -235,11 +225,12 @@ for (name, m), (vs, fs) in groups.items():
     data.materials.append(m)
     o = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(o)
+    finish(o,name,parents)
 
 bpy.ops.wm.save_as_mainfile(filepath=str(out / "Coupe.blend"))
 
 for m in bpy.data.materials:
-    objs = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.active_material == m]
+    objs = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.active_material == m and o.parent is None]
     if len(objs) < 2:
         continue
     bpy.ops.object.select_all(action="DESELECT")

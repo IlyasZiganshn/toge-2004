@@ -1,3 +1,4 @@
+import {Telemetry,build} from "./telemetry";
 import {driverFov} from "./viewport";
 import { assist } from "./assist";
 import {race,grade,raceId,timed,tokyoDate} from "./events"
@@ -60,6 +61,8 @@ function renderKeys() {
     ["right", "steerR"],
     ["handbrake", "brake"],
     ["gearbox", "gearbox"],
+    ["neutral","neutral"],
+    ["clutch","clutch"],
     ["shiftDown", "shiftDown"],
     ["shiftUp", "shiftUp"],
     ["engine", "engine"],
@@ -69,6 +72,8 @@ function renderKeys() {
     ["hazards", "hazards"],
     ["turnR", "turnR"],
     ["wipers", "glass"],
+    ["window", "window"],
+    ["horn", "horn"],
     ["radio", "song"],
     ["hud", "hud"],
   ];
@@ -140,6 +145,8 @@ for (const [name, initial] of Object.entries({
   $(name).value = prefs[name] ?? String(initial);
   $(name).oninput = () => settings();
 }
+$("autoClutch").checked=prefs.autoClutch??true;
+$("autoClutch").onchange=()=>settings();
 $("assist").checked = prefs.touringAssist ?? false;
 $("assist").onchange = () => settings();
 $("hands").checked = prefs.hands ?? true;
@@ -294,6 +301,7 @@ let sound: Sound | undefined,
   tip = 0,
   wet = weather === 0 ? 1 : 0;
 let disableProbe=false,disableHeadlights=false,freezeTraffic=false;
+let weatherReady=false,smoothLight=0,smoothDusk=0,smoothMist=0,smoothWater=0;
 if (url.get("qa") === "1")
   Object.defineProperties(window, {
     qaTrafficFrozen: {set:(frozen:boolean)=>{freezeTraffic=frozen},get:()=>freezeTraffic},
@@ -315,10 +323,25 @@ if (url.get("qa") === "1")
       }),
     },
   });
+const traceLog=new Telemetry();
+let physicsMs=0,lostTime=0;
+for(const ext of ["json","csv"] as const){
+  $("download-"+ext).onclick=()=>{
+    if(!traceLog.count)return;
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(traceLog.export(ext,seed));
+    link.download="toge-"+build+"-"+seed+"."+ext;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+  };
+}
 const key = "drive" + seed,
   save = await get(key).catch(() => null);
 if (save) {
-  Object.assign(car, save.car);
+  const defaults=car.wheels;
+  Object.assign(car,save.car);
+  car.wheels=defaults.map((wheel,i)=>({...wheel,...save.car.wheels?.[i]}));
+  if(!save.car.ignition && !car.engine)car.ignition.phase="off";
   car.travelMeters=save.car.travelMeters ?? Math.max(0,car.s-(save.start??0));
   ghost.restore(save.trace || []);
   mode = save.mode;
@@ -608,6 +631,7 @@ function resizeView() {
 function settings() {
   resizeView();
   brief()
+  $("download-json").disabled=$("download-csv").disabled=traceLog.count===0;
   $("weather").disabled=timed(mode)
   $("weather").textContent = [
     "23:47   /   "+tr("rain"),
@@ -639,6 +663,7 @@ function settings() {
     horizon: $("horizon").value,
     motion: $("motion").value,
     speedZoom: $("speedZoom").value,
+    autoClutch: $("autoClutch").checked,
     touringAssist: $("assist").checked,
     steering: $("steering").value,
     fov: $("fov").value,
@@ -748,7 +773,7 @@ $("resume").onclick = go;
 document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
   (b) =>
     (b.onclick = () => {
-      resultTime=0;ghost.reset();
+      resultTime=0;ghost.reset();traceLog.clear();lostTime=0;
       splitUntil = 0;
       high = false;
       signal = 0;
@@ -772,6 +797,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
       tripId = crypto.randomUUID?.() ?? String(Date.now());
       start = car.s;
       go();
+      sound?.playBuckle();
     }),
 );
 const keys = new Set<string>();
@@ -807,7 +833,7 @@ onkeydown = (e) => {
     return;
   }
   if (paused) return;
-  if (e.code === binds.engine && !timed(mode)) car.toggleEngine();
+  if (e.code === binds.engine && (!timed(mode)||!car.engine)) car.toggleEngine();
   if (e.code === binds.hud) {
     hud = !hud;
     settings();
@@ -825,22 +851,32 @@ onkeydown = (e) => {
     manualWiper = true;
     wiper = (wiper + 1) % 3;
   }
+  if (e.code === binds.window) sound?.toggleWindow();
+  if (e.code === binds.horn) sound?.setHorn(true);
   if (e.code === "BracketLeft" || e.code === "BracketRight") {
     changeTrack(e.code === "BracketRight" ? 1 : -1);
   }
   if (e.code === binds.radio) $("radio").click();
   if (e.code === binds.gearbox) car.auto = !car.auto;
+  if(e.code===binds.neutral)car.selectNeutral();
   if (e.code === binds.shiftUp) car.shift(1);
   if (e.code === binds.shiftDown) car.shift(-1);
 };
-onkeyup = (e) => keys.delete(e.code);
+onkeyup = (e) => {
+  keys.delete(e.code);
+  if (e.code === binds.horn) sound?.setHorn(false);
+};
 function clearDriveInput() {
   keys.clear();
+  sound?.setHorn(false);
   for (const action of Object.keys(touchState)) touchState[action] = false;
   document.querySelectorAll("[data-touch].active").forEach(button => button.classList.remove("active"));
 }
 window.addEventListener("blur", clearDriveInput);
-document.addEventListener("visibilitychange", () => { if (document.hidden) clearDriveInput(); });
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){clearDriveInput();if(!paused)menu();sound?.suspend();}
+  else if(!paused||!$("stereo").hidden)sound?.resume();
+});
 onblur = () => {
   keys.clear();
   if (!paused) menu();
@@ -903,18 +939,23 @@ function frame(now: number) {
         `FPS   ${fpsVal.toFixed(1)}\n` +
         `FRAME ${frameMs.toFixed(1)} ms  (peak ${worstMs.toFixed(1)} ms)\n` +
         `DRAW  ${optics.stats.calls} calls / ${(optics.stats.tris / 1000).toFixed(0)}k tris\n` +
-        `HEAP  ${mb}`;
+        `HEAP  ${mb}    PHYS ${physicsMs.toFixed(2)} ms\n` +
+        `AX ${car.ax.toFixed(2)}   AY ${car.ay.toFixed(2)} m/s²\n` +
+        `RPM ${Math.round(car.rpm)}   ${car.engineTorque.toFixed(0)} Nm    CL ${car.clutch.toFixed(2)}\n` +
+        car.wheels.map((w,i)=>["FL","FR","RL","RR"][i]+" "+w.surface+" "+Math.round(w.load)+" N "+w.slipRatio.toFixed(2)+(w.absActive?" ABS":"")).join("\n");
       worstMs *= 0.85;
     }
   }
-  const {
-    night,
-    light,
-    dusk,
-    clock,
-    mist,
-    rain: water,
-  } = climate(currentWeather(), time, event.seed, mode === "endless");
+  const targetClimate = climate(currentWeather(), time, event.seed, mode === "endless");
+  const clock = targetClimate.clock;
+  const night = targetClimate.night;
+  const blend = weatherReady ? Math.min(1, dt * 1.4) : 1;
+  weatherReady = true;
+  smoothLight += (targetClimate.light - smoothLight) * blend;
+  smoothDusk += (targetClimate.dusk - smoothDusk) * blend;
+  smoothMist += (targetClimate.mist - smoothMist) * blend;
+  smoothWater += (targetClimate.rain - smoothWater) * blend;
+  const light = smoothLight, dusk = smoothDusk, mist = smoothMist, water = smoothWater;
   if (!manualWiper) wiper = water > 0.04 ? 1 : 0;
   wet = T.MathUtils.damp(wet, water, water > wet ? 0.25 : 0.045, dt);
   const steering = +$("steering").value / 100;
@@ -943,13 +984,17 @@ function frame(now: number) {
           +(isActionDown(keys, binds, "left") || !!touchState.left);
   $("touchPad").hidden = paused || !$("touchOn").checked;
   if (!paused) {
+    const physicsStart=performance.now();
+    lostTime+=Math.max(0,frameMs/1000-dt);
     acc += dt;
     while (acc >= 1 / 120) {
       time += 1 / 120;
       acc -= 1 / 120;
       let s = car.s;
+      car.autoClutch=car.auto||$("autoClutch").checked;
+      car.clutchPedal=+isActionDown(keys,binds,"clutch");
       const manual = right * (car.rail ? 1 : steering);
-      const control = $("assist").checked && !hb && !padSteer && !pad?.buttons[7]?.value
+      const control = car.gear>0 && $("assist").checked && !hb && !padSteer && !pad?.buttons[7]?.value
         ? assist(car, angle, wet, manual, gas, brake, !timed(mode) && car.auto)
         : {right:manual, gas, brake};
       if (time >= 0)
@@ -985,6 +1030,8 @@ function frame(now: number) {
         break;
       }
     }
+    physicsMs=performance.now()-physicsStart;
+    if($("telemetryOn").checked)traceLog.sample(car,time,frameMs,physicsMs,lostTime,right,wet);
     if (now - lastSave > 3000) {
       persist();
       logTrip();
@@ -1019,7 +1066,7 @@ function frame(now: number) {
     camera.fov = T.MathUtils.damp(camera.fov, speedFov, 4, dt);
     camera.updateProjectionMatrix();
   }
-  rig.position.y += 1.19 + motion * 0.003 * Math.sin(s * 2.2);
+  rig.position.y += 1.19 + motion * car.heave;
   const roadPitch = Math.atan(height(s + 0.5) - height(s - 0.5));
   rig.rotation.set(
     roadPitch * (1 - hLock * 0.55) +
@@ -1042,23 +1089,29 @@ function frame(now: number) {
     .lerp(goldFog, 0.6 * dusk)
     .lerp(mistFog, mist);
   fog.density = 0.01 + 0.002 * (1 - light) + 0.002 * water + 0.025 * mist;
-  const tunnel = s % 640 > 448 && s % 640 < 576;
+  const modS = ((s % 640) + 640) % 640;
+  const tunnel = modS > 448 && modS < 576;
+  const tunnelMix =
+    T.MathUtils.smoothstep(modS, 434, 456) *
+    (1 - T.MathUtils.smoothstep(modS, 568, 590));
   const targetEnv = light > 0.55 ? envDay : dusk > 0.35 ? envDusk : envNight;
   if (scene.environment !== targetEnv) scene.environment = targetEnv;
   const q = +$("quality").value;
-  const useShadows = !tunnel && light > 0.25 && q >= 0.85;
+  const useShadows = tunnelMix < 0.7 && light > 0.25 && q >= 0.85;
   sun.castShadow = useShadows;
   if (useShadows) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
   const wetNight = wetNightWeight(light, water);
-  scene.environmentIntensity = q < 0.8 || tunnel ? 0.25 : 0.48 + 0.48 * light - 0.14 * wetNight;
-  renderer.toneMappingExposure = tunnel ? 1.15 : 1.02 + 0.1 * light - 0.08 * mist;
-  sun.intensity = tunnel
-    ? 0.03
-    : (0.07 + 2.3 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
-  hemi.intensity = tunnel ? 0.52 : 0.44 + 1.18 * light - 0.12 * wetNight;
+  const openEnv = q < 0.8 ? 0.25 : 0.48 + 0.48 * light - 0.14 * wetNight;
+  scene.environmentIntensity = T.MathUtils.lerp(openEnv, 0.34, tunnelMix);
+  const openExp = 1.02 + 0.1 * light - 0.08 * mist;
+  renderer.toneMappingExposure = T.MathUtils.lerp(openExp, 1.18, tunnelMix);
+  const openSun = (0.07 + 2.3 * light) * (1 - 0.76 * mist) * (1 - 0.42 * water);
+  sun.intensity = T.MathUtils.lerp(openSun, 0.04, tunnelMix);
+  const openHemi = 0.44 + 1.18 * light - 0.12 * wetNight;
+  hemi.intensity = T.MathUtils.lerp(openHemi, 0.68, tunnelMix);
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {
@@ -1083,7 +1136,7 @@ function frame(now: number) {
   resetGeometry = false;
   const hand = hb && !paused;
   const grips = cabin(headDt, car.gear, car.shiftTime, hand, car.previousGear,+$("seatZ").value/100,+$("seat").value/100);
-  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake, grips, headDt);
+  arms(car.steer, $("hands").checked, car.shiftTime, hand, gas, brake, grips, headDt,1-car.clutch);
   charm(paused ? 0 : dt, car.ay, car.ax, car.impact, car.steer);
   panorama(rig.position, light, dusk, mist, wetNight);
   dash(
@@ -1106,20 +1159,8 @@ function frame(now: number) {
     car.travelMeters,
     water,
   );
-  sound?.update(
-    car.rpm,
-    v * 3.6,
-    car.engineLoad,
-    water,
-    paused,
-    car.impact,
-    !!car.rail,
-    night,
-    tunnel,
-    car.scrub,
-    car.clutch,
-  );
   const bladesMoved = wipers.step(paused ? 0 : dt, wiper);
+  sound?.update(car,camera,water,wet,paused,night,tunnel,hand,wipers.phase,high);
   track.reflect(s,disableProbe?0:q);
   optics.render(
     $("optics").checked && +$("quality").value >= 0.8,
@@ -1128,7 +1169,7 @@ function frame(now: number) {
     Math.abs(v) * 3.6,
     wetNight,
   );
-  rain(dt, water, v * 3.6, car.steer, tunnel, wipers.blades, bladesMoved);
+  rain(dt, water, v * 3.6, car.steer, tunnel, wipers.blades, bladesMoved, light);
   const showHud = hud && !paused;
   $("hud").hidden = !showHud;
   $("topActions").hidden = !showHud;
@@ -1139,7 +1180,7 @@ function frame(now: number) {
     const kmh = Math.round(car.indicatedSpeed);
     $("hudSpeed").textContent = String(kmh);
     const gearEl = $("hudGear");
-    gearEl.textContent = car.displayedGear === 0 ? "R" : String(car.displayedGear);
+    gearEl.textContent = car.displayedGear < 0 ? "N" : car.displayedGear === 0 ? "R" : String(car.displayedGear);
     gearEl.className = car.displayedGear === 0 ? "rev" : car.rpm > 6800 ? "red" : "";
 
     // Upcoming curve pacenote predictor sampling curvature ahead (24..112 m)
@@ -1190,13 +1231,17 @@ function frame(now: number) {
       (fogLights ? "   FOG" : "") +
       (high ? "   HIGH" : "") +
       (car.auto ? "" : "   MT");
-  if (!paused && !car.engine)
-    $("hud").textContent += "   I - "+tr("start");
+  if(!paused && (car.ignition.phase==="prime"||car.ignition.phase==="crank"))
+    $("hud").textContent+="   "+tr("starting");
+  else if (!paused && !car.engine)
+    $("hud").textContent += "   "+prettyKey(binds.engine)+" - "+tr("start");
   else if (!paused && car.rail && v < 1)
     $("hud").textContent +=
       car.rail === 1
         ? "   A + W - "+tr("left")
         : "   D + W - "+tr("right");
+  else if (!paused && car.gear<0)
+    $("hud").textContent+="   "+prettyKey(binds.shiftUp)+" - "+tr("shiftUp");
   else if (!paused && !timed(mode) && Math.abs(v) < 0.35)
     $("hud").textContent += "   I - "+tr("stop");
   if(!paused&&timed(mode)&&mode!=="sprint")$("hud").textContent+="    "+tr(event.type)+" / "+event.seed

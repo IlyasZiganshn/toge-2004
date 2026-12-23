@@ -176,13 +176,8 @@ box("Rear plate", plate, 0.0, 0.60, -1.71, 0.33, 0.165, 0.02)
 box("Rear wiper", trim, 0.12, 1.03, -1.68, 0.36, 0.022, 0.025, roll=0.14)
 cyl("Exhaust", alloy, 0.42, 0.23, -1.72, 0.032, 0.14, 12, axis="z")
 
-# Compact 13-inch kei wheels.
-for side in (-1, 1):
-    for z in (-1.18, 1.16):
-        cyl("Well", trim, side * 0.62, 0.29, z, 0.30, 0.20, 14, axis="x")
-        cyl("Tyre", trim, side * 0.68, 0.275, z, 0.275, 0.165, 20, axis="x")
-        cyl("Wheelcap", alloy, side * 0.76, 0.275, z, 0.185, 0.03, 18, axis="x")
-        cyl("Hub", trim, side * 0.778, 0.275, z, 0.05, 0.02, 12, axis="x")
+from traffic_parts import refine,finish
+parents=refine(True,box,cyl,part,groups,paint,alloy,trim,head,mat)
 
 for (name, m), (vs, fs) in groups.items():
     data = bpy.data.meshes.new(name)
@@ -192,11 +187,12 @@ for (name, m), (vs, fs) in groups.items():
     data.materials.append(m)
     o = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(o)
+    finish(o,name,parents)
 
 bpy.ops.wm.save_as_mainfile(filepath=str(out / "Kei.blend"))
 
 for m in bpy.data.materials:
-    objs = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.active_material == m]
+    objs = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.active_material == m and o.parent is None]
     if len(objs) < 2:
         continue
     bpy.ops.object.select_all(action="DESELECT")

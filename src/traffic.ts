@@ -13,6 +13,7 @@ type CarRig = {
   haze: T.SpriteMaterial;
   lamps: T.SpotLight[];
   colors: number[];
+  wheels:T.Object3D[];
 };
 
 function makeRig(
@@ -28,15 +29,72 @@ function makeRig(
   let head: T.MeshStandardMaterial | undefined;
   let tail: T.MeshStandardMaterial | undefined;
   let blink: T.MeshStandardMaterial | undefined;
+  const wheels=Array.from({length:4},(_,i)=>{
+    const pivot=group.getObjectByName("Axle"+i);
+    if(!pivot)throw new Error("Missing traffic wheel pivot "+i);
+    return pivot;
+  });
+  group.updateMatrixWorld(true);
   group.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
     const mat = o.material as T.MeshStandardMaterial;
     mat.side = T.FrontSide;
-    if (mat.name === "Coupe Paint") body = mat;
+    o.receiveShadow=true;
+    o.castShadow=mat.name!=="Coupe Glass";
+    if(mat.name==="Coupe Paint"){
+      const paint=new T.MeshPhysicalMaterial({
+        name:mat.name,color:mat.color,roughness:.34,metalness:0,clearcoat:.88,
+        clearcoatRoughness:.15,vertexColors:true,
+      });
+      const pos=o.geometry.getAttribute("position");
+      const tint=new Float32Array(pos.count*3);
+      const p=new T.Vector3();
+      for(let i=0;i<pos.count;i++){
+        p.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+        const shade=.38+.59*T.MathUtils.smoothstep(p.y,.12,1.07);
+        tint.fill(shade,i*3,i*3+3);
+      }
+      o.geometry.setAttribute("color",new T.BufferAttribute(tint,3));
+      o.material=body=paint;
+    }
+    else if(mat.name==="Coupe Glass"){
+      o.material=new T.MeshPhysicalMaterial({
+        color:0x263944,roughness:.11,metalness:0,clearcoat:1,clearcoatRoughness:.08,
+        transparent:true,opacity:.71,depthWrite:false,envMapIntensity:1.6,
+      });
+    }
     else if (mat.name === "Coupe Head") head = mat;
     else if (mat.name === "Coupe Tail") tail = mat;
     else if (mat.name === "Coupe Amber") blink = mat;
   });
+  // Fictional local registration. The reverse plate faces out of the rear bumper.
+  const kei=haloZ<2;
+  const plate=document.createElement("canvas");
+  plate.width=256;plate.height=128;
+  const pen=plate.getContext("2d")!;
+  pen.fillStyle=kei?"#edbe40":"#e6e5dd";
+  pen.fillRect(0,0,256,128);
+  pen.fillStyle=kei?"#191811":"#133423";
+  pen.textAlign="center";
+  pen.font="bold 32px sans-serif";
+  pen.fillText(kei?"群馬  580":"群馬  300",128,39);
+  pen.font="bold 70px sans-serif";
+  pen.fillText(kei?"34-62":"75-09",147,110);
+  pen.font="bold 30px sans-serif";
+  pen.fillText(kei?"す":"な",26,95);
+  const decal=new T.CanvasTexture(plate);
+  decal.colorSpace=T.SRGBColorSpace;
+  decal.anisotropy=4;
+  const plateMaterial=new T.MeshStandardMaterial({map:decal,roughness:.46});
+  const plateGeometry=new T.PlaneGeometry(.329,.164);
+  for(const front of [false,true]){
+    const label=new T.Mesh(plateGeometry,plateMaterial);
+    label.position.set(0,front?(kei?.40:.44):(kei?.60:.54),
+      front?(kei?1.757:2.187):(kei?-1.722:-2.184));
+    label.rotation.y=front?0:Math.PI;
+    label.receiveShadow=true;
+    group.add(label);
+  }
   const lamps = [-1,1].map(side=>{
     const lamp = new T.SpotLight(0xffeed1,0,43,.405,.88,1.84);
     lamp.position.set(side*haloX, haloY+.015,haloZ+.12);
@@ -56,7 +114,7 @@ function makeRig(
     halo.scale.set(1.9, 1.24, 1);
     group.add(halo);
   }
-  return { group, body, haze, lamps, head, tail, blink, colors };
+  return { group, wheels, body, haze, lamps, head, tail, blink, colors };
 }
 
 export async function traffic(
@@ -125,7 +183,8 @@ export async function traffic(
     }
     prev = s;
     const old = position - s;
-    position -= dt * (night ? 11.3 : 14.6);
+    const travelled = dt*(night?11.3:14.6);
+    position -= travelled;
     if (position < s - 68 || position > s + 430) {
       index++;
       active = index % 2;
@@ -143,6 +202,15 @@ export async function traffic(
     const rig = rigs[active];
     const lane = 2.02;
     rig.group.position.copy(point(position, lane));
+    rig.group.position.y+=.035;
+    const bend=(angle(position+1)-angle(position-1))*.5;
+    const base=rig.wheels[1].position.z-rig.wheels[0].position.z;
+    for(const pivot of rig.wheels){
+      const steer=pivot.position.z>0?Math.atan(base*bend):0;
+      const radius=pivot.position.y;
+      const spin=(pivot.rotation.x+travelled*(1-bend*pivot.position.x)/radius)%(2*Math.PI);
+      pivot.rotation.set(spin,steer,0,"YXZ");
+    }
     const slope = point(position - 1, lane).sub(point(position + 1, lane));
     rig.group.rotation.set(
       -Math.atan2(slope.y, Math.hypot(slope.x, slope.z)),

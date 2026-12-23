@@ -51,7 +51,7 @@ const strings={
  lookPitch:['Наклон взгляда','Look pitch','視線の傾き'],
  horizon:['Стабилизация горизонта','Horizon lock','水平維持'],
  optics:['Оптика камеры (bloom/CA)','Camera optics (bloom/CA)','光学効果'],
- telemetryOn:['Телеметрия FPS','FPS telemetry','FPS計測'],
+ telemetryOn:['Телеметрия поездки','Drive telemetry','走行データ'],
  drift:['ЗАНОС','DRIFT','ドリフト'],
  pilot:['Имя пилота','Pilot name','ドライバー名'],
  mirrorsOn:['Зеркала (рендер)','Mirrors (render)','ミラー描画'],
@@ -77,6 +77,7 @@ const strings={
  dusk:['Закат','Sunset','夕暮れ'],
  night:['Ясная ночь','Clear night','晴れた夜'],
  mist:['Туман','Morning fog','朝霧'],
+ starting:['Запуск двигателя','Starting engine','エンジン始動中'],
  start:['Запустить двигатель','Start engine','エンジン始動'],
  stop:['Заглушить двигатель','Stop engine','エンジン停止'],
  left:['Отъехать влево','Steer left','左に切る'],
@@ -107,12 +108,17 @@ const strings={
  hazards:['Аварийка','Hazards','ハザード'],
  turnR:['Правый поворотник','Right signal','右ウインカー'],
  brake:['Ручной тормоз','Handbrake','サイドブレーキ'],
+ neutral:['Нейтраль','Neutral','ニュートラル'],
+ clutch:['Сцепление','Clutch','クラッチ'],
+ autoClutch:['Автосцепление в МКПП','Auto clutch in manual mode','MTの自動クラッチ'],
  gearbox:['Автомат / механика','Automatic / manual','AT / MT'],
  shift:['Передачи вниз / вверх','Shift down / up','シフトダウン / アップ'],
  beam:['Ближний / дальний','Low / high beam','ロービーム / ハイビーム'],
  fog:['Противотуманные фары','Fog lamps','フォグランプ'],
  turn:['Левый / аварийка / правый','Left / hazards / right','左 / ハザード / 右'],
  glass:['Дворники','Wipers','ワイパー'],
+ window:['Стекло водителя','Driver window','運転席の窓'],
+ horn:['Клаксон','Horn','クラクション'],
  engine:['Зажигание на остановке','Ignition when stopped','停車中のエンジン操作'],
  song:['Радио / выбор записи','Radio / select track','ラジオ / 選曲'],
  hud:['Интерфейс','HUD','情報表示'],
@@ -138,7 +144,7 @@ export function setLanguage(code:string){
  document.getElementById("full")!.title=tr("full")
  const help=document.getElementById("keys")!
  help.replaceChildren()
- const keys:[string,Key][]=[['W A S D','drive'],['SPACE','brake'],['T','gearbox'],['Q / E','shift'],['I','engine'],['L','beam'],['F','fog'],['Z X C','turn'],['V','glass'],['M / [ ]','song'],['H','hud'],[tr("drag"),'look'],['ESC','pause']]
+ const keys:[string,Key][]=[['W A S D','drive'],['SPACE','brake'],['T','gearbox'],['N','neutral'],['Shift','clutch'],['Q / E','shift'],['I','engine'],['L','beam'],['F','fog'],['Z X C','turn'],['V','glass'],['G','window'],['B','horn'],['M / [ ]','song'],['H','hud'],[tr("drag"),'look'],['ESC','pause']]
  for(const [key,name] of keys){
   const line=document.createElement("div"),k=document.createElement("kbd")
   k.textContent=key;line.append(k,tr(name));help.append(line)

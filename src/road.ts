@@ -531,20 +531,32 @@ export async function road(scene: T.Scene, point: ReturnType<typeof route>["poin
         earth,
       );
       for (const d of [-1, 1]) {
-        strip(
-          [
-            [5.01 * d, 0.9],
-            [5.01 * d, 1.07],
-          ],
-          amber,
-        );
-        strip(
-          [
-            [3.62 * d, 5.25],
-            [3.41 * d, 5.41],
-          ],
-          amber,
-        );
+        // Segmented low-level delineator markers (every 4 m) instead of unbroken glowing ribbons.
+        for (let i = 0; i < 64; i += 4) {
+          strip(
+            [
+              [5.01 * d, 0.92],
+              [5.01 * d, 1.05],
+            ],
+            amber,
+            1,
+            i + 1.0,
+            i + 2.1,
+          );
+        }
+        // Segmented overhead sodium tunnel luminaire bays centred between arch ribs (every 8 m).
+        for (let i = 0; i < 64; i += 8) {
+          strip(
+            [
+              [3.62 * d, 5.25],
+              [3.41 * d, 5.41],
+            ],
+            amber,
+            1,
+            i + 2.4,
+            i + 5.6,
+          );
+        }
         if (d === 1)
           for (let i = 0; i < 64; i += 8) {
             const ring = new T.Mesh(

@@ -674,11 +674,13 @@ export async function world(
   const wallGeometry = new T.BufferGeometry();
   const wallPoints = new T.BufferAttribute(new Float32Array(8190 * 3), 3);
   const wallUV = new T.BufferAttribute(new Float32Array(8190 * 2), 2);
+  const wallColors = new T.BufferAttribute(new Float32Array(8190 * 3), 3);
   wallGeometry.setAttribute("position", wallPoints);
   wallGeometry.setAttribute("uv", wallUV);
+  wallGeometry.setAttribute("color", wallColors);
   const wall = new T.Mesh(
     wallGeometry,
-    new T.MeshLambertMaterial({ map: masonry, side: T.DoubleSide }),
+    new T.MeshLambertMaterial({ map: masonry, vertexColors: true, side: T.DoubleSide }),
   );
   wall.frustumCulled = false;
   wall.receiveShadow = true;
@@ -737,7 +739,12 @@ export async function world(
     const vertex = (s: number, x: number, h: number, v: number) => {
       const p = pos(s, x, h);
       wallPoints.setXYZ(cursor, p.x, p.y, p.z);
-      wallUV.setXY(cursor++, s / 8, v);
+      wallUV.setXY(cursor, s / 8, v);
+      // Macro weathering & base dampness/moss variation breaks up repeating concrete panels.
+      const patch = 0.86 + 0.1 * Math.sin(s * 0.13) + 0.08 * Math.sin(s * 0.047 + 1.4);
+      const damp = v < 0.28 ? 0.72 + (v / 0.28) * 0.28 : v > 0.9 ? 0.86 : 1;
+      const shade = patch * damp;
+      wallColors.setXYZ(cursor++, shade * 0.97, shade, shade * (v < 0.28 ? 0.92 : 0.97));
     };
     for (let i = start - 2; i <= start + 8; i++) {
       sector=i<start?0:i<=start+1?1:2;
@@ -1101,7 +1108,7 @@ export async function world(
       }
     }
     wallGeometry.setDrawRange(0, cursor);
-    wallPoints.needsUpdate = wallUV.needsUpdate = true;
+    wallPoints.needsUpdate = wallUV.needsUpdate = wallColors.needsUpdate = true;
     wallGeometry.computeVertexNormals();
     for (const m of batches) {
       m.visible=m.count>0;

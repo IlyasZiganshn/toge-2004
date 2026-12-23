@@ -32,15 +32,15 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
   b.beginPath();
   b.arc(16, 16, 15, 0, 7);
   b.fill();
-  b.strokeStyle = "rgba(216,231,241,.52)";
+  b.strokeStyle = "rgba(232,243,255,.68)";
   b.lineCap = "round";
   b.lineWidth = 2.8;
   b.beginPath();
   b.arc(16, 16, 12, 1, 2.08);
   b.stroke();
-  b.fillStyle = "rgba(241,245,249,.25)";
+  b.fillStyle = "rgba(248,251,255,.42)";
   b.beginPath();
-  b.arc(10, 8, 2, 0, 7);
+  b.arc(10, 8, 2.1, 0, 7);
   b.fill();
   function spawn(w: number) {
     drops.push({
@@ -59,6 +59,7 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
     sheltered: boolean,
     blades: readonly {edge: Vector3[]; frames: Vector3[][]; steps:number}[],
     bladesMoved: boolean,
+    dayLight = 0.5,
   ) => {
     const h = Math.min(1440, Math.round(innerHeight * devicePixelRatio)),
       width = Math.round((innerWidth * h) / innerHeight);
@@ -138,6 +139,17 @@ export function glass(canvas: HTMLCanvasElement, camera: PerspectiveCamera, rig:
     c.lineTo(202, 310);
     c.closePath();
     c.clip("evenodd");
+    // Subtle grazing windshield reflection of the upper dash cowl in daylight only
+    // so night sky stays clean and the windshield clip edge is never visible in the dark.
+    const cowlAlpha = sheltered ? 0.004 : dayLight * 0.042;
+    if (cowlAlpha > 0.006) {
+      const glare = c.createLinearGradient(0, 595, 0, 390);
+      glare.addColorStop(0, `rgba(182, 194, 210, ${cowlAlpha.toFixed(3)})`);
+      glare.addColorStop(0.55, `rgba(176, 190, 208, ${(cowlAlpha * 0.34).toFixed(3)})`);
+      glare.addColorStop(1, "rgba(176, 190, 208, 0)");
+      c.fillStyle = glare;
+      c.fillRect(-160, 390, 1490, 212);
+    }
     film.step(dt,sweeps,sheltered?0:rain);
     film.paint(c);
     // Subtle angled 3D-feel falling rain streaks strictly on the glazing (never over mirror or dash).

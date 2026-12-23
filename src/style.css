@@ -443,3 +443,7 @@ section:has(#stereo:not([hidden])) .brand{display:none}
  #cdTools{gap:10px}
  #cdTools button{font-size:12px;letter-spacing:0}
 }
+
+.traceDownloads {display:flex; gap:1rem; justify-content:flex-end}
+.traceDownloads button {font:inherit; color:#ffc680; padding:.35rem .55rem}
+.traceDownloads button:disabled {opacity:.4; cursor:default}

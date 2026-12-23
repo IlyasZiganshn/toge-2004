@@ -111,7 +111,7 @@ it("allows pull-off and ignition only at rest", () => {
   expect(car.rpm).toBe(0);
   expect(car.s).toBe(220);
   car.toggleEngine();
-  run(car, 1);
+  run(car, 2.5); // Prime, crank, catch, then one second of acceleration.
   car.toggleEngine();
   expect(car.engine).toBe(true);
   expect(car.v).toBeGreaterThan(1);
