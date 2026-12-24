@@ -613,7 +613,7 @@ function settings() {
   ][currentWeather() === 1 ? 1 : 0];
   deck.sync(paused, radio, !$("stereo").hidden, sound?.isMediaAttached ?? false);
   $("radio").textContent = deck.source + "   /   " + (radio && !deck.pausedByUser ? "ON" : "OFF");
-  $("btnMute").textContent = radio && !deck.pausedByUser ? "🔊" : "🔇";
+  $("btnMute").dataset.muted = radio && !deck.pausedByUser ? "0" : "1";
   try{localStorage.toge = JSON.stringify({
     weather,
     radio,
