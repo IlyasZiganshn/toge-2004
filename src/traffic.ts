@@ -12,9 +12,13 @@ type CarRig = {
   tail?: T.MeshStandardMaterial;
   blink?: T.MeshStandardMaterial;
   haze: T.SpriteMaterial;
+  tailHaze: T.SpriteMaterial;
+  beamMat: T.ShaderMaterial;
   lamp: T.SpotLight;
+  lampHex: number;
   colors: number[];
   sprites:T.Sprite[];
+  tailSprites:T.Sprite[];
   near?:T.Group; far?:T.Group;
 };
 
@@ -30,11 +34,15 @@ function asymmetricDippedMap(){
 function makeRig(
   model: T.Group,
   haloTex: T.Texture,
+  tailHaloTex: T.Texture,
   colors: number[],
   dippedMap:T.DataTexture,
   haloX: number,
   haloY: number,
   haloZ: number,
+  tailZ: number,
+  tailY: number,
+  lampHex: number,
 ): CarRig {
   const group = model.clone(true);
   let body: T.MeshStandardMaterial | undefined;
@@ -45,28 +53,105 @@ function makeRig(
     if (!(o instanceof T.Mesh)) return;
     const mat = o.material as T.MeshStandardMaterial;
     mat.side = T.FrontSide;
-    if (mat.name === "Coupe Paint") body = mat;
-    else if (mat.name === "Coupe Head") head = mat;
-    else if (mat.name === "Coupe Tail") tail = mat;
-    else if (mat.name === "Coupe Amber") blink = mat;
+    if (mat.name === "Coupe Paint") {
+      body = mat;
+      mat.roughness = 0.22;
+      mat.metalness = 0.48;
+      if (o.geometry.hasAttribute("color")) mat.vertexColors = true;
+    } else if (mat.name === "Coupe Head") {
+      head = mat;
+      mat.emissive.setHex(lampHex);
+    } else if (mat.name === "Coupe Tail") {
+      tail = mat;
+      mat.emissive.setHex(0xff2616);
+    } else if (mat.name === "Coupe Amber") {
+      blink = mat;
+    } else if (mat.name === "Coupe Glass") {
+      mat.roughness = 0.08;
+      mat.metalness = 0.24;
+    }
   });
-  const lamp = new T.SpotLight(0xffe8c2, 85, 44, 0.37, 0.76, 1.65);
-  lamp.position.set(0, haloY + 0.03, haloZ + 0.12);
-  lamp.target.position.set(-.14,haloY-.11,15.0);lamp.map=dippedMap;
+  const lamp = new T.SpotLight(lampHex, 115, 52, 0.39, 0.78, 1.55);
+  lamp.position.set(0, haloY + 0.03, haloZ + 0.14);
+  lamp.target.position.set(-.14,haloY-.11,16.5);lamp.map=dippedMap;
   group.add(lamp, lamp.target);
+  // Feathered Fresnel-and-distance-faded volumetric low-beam mist (ZERO hard polygon edges!)
+  const beamGeo = new T.ConeGeometry(1.05, 8.8, 24, 1, true);
+  beamGeo.translate(0, -4.4, 0);
+  beamGeo.rotateX(-Math.PI / 2);
+  const beamMat = new T.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new T.Color(lampHex) },
+      uOpacity: { value: 0.095 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    side: T.DoubleSide,
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewDir;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormalV = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewDir;
+      void main() {
+        // vUv.y = 1 near lamp apex, 0 at far open mouth
+        float along = smoothstep(0.0, 0.72, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
+        float edge = pow(clamp(abs(dot(normalize(vNormalV), normalize(vViewDir))), 0.0, 1.0), 2.35);
+        float a = along * edge * uOpacity;
+        gl_FragColor = vec4(uColor * a, a);
+      }
+    `,
+  });
+  for (const side of [-1, 1]) {
+    const beam = new T.Mesh(beamGeo, beamMat);
+    beam.position.set(side * haloX, haloY, haloZ + 0.04);
+    beam.rotation.x = 0.14;
+    group.add(beam);
+  }
   const haze = new T.SpriteMaterial({
     map: haloTex,
+    color: lampHex,
     depthWrite: false,
     transparent: true,
     blending: T.AdditiveBlending,
   });
+  const sprites: T.Sprite[] = [];
   for (const side of [-1, 1]) {
     const halo = new T.Sprite(haze);
     halo.position.set(side * haloX, haloY, haloZ);
-    halo.scale.set(.62,.38,1);
+    halo.scale.set(.68,.42,1);
     group.add(halo);
+    sprites.push(halo);
   }
-  return { group, body, haze, lamp, head, tail, blink, colors, sprites:group.children.filter((o):o is T.Sprite=>o instanceof T.Sprite) };
+  const tailHaze = new T.SpriteMaterial({
+    map: tailHaloTex,
+    depthWrite: false,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    opacity: 0.85,
+  });
+  const tailSprites: T.Sprite[] = [];
+  for (const side of [-1, 1]) {
+    const th = new T.Sprite(tailHaze);
+    th.position.set(side * (haloX * 0.96), tailY, tailZ);
+    th.scale.set(0.55, 0.34, 1);
+    group.add(th);
+    tailSprites.push(th);
+  }
+  return { group, body, haze, tailHaze, beamMat, lamp, lampHex, head, tail, blink, colors, sprites, tailSprites };
 }
 
 export async function traffic(
@@ -87,30 +172,51 @@ export async function traffic(
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const haloTex = new T.CanvasTexture(c);
+  const tc = document.createElement("canvas");
+  tc.width = tc.height = 128;
+  const tctx = tc.getContext("2d")!,
+    tg = tctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  tg.addColorStop(0, "#ff8866ff");
+  tg.addColorStop(0.18, "#ff2814aa");
+  tg.addColorStop(0.45, "#cc140a33");
+  tg.addColorStop(1, "#88000000");
+  tctx.fillStyle = tg;
+  tctx.fillRect(0, 0, 128, 128);
+  const tailHaloTex = new T.CanvasTexture(tc);
   const dippedMap=asymmetricDippedMap();
   const rigs = [
+    // Early-2000s JDM coupe with crisp HID xenon headlights (~5500K cool white).
     makeRig(
       farModel,
       haloTex,
-      [0x87281e, 0x375962, 0x847568, 0xbdbdb6],
+      tailHaloTex,
+      [0x7e2219, 0x263f48, 0x2a2c32, 0xbec1c4],
       dippedMap,0.52,
       0.59,
       2.24,
+      -2.20,
+      0.68,
+      0xebf4ff,
     ),
+    // Rural Gunma kei tall-wagon with warm halogen headlights (~3400K).
     makeRig(
       keiModel,
       haloTex,
-      [0xd4d2c6, 0x62827a, 0xa84f3c, 0x6a7890],
+      tailHaloTex,
+      [0xc8c8be, 0x48625c, 0x8f3f2e, 0x4e5c72],
       dippedMap,0.48,
       0.66,
-      1.78,
+      1.74,
+      -1.73,
+      1.07,
+      0xffdda8,
     ),
   ];
   // Decimated geometry beyond the visual resolution of the near detail;
   // use the SAME materials so lamp/paint changes do not pop at the boundary.
   const near=new T.Group(),far=new T.Group(),shared=new Map<string,T.Material>();let nearReady=false;
   near.name="Coachwork near shell";far.name="Coachwork far shell";
-  const first=rigs[0];for(const child of [...first.group.children]){if(!first.sprites.includes(child as T.Sprite)&&child!==first.lamp&&child!==first.lamp.target)far.add(child);}
+  const first=rigs[0];for(const child of [...first.group.children]){if(!first.sprites.includes(child as T.Sprite)&&!first.tailSprites.includes(child as T.Sprite)&&child!==first.lamp&&child!==first.lamp.target&&!(child instanceof T.Mesh&&child.material===first.beamMat))far.add(child);}
   far.traverse(o=>{if(o instanceof T.Mesh)shared.set(o.material.name,o.material)});
   first.group.add(near,far);first.near=near;first.far=far;near.visible=false;far.visible=true;
   // Do not make the starting line depend on the high-detail scan. Local Play.html
@@ -176,18 +282,20 @@ export async function traffic(
       0,
       "YXZ",
     );
-    rig.lamp.intensity = night ? 85 : 0;
+    rig.lamp.intensity = night ? 120 : 0;
+    rig.beamMat.uniforms.uOpacity.value = night ? 0.11 : 0;
+    rig.tailHaze.opacity = night ? 0.90 : 0;
     ray.copy(point(s,x));ray.y+=1.12;ray.sub(rig.group.position).applyQuaternion(lampInv.copy(rig.group.quaternion).invert());
     const optic=reflectorResponse(ray.length(),ray.x,ray.y-.64,ray.z-1.8);
-    rig.haze.opacity=night?optic.halo:0;
-    for(const sprite of rig.sprites)sprite.scale.set(optic.width,optic.height,1);
+    rig.haze.opacity=night?optic.halo*1.18:0;
+    for(const sprite of rig.sprites)sprite.scale.set(optic.width*1.12,optic.height*1.12,1);
 
     if (rig.head) {
-      rig.head.color.setHex(night ? 0xfff0cc : 0x919495);
-      rig.head.emissiveIntensity = night ? optic.face : 0;
+      rig.head.color.setHex(night ? rig.lampHex : 0x919495);
+      rig.head.emissiveIntensity = night ? optic.face * 1.42 : 0;
     }
-    if (rig.tail) rig.tail.emissiveIntensity = night ? 1.25 : 0.12;
-    if (rig.blink) rig.blink.emissiveIntensity = night ? 0.9 : 0.08;
+    if (rig.tail) rig.tail.emissiveIntensity = night ? 1.85 : 0.12;
+    if (rig.blink) rig.blink.emissiveIntensity = night ? 1.05 : 0.08;
     if (
       !hit &&
       dt > 0 &&

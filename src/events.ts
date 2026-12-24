@@ -7,7 +7,7 @@ export function race(type:string,seed:number,weather:number,date=tokyoDate()):Ra
  if(type==="daily"){
   const day=Math.floor(Date.parse(date+"T00:00:00Z")/86400000)
   const dailySeed=1+((day*7919+2004)%999999)
-  return {type,date,seed:dailySeed,profile:day%2?"up":"down",weather:[1,2,0,3,4][day%5]}
+  return {type,date,seed:dailySeed,profile:day%2?"up":"down",weather:day%2}
  }
  if(type==="up"||type==="down")return {type,seed,weather,date:"",profile:type}
  return {type:"sprint",seed,weather,date:"",profile:"normal"}

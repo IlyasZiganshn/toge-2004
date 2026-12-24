@@ -154,7 +154,7 @@ const seed = Math.max(
   ),
 );
 const urlWeather = url.get("weather") ?? hashParams.get("weather");
-let weather = (urlWeather !== null ? Number(urlWeather) : Number(prefs.weather ?? 0)) % 5 || 0,
+let weather = ((urlWeather !== null ? Number(urlWeather) : Number(prefs.weather ?? 0)) % 2 + 2) % 2 || 0,
   radio = prefs.radio ?? true,
   wiper = weather === 0 ? 1 : 0,
   manualWiper = false,
@@ -383,7 +383,7 @@ function currentWeather(){return timed(mode)||resultTime?event.weather:weather}
 function brief(){
  const daily=race("daily",seed,weather)
  $("dayId").textContent=daily.date+" JST"
- $("brief").textContent=tr("daily")+" / "+tr(daily.profile==="up"?"up":"down")+" · "+tr((["rain","day","dusk","night","mist"] as const)[daily.weather])+" · "+daily.seed+"\n"+tr("rule")
+ $("brief").textContent=tr("daily")+" / "+tr(daily.profile==="up"?"up":"down")+" · "+tr((["rain","night"] as const)[daily.weather===1?1:0])+" · "+daily.seed+"\n"+tr("rule")
 }
 $("races").onclick=()=>{brief();$("menu").hidden=true;$("events").hidden=false}
 let resultTime=0
@@ -609,11 +609,8 @@ function settings() {
   $("weather").disabled=timed(mode)
   $("weather").textContent = [
     "23:47   /   "+tr("rain"),
-    "12:30   /   "+tr("day"),
-    "18:45   /   "+tr("dusk"),
     "23:47   /   "+tr("night"),
-    "06:05   /   "+tr("mist"),
-  ][currentWeather()];
+  ][currentWeather() === 1 ? 1 : 0];
   deck.sync(paused, radio, !$("stereo").hidden, sound?.isMediaAttached ?? false);
   $("radio").textContent = deck.source + "   /   " + (radio && !deck.pausedByUser ? "ON" : "OFF");
   $("btnMute").textContent = radio && !deck.pausedByUser ? "🔊" : "🔇";
@@ -648,7 +645,7 @@ onresize = settings;
 settings();
 $("weather").onclick = () => {
   if(resultTime){resultTime=0;refreshResult()}
-  weather = (weather + 1) % 5;
+  weather = (weather + 1) % 2;
   wiper = weather === 0 ? 1 : 0;
   manualWiper = false;
 

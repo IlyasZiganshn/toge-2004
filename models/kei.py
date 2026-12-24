@@ -1,6 +1,8 @@
-"""Late-1990s / 2000s Japanese kei tall-wagon. Run with .venv/Scripts/python models/kei.py.
-World units are metres; glTF local +Z is the front bumper (matches src/traffic.ts).
-Yellow kei license plates, compact 1.48 m x 3.39 m footprint, distinct runtime materials.
+"""Realistic late-1990s / early-2000s Japanese kei tall-wagon (Wagon R / Move / Mira style).
+Smooth sculpted body, flared arches, projector headlamps, fog lamps, recessed honeycomb grille,
+aero mirrors, wipers, roof rails, 6-spoke alloys + brake rotors/calipers, vertical tail lamps,
+baked vertex AO & smooth shading. Run in Blender 5.3.1 (MCP-safe reset_scene).
+World units metres; glTF local +Z is the front bumper. Keeps exact material names for src/traffic.ts.
 """
 from math import cos, sin, pi
 import json, struct
@@ -8,15 +10,22 @@ from pathlib import Path
 import bpy
 
 out = Path(__file__).resolve().parent
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.context.preferences.filepaths.save_version = 0
+
+
+def reset_scene():
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for pool in (bpy.data.meshes, bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.data.lights, bpy.data.images):
+        for item in list(pool):
+            pool.remove(item)
+    bpy.context.preferences.filepaths.save_version = 0
 
 
 def linear(rgb):
     return tuple(((x / 255 + 0.055) / 1.055) ** 2.4 if x > 10 else x / 3294.6 for x in rgb) + (1.0,)
 
 
-def mat(name, rgb, rough=0.5, metal=0.0, glow=0.0):
+def make_mat(name, rgb, rough=0.45, metal=0.0, glow=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     m.diffuse_color = linear(rgb)
@@ -32,26 +41,42 @@ def mat(name, rgb, rough=0.5, metal=0.0, glow=0.0):
     return m
 
 
-paint = mat("Coupe Paint", (212, 210, 198), 0.30, 0.25)
-glass = mat("Coupe Glass", (20, 32, 46), 0.14, 0.12)
-trim = mat("Coupe Trim", (24, 25, 28), 0.80, 0.04)
-alloy = mat("Coupe Alloy", (184, 189, 196), 0.32, 0.65)
-plate = mat("Kei Plate", (236, 196, 44), 0.50, 0.0)
-head = mat("Coupe Head", (255, 245, 210), 0.20, 0.05, 1.0)
-tail = mat("Coupe Tail", (242, 38, 22), 0.22, 0.05, 1.2)
-amber = mat("Coupe Amber", (255, 152, 32), 0.24, 0.05, 0.85)
+reset_scene()
+paint = make_mat("Coupe Paint", (206, 206, 198), 0.24, 0.36)
+glass = make_mat("Coupe Glass", (14, 22, 32), 0.08, 0.18)
+trim = make_mat("Coupe Trim", (20, 21, 24), 0.72, 0.06)
+alloy = make_mat("Coupe Alloy", (188, 194, 202), 0.24, 0.80)
+rotor = make_mat("Coupe Rotor", (118, 122, 128), 0.38, 0.72)
+plate = make_mat("Kei Plate", (236, 192, 42), 0.46, 0.02)
+head = make_mat("Coupe Head", (255, 242, 204), 0.14, 0.08, 1.0)
+tail = make_mat("Coupe Tail", (242, 34, 20), 0.18, 0.05, 1.35)
+amber = make_mat("Coupe Amber", (255, 148, 28), 0.20, 0.05, 0.90)
 
 groups = {}
 
 
-def part(name, m, vertices, faces):
-    vs, fs = groups.setdefault((name, m), ([], []))
+def ao_factor(x, y, z):
+    # Ground-contact skirt shadow + wheel-arch recess darkening
+    low = 0.62 + 0.38 * min(1.0, max(0.0, (y - 0.18) / 0.45))
+    return low
+
+
+def part(name, m, vertices, faces, smooth=False, tone=1.0):
+    vs, fs, cols = groups.setdefault((name, m), ([], [], []))
+    if smooth:
+        groups.setdefault((name, m), None)
     base = len(vs)
-    vs.extend((x, -z, y) for x, y, z in vertices)
+    for x, y, z in vertices:
+        vs.append((x, -z, y))
+        c = max(0.32, min(1.0, tone * ao_factor(x, y, z)))
+        cols.append((c, c, c, 1.0))
     fs.extend(tuple(base + idx for idx in f) for f in faces)
 
 
-def box(name, m, x, y, z, w, h, d, pitch=0.0, roll=0.0):
+smooth_names = {"Shell", "Greenhouse", "Roof", "Tyre", "Wheelcap", "HeadLens", "FogLens", "MirrorCap", "ArchFlare", "Exhaust"}
+
+
+def box(name, m, x, y, z, w, h, d, pitch=0.0, roll=0.0, tone=1.0):
     cp, sp = cos(pitch), sin(pitch)
     cr, sr = cos(roll), sin(roll)
     verts = []
@@ -64,10 +89,10 @@ def box(name, m, x, y, z, w, h, d, pitch=0.0, roll=0.0):
         ry2 = ry * cp - dz * sp
         rz2 = ry * sp + dz * cp
         verts.append((x + rx, y + ry2, z + rz2))
-    part(name, m, verts, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 4, 6, 2), (1, 3, 7, 5), (0, 1, 5, 4), (2, 6, 7, 3)])
+    part(name, m, verts, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 4, 6, 2), (1, 3, 7, 5), (0, 1, 5, 4), (2, 6, 7, 3)], smooth=name in smooth_names, tone=tone)
 
 
-def cyl(name, m, cx, cy, cz, r, length, segs=18, axis="x"):
+def cyl(name, m, cx, cy, cz, r, length, segs=22, axis="x", tone=1.0):
     verts, faces = [], []
     hl = length * 0.5
     for s in (-hl, hl):
@@ -85,11 +110,10 @@ def cyl(name, m, cx, cy, cz, r, length, segs=18, axis="x"):
         faces.append((i, j, segs + j, segs + i))
     faces.append(tuple(reversed(range(segs))))
     faces.append(tuple(range(segs, 2 * segs)))
-    part(name, m, verts, faces)
+    part(name, m, verts, faces, smooth=name in smooth_names, tone=tone)
 
 
-def loft(name, m, sections, closed=True):
-    """Outward-facing loft matching right-handed (X right, Y up, Z forward) authoring."""
+def loft(name, m, sections, closed=True, tone=1.0):
     verts, faces = [], []
     n = len(sections[0])
     for ring in sections:
@@ -102,94 +126,127 @@ def loft(name, m, sections, closed=True):
         faces.append(tuple(range(n)))
         last = (len(sections) - 1) * n
         faces.append(tuple(reversed(range(last, last + n))))
-    part(name, m, verts, faces)
+    part(name, m, verts, faces, smooth=name in smooth_names, tone=tone)
 
 
-def body_ring(z, hw, yb, ym, yt, dome):
+def body_ring(z, hw, yb, ym, yt, dome, crown_shift=0.0):
     return [
-        (-hw * 0.88, yb, z),
-        (-hw, yb + 0.14, z),
+        (-hw * 0.86, yb, z),
+        (-hw, yb + 0.11, z),
+        (-hw - 0.014, yb + 0.31, z),
         (-hw, ym, z),
-        (-hw + 0.05, yt, z),
-        (0.0, yt + dome, z),
-        (hw - 0.05, yt, z),
+        (-hw + 0.045, yt, z),
+        (0.0, yt + dome + crown_shift, z),
+        (hw - 0.045, yt, z),
         (hw, ym, z),
-        (hw, yb + 0.14, z),
-        (hw * 0.88, yb, z),
+        (hw + 0.014, yb + 0.31, z),
+        (hw, yb + 0.11, z),
+        (hw * 0.86, yb, z),
     ]
 
 
-# Boxy tall kei-wagon lower shell (-1.69 .. +1.69).
+# Sculpted rounded kei tall-wagon body shell (-1.70 .. +1.70)
 loft("Shell", paint, [
-    body_ring(-1.69, 0.70, 0.25, 0.78, 0.88, 0.01),
-    body_ring(-1.35, 0.74, 0.22, 0.82, 0.90, 0.015),
-    body_ring(0.00, 0.74, 0.21, 0.82, 0.90, 0.015),
-    body_ring(0.95, 0.74, 0.21, 0.81, 0.88, 0.02),
-    body_ring(1.48, 0.72, 0.23, 0.75, 0.82, 0.02),
-    body_ring(1.69, 0.66, 0.26, 0.68, 0.74, 0.015),
+    body_ring(-1.70, 0.68, 0.25, 0.78, 0.88, 0.012),
+    body_ring(-1.54, 0.73, 0.22, 0.82, 0.90, 0.018),
+    body_ring(-1.18, 0.75, 0.20, 0.83, 0.91, 0.020),
+    body_ring(0.00, 0.745, 0.20, 0.83, 0.91, 0.020),
+    body_ring(1.06, 0.748, 0.20, 0.82, 0.89, 0.024),
+    body_ring(1.36, 0.735, 0.21, 0.76, 0.83, 0.026, 0.008),
+    body_ring(1.58, 0.705, 0.22, 0.69, 0.75, 0.022, 0.006),
+    body_ring(1.70, 0.640, 0.25, 0.63, 0.68, 0.016),
 ])
 
-box("Underbody", trim, 0.0, 0.21, 0.0, 1.32, 0.06, 3.22)
+box("Underbody", trim, 0.0, 0.20, 0.0, 1.34, 0.06, 3.24, tone=0.55)
 
-# Tall upright cabin greenhouse.
+
 def cab(z, wb, wt, yb, yt, dome):
-    return [(-wb, yb, z), (-wt, yt, z), (0.0, yt + dome, z), (wt, yt, z), (wb, yb, z)]
+    return [(-wb, yb, z), (-wt, yt, z), (-wt * 0.45, yt + dome * 0.82, z), (0.0, yt + dome, z), (wt * 0.45, yt + dome * 0.82, z), (wt, yt, z), (wb, yb, z)]
 
+
+# Curved upright tall-wagon greenhouse + roof cap with rain drip rails
 loft("Greenhouse", glass, [
-    cab(-1.62, 0.68, 0.61, 0.87, 1.59, 0.02),
-    cab(-1.10, 0.70, 0.62, 0.87, 1.63, 0.028),
-    cab(0.32, 0.70, 0.62, 0.87, 1.62, 0.028),
-    cab(0.82, 0.69, 0.61, 0.86, 1.56, 0.02),
-    cab(1.08, 0.70, 0.66, 0.84, 0.87, 0.01),
+    cab(-1.63, 0.68, 0.60, 0.87, 1.59, 0.025),
+    cab(-1.22, 0.70, 0.62, 0.88, 1.64, 0.036),
+    cab(0.32, 0.70, 0.62, 0.87, 1.63, 0.036),
+    cab(0.84, 0.69, 0.60, 0.86, 1.57, 0.028),
+    cab(1.10, 0.70, 0.65, 0.84, 0.87, 0.014),
 ])
 
 loft("Roof", paint, [
-    cab(-1.58, 0.63, 0.59, 1.59, 1.63, 0.03),
-    cab(-1.10, 0.64, 0.60, 1.62, 1.66, 0.035),
-    cab(0.32, 0.64, 0.60, 1.61, 1.65, 0.035),
-    cab(0.82, 0.63, 0.59, 1.55, 1.59, 0.025),
+    cab(-1.58, 0.63, 0.59, 1.59, 1.635, 0.032),
+    cab(-1.12, 0.645, 0.605, 1.63, 1.675, 0.042),
+    cab(0.32, 0.645, 0.605, 1.62, 1.665, 0.042),
+    cab(0.84, 0.63, 0.59, 1.56, 1.605, 0.030),
 ])
 
 for side in (-1, 1):
-    box("Pillar A", paint, side * 0.64, 1.23, 0.94, 0.055, 0.74, 0.075, pitch=-0.34, roll=side * 0.11)
-    box("Pillar B", trim, side * 0.65, 1.24, -0.02, 0.045, 0.72, 0.075, roll=side * 0.10)
-    box("Pillar C", paint, side * 0.64, 1.24, -0.96, 0.06, 0.72, 0.09, roll=side * 0.10)
-    box("Pillar D", paint, side * 0.63, 1.24, -1.59, 0.075, 0.72, 0.12, pitch=0.14, roll=side * 0.10)
-    box("Mirror arm", trim, side * 0.74, 0.94, 0.76, 0.09, 0.035, 0.055)
-    box("Mirror cap", paint, side * 0.82, 0.98, 0.75, 0.13, 0.11, 0.10)
-    box("Door handle", trim, side * 0.75, 0.77, -0.25, 0.028, 0.035, 0.14)
-    box("Side molding", trim, side * 0.745, 0.45, 0.0, 0.022, 0.045, 1.85)
-    # Front square headlights + vertical rear lamps
-    box("Head bezel", trim, side * 0.48, 0.66, 1.685, 0.30, 0.17, 0.05)
-    box("Head lens", head, side * 0.48, 0.66, 1.71, 0.25, 0.135, 0.025)
-    box("Front blink", amber, side * 0.645, 0.66, 1.69, 0.07, 0.13, 0.04)
-    box("Tail bezel", trim, side * 0.635, 1.15, -1.685, 0.115, 0.42, 0.04)
-    box("Tail lens", tail, side * 0.635, 1.07, -1.705, 0.088, 0.22, 0.025)
-    box("Tail blink", amber, side * 0.635, 1.28, -1.705, 0.088, 0.11, 0.025)
+    # Roof rails & rain trim
+    box("RoofRail", trim, side * 0.56, 1.665, -0.36, 0.036, 0.035, 1.72, tone=0.72)
+    box("PillarA", paint, side * 0.645, 1.24, 0.96, 0.056, 0.75, 0.075, pitch=-0.34, roll=side * 0.11)
+    box("PillarB", trim, side * 0.655, 1.25, -0.02, 0.046, 0.72, 0.080, roll=side * 0.10)
+    box("PillarC", paint, side * 0.645, 1.25, -0.96, 0.062, 0.72, 0.095, roll=side * 0.10)
+    box("PillarD", paint, side * 0.635, 1.24, -1.60, 0.078, 0.72, 0.125, pitch=0.14, roll=side * 0.10)
+    # Sculpted aerodynamic wing mirror + stalk
+    box("MirrorArm", trim, side * 0.745, 0.94, 0.78, 0.095, 0.032, 0.058, tone=0.75)
+    box("MirrorCap", paint, side * 0.835, 0.985, 0.76, 0.145, 0.108, 0.105, roll=side * 0.06)
+    box("DoorHandleF", trim, side * 0.755, 0.77, 0.22, 0.026, 0.034, 0.13)
+    box("DoorHandleR", trim, side * 0.755, 0.77, -0.62, 0.026, 0.034, 0.13)
+    box("SideMolding", trim, side * 0.756, 0.44, -0.02, 0.024, 0.044, 1.88, tone=0.72)
+    # Recessed dual-projector headlamps + chrome bezels + amber corner signals
+    box("HeadHousing", trim, side * 0.48, 0.66, 1.675, 0.34, 0.185, 0.08, tone=0.55)
+    cyl("HeadLens", head, side * 0.43, 0.66, 1.715, 0.064, 0.035, 18, axis="z")
+    cyl("HeadLens", head, side * 0.55, 0.66, 1.712, 0.050, 0.035, 16, axis="z")
+    box("FrontBlink", amber, side * 0.652, 0.66, 1.685, 0.072, 0.145, 0.055)
+    # Lower bumper fog-lamp pocket + bright fog bezel
+    box("FogRecess", trim, side * 0.48, 0.33, 1.71, 0.18, 0.11, 0.05, tone=0.45)
+    cyl("FogLens", head, side * 0.48, 0.33, 1.735, 0.038, 0.02, 14, axis="z")
+    # Tall multi-element vertical rear tail lamps
+    box("TailHousing", trim, side * 0.635, 1.15, -1.685, 0.125, 0.46, 0.055, tone=0.55)
+    box("TailLens", tail, side * 0.635, 1.07, -1.712, 0.092, 0.24, 0.025)
+    box("TailBlink", amber, side * 0.635, 1.29, -1.712, 0.092, 0.12, 0.025)
+    # Flared wheel arch eyebrows
+    for z in (-1.18, 1.16):
+        cyl("ArchFlare", paint, side * 0.725, 0.31, z, 0.335, 0.055, 18, axis="x")
 
-# Bumpers, grille, yellow kei plates, exhaust.
-box("Front bumper", trim, 0.0, 0.31, 1.68, 1.38, 0.19, 0.11)
-box("Grille", trim, 0.0, 0.64, 1.695, 0.56, 0.13, 0.04)
-box("Front plate", plate, 0.0, 0.40, 1.745, 0.33, 0.165, 0.02)
-box("Rear bumper", trim, 0.0, 0.32, -1.685, 1.38, 0.20, 0.10)
-box("Rear plate", plate, 0.0, 0.60, -1.71, 0.33, 0.165, 0.02)
-box("Rear wiper", trim, 0.12, 1.03, -1.68, 0.36, 0.022, 0.025, roll=0.14)
-cyl("Exhaust", alloy, 0.42, 0.23, -1.72, 0.032, 0.14, 12, axis="z")
+# Front & rear sculpted bumpers, recessed grille slats, wipers & yellow kei plates
+box("FrontBumper", paint, 0.0, 0.31, 1.675, 1.41, 0.22, 0.14)
+box("LowerIntake", trim, 0.0, 0.27, 1.735, 0.78, 0.10, 0.03, tone=0.42)
+box("UpperGrille", trim, 0.0, 0.64, 1.70, 0.56, 0.14, 0.05, tone=0.48)
+box("GrilleBar", alloy, 0.0, 0.64, 1.725, 0.52, 0.026, 0.02)
+box("FrontPlate", plate, 0.0, 0.41, 1.752, 0.33, 0.165, 0.022)
+box("FrontWiperL", trim, -0.22, 0.90, 1.08, 0.42, 0.020, 0.024, roll=0.10)
+box("FrontWiperR", trim, 0.26, 0.90, 1.08, 0.42, 0.020, 0.024, roll=0.10)
+box("RearBumper", paint, 0.0, 0.32, -1.685, 1.40, 0.22, 0.12)
+box("RearPlate", plate, 0.0, 0.60, -1.715, 0.33, 0.165, 0.022)
+box("RearWiper", trim, 0.12, 1.04, -1.685, 0.38, 0.022, 0.025, roll=0.14)
+box("HighStop", tail, 0.0, 1.59, -1.64, 0.28, 0.042, 0.03)
+cyl("Exhaust", alloy, 0.42, 0.23, -1.74, 0.034, 0.16, 14, axis="z")
 
-# Compact 13-inch kei wheels.
+# 14-inch 6-spoke alloy wheels + recessed brake rotors
 for side in (-1, 1):
     for z in (-1.18, 1.16):
-        cyl("Well", trim, side * 0.62, 0.29, z, 0.30, 0.20, 14, axis="x")
-        cyl("Tyre", trim, side * 0.68, 0.275, z, 0.275, 0.165, 20, axis="x")
-        cyl("Wheelcap", alloy, side * 0.76, 0.275, z, 0.185, 0.03, 18, axis="x")
-        cyl("Hub", trim, side * 0.778, 0.275, z, 0.05, 0.02, 12, axis="x")
+        cyl("Well", trim, side * 0.62, 0.295, z, 0.308, 0.21, 16, axis="x", tone=0.45)
+        cyl("Tyre", trim, side * 0.68, 0.280, z, 0.280, 0.172, 24, axis="x", tone=0.65)
+        cyl("Wheelcap", alloy, side * 0.76, 0.280, z, 0.195, 0.036, 20, axis="x")
+        cyl("Rotor", rotor, side * 0.742, 0.280, z, 0.142, 0.024, 16, axis="x")
+        cyl("Hub", alloy, side * 0.782, 0.280, z, 0.052, 0.024, 14, axis="x")
+        for i in range(6):
+            a = 2 * pi * i / 6
+            box("Spoke", alloy, side * 0.774, 0.280 + 0.095 * sin(a), z + 0.095 * cos(a), 0.022, 0.036, 0.165, pitch=-a)
 
-for (name, m), (vs, fs) in groups.items():
+for (name, m), (vs, fs, cols) in groups.items():
     data = bpy.data.meshes.new(name)
     data.from_pydata(vs, [], fs)
     data.update()
     assert not data.validate(), name
     data.materials.append(m)
+    if name in smooth_names:
+        for poly in data.polygons:
+            poly.use_smooth = True
+    attr = data.color_attributes.new(name="Tint", type="BYTE_COLOR", domain="POINT")
+    for vc, col in zip(attr.data, cols):
+        vc.color = col
     o = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(o)
 
@@ -210,6 +267,7 @@ bpy.ops.export_scene.gltf(
     export_format="GLB",
     export_yup=True,
     export_texcoords=False,
+    export_vertex_color="ACTIVE",
     export_animations=False,
 )
 

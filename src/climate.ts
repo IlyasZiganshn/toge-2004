@@ -1,5 +1,6 @@
-﻿// One simulated minute per real second in Endless. Other modes retain fixed conditions.
-const startMinutes = [1427, 750, 1125, 1427, 365];
+﻿// Night-only atmosphere: preset 0 = Rainy night (23:47), preset 1 = Clear night (23:47).
+// Endless mode gently cycles clouds/rain showers while staying strictly at night.
+const startMinutes = [1427, 1427];
 function smooth(a: number, b: number, n: number) {
   const t = Math.max(0, Math.min(1, (n - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -10,21 +11,17 @@ export function climate(
   seed: number,
   endless: boolean,
 ) {
+  const p = preset === 1 ? 1 : 0;
   const t = endless ? Math.max(elapsed, 0) : 0;
-  const minute = (startMinutes[preset] + t) % 1440;
-  const light = smooth(285, 405, minute) * (1 - smooth(1095, 1200, minute));
-  const dusk = 4 * light * (1 - light);
+  const minute = (startMinutes[p] + t) % 1440;
   const mix = smooth(35, 110, t);
   const clouds =
     Math.sin((t + (seed % 127)) / 63) + 0.48 * Math.sin((t + (seed % 47)) / 29);
   const rain =
-    (1 - mix) * Number(preset === 0) + mix * smooth(0.34, 1.24, clouds);
-  const mist =
-    (1 - mix) * Number(preset === 4) +
-    mix * smooth(280, 340, minute) * (1 - smooth(385, 480, minute));
+    (1 - mix) * Number(p === 0) + mix * smooth(0.28, 1.18, clouds);
   const clock =
     String(Math.floor(minute / 60)).padStart(2, "0") +
     ":" +
     String(Math.floor(minute % 60)).padStart(2, "0");
-  return { light, dusk, rain, mist, clock, night: light < 0.35 };
+  return { light: 0, dusk: 0, rain, mist: 0, clock, night: true };
 }
