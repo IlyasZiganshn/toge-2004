@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>峠 TŌGE 2004 — 420m Reference Slice</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111418'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='%23ffa848'>峠</text></svg>" />
+    <style>*{box-sizing:border-box;margin:0;padding:0}html,body{color:#eceff2;background:#0a0c10;width:100%;height:100%;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}canvas{width:100%;height:100%;display:block}#hud{pointer-events:none;flex-direction:column;justify-content:space-between;padding:16px 20px;display:flex;position:fixed;inset:0}#hud.hidden{display:none}.bar{justify-content:space-between;align-items:center;gap:12px;display:flex}.pill{pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);letter-spacing:.04em;color:#f0f2f5;background:#0c0e128f;border:1px solid #ffffff24;border-radius:8px;align-items:center;gap:6px;padding:6px 12px;font-size:12px;display:inline-flex}.pill button{color:#dfe4ea;cursor:pointer;background:0 0;border:1px solid #ffffff29;border-radius:5px;padding:3px 8px;font-size:11px}.pill button.active,.pill button:hover{color:#fff;background:#ffa8483d;border-color:#ffb45aa6}.speed{font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;line-height:1}.unit{opacity:.72;margin-left:4px;font-size:11px}</style>
+    <script type="module" crossorigin src="./assets/slice-CLdpMu_f.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/broadleaf--Ogk42-x.js">
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="hud">
+      <div class="bar">
+        <div class="pill">
+          <strong>峠 TŌGE 2004</strong>
+          <span style="opacity:.6">· 420m Slice</span>
+          <button type="button" onclick="location.href='./index.html'" style="margin-left:6px">← Full Game</button>
+          <span id="meta" style="opacity:.75; margin-left:6px"></span>
+        </div>
+        <div class="pill" id="presets">
+          <button data-p="day" class="active">Day</button>
+          <button data-p="overcast">Overcast</button>
+          <button data-p="sunset">Sunset</button>
+          <button data-p="night">Night</button>
+          <button data-p="rain">Night Rain</button>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="pill" id="cams">
+          <button data-c="0" class="active">1 Cockpit</button>
+          <button data-c="1">2 Bumper</button>
+          <button data-c="2">3 Curve</button>
+          <button data-c="3">4 Wall</button>
+          <button data-c="4">5 Low Wet</button>
+        </div>
+        <div class="pill">
+          <span id="gear" style="font-weight:700; color:#ffb460; margin-right:6px">1</span>
+          <span class="speed" id="spd">0</span>
+          <span class="unit">km/h</span>
+          <span id="fps" style="opacity:.72; margin-left:12px">-- FPS</span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
