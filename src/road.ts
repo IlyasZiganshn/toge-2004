@@ -6,18 +6,15 @@ import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as T from "three";
 import { loadPBR } from "./pbr";
 const { sin, cos } = Math;
-import type { Profile } from './events';
-import type { PassNetwork } from './network';
-export function route(seed: number, profile: Profile = "normal") {
+import type {Profile} from './events'
+export function route(seed: number, profile:Profile="normal") {
   let phase = (seed % 97) / 17 + (seed - 2004) * 0.000071;
-  let net: PassNetwork | null = null;
   function angle(s: number) {
-    if (net && net.enabled) return net.angle(s);
     // Raised-cosine approach to opposing switchbacks. Keeping heading under
     // 90 degrees ensures forward progress everywhere on the centre line.
-    if (profile !== "normal") {
-      const turn = s / 102 + phase + 0.19 * sin(s / 63);
-      return 1.34 * Math.tanh(1.94 * sin(turn)) + 0.134 * sin(s / 29 + 0.4 * phase);
+    if(profile!=="normal"){
+      const turn=s/102+phase+.19*sin(s/63)
+      return 1.34*Math.tanh(1.94*sin(turn))+.134*sin(s/29+.4*phase)
     }
     return (
       0.66 * sin(s / 74 + phase) +
@@ -26,8 +23,7 @@ export function route(seed: number, profile: Profile = "normal") {
     );
   }
   function height(s: number) {
-    if (net && net.enabled) return net.height(s);
-    if (profile !== "normal") return (profile === "up" ? 1 : -1) * (0.067 * s + 1.63 * (sin(s * Math.PI / 200 + phase) - sin(phase)) + 0.28 * sin(s * Math.PI * 3 / 200));
+    if(profile!=="normal")return (profile==="up"?1:-1)*(.067*s+1.63*(sin(s*Math.PI/200+phase)-sin(phase))+.28*sin(s*Math.PI*3/200))
 
     return 4 * sin(s / 86) + 2 * cos(s / 49 + phase);
   }
@@ -49,29 +45,14 @@ export function route(seed: number, profile: Profile = "normal") {
       p = pts[j % 2048].clone().lerp(pts[(j + 1) % 2048], s - Math.floor(s));
     return p.add(new T.Vector3(x * cos(a), height(s), x * sin(a)));
   }
-  return {
-    angle,
-    height,
-    point,
-    setNetwork(next: PassNetwork | null) {
-      net = next;
-      end = 0;
-      pts[0].set(0, 0, 0);
-    },
-    truncateFrom(minS: number) {
-      const keep = Math.max(0, Math.floor(minS) + 511);
-      if (keep < end) end = keep;
-    },
-    configure(next: number, kind: Profile) {
-      if (next === seed && kind === profile) return false;
-      seed = next;
-      profile = kind;
-      phase = (seed % 97) / 17 + (seed - 2004) * 0.000071;
-      end = 0;
-      pts[0].set(0, 0, 0);
-      return true;
-    },
-  };
+  return { angle, height, point, configure(next:number,kind:Profile){
+      if(next===seed&&kind===profile)return false
+      seed=next;profile=kind
+      phase=(seed%97)/17+(seed-2004)*.000071
+      end=0
+      pts[0].set(0,0,0)
+      return true
+    } };
 }
 
 // Power-of-two tile with periodic noise in road space.
@@ -750,19 +731,10 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     background(k+5,job);background(k+6,job);if(!chunks.has(k-3))background(k-3,job);
   };
   const clear=()=>{job++;pending.clear();for(const [i,g] of chunks)dispose(i,g);center=NaN;};
-  const invalidateFrom=(minS:number)=>{
-    const kMin=Math.floor(minS/64);
-    job++;
-    pending.clear();
-    for(const [i,g] of Array.from(chunks.entries())){
-      if(i>=kMin)dispose(i,g);
-    }
-    center=NaN;
-  };
   const prepare=async(s:number,ahead:number,tick:(i:number,n:number)=>Promise<void>)=>{
     const k=Math.floor(s/64),n=ahead+3;center=NaN;for(let i=-2;i<=ahead;i++){if(!chunks.has(k+i)){chunk(k+i,i<=4);built++;}await tick(i+3,n);}
     // Active and prefetched geometry share their exact native resources; never a simplified pre-start mesh.
     return n;
   };
-  return Object.assign(step,{reflect:reflUpdate,prepare,clear,invalidateFrom,preloadStats:()=>({cached:chunks.size,built,lastWet})});
+  return Object.assign(step,{reflect:reflUpdate,prepare,clear,preloadStats:()=>({cached:chunks.size,built,lastWet})});
 }

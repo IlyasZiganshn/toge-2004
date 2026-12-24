@@ -1191,15 +1191,5 @@ export async function world(
         m.instanceColor.needsUpdate = true;
       }
     }
-  };
-  const invalidateFrom = (_minS: number) => {
-    tileCache.clear();
-    tileBytes = 0;
-    last = -Infinity;
-  };
-  return Object.assign(update, {
-    prepForest: distantWood.prewarm,
-    resetForest: distantWood.reset,
-    invalidateFrom,
-  });
+  }; return Object.assign(update,{prepForest:distantWood.prewarm,resetForest:distantWood.reset});
 }
