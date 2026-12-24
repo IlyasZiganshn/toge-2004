@@ -265,15 +265,32 @@ export async function cockpit(
     m.emissive.setHex(0x000000);
     m.emissiveIntensity = 0;
     if (m.name === "DashVinyl" || m.name === "DashUpper") {
-      // Deep charcoal anti-glare automotive dash vinyl (no chalky wash in daylight).
-      m.color.multiplyScalar(m.name === "DashUpper" ? 0.80 : 0.86);
+      // Deep charcoal anti-glare soft-touch dash vinyl with subtle form-revealing grain (matches S15 ref).
+      m.color.multiplyScalar(m.name === "DashUpper" ? 0.78 : 0.88);
       m.normalMap = scanDash.normalMap;
-      m.normalScale.set(0.22, 0.22);
+      m.normalScale.set(0.28, 0.28);
       m.roughnessMap = null;
-      m.roughness = m.name === "DashUpper" ? 0.94 : 0.86;
-      m.metalness = 0.0;
+      m.roughness = m.name === "DashUpper" ? 0.76 : 0.72;
+      m.metalness = 0.02;
       m.aoMap = scanDash.aoMap;
-      m.aoMapIntensity = 0.75;
+      m.aoMapIntensity = 0.72;
+    } else if (m.name === "Cluster brushed silver" || m.name === "Stack metallic silver" || m.name === "Wheel spoke satin") {
+      m.bumpMap = brushedBump;
+      m.bumpScale = 0.00042;
+      m.roughnessMap = brushedRough;
+      m.roughness = 0.96;
+      m.metalness = m.name === "Stack metallic silver" ? 0.65 : 0.82;
+    } else if (m.name === "Wheel emblem chrome") {
+      m.roughness = 0.16;
+      m.metalness = 0.92;
+    } else if (m.name === "Wheel crimson stitch") {
+      m.roughness = 0.68;
+      m.metalness = 0.0;
+    } else if (m.name === "Hazard red cap") {
+      m.roughness = 0.36;
+      m.metalness = 0.04;
+      m.emissive.setHex(0x3a0503);
+      m.emissiveIntensity = 0.28;
     } else if(m.name==="Door woven moquette"){
       const weave=makeTile(128,(d,n)=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,w=(Math.floor(x/3)+Math.floor(y/4))%2,c=128+(w?28:-24)*Math.cos((w?y:x)*Math.PI*.51)+18*(hash2(x,y,41)-.5);d[k]=d[k+1]=d[k+2]=c;d[k+3]=255}},24,15);
       m.bumpMap=weave;m.bumpScale=.00075;m.roughness=.95;
@@ -346,24 +363,24 @@ export async function cockpit(
     const coating=new T.MeshBasicMaterial({map:target.texture,color:side?0xc0c9c7:0xd1d5cf,toneMapped:true,fog:false});
     return mesh(parent,g,coating,x,y,z);
   }
-  // Sculpted right side mirror housing, sail mount stalk and recessed glass plane.
-  const sideMir = mount(base, 0.476, -0.156, -0.574, 0);
-  sideMir.rotation.y = -0.31;
-  box(sideMir, hide, 0, 0, 0, 0.228, 0.126, 0.095, 0.028);
-  box(sideMir, rubber, 0, 0, 0.041, 0.214, 0.112, 0.022, 0.014);
-  mirror(sideMir, 0, 0, 0.053, 0.192, 0.090, true);
-  // Mirror mounting stalk anchoring housing cleanly into the right door sail panel.
-  box(base, rubber, 0.375, -0.205, -0.605, 0.105, 0.058, 0.088, 0.018).rotation.set(0.15, -0.28, -0.32);
-  box(base, hide, 0.36, -0.218, -0.655, 0.055, 0.095, 0.125, 0.014).rotation.y = -0.18;
-  // Interior rearview mirror with recessed frame, lower day/night tab and windshield button mount.
-  const rear = mount(base, -0.346, 0.124, -0.64, -0.066);
-  rear.rotation.y = 0.21;
-  box(rear, hide, 0, 0, -0.008, 0.286, 0.092, 0.036, 0.014);
-  box(rear, rubber, 0, 0, 0.010, 0.278, 0.084, 0.016, 0.010);
-  mirror(rear, 0, 0, 0.0195, 0.260, 0.068, false);
-  box(rear, hide, 0, -0.047, 0.006, 0.036, 0.014, 0.018, 0.004);
-  tube(rear, rubber, 0.010, [0, 0.008, -0.018], [0, 0.042, -0.072], [0, 0.092, -0.128]);
-  box(rear, rubber, 0, 0.096, -0.132, 0.046, 0.026, 0.032, 0.006);
+  // Sleek right side mirror housing with tapered door-corner sail mount (no floating stub).
+  const sideMir = mount(base, 0.486, -0.156, -0.578, 0);
+  sideMir.rotation.y = -0.32;
+  box(sideMir, hide, 0, 0, 0, 0.222, 0.118, 0.088, 0.032);
+  box(sideMir, rubber, 0, 0, 0.038, 0.208, 0.106, 0.018, 0.012);
+  mirror(sideMir, 0, 0, 0.048, 0.188, 0.086, true);
+  // Continuous triangular sail base & angled arm connecting housing cleanly into the right A-pillar/door corner.
+  box(base, rubber, 0.398, -0.194, -0.602, 0.118, 0.042, 0.072, 0.016).rotation.set(0.12, -0.30, -0.38);
+  box(base, hide, 0.376, -0.222, -0.668, 0.048, 0.108, 0.132, 0.014).rotation.set(0.06, -0.22, -0.10);
+  // Sleeker interior rearview mirror bezel, recessed glass, day/night tab & curved stem to header.
+  const rear = mount(base, -0.346, 0.128, -0.635, -0.062);
+  rear.rotation.y = 0.20;
+  box(rear, hide, 0, 0, -0.008, 0.274, 0.082, 0.030, 0.014);
+  box(rear, rubber, 0, 0, 0.007, 0.266, 0.075, 0.014, 0.009);
+  mirror(rear, 0, 0, 0.0155, 0.252, 0.064, false);
+  box(rear, hide, 0, -0.042, 0.005, 0.032, 0.012, 0.016, 0.004);
+  tube(rear, rubber, 0.0085, [0, 0.008, -0.016], [0, 0.046, -0.066], [0, 0.098, -0.118]);
+  box(rear, rubber, 0, 0.102, -0.122, 0.040, 0.022, 0.028, 0.006);
   // Instrument gauge mount (hood & backing come from sculpted Cockpit.glb)
   const panel = mount(base, 0, -0.343, -0.699, -0.417);
   const faces: {m:T.MeshBasicMaterial;day:T.Texture;night:T.Texture}[]=[];
@@ -372,30 +389,38 @@ export async function cockpit(
   function dialFace(id:DialKind,night:boolean){
     return paint(512,512,c=>{
       c.translate(256,256);
-      const bg=c.createRadialGradient(-45,-82,4,0,0,265);
-      bg.addColorStop(0,night?"#151415":"#292c2c");bg.addColorStop(.82,night?"#0a0909":"#171919");bg.addColorStop(1,"#070908");
+      // Iconic S15 pale-silver/white daylight dials -> crisp backlit dark charcoal amber/white night dials!
+      const bg=c.createRadialGradient(-42,-78,6,0,0,262);
+      if(night){
+        bg.addColorStop(0,"#1c1714");bg.addColorStop(.82,"#0c0a09");bg.addColorStop(1,"#050506");
+      }else{
+        bg.addColorStop(0,"#d2d8de");bg.addColorStop(.78,"#b8c0c8");bg.addColorStop(1,"#8c959e");
+      }
       c.fillStyle=bg;c.fillRect(-256,-256,512,512);
+      // Subtle recessed concentric hairline ring inside each dial face
+      c.strokeStyle=night?"rgba(235,175,112,0.16)":"rgba(40,46,52,0.18)";
+      c.lineWidth=2.5;c.beginPath();c.arc(0,0,226,0,Math.PI*2);c.stroke();
       const main=id==="tach"||id==="speed",units=id==="tach"?9:id==="speed"?12:4,minor=main?(id==="tach"?5:4):2;
-      const C=night?"#ecc18d":"#e4e5d9",dim=night?"#ac8762":"#a4aaa7",red=night?"#d7623d":"#b85143";
+      const C=night?"#f6cb94":"#15191e",dim=night?"#b88858":"#49515a",red=night?"#ff5430":"#cf2b1d";
       const start=(main?-.755:-.53)*Math.PI,span=main?1.51*Math.PI:1.06*Math.PI;
       if(id==="tach"){
-        c.strokeStyle=red;c.lineWidth=8;c.beginPath();c.arc(0,0,223,start-Math.PI/2+span*7/9,start-Math.PI/2+span);c.stroke();
+        c.strokeStyle=red;c.lineWidth=11;c.beginPath();c.arc(0,0,222,start-Math.PI/2+span*7/9,start-Math.PI/2+span);c.stroke();
       }
       for(let i=0;i<=units*minor;i++){
         const major=i%minor===0,a=start+span*i/(units*minor);
         c.save();c.rotate(a);c.fillStyle=id==="tach"&&i>=7*minor?red:major?C:dim;
-        c.fillRect(major?-2.8:-1.3,-219,major?5.6:2.6,major?27:13);c.restore();
+        c.fillRect(major?-3.2:-1.4,-220,major?6.4:2.8,major?29:14);c.restore();
         if(!major)continue;
         const k=i/minor;let label:string="";
         if(id==="tach")label=String(k);
         if(id==="speed")label=String(k*20);
         if(!main&&(k===0||k===units))label=id==="fuel"?(k?"F":"E"):(k?"H":"C");
-        c.font=(main?(id==="speed"?"500 29px":"500 36px"):"600 46px")+" Arial, sans-serif";c.textAlign="center";c.textBaseline="middle";
-        c.fillStyle=id==="tach"&&k>=7?red:C;c.fillText(label,Math.sin(a)*(main?166:145),-Math.cos(a)*(main?166:145))
+        c.font=(main?(id==="speed"?"700 30px":"700 38px"):"700 46px")+" Arial, sans-serif";c.textAlign="center";c.textBaseline="middle";
+        c.fillStyle=id==="tach"&&k>=7?red:C;c.fillText(label,Math.sin(a)*(main?164:144),-Math.cos(a)*(main?164:144))
       }
-      c.textAlign="center";c.fillStyle=dim;c.font=(main?"500 20px":"600 23px")+" Arial, sans-serif";
+      c.textAlign="center";c.fillStyle=dim;c.font=(main?"700 20px":"700 23px")+" Arial, sans-serif";
       c.fillText(id==="tach"?"×1000 r/min":id==="speed"?"km/h":id==="fuel"?"FUEL":"TEMP",0,main?66:87);
-      if(main){c.font="12px Arial";c.fillStyle=night?"#856d53":"#727976";c.fillText(id==="tach"?"TWIN CAM":"NIPPON   12V",0,main?99:108)}
+      if(main){c.font="600 13px Arial";c.fillStyle=night?"#967350":"#5d6670";c.fillText(id==="tach"?"SR20 · TWIN CAM":"GUNMA   2004",0,main?99:108)}
     })
   }
   function dial(x:number,y:number,r:number,max:number,id:DialKind){
@@ -413,21 +438,21 @@ export async function cockpit(
   // A quiet, era-correct 52 mm manifold-pressure gauge on the right A-pillar.
   // The 1999 S15 launch press kit describes its 250° sweep. The case, artwork
   // and mechanics here are original; this is not a reproduction of its dial.
-  const pod=mount(base,.323,-.155,-.826,-.12);pod.rotation.y=-.30;
+  const pod=mount(base,.330,-.166,-.822,-.12);pod.rotation.y=-.30;
   const housing=mesh(pod,new T.CylinderGeometry(.031,.030,.050,36),hide,0,0,-.020);housing.rotation.x=Math.PI/2;
   box(pod,rubber,.023,-.020,-.033,.050,.053,.029,.011);
   ring(pod,trim,0,0,.007,.0279,.0024);
   function pressureFace(night:boolean){return paint(256,256,c=>{
-    c.translate(128,128);c.fillStyle=night?'#0c0b0a':'#232527';c.fillRect(-128,-128,256,256);
-    const pigment=night?'#d5a875':'#d6d8cc';c.textAlign='center';c.textBaseline='middle';
-    for(let i=0;i<=15;i++){const a=(-125+(250/15)*i)*Math.PI/180,major=i%5===0;c.save();c.rotate(a);c.fillStyle=pigment;c.fillRect(major?-1.8:-.9,-107,major?3.6:1.8,major?15:7);c.restore();
-      if(major){c.fillStyle=pigment;c.font='500 22px sans-serif';c.fillText((-.5+i*.10).toFixed(1),Math.sin(a)*75,-Math.cos(a)*75);}}
-    c.font='bold 18px sans-serif';c.fillStyle=pigment;c.fillText('BOOST',0,43);c.font='13px sans-serif';c.fillText('bar',0,63);
+    c.translate(128,128);c.fillStyle=night?'#100d0b':'#ccd3da';c.fillRect(-128,-128,256,256);
+    const pigment=night?'#f0c080':'#181c22';c.textAlign='center';c.textBaseline='middle';
+    for(let i=0;i<=15;i++){const a=(-125+(250/15)*i)*Math.PI/180,major=i%5===0;c.save();c.rotate(a);c.fillStyle=i>=11?'#d93826':pigment;c.fillRect(major?-2.2:-1.0,-107,major?4.4:2.0,major?16:8);c.restore();
+      if(major){c.fillStyle=i>=11?'#d93826':pigment;c.font='700 22px sans-serif';c.fillText((-.5+i*.10).toFixed(1),Math.sin(a)*75,-Math.cos(a)*75);}}
+    c.font='bold 18px sans-serif';c.fillStyle=pigment;c.fillText('BOOST',0,43);c.font='600 13px sans-serif';c.fillText('bar',0,63);
   })}
   const bDay=pressureFace(false), bNight=pressureFace(true),bFace=new T.MeshBasicMaterial({map:bDay,toneMapped:false});
   faces.push({m:bFace,day:bDay,night:bNight});mesh(pod,new T.CircleGeometry(.026,40),bFace,0,0,.0075);
   // A live pivot must not be folded into the static material batches.
-  const boostNeedle=mount(rig,.323,-.155,-.826,-.12);boostNeedle.rotation.y=-.30;
+  const boostNeedle=mount(rig,.330,-.166,-.822,-.12);boostNeedle.rotation.y=-.30;
   const pressurePivot=mount(boostNeedle,0,0,.0088);pressurePivot.name="Pillar manifold pressure needle";
   const pointer=new T.Shape();pointer.moveTo(-.0013,-.003);pointer.lineTo(-.00035,.0208);pointer.lineTo(.00035,.0212);pointer.lineTo(.0012,-.003);pointer.closePath();
   mesh(pressurePivot,new T.ShapeGeometry(pointer),ember);mesh(pressurePivot,new T.CircleGeometry(.00235,20),rubber,0,0,.0006);

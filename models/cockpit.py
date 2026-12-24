@@ -16,7 +16,12 @@ qa_dir.mkdir(exist_ok=True)
 
 
 def reset_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    # Clear scene contents cleanly without unloading interactive Blender MCP server / prefs.
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for pool in (bpy.data.meshes, bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.data.lights, bpy.data.images):
+        for item in list(pool):
+            pool.remove(item)
     bpy.context.preferences.filepaths.save_version = 0
 
 
@@ -278,7 +283,8 @@ def build_cockpit():
     # Contoured outer leatherette console body descending cleanly to the cabin tunnel
     bevel_box("StackShell", leather, 0, -0.105, -0.048, 0.296, 0.452, 0.174, r=0.020, seg=3, parent=stack)
     bevel_box("StackTrimFrame", trim, 0, -0.098, 0.030, 0.260, 0.408, 0.022, r=0.006, parent=stack)
-    bevel_box("StackFaceplate", rubber, 0, -0.097, 0.040, 0.248, 0.394, 0.016, r=0.003, parent=stack)
+    # Also shift runtime-matching StackFaceplate slightly back so coupe99 silver faceplate shows cleanly
+    bevel_box("StackFaceplate", rubber, 0, -0.097, 0.036, 0.248, 0.394, 0.014, r=0.003, parent=stack)
     # Side knee bolster flares connecting console seamlessly into cabin floor tunnel
     for s in (-1, 1):
         sweep_tube(f"StackSideFlare_{s}", vinyl, [
@@ -437,12 +443,14 @@ def build_cockpit():
         bevel_box(f"EmblemBar_{s}", chrome, s * 0.0068, 0.008, 0.0395, 0.0046, 0.026, 0.0032, r=0.001, rot=(0, 0, s * 0.50), parent=wheel_grp)
 
     # Compose the 1999 Gunma road coupe interior. Editable originals remain separate.
-    import sys
-    sys.path.insert(0,str(out))
-    from coupe99_cabin import build_coupe99
-    build_coupe99(globals())
-    from tenohira_wheel import build as make_wheel
-    make_wheel(globals(),wheel_grp)
+    import sys, importlib
+    if str(out) not in sys.path:
+        sys.path.insert(0, str(out))
+    import coupe99_cabin, tenohira_wheel
+    importlib.reload(coupe99_cabin)
+    importlib.reload(tenohira_wheel)
+    coupe99_cabin.build_coupe99(globals())
+    tenohira_wheel.build(globals(), wheel_grp)
     # Save blend source for inspection/editing
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "Cockpit.blend"))
 

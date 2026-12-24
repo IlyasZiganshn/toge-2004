@@ -104,7 +104,20 @@ export async function world(
       }
     });
   };
-  registerEmissive(drinksBase, 0.08, 1.05);
+  registerEmissive(drinksBase, 0.03, 0.72);
+  drinksBase.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!(m instanceof T.MeshStandardMaterial)) continue;
+      if (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0) continue;
+      // Mute candy-red vending machine body slightly so it fits natural 2004 Gunma daylight.
+      if (m.color.r > 0.45 && m.color.g < 0.25 && m.color.b < 0.25) {
+        m.color.lerp(new T.Color(0x6e2b26), 0.48);
+        m.roughness = Math.max(m.roughness, 0.56);
+      }
+    }
+  });
   registerEmissive(ramen, 0.1, 1.15);
   registerEmissive(houseBase, 0.02, 1.05);
   // Weather pure-white plaster/stucco walls slightly so village houses blend into 2004 Gunma daylight & dusk.
@@ -455,18 +468,18 @@ export async function world(
       }),
     }),
   );
-  // Retroreflective signs respond physically to headlights & streetlights (no neon glow in pitch dark).
+  // Retroreflective signs respond vividly to headlights & streetlights (matching 08_wet_mountain_road.jpg).
   const panel = (map: T.Texture) =>
     batch(
       tile,
       new T.MeshStandardMaterial({
         map,
         alphaTest: 0.45,
-        roughness: 0.34,
-        metalness: 0.14,
+        roughness: 0.24,
+        metalness: 0.18,
         emissive: 0xffffff,
         emissiveMap: map,
-        emissiveIntensity: 0.06,
+        emissiveIntensity: 0.18,
       }),
       64,
     );
@@ -537,23 +550,44 @@ export async function world(
   );
   const mirror = panel(
     paint(256, 256, (c) => {
-      c.fillStyle = "#f56612";
+      // Classic Japanese curved-road convex mirror with high-vis orange hood rim & crisp parabolic sheen.
+      c.fillStyle = "#e85410";
       c.beginPath();
       c.arc(128, 128, 127, 0, 7);
       c.fill();
-      const g = c.createRadialGradient(113, 115, 10, 129, 126, 123);
-      g.addColorStop(0, "#bfc6cf");
-      g.addColorStop(0.48, "#5b6b78");
-      g.addColorStop(0.86, "#333735");
-      g.addColorStop(1, "#070609");
+      c.fillStyle = "#f4f2ec";
+      c.beginPath();
+      c.arc(128, 128, 117, 0, 7);
+      c.fill();
+      const g = c.createRadialGradient(110, 108, 8, 128, 128, 114);
+      g.addColorStop(0, "#dce4ec");
+      g.addColorStop(0.45, "#788a96");
+      g.addColorStop(0.84, "#36423c");
+      g.addColorStop(1, "#0d1012");
       c.fillStyle = g;
       c.beginPath();
-      c.arc(128, 128, 111, 0, 7);
+      c.arc(128, 128, 110, 0, 7);
       c.fill();
-      c.fillStyle = "#ffffff80";
+      c.fillStyle = "rgba(255,255,255,0.58)";
       c.beginPath();
-      c.ellipse(81, 70, 38, 9, -0.63, 0, 7);
+      c.ellipse(82, 72, 42, 10, -0.63, 0, 7);
       c.fill();
+    }),
+  );
+  const mirrorNote = panel(
+    paint(96, 256, (c) => {
+      c.fillStyle = "#eceae2";
+      c.fillRect(0, 0, 96, 256);
+      c.strokeStyle = "#d94d12";
+      c.lineWidth = 6;
+      c.strokeRect(3, 3, 90, 250);
+      c.fillStyle = "#1d1d1f";
+      c.font = '700 44px "Zen Kaku Gothic New", sans-serif';
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("←", 48, 52);
+      c.fillText("注", 48, 128);
+      c.fillText("意", 48, 198);
     }),
   );
   const makeGlowBatch = (inner: string, mid: string, outer: string) =>
@@ -895,7 +929,7 @@ export async function world(
             const x =
               retaining && side > 0 ? 8.6 + r() * 16.5 : side * (7.2 + r() * 18);
             if (side < 0 && valley) continue;
-            const h = (j % 4 === 0 ? 5.2 : 12.2) * (1 + r() * 0.65), along=a+r()*32;
+            const h = (j % 4 === 0 ? 5.8 : 14.4) * (1 + r() * 0.65), along=a+r()*32;
             const bank=retaining&&side>0&&x<14.6?
               top(along)+(3.18-top(along))*Math.max(0,(x-7.08)/7.52):-.05+side*Math.max(0,Math.abs(x)-8.6)*.60;
             const height=retaining&&side>0&&x<14.6?bank:districtGrade(along,x,bank);const p=pos(along,x,height-.11);
@@ -1012,14 +1046,17 @@ export async function world(
       if (k % 4 === 0 && verge(a+12,-1)<.06 && verge(a+12,1)<.06) {
         solid(pos(a + 10, -4.66, 1.35), 0.075, 2.7, 0.075, yaw, 0xb3b5ba);
         limit(pos(a + 9.91, -4.66, 2.5), 0.78, 0.78, 1, yaw);
-        solid(pos(a + 17, 4.72, 1.52), 0.087, 3.04, 0.087, yaw, 0xff6010);
+        solid(pos(a + 17, 4.72, 1.52), 0.087, 3.04, 0.087, yaw, 0xe85614);
+        // Orange rain hood cap overhanging top rim of Japanese convex road mirror (06_retaining_wall_mirror.jpg)
+        solid(pos(a + 16.92, 4.72, 3.41), 0.72, 0.06, 0.24, yaw - 0.32, 0xe85614);
+        mirrorNote(pos(a + 16.92, 4.72, 2.02), 0.20, 0.56, 1, yaw - 0.32);
         mirror(
           pos(a + 16.86, 4.72, 2.93),
           0.96,
           0.96,
           1,
           yaw - 0.32,
-          night ? 0xcaa58c : 0xffffff,
+          night ? 0xe0c4aa : 0xffffff,
         );
       }
       const bend = point(a + 16, 0)

@@ -68,35 +68,53 @@ def build_coupe99(E):
  loft('Needle tunnel flock lining',void,liner,panel)
  outline=interpolate([(-.226,-.076),(-.232,-.030),(-.200,.045),(-.119,.093),(-.018,.104),(.095,.095),(.18,.064),(.226,.009),(.229,-.049),(.199,-.079),(.04,-.089),(-.13,-.086)])
  plate('Glasshouse cluster tub',soft,outline,[(.008,.90,.86),(.036,1.,1.),(.062,1.,1.),(.069,.974,.966)],panel)
- # Stepped deep instrument barrels; lip section + inner wall rather than shiny torus.
+ # Stepped deep instrument barrels with brushed-silver S15 bezel rings & subtle inner trim.
+ bezel_silver=mat('Cluster brushed silver',(178,184,190),.26,.82)
  for cx,cy,r in [(0,.008,.0735),(-.131,-.003,.053),(.138,.022,.036),(.142,-.050,.023)]:
   rings=[]
-  for k,(rr,z) in enumerate([(r+.009,.068),(r+.008,.076),(r+.004,.085),(r+.001,.086),(r-.0003,.082),(r-.0008,.077),(r+.0002,.073)]):
+  for k,(rr,z) in enumerate([(r+.010,.068),(r+.0095,.077),(r+.0055,.0875),(r+.0015,.089),(r-.0002,.084),(r-.0008,.077),(r+.0002,.073)]):
    rings.append([(cx+rr*cos(2*pi*i/60),cy+rr*sin(2*pi*i/60),z) for i in range(60)])
-  loft('Cut instrument bezel',satin,rings,panel,False)
- # Reprofiled waterfall surround, shields independent ISO radio and HVAC face.
+  loft('Cut instrument bezel',bezel_silver,rings,panel,False)
+ # Brushed metallic instrument cluster face plate bridging the 3 dials (authentic S15 signature look!)
+ plate('ClusterSilverTrim',bezel_silver,outline,[(.069,.92,.89),(.072,.90,.87)],panel)
+ # Subtle dark warning-light indicator recesses between speed/tach and tach/fuel dials
+ for wx,wy in [(-.077,.052),(-.077,.034),(.085,.052),(.085,.034)]:
+  box('ClusterTellRecess',void,wx,wy,.076,.014,.012,.008,.002,parent=panel)
+ # Reprofiled S15-inspired metallic-silver waterfall center stack framing radio, HVAC & twin vents.
  st=bpy.data.objects['CenterStack']
- contour=interpolate([(-.148,.094),(-.119,.114),(.114,.119),(.147,.096),(.148,.035),(.135,-.077),(.126,-.186),(.101,-.302),(.073,-.324),(-.093,-.325),(-.118,-.300),(-.151,-.102),(-.157,.024)])
+ stack_silver=mat('Stack metallic silver',(116,122,130),.36,.58)
+ stack_dark=mat('Stack deep surround',(30,33,38),.72,.04)
+ contour=interpolate([(-.148,.094),(-.119,.116),(.114,.121),(.147,.098),(.148,.035),(.135,-.077),(.126,-.186),(.101,-.302),(.073,-.324),(-.093,-.325),(-.118,-.300),(-.151,-.102),(-.157,.024)])
  plate('Center waterfall soft bolster',vinyl,contour,[(-.132,1.18,1.02),(-.065,1.13,1.035),(-.008,1.06,1.02),(.030,1.0,1.0),(.044,.96,.977)],st)
- # Original stack face is 0.040; sides form a distinct reveal (face must not be covered).
- plate('Waterfall centre panel recess',soft,contour,[(.040,.932,.957),(.044,.920,.944)],st)
+ # Iconic metallic silver lower stack surround (matching 02_silvia_s15_dashboard.jpg) - proud of StackFaceplate!
+ lower_face=interpolate([(-.130,.008),(.130,.008),(.124,-.186),(.098,-.296),(.070,-.316),(-.088,-.316),(-.112,-.294),(-.130,-.102)])
+ plate('Waterfall silver faceplate',stack_silver,lower_face,[(.042,.99,.99),(.0495,.965,.98)],st)
+ plate('Waterfall centre panel recess',stack_dark,contour,[(.040,.932,.957),(.0425,.920,.944)],st)
  for side in [-1,1]:
-  tube('Center stack parting return',satin,[(side*.129,.083,.045),(side*.125,.04,.046),(side*.118,-.13,.046),(side*.095,-.265,.044)],.0022,sides=7,parent=st)
- # Five shutter registers: three nested in the waterfall and one at each end.
- # The recess has a closed flocked back, a thin moulded mouth and separate
- # pivoting vanes with chord lengths cut to the circular bore.
+  tube('Center stack parting return',stack_silver,[(side*.129,.083,.045),(side*.125,.04,.046),(side*.118,-.13,.046),(side*.095,-.265,.044)],.0024,sides=7,parent=st)
+ # Iconic TWIN round brushed-silver center air vents (NOT 3 stacked vents!) + driver & passenger vents.
  def outlet(g,r):
-  for name,m,profile in [('Moulded recessed register',satin,[(.99,-.009),(1.05,-.005),(1.075,.002),(1.02,.006),(.93,.007),(.90,.003),(.90,-.010)]),('Black flock vent tunnel',void,[(.92,.004),(.86,-.006),(.76,-.016),(.25,-.017),(.06,-.017)])]:
+  for name,m,profile in [('Moulded recessed register',bezel_silver,[(.99,-.009),(1.06,-.005),(1.095,.003),(1.03,.008),(.92,.0085),(.88,.003),(.88,-.010)]),('Black flock vent tunnel',void,[(.90,.004),(.85,-.006),(.76,-.016),(.25,-.017),(.06,-.017)])]:
    rings=[[(r*rr*cos(2*pi*i/48),r*rr*sin(2*pi*i/48),z) for i in range(48)] for rr,z in profile]
    loft(name,m,rings,g,False)
   for j in range(-2,3):
-   yy=r*.28*j;half=(max(.0,(r*.85)**2-yy*yy))**.5
-   box('Circular duct pivoting shutter',satin,0,yy,.003,2*half,.0025,.009,.0008,rot=(-.35,0,0),parent=g)
-  box('Serrated register thumb tab',lower,.002,.001,.008,r*.40,.005,.006,.001,parent=g)
- for x in [-.075,0,.075]:
-  g=obj('Centre fresh-air register',None,(x,.057,.054),(0,0,0),st);outlet(g,.0312)
- for x,w in [(-.97,.042),(.297,.037)]:
-  g=obj('Outer fresh-air register',None,(x,-.361,-.629),(-.28,(-.19 if x>0 else .20),0));outlet(g,w)
+   yy=r*.28*j;half=(max(.0,(r*.84)**2-yy*yy))**.5
+   box('Circular duct pivoting shutter',satin,0,yy,.003,2*half,.0026,.009,.0008,rot=(-.32,0,0),parent=g)
+  box('Serrated register thumb tab',bezel_silver,.002,.001,.0085,r*.36,.005,.006,.001,parent=g)
+ # Twin large iconic S15 center round vents
+ for x in [-.064,.064]:
+  g=obj('Centre fresh-air register',None,(x,.058,.055),(0,0,0),st);outlet(g,.0415)
+ # Sculpted red hazard button between vents and radio
+ box('HazardRedCap',mat('Hazard red cap',(195,38,32),.42,.04),0,.014,.054,.024,.014,.012,.003,parent=st)
+ # Outer round vents with silver bezel rings
+ for x,w in [(-.97,.044),(.298,.040)]:
+  g=obj('Outer fresh-air register',None,(x,-.359,-.626),(-.28,(-.20 if x>0 else .21),0));outlet(g,w)
+ # Sculpted right A-pillar 52mm boost gauge pod seamlessly molded flush onto the right A-pillar!
+ pod_cup=obj('APillarBoostPod',None,(.330,-.166,-.822),(-.12,-.30,0))
+ pod_rings=[[(r*cos(2*pi*i/32),r*sin(2*pi*i/32),z) for i in range(32)] for r,z in [(.0335,.006),(.033,-.008),(.0315,-.034),(.027,-.058),(.018,-.072)]]
+ loft('APillarPodCup',vinyl,pod_rings,pod_cup,False)
+ # Molded mounting cradle connecting pod cup flush onto the right A-pillar trim
+ tube('APillarPodMount',vinyl,[(.014,-.004,-.026),(.040,-.018,-.024),(.064,-.030,-.014)],[.030,.032,.034],sides=12,parent=pod_cup)
  # Door stamping with scalloped shoulders, raked woven insert and floating pull.
  for side in (-1,1):
   X=-.37+side*.769

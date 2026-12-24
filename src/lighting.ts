@@ -176,14 +176,14 @@ export function lighting(
     }
     const showVol = volumetric && level > 0.25 && beamMult > 0.1;
     coneMat.uniforms.opacity.value = showVol
-      ? Math.min(0.068, level * (0.012 + 0.056 * haze + (high ? 0.018 : 0))) * beamMult
+      ? Math.min(0.105, level * (0.018 + 0.088 * haze + (high ? 0.024 : 0))) * beamMult
       : 0;
     coneMat.uniforms.color.value.setHex(fogLights && !high ? 0xffc674 : 0xffe4bc);
     for (const m of cones) {
       m.visible = showVol;
       m.scale.set(high ? 1.18 : 0.94, 0.72, high ? 1.38 : 0.92);
     }
-    dashGlow.intensity = level * 0.032;
+    dashGlow.intensity = level * 0.095;
     const cell = Math.ceil((s - 18) / 32);
     const geoCell=Math.floor(s/32);
     const refreshShadow=reset||cell!==lastCell||geoCell!==lastGeometryCell;
@@ -244,7 +244,7 @@ export function lighting(
       }
     }
     cabinWash.color.setHex(bestColor);
-    cabinWash.intensity = level * bestWash * 0.065;
+    cabinWash.intensity = level * (0.045 + bestWash * 0.28);
     lampState.level = level * bestWash;
     lampState.color = bestColor;
     return lampState;

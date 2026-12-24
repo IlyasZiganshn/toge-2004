@@ -118,7 +118,7 @@ export function createWipers3D(rig: T.Group) {
     // Natural eased crank-rocker acceleration & deceleration (dwells gently at top/bottom).
     const u = 0.5 * (1 - Math.cos(phase));
     const eased = u * u * (3 - 2 * u);
-    const angle = phase > 0 ? eased * 1.46 : 0; // 0..~84 deg upward from -X cowl rest.
+    const angle = phase > 0 ? eased * 1.38 : 0; // 0..~79 deg smooth RHD arc from -X cowl rest.
 
     // Negative rotation around local +Z lifts -X upward along +Y on the windshield plane.
     driverPivot(angle);passPivot(angle);

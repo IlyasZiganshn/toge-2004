@@ -31,7 +31,11 @@ def make_mat(name, rgb, rough=0.88):
 
 
 def reset_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for pool in (bpy.data.meshes, bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.data.lights, bpy.data.images):
+        for item in list(pool):
+            pool.remove(item)
     bpy.context.preferences.filepaths.save_version = 0
 
 
@@ -116,44 +120,45 @@ def export_model(name):
     print(f"{name}.glb: {len(doc['meshes'])} meshes, {tris} triangles, {len(raw)} bytes")
 
 
-# 1. Cedar.glb: Tall, slender Japanese Sugi cedar trunk + 40 delicate tiered drooping bough cards.
+# 1. Cedar.glb: Tall, straight Japanese Sugi cedar (bare lower trunk 0..0.40 like real plantation forests in 06/07 refs!)
+#    + 10 dense layered slightly drooping conical bough whorls from 0.40 to 0.96.
 reset_scene()
 rnd = Random(101)
-bark_mat = make_mat("Tree Bark", (90, 64, 46), 0.94)
+bark_mat = make_mat("Tree Bark", (78, 56, 42), 0.94)
 needle_mat = make_mat("Tree Needle", (255, 255, 255), 0.86)
 bv, bf, bc = [], [], []
 trunk_pts = [
     Vector((0.0, -0.06, 0.0)),
-    Vector((0.005, 0.24, -0.003)),
-    Vector((0.008, 0.50, 0.003)),
-    Vector((0.003, 0.76, -0.002)),
-    Vector((0.0, 0.96, 0.0)),
+    Vector((0.004, 0.22, -0.002)),
+    Vector((0.006, 0.48, 0.002)),
+    Vector((0.003, 0.74, -0.002)),
+    Vector((0.0, 0.97, 0.0)),
 ]
-tube(bv, bf, bc, trunk_pts, [0.036, 0.026, 0.020, 0.012, 0.005], sides=7, ao_lo=0.42, ao_hi=0.86)
+tube(bv, bf, bc, trunk_pts, [0.032, 0.024, 0.019, 0.012, 0.0045], sides=7, ao_lo=0.38, ao_hi=0.84)
 add_mesh("Bark", bark_mat, bv, bf, bc)
 
 fv, ff, fc, fuv = [], [], [], []
-# 9 conical tiered bough whorls fanning gently outward (horizontal layered Sugi boughs, not hanging curtains).
 whorls = [
-    (0.24, 6, 0.36, 0.34, 0.018),
-    (0.33, 6, 0.33, 0.32, 0.016),
-    (0.42, 6, 0.30, 0.30, 0.014),
-    (0.51, 5, 0.27, 0.28, 0.012),
-    (0.60, 5, 0.24, 0.26, 0.010),
-    (0.69, 4, 0.20, 0.24, 0.008),
-    (0.77, 4, 0.17, 0.21, 0.006),
-    (0.85, 3, 0.13, 0.18, 0.004),
-    (0.92, 3, 0.10, 0.14, 0.002),
+    (0.40, 6, 0.31, 0.30, 0.024),
+    (0.47, 6, 0.30, 0.30, 0.022),
+    (0.54, 6, 0.28, 0.28, 0.020),
+    (0.61, 6, 0.26, 0.27, 0.018),
+    (0.67, 5, 0.24, 0.25, 0.016),
+    (0.73, 5, 0.21, 0.23, 0.013),
+    (0.79, 5, 0.18, 0.21, 0.010),
+    (0.84, 4, 0.15, 0.18, 0.008),
+    (0.89, 4, 0.12, 0.15, 0.005),
+    (0.94, 3, 0.09, 0.12, 0.003),
 ]
 for wi, (wy, count, length, width, droop) in enumerate(whorls):
-    ao_b = 0.44 + wi * 0.06
-    ao_t = 0.86 + wi * 0.018
+    ao_b = 0.40 + wi * 0.055
+    ao_t = 0.84 + wi * 0.018
     for k in range(count):
         ang = wi * 0.91 + 2 * pi * k / count + rnd.uniform(-0.22, 0.22)
-        radial = Vector((cos(ang), 0.16 + rnd.uniform(-0.08, 0.12), sin(ang))).normalized()
+        radial = Vector((cos(ang), 0.12 + rnd.uniform(-0.08, 0.10), sin(ang))).normalized()
         side = Vector((-sin(ang), 0.0, cos(ang))).normalized()
         add_card(fv, ff, fc, fuv,
-                 Vector((cos(ang) * 0.014, wy + rnd.uniform(-0.018, 0.018), sin(ang) * 0.014)),
+                 Vector((cos(ang) * 0.012, wy + rnd.uniform(-0.016, 0.016), sin(ang) * 0.012)),
                  side, radial, width, length, ao_b, ao_t, droop)
 # Top leader crown pair
 for ang in (0.0, pi / 2):

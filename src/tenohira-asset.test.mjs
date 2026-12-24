@@ -12,6 +12,6 @@ describe('Driver sculpt and contact asset contract',()=>{
  });
  it('retains the functional Wheel pivot and independent leather, binding, horn and spoke surfaces',()=>{
   const g=model('../models/packed/Cockpit.glb');expect(g.nodes.some(n=>n.name==='Wheel')).toBe(true);
-  expect(g.materials.map(m=>m.name)).toEqual(expect.arrayContaining(['Wheel worn hide','Wheel side hide','Wheel horn urethane','Wheel graphite reveal','Wheel grey flax','Wheel spoke satin']));
+  expect(g.materials.map(m=>m.name)).toEqual(expect.arrayContaining(['Wheel worn hide','Wheel side hide','Wheel horn urethane','Wheel graphite reveal','Wheel crimson stitch','Wheel spoke satin','Wheel emblem chrome']));
  });
 });

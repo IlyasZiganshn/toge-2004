@@ -1042,11 +1042,12 @@ function frame(now: number) {
     "YXZ",
   );
   fog.color
-    .set(0x05070b)
+    .set(0x040609)
     .lerp(dayFog, light)
-    .lerp(goldFog, 0.6 * dusk)
+    .lerp(goldFog, 0.58 * dusk)
     .lerp(mistFog, mist);
-  fog.density = 0.0072 + 0.0055 * (1 - light) + 0.0028 * water + 0.024 * mist;
+  // Natural mountain visibility: crisp layered ridges in clear daylight, dense atmospheric depth in rain/mist/night.
+  fog.density = 0.0028 + 0.0042 * (1 - light) + 0.0038 * water + 0.021 * mist;
   const roof=cover(s),tunnel=roof==="bore",sheltered=roof!=="sky";
   const modS = ((s % 640) + 640) % 640;
   const tunnelMix =
@@ -1065,11 +1066,11 @@ function frame(now: number) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
-  scene.environmentIntensity = q < 0.8 ? 0.16 : T.MathUtils.lerp(0.18 + 0.62 * light, 0.24, tunnelMix);
-  renderer.toneMappingExposure = T.MathUtils.lerp(0.95 + 0.09 * light - 0.05 * mist, 1.16, tunnelMix);
-  const openSun = (0.025 + 3.15 * light) * (1 - 0.76 * mist) * (1 - 0.40 * water);
+  scene.environmentIntensity = q < 0.8 ? 0.18 : T.MathUtils.lerp(0.22 + 0.64 * light, 0.26, tunnelMix);
+  renderer.toneMappingExposure = T.MathUtils.lerp(0.96 + 0.06 * light - 0.04 * mist, 1.12, tunnelMix);
+  const openSun = (0.035 + 3.45 * light) * (1 - 0.74 * mist) * (1 - 0.42 * water);
   sun.intensity = T.MathUtils.lerp(openSun, 0.02, tunnelMix);
-  hemi.intensity = T.MathUtils.lerp(0.10 + 0.68 * light, 0.46, tunnelMix);
+  hemi.intensity = T.MathUtils.lerp(0.14 + 0.72 * light, 0.44, tunnelMix);
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {

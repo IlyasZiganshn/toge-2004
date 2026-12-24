@@ -219,7 +219,7 @@ function pavement(gravel: boolean) {
 }
 export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const moisture = { value: 0 };
-  const reflTex = new T.WebGLRenderTarget(192, 108, {
+  const reflTex = new T.WebGLRenderTarget(384, 216, {
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
   });
@@ -286,10 +286,11 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
      float retained=clamp(patchWet+aggregate.b*patchWet*(1.0-patchWet)*2.8,0.0,1.0);
      // Localized puddles get glossy while surrounding damp scanned aggregate stays textured.
      float dryR = mix(aggregate.r, scanR * 0.96 + 0.08, uUseScan * 0.65);
-     float roughnessFactor=mix(dryR,mix(aggregate.g*0.92,0.11,aggregate.b*aggregate.b),retained);
-     diffuseColor.rgb*=macro*(1.0-retained*(1.0-aggregate.a)*(0.18+0.16*aggregate.b));
-     // Subtle retroreflective sheen on painted edge/center markings.
-     diffuseColor.rgb+=vec3(0.055,0.050,0.038)*aggregate.a*retained*0.65;
+     float roughnessFactor=mix(dryR,mix(aggregate.g*0.62,0.06,aggregate.b*aggregate.b),retained);
+     // Deep soaked asphalt darkening (wet night road reads obsidian-dark like 01_windshield_night.jpg & 08_wet_mountain_road.jpg).
+     diffuseColor.rgb*=macro*(1.0-retained*(1.0-aggregate.a)*(0.38+0.26*aggregate.b));
+     // Crisp retroreflective sheen on painted edge/center markings.
+     diffuseColor.rgb+=vec3(0.085,0.078,0.056)*aggregate.a*retained*0.85;
     `,
           )
           .replace(
@@ -308,22 +309,24 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
           .replace(
             "#include <opaque_fragment>",
             `
-     // Grazing-angle wet Fresnel sky + real-time planar puddle reflection (lights, konbini, trees).
+     // Grazing-angle wet Fresnel sky + anisotropic vertical reflection streaks (lights, signs, oncoming cars).
      vec3 vw=normalize(vViewPosition);
      float ndv=clamp(abs(dot(normal,vw)),0.0,1.0);
-     float fres=pow(1.0-ndv,3.2)*retained*(0.32+0.68*aggregate.b);
-     // Attenuate or brighten with the actual reflected radiance; do not add an unconditional blue veil.
+     float fres=pow(1.0-ndv,2.7)*retained*(0.42+0.58*aggregate.b);
      if (uUseScan > 0.5 && uReflActive > 0.5 && vReflClip.w > 0.05) {
        vec2 ruv = vReflClip.xy / vReflClip.w * 0.5 + 0.5;
-       ruv += mapN.xy * mix(0.028, 0.010, aggregate.b);
+       ruv += mapN.xy * mix(0.022, 0.008, aggregate.b);
        if (ruv.x > 0.0 && ruv.x < 1.0 && ruv.y > 0.0 && ruv.y < 1.0) {
+         // Vertically elongated anisotropic smear mimics wet asphalt micro-facets stretching lamp & sign reflections.
          vec3 reflCol = (
-           texture2D(uReflTex, ruv).rgb * 0.5 +
-           texture2D(uReflTex, clamp(ruv + vec2(0.006, 0.0), 0.0, 1.0)).rgb * 0.25 +
-           texture2D(uReflTex, clamp(ruv - vec2(0.006, 0.0), 0.0, 1.0)).rgb * 0.25
+           texture2D(uReflTex, ruv).rgb * 0.36 +
+           texture2D(uReflTex, clamp(ruv + vec2(0.0, 0.012), 0.0, 1.0)).rgb * 0.20 +
+           texture2D(uReflTex, clamp(ruv - vec2(0.0, 0.012), 0.0, 1.0)).rgb * 0.20 +
+           texture2D(uReflTex, clamp(ruv + vec2(0.0, 0.028), 0.0, 1.0)).rgb * 0.12 +
+           texture2D(uReflTex, clamp(ruv - vec2(0.0, 0.028), 0.0, 1.0)).rgb * 0.12
          );
-         float mask = clamp(fres * (0.48 + 0.72 * aggregate.b) * (1.0 - aggregate.a * 0.6), 0.0, 0.50);
-         outgoingLight = mix(outgoingLight, reflCol, mask);
+         float mask = clamp(fres * (0.68 + 0.62 * aggregate.b) * (1.0 - aggregate.a * 0.55), 0.0, 0.72);
+         outgoingLight = mix(outgoingLight, reflCol * 1.18, mask);
        }
      }
      #include <opaque_fragment>
@@ -457,7 +460,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
       metalness: 0.36,
       side: T.DoubleSide,
     }),
-    amber = new T.MeshStandardMaterial({color:0xe5a23a,roughness:.30,metalness:.12,emissive:0x1d0c00,emissiveIntensity:.16,side:T.DoubleSide});
+    amber = new T.MeshStandardMaterial({color:0xf2ad3c,roughness:.22,metalness:.14,emissive:0xffa030,emissiveIntensity:.34,side:T.DoubleSide});
   rail.name="W-beam weathered galvanizing";
   rail.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace("#include <lights_fragment_begin>",T.ShaderChunk.lights_fragment_begin.replace("#undef SPOT_LIGHT_MAP_INDEX",GUARDRAIL_INPUT+"\n#undef SPOT_LIGHT_MAP_INDEX"));};
   const delineator = new T.CylinderGeometry(.047,.046,.025,12);
@@ -547,9 +550,9 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         lampIx.push(base, base + 1, base + 3, base, base + 3, base + 2);
       };
       for (const d of [-1, 1]) {
-        for (let i = 0; i < 64; i += 4)
-          addQuad([5.01 * d, 0.92], [5.01 * d, 1.05], i + 1.0, i + 2.1);
-        for (let i = 0; i < 64; i += 8)
+        for (let i = 4; i < 60; i += 4)
+          addQuad([4.94 * d, 0.90], [4.94 * d, 1.00], i + 1.0, i + 1.9);
+        for (let i = 4; i < 60; i += 8)
           addQuad([3.62 * d, 5.25], [3.41 * d, 5.41], i + 2.4, i + 5.6);
       }
       const lampGeo = new T.BufferGeometry();
@@ -651,6 +654,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     chunks.set(k, g);
   }
   let reflFrame = 0;
+  const _reflDir = new T.Vector3(), _reflUp = new T.Vector3(), _reflLook = new T.Vector3(), _reflQ = new T.Quaternion();
   const reflUpdate = (
     renderer: T.WebGLRenderer,
     camera: T.PerspectiveCamera,
@@ -658,18 +662,19 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
     wet: number,
   ) => {
     reflActive.value = wet > 0.08 ? 1 : 0;
-    if (wet <= 0.08 || reflFrame++ % 4 !== 0) return;
+    if (wet <= 0.08 || reflFrame++ % 3 !== 0) return;
     const roadY = rig.position.y - 1.19;
     camera.getWorldPosition(reflCam.position);
     reflCam.position.y = roadY * 2 - reflCam.position.y;
-    const dir = new T.Vector3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new T.Quaternion()));
-    dir.y = -dir.y;
-    const up = new T.Vector3(0, 1, 0).applyQuaternion(camera.getWorldQuaternion(new T.Quaternion()));
-    up.y = -up.y;
+    camera.getWorldQuaternion(_reflQ);
+    _reflDir.set(0, 0, -1).applyQuaternion(_reflQ);
+    _reflDir.y = -_reflDir.y;
+    _reflUp.set(0, 1, 0).applyQuaternion(_reflQ);
+    _reflUp.y = -_reflUp.y;
     reflCam.fov = camera.fov;
     reflCam.aspect = camera.aspect;
-    reflCam.up.copy(up);
-    reflCam.lookAt(reflCam.position.clone().add(dir));
+    reflCam.up.copy(_reflUp);
+    reflCam.lookAt(_reflLook.copy(reflCam.position).add(_reflDir));
     reflCam.updateProjectionMatrix();
     reflCam.updateMatrixWorld(true);
     reflMatrix.multiplyMatrices(reflCam.projectionMatrix, reflCam.matrixWorldInverse);
