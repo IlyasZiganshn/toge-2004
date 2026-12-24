@@ -41,6 +41,8 @@ import * as T from "three";
 import { del, keys as idbKeys } from "idb-keyval";
 import { Vehicle } from "./vehicle";
 import { route, road } from "./road";
+import { createPassNetwork, PASS_NODES, FORK_LOCK_DIST, type BranchSide } from "./network";
+import { createJunctionRenderer } from "./junction";
 import { cockpit } from "./cockpit";
 import { world } from "./world";
 import { glass } from "./glass";
@@ -313,9 +315,13 @@ const dayFog = new T.Color(0x6e8599),
 const fog = new T.FogExp2(0x122035, 0.012);
 scene.fog = fog;
 scene.background = fog.color;
-const { point, angle, height,configure } = route(seed),
-  track = road(scene, point),
+const passNet = createPassNetwork(seed);
+passNet.setEnabled(true);
+const { point, angle, height, configure, setNetwork, truncateFrom } = route(seed);
+setNetwork(passNet);
+const track = road(scene, point),
   env = await world(scene, point),
+  junctions = createJunctionRenderer(scene, point, angle, passNet),
   dash = await cockpit(rig, scene, renderer, camera),
   rain = glass(camera, rig);
 const lamps = lighting(scene, rig, point),
@@ -736,7 +742,17 @@ document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(
       closePanel()
       mode = b.dataset.mode!;
       event=race(mode,seed,weather)
-      const profileChanged=configure(event.seed,event.profile);resetGeometry=profileChanged||resetGeometry
+      const openPass = !timed(mode);
+      if (openPass) {
+        passNet.reset(event.seed, "miyagawa");
+        passNet.setEnabled(true);
+        setNetwork(passNet);
+      } else {
+        passNet.setEnabled(false);
+        setNetwork(null);
+        junctions.clear();
+      }
+      const profileChanged=configure(event.seed,event.profile)||true;resetGeometry=profileChanged||resetGeometry
       resetTraffic=true
       bestKey="drive"+raceId(event)
       ghost.select("ghost"+raceId(event))
@@ -889,6 +905,9 @@ let prev = performance.now(),
 let split = "",
   splitUntil = 0,
   driftDist = 0,
+  pendingForkSide: BranchSide | null = null,
+  forkHold = 0,
+  lastNavDraw = 0,
   fpsFrames = 0,
   fpsClock = performance.now(),
   fpsVal = 0,
@@ -1022,6 +1041,7 @@ function frame(now: number) {
   }
   resetTraffic=false;track(s,wet,resetGeometry);
   env(s,night,resetGeometry,water);
+  junctions.update(s, night, resetGeometry);
   rig.position.copy(point(s, x + 0.31));
   const motion = +$("motion").value / 100;
   const hLock = +$("horizon").value / 100;
@@ -1223,6 +1243,116 @@ function frame(now: number) {
       pace.hidden = false;
     } else pace.hidden = true;
 
+    // Open-pass branching fork detection, debounced steering/blinker selection & minimap update
+    if (passNet.enabled) {
+      passNet.update(s);
+      const nextJ = passNet.nextJunction(s);
+      const forkEl = $("forkHud");
+      if (nextJ && nextJ.s - s <= 155 && nextJ.s - s >= -8) {
+        const distFork = Math.max(0, Math.round(nextJ.s - s));
+        const desired: BranchSide | null =
+          signal < 0 ? "left" : signal > 0 ? "right" : car.x < -0.45 ? "left" : car.x > 0.45 ? "right" : null;
+        if (desired && desired !== nextJ.chosen && nextJ.s - s > FORK_LOCK_DIST) {
+          if (pendingForkSide !== desired) {
+            pendingForkSide = desired;
+            forkHold = 0;
+          } else {
+            forkHold += dt;
+            if (forkHold >= 0.22) {
+              const invS = passNet.previewBranch(s, desired);
+              if (invS !== null) {
+                truncateFrom(invS);
+                track.invalidateFrom(invS);
+                env.invalidateFrom(invS);
+                junctions.update(s, night, true);
+              }
+              forkHold = 0;
+            }
+          }
+        } else {
+          pendingForkSide = null;
+          forkHold = 0;
+        }
+        const lang = ($("language").value || "ru") as "ru" | "en" | "ja";
+        const lNode = PASS_NODES[nextJ.left];
+        const rNode = PASS_NODES[nextJ.right];
+        const lLabel = lang === "ja" ? lNode.jp : lang === "en" ? lNode.en : lNode.ru;
+        const rLabel = lang === "ja" ? rNode.jp : lang === "en" ? rNode.en : rNode.ru;
+        $("forkLeft").textContent = "← " + lLabel;
+        $("forkRight").textContent = rLabel + " →";
+        $("forkLeft").className = nextJ.chosen === "left" ? "active" : "";
+        $("forkRight").className = nextJ.chosen === "right" ? "active" : "";
+        $("forkDist").textContent = distFork > 0 ? distFork + " " + tr("m") : "FORK";
+        forkEl.hidden = false;
+      } else {
+        pendingForkSide = null;
+        forkHold = 0;
+        forkEl.hidden = true;
+      }
+
+      if (now - lastNavDraw > 65) {
+        lastNavDraw = now;
+        const mm = passNet.minimap(s);
+        const navBox = $("navMap");
+        if (mm) {
+          navBox.hidden = false;
+          const lang = ($("language").value || "ru") as "ru" | "en" | "ja";
+          const curNode = PASS_NODES[mm.current];
+          $("navDistrict").textContent = lang === "ja" ? curNode.jp : lang === "en" ? curNode.en : curNode.ru;
+          const cvs = document.getElementById("navCanvas") as HTMLCanvasElement | null;
+          const ctx = cvs?.getContext("2d");
+          if (cvs && ctx) {
+            const cw = cvs.width, ch = cvs.height;
+            ctx.clearRect(0, 0, cw, ch);
+            const nodeIds = Object.keys(PASS_NODES) as (keyof typeof PASS_NODES)[];
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "rgba(242, 239, 232, 0.22)";
+            for (const id of nodeIds) {
+              const a = PASS_NODES[id];
+              for (const nb of [a.left, a.right]) {
+                const b = PASS_NODES[nb];
+                ctx.beginPath();
+                ctx.moveTo(a.mapX * cw, a.mapY * ch);
+                ctx.lineTo(b.mapX * cw, b.mapY * ch);
+                ctx.stroke();
+              }
+            }
+            const fromN = PASS_NODES[mm.next.from];
+            const toN = PASS_NODES[mm.next.chosen === "left" ? mm.next.left : mm.next.right];
+            ctx.strokeStyle = "#ff9642";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(fromN.mapX * cw, fromN.mapY * ch);
+            ctx.lineTo(toN.mapX * cw, toN.mapY * ch);
+            ctx.stroke();
+
+            for (const id of nodeIds) {
+              const n = PASS_NODES[id];
+              const isCur = id === mm.current;
+              const isTarget = id === toN.id;
+              ctx.fillStyle = isCur ? "#ff9642" : isTarget ? "#f2efe8" : "rgba(150,161,173,0.7)";
+              ctx.beginPath();
+              ctx.arc(n.mapX * cw, n.mapY * ch, isCur ? 4.5 : 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            const px = (fromN.mapX + (toN.mapX - fromN.mapX) * mm.progress) * cw;
+            const py = (fromN.mapY + (toN.mapY - fromN.mapY) * mm.progress) * ch;
+            ctx.fillStyle = "#ffbe6b";
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#0b0f16";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+      }
+    } else {
+      $("forkHud").hidden = true;
+      $("navMap").hidden = true;
+    }
+
     // Live drift angle & slide distance readout
     const slipRad = Math.abs(Math.atan2(car.lateral, Math.max(2, Math.abs(v))));
     const deg = Math.round((slipRad * 180) / Math.PI);
@@ -1236,6 +1366,8 @@ function frame(now: number) {
     }
   } else {
     $("pacenote").hidden = true;
+    $("forkHud").hidden = true;
+    $("navMap").hidden = true;
     $("driftBox").hidden = true;
   }
   $("hud").textContent = paused
