@@ -17,7 +17,11 @@ qa_dir.mkdir(exist_ok=True)
 
 
 def reset_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for pool in (bpy.data.meshes, bpy.data.materials, bpy.data.curves, bpy.data.cameras, bpy.data.lights, bpy.data.images):
+        for item in list(pool):
+            pool.remove(item)
     bpy.context.preferences.filepaths.save_version = 0
 
 
@@ -330,10 +334,11 @@ def build_driver():
         pts=[profile(z,2*pi*i/64) for i in range(65)]
         sweep_tapered('Cuff binding',surface,pts,.0012,sides=7,parent=sleeve_obj)
 
-    import sys
+    import sys, importlib
     sys.path.insert(0,str(out))
-    from tenohira import sculpt
-    sculpt(globals(),glove_grp)
+    import tenohira
+    importlib.reload(tenohira)
+    tenohira.sculpt(globals(),glove_grp)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "Driver.blend"))
 
@@ -357,6 +362,7 @@ def build_driver():
         export_format="GLB",
         export_yup=True,
         export_texcoords=True,
+        export_vertex_color="ACTIVE",
         export_animations=False,
     )
     raw = (out / "Driver.glb").read_bytes()

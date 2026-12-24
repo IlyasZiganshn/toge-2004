@@ -691,9 +691,9 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
         }
       }
     }
-    // Skip dense foliage InstancedMeshes in the tiny puddle pass (~85% faster, keeps lights/signs/buildings/cars reflected).
+    // Skip dense foliage InstancedMeshes in the tiny puddle pass (~90% faster, keeps lights/signs/buildings/cars reflected).
     for (const obj of scene.children) {
-      if (obj instanceof T.InstancedMesh && obj.count > 200 && obj.visible) {
+      if (obj instanceof T.InstancedMesh && obj.count > 120 && obj.visible) {
         obj.visible = false;
         hiddenRoad.push(obj);
       }

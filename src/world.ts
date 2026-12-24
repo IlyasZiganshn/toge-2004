@@ -120,48 +120,74 @@ export async function world(
       }
     }
   });
-  registerEmissive(ramen, 0.04, 0.72);
+  registerEmissive(ramen, 0.04, 0.78);
   ramen.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
       if (!(m instanceof T.MeshStandardMaterial)) continue;
       if (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0) continue;
-      m.color.multiplyScalar(0.80);
-      m.roughness = Math.max(m.roughness, 0.84);
+      m.vertexColors = true;
+      m.color.multiplyScalar(0.72);
+      m.roughness = Math.max(m.roughness, 0.86);
     }
   });
   registerEmissive(houseBase, 0.02, 0.95);
-  // Real weathered Gunma 2004 concrete/plaster PBR grain on village houses (eliminates flat white boxes!).
-  const housePlasterPBR = loadPBR("concrete", 3, 2);
+  // Real weathered Gunma 2004 concrete/plaster & cedar PBR scans mapped onto House.glb & Konbini.glb UVs!
+  const housePlasterPBR = loadPBR("concrete", 1.8, 1.8);
+  const houseCedarTex = new T.TextureLoader().load("./textures/kaido-wood-wood.webp");
+  houseCedarTex.colorSpace = T.SRGBColorSpace;
+  houseCedarTex.wrapS = houseCedarTex.wrapT = T.RepeatWrapping;
+  const houseCedarNor = new T.TextureLoader().load("./textures/kaido-wood-normal.webp");
+  houseCedarNor.wrapS = houseCedarNor.wrapT = T.RepeatWrapping;
   houseBase.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
       if (!(m instanceof T.MeshStandardMaterial)) continue;
       if (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0) continue;
-      const lum = 0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
-      if (lum > 0.55) {
-        m.color.multiplyScalar(0.56).multiply(new T.Color(0xe2dace));
+      m.vertexColors = true;
+      if (m.name === "House Plaster" || m.name === "House Stone") {
+        // Use concrete normal/roughness grain WITHOUT concrete_diff's mossy yellow-green albedo!
+        m.color.setHex(m.name === "House Plaster" ? 0xaba596 : 0x767672);
+        m.map = null;
         m.normalMap = housePlasterPBR.normalMap;
-        m.normalScale.set(0.38, 0.38);
+        m.normalScale.set(0.55, 0.55);
         m.roughnessMap = housePlasterPBR.roughnessMap;
         m.roughness = 0.94;
+      } else if (m.name === "House Cedar" || m.name === "House Beam") {
+        m.color.setHex(m.name === "House Cedar" ? 0x9c7b5f : 0x5c4636);
+        m.map = houseCedarTex;
+        m.normalMap = houseCedarNor;
+        m.normalScale.set(0.55, 0.55);
+        m.roughness = 0.88;
+      } else if (m.name === "House Kawara") {
+        m.roughness = 0.42;
+        m.metalness = 0.16;
       } else {
-        m.roughness = Math.max(m.roughness, 0.82);
+        m.roughness = Math.max(m.roughness, 0.65);
       }
     }
   });
-  registerEmissive(konbini, 0.1, 0.85);
-  // Tone down flat white interior box so the detailed storefront texture leads.
+  registerEmissive(konbini, 0.08, 0.82);
+  // Map weathered concrete normal/roughness grain onto Konbini shell/plinth (avoid mossy concrete_diff albedo!).
   konbini.traverse((o) => {
-    if (
-      o instanceof T.Mesh &&
-      o.material instanceof T.MeshStandardMaterial &&
-      o.material.name === "Konbini Interior"
-    ) {
-      o.material.emissiveIntensity = 0.04;
-      o.material.color.setHex(0x283038);
+    if (!(o instanceof T.Mesh)) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!(m instanceof T.MeshStandardMaterial)) continue;
+      if (m.name === "Konbini Interior") {
+        m.emissiveIntensity = 0.04;
+        m.color.setHex(0x283038);
+      } else if (m.name === "Konbini Wall" || m.name === "Konbini Concrete") {
+        m.vertexColors = true;
+        m.color.setHex(m.name === "Konbini Wall" ? 0xb4b0a6 : 0x7c7e7c);
+        m.map = null;
+        m.normalMap = housePlasterPBR.normalMap;
+        m.normalScale.set(0.45, 0.45);
+        m.roughnessMap = housePlasterPBR.roughnessMap;
+        m.roughness = 0.90;
+      }
     }
   });
   // Runtime lettering plane matching models/ramen.py comment (0, 3.22, 2.252), 4.80 x 0.74.
@@ -425,14 +451,14 @@ export async function world(
   const cedarLeaf = batch(extractGeo(cedarGlb,"Foliage"), cedarFoliageMat,1200,true);
   const cedarBLeaf = batch(extractGeo(cedarBGlb,"Foliage"), shelterFoliage,1200,false);
   const sugiForms=[0,1,2].map(i=>{
-    const bark=batch(extractGeo(sugiGrove,"Trunk"+i),barkMat,256,true);
+    const bark=batch(extractGeo(sugiGrove,"Trunk"+i),barkMat,256,false);
     batches[batches.length-1].name="Sugi trunk "+i;
     const foliage=batch(extractGeo(sugiGrove,"Crown"+i),i===1?cedarFoliageMat:shelterFoliage,256,true);
     batches[batches.length-1].name="Sugi crown "+i;
     return {bark,foliage};
   });
 
-  const broadBark = batch(extractGeo(broadleafGlb, "Bark"), barkMat, 1200, true);
+  const broadBark = batch(extractGeo(broadleafGlb, "Bark"), barkMat, 1200, false);
   const broadLeaf = batch(
     extractGeo(broadleafGlb, "Foliage"),
     crownField(new T.MeshLambertMaterial({
@@ -797,7 +823,7 @@ export async function world(
       const shade = patch * damp;
       wallColors.setXYZ(cursor++, shade * 0.97, shade, shade * (v < 0.28 ? 0.91 : 0.97));
     };
-    for (let i = start - 2; i <= start + 8; i++) {
+    for (let i = start - 2; i <= start + 7; i++) {
       const k = ((i % 20) + 20) % 20,
         r = rng(i * 7919),
         a = i * 32;

@@ -86,9 +86,9 @@ def sculpt(E,group):
         for i,(xx,yy,zz) in enumerate(knuckles):
             t=max(0,min(1,(z-.038)/.049));yc=yy*(1-t)*.82+(-.022+i*.001)*t;tend+=g(y,yc,.0018)*g(z,.061,.022)*g(x,.035,.009)
         pulse=.5*sin(y*178+z*81+x*24)+.3*sin(y*264-z*133)
-        # RGB specified in the visual sRGB space; glTF emits linear vertex colour.
-        C=[181+6*pink+8*palm+9*tip+2*pulse-5*tend,135-9*pink+2*palm-2*tip+2*pulse-2*tend,116-5*pink+3*palm+2*tip+2*pulse+1*tend]
-        oc=localAO(v);C=[q*(1-.25*oc) for q in C]
+        # RGB specified in visual sRGB space; richer natural warm-olive tone + stronger interdigital AO!
+        C=[166+12*pink+8*palm+14*tip+3*pulse-9*tend,121-10*pink+2*palm-2*tip+2*pulse-4*tend,100-7*pink+1*palm-2*tip+2*pulse-2*tend]
+        oc=localAO(v);C=[q*(1-.48*oc) for q in C]
         c.color_srgb=(*[max(0,min(1,q/255)) for q in C],1)
     def pose(ob):
         ob.shape_key_add(name='Basis');sk=ob.shape_key_add(name='Release')
