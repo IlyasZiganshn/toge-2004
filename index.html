@@ -4,8 +4,8 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><link rel="icon" href="data:," /><title>峠 TŌGE 2004</title>
-  <script type="module" crossorigin src="./assets/index-9i-HAq5K.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DhY6C8Ro.css">
+  <script type="module" crossorigin src="./assets/index-CSte39tt.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CyBu4NoF.css">
 
   <body>
     <style>#passBoot{z-index:9000;color:#eee7d9;background:#111b20;place-items:center;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#passBoot[hidden]{display:none}#passBoot>div{width:min(82vw,35rem)}#passBoot small{color:#8bb7b5;letter-spacing:.15em}#passBoot strong,#passBoot span{margin:1rem 0;display:block}#passBoot progress{accent-color:#db9c60;width:100%}#passBoot button{color:#fff;background:#26363c;border:1px solid #84999c;min-height:42px;margin-top:1rem;padding:.5rem 1rem}</style>
@@ -16,6 +16,8 @@
     <canvas id="game"></canvas>
     <div id="hud"></div><small role="status" id="audioStatus" hidden></small>
     <div id="pacenote" hidden><span id="paceArrow"></span><div><b id="paceDist"></b><small id="paceSpd"></small></div></div>
+    <div id="forkHud" hidden><span id="forkLeft"></span><small id="forkDist"></small><span id="forkRight"></span></div>
+    <div id="navMap" hidden><canvas id="navCanvas" width="144" height="108"></canvas><small id="navDistrict"></small></div>
     <div id="topActions" hidden>
       <button id="btnRec" title="Запись видео (MP4/WebM)">●</button>
       <button id="btnMute" data-muted="0" title="Звук / Музыка" aria-label="Звук / Музыка"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/><path class="muteX" d="M22 9l-6 6M16 9l6 6"/></svg></button>
