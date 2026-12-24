@@ -269,7 +269,7 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
        vec2 scanUvB = vRoadWorld.xz * 0.068 + vec2(0.31, 0.17);
        vec3 sd = mix(texture2D(uScanDiff, scanUvA).rgb, texture2D(uScanDiff, scanUvB).rgb, 0.42);
        float isPaint = texture2D(roughnessMap, vRoughnessMapUv).a;
-       diffuseColor.rgb = mix(sd * 0.56, diffuseColor.rgb, isPaint * 0.88);
+       diffuseColor.rgb = mix(sd * 0.46, diffuseColor.rgb, isPaint * 0.88);
      }
     `,
           )

@@ -286,8 +286,8 @@ function makeSkyEnv(elevDeg: number, azimDeg: number, turb: number, rayleigh: nu
   const rt = pmrem.fromScene(es, 0.045);
   return rt.texture;
 }
-const envDay = makeSkyEnv(34, -125, 2.8, 1.4, 0.28);
-const envDusk = makeSkyEnv(6.5, -158, 5.5, 2.8, 0.36);
+const envDay = makeSkyEnv(34, -125, 2.8, 1.4, 0.14);
+const envDusk = makeSkyEnv(6.5, -158, 5.5, 2.8, 0.22);
 const envNight = makeEnv(0x030508, 0x0f141c, 0x050608);
 scene.environment = envNight;
 scene.environmentIntensity = 0.22;
@@ -718,7 +718,7 @@ menu();
 let firstTipShown = !!localStorage.tipsSeen;
 function go() {
   paused=false;main.hidden=true;acc=0;prev=performance.now();
-  ensureSound();try{deck.sync(false,radio,false,sound?.isMediaAttached??false)}catch{audioWarning()}
+  ensureSound();setTimeout(()=>sound?.playBuckle(),260);try{deck.sync(false,radio,false,sound?.isMediaAttached??false)}catch{audioWarning()}
   if (!firstTipShown) {
     firstTipShown = true;
     try{localStorage.tipsSeen = "1"}catch{}
@@ -1089,11 +1089,11 @@ function frame(now: number) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
-  scene.environmentIntensity = q < 0.8 ? 0.16 : T.MathUtils.lerp(0.22 + 0.18 * light, 0.20, tunnelMix);
+  scene.environmentIntensity = q < 0.8 ? 0.14 : T.MathUtils.lerp(0.20 + 0.12 * light, 0.16, tunnelMix);
   renderer.toneMappingExposure = T.MathUtils.lerp(0.95 + 0.01 * light - 0.04 * mist, 1.08, tunnelMix);
-  const openSun = (0.035 + 2.45 * light) * (1 - 0.74 * mist) * (1 - 0.42 * water);
+  const openSun = (0.035 + 2.65 * light) * (1 - 0.74 * mist) * (1 - 0.42 * water);
   sun.intensity = T.MathUtils.lerp(openSun, 0.02, tunnelMix);
-  hemi.intensity = T.MathUtils.lerp(0.14 + 0.42 * light, 0.36, tunnelMix);
+  hemi.intensity = T.MathUtils.lerp(0.14 + 0.28 * light, 0.30, tunnelMix);
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {
@@ -1165,10 +1165,13 @@ function frame(now: number) {
     peakSlip,
     car.gear,
     {distance:s,offset:x,brake:car.brakeLine,lever:car.rearLever,sweep:wiperState.sweep,wheelSpeed:car.wheels.map(w=>w.velocity),slipRatio:car.wheels.map(w=>w.slipRatio),throttle:car.throttle},
+    car,
   );
+  // Keep opening menu view moody & legible instead of cluttered with frozen storm streaks while parked.
+  const glassRain = paused ? water * 0.35 : water;
   windshield3D(
     paused ? 0 : dt,
-    water,
+    glassRain,
     v * 3.6,
     car.steer,
     night,
@@ -1179,7 +1182,7 @@ function frame(now: number) {
     sheltered,
     lampState.position,
   );
-  rain(paused?0:dt,water,wiperState.moving?wiperState.strokes:[],v*3.6,car.steer,sheltered,lampState.localPower,lampState.fixtureColor,night,lampState.position);
+  rain(paused?0:dt,paused?0:water,wiperState.moving?wiperState.strokes:[],v*3.6,car.steer,sheltered,lampState.localPower,lampState.fixtureColor,night,lampState.position);
   track.reflect(renderer,camera,rig,q>=.85?wet:0);
   visibleInstances(scene,camera,true,()=>optics.render(
     $("optics").checked && +$("quality").value >= 0.8,

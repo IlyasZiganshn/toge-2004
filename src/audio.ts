@@ -1,5 +1,9 @@
 import{warmPlates,toBuffer}from'./sound-plates';
 import {chamberMotor} from "./motor-bank";
+import {motor as recordedMotor} from "./motor";
+import {fields as fieldRecordings} from "./field-audio";
+import buckleUrl from "./samples/buckle.wav?inline";
+import type {Vehicle} from "./vehicle";
 import {CabinAcoustics,noContacts,type AcousticContacts} from "./cabin-acoustics";
 import {coupeSpeakers} from "./stereo-field";
 /** Realistic muffled in-cabin 4-cyl combustion-pulse engine, 5-band JDM stereo EQ, 6-ch mixer & recorder tap. */
@@ -96,9 +100,17 @@ export class Sound {
   };
   private space:CabinAcoustics;
   private chambers:ReturnType<typeof chamberMotor>;
+  private recorded:ReturnType<typeof recordedMotor>;
+  private recordedReady=false;
+  private recordedOut:GainNode;
+  private recordedTail:GainNode;
+  private field:ReturnType<typeof fieldRecordings>;
+  private fieldReady=false;
+  private buckleBuf:AudioBuffer|null=null;
+  private bucklePlayed=false;
   private fallbackBlock:GainNode;
   private lastWetness=0;private passMix=0;
-  get acousticEngine(){return this.chambers.ready?"continuous four chambers":"native buffer fallback";}
+  get acousticEngine(){return this.recordedReady?"recorded S2000 9-band WAV":this.chambers.ready?"continuous four chambers":"native buffer fallback";}
   private fmTimer=0;private wantsFM=false;
   private tuned = 0;
   private noise: AudioBuffer;
@@ -162,6 +174,17 @@ export class Sound {
     limiter.connect(c.destination);
     this.recordBus=limiter;
     this.space=new CabinAcoustics(c,this.bus);this.chambers=chamberMotor(c,this.space.ext);
+    this.recordedOut=c.createGain();this.recordedOut.gain.value=.58;this.recordedOut.connect(this.space.ext);
+    this.recordedTail=c.createGain();this.recordedTail.gain.value=.46;this.recordedTail.connect(this.space.ext);
+    this.recorded=recordedMotor(c,this.recordedOut,this.recordedTail,this.bus);
+    void this.recorded.loaded.then(()=>{this.recordedReady=true;}).catch(()=>{});
+    const fieldL=c.createStereoPanner(),fieldR=c.createStereoPanner();
+    fieldL.pan.value=-.65;fieldR.pan.value=.65;
+    fieldL.connect(this.bus);fieldR.connect(this.bus);
+    this.field=fieldRecordings(c,fieldL,fieldR);
+    void this.field.loaded.then(()=>{this.fieldReady=true;}).catch(()=>{});
+    void c.decodeAudioData(Uint8Array.from(atob(buckleUrl.split(",")[1]),ch=>ch.charCodeAt(0)).buffer)
+      .then(buf=>{this.buckleBuf=buf;}).catch(()=>{});
     this.fallbackBlock=c.createGain();this.fallbackBlock.gain.value=0;
 
     // AOZORA 2004 stereo bus -> 5-band graphic EQ -> sub shelf -> L/R balance -> cabin bus.
@@ -470,6 +493,7 @@ export class Sound {
     slip = 0,
     gear = 1,
     contacts:AcousticContacts=noContacts,
+    carState?:Vehicle,
   ) {
     const c = this.ctx;
     const active = !paused || (preview && radioOn);
@@ -510,9 +534,21 @@ export class Sound {
     adjust(this.idleGain.gain, engineRunning ? (0.85 - 0.35 * load) : 0, 0.05);
     adjust(this.loadGain.gain, engineRunning ? (0.12 + 0.85 * load * (0.35 + 0.65 * rev)) : 0, 0.05);
 
-    // Comfortable, realistic cabin engine presence (~0.035-0.048 idle, ~0.075-0.105 WOT).
-    const fallback=this.chambers.ready?0:1;
-    this.chambers.update(rpm,load,b,engineRunning,m.engine*shiftDip,m.exhaust*shiftDip);
+    // Prefer real recorded Honda S2000 9-band WAV bank + PDSounds ignition samples!
+    // Mute synthetic worklet & pulse buffer once recorded WAV bank finishes decoding.
+    const useRec=this.recordedReady&&!!carState;
+    const synthFallback=useRec?0:1;
+    const fallback=this.chambers.ready||useRec?0:1;
+    if(carState){
+      const effLoad=Math.max(load,carState.engineLoad);
+      this.recordedOut.gain.setTargetAtTime(useRec?0.58*m.engine:0,t,0.04);
+      this.recordedTail.gain.setTargetAtTime(useRec?0.46*m.exhaust:0,t,0.04);
+      this.recorded.update(carState,rpm,effLoad,paused);
+    }else{
+      this.recordedOut.gain.setTargetAtTime(0,t,0.04);
+      this.recordedTail.gain.setTargetAtTime(0,t,0.04);
+    }
+    this.chambers.update(rpm,load,b,engineRunning&&!useRec,m.engine*shiftDip*synthFallback,m.exhaust*shiftDip*synthFallback);
     const bodyVol=engineRunning?(0.19+.23*load+.11*rev)*shiftDip*m.exhaust*fallback:0;
     adjust(this.fallbackBlock.gain,engineRunning?(.13+.16*load+.09*rev)*shiftDip*m.engine*fallback:0,.06);
     adjust(this.engineGain.gain, bodyVol, 0.05);
@@ -554,9 +590,11 @@ export class Sound {
     adjust(this.scrape.gain, driving && rail ? Math.min(0.11, speed * 0.003) * m.tires : 0, 0.05);
     adjust(this.road.gain, driving ? Math.min(0.10, speed * 0.0009) * (1 + 0.18 * rain) * m.tires : 0, 0.08);
     adjust(this.air.gain, driving ? ((tunnel ? 0.03 : 0.02) * rain + Math.min(0.044, speed ** 2 * 0.0000012)) * m.ambience : 0, 0.08);
-    adjust(this.drops.gain, driving && !tunnel ? rain * 0.012 * m.rain : 0, 0.12);
-
-    if (driving && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
+    // Real field recordings: PDSounds rain shower + Cory higurashi Japanese evening cicadas.
+    this.field(night,rain,tunnel,speed,driving?m.ambience:0,driving?m.rain:0);
+    adjust(this.drops.gain, driving && !tunnel && !this.fieldReady ? rain * 0.012 * m.rain : 0, 0.12);
+    // Keep synthetic cricket sine oscillators muted whenever real higurashi field recording is ready.
+    if (!this.fieldReady && driving && night && !tunnel && rain < 0.2 && speed < 35 && m.ambience > 0.05 && t > this.cricketTimer) {
       this.cricketTimer = t + 2.4 + Math.random() * 2.2;
       for (let i = 0; i < 3; i++) {
         const start = t + i * 0.095;
@@ -574,6 +612,13 @@ export class Sound {
     this.wantsFM=synthOn&&active;if(this.wantsFM)this.sequence();
   }
 
+  playBuckle(){
+    if(this.bucklePlayed||!this.buckleBuf)return;
+    this.bucklePlayed=true;
+    const src=this.ctx.createBufferSource(),g=this.ctx.createGain();
+    src.buffer=this.buckleBuf;g.gain.value=.34*this.mixer.ambience;
+    src.connect(g).connect(this.bus);src.start();
+  }
   passBy(speedKmh:number){this.space.pass(Math.abs(speedKmh),this.lastWetness,this.passMix);}
   indicator(on:boolean){this.space.indicator(on);}
   dispose() {

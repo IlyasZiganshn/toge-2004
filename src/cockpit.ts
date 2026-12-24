@@ -266,11 +266,11 @@ export async function cockpit(
     m.emissiveIntensity = 0;
     if (m.name === "DashVinyl" || m.name === "DashUpper") {
       // Deep charcoal anti-glare soft-touch dash vinyl with subtle form-revealing grain (matches S15 ref).
-      m.color.multiplyScalar(m.name === "DashUpper" ? 0.60 : 0.72);
+      m.color.multiplyScalar(m.name === "DashUpper" ? 0.44 : 0.56);
       m.normalMap = scanDash.normalMap;
       m.normalScale.set(0.28, 0.28);
       m.roughnessMap = null;
-      m.roughness = m.name === "DashUpper" ? 0.80 : 0.76;
+      m.roughness = m.name === "DashUpper" ? 0.82 : 0.78;
       m.metalness = 0.01;
       m.aoMap = scanDash.aoMap;
       m.aoMapIntensity = 0.78;
@@ -297,8 +297,8 @@ export async function cockpit(
       m.bumpMap=weave;m.bumpScale=.00075;m.roughness=.95;
       const tex=paint(128,128,c=>{const img=c.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4,warp=((x>>2)+(y>>2))&1,v=(warp?.84:1.10)*(1+.10*Math.cos((warp?y:x)*1.3))*(.92+.14*hash2(x,y,516));img.data[i]=136*v;img.data[i+1]=134*v;img.data[i+2]=128*v;img.data[i+3]=255}c.putImageData(img,0,0)});tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,20);m.map=tex;
     } else if(m.name==="Moulded graphite"||m.name==="Warm French grey moulding"){
-      m.color.multiplyScalar(m.name==="Warm French grey moulding"?.40:.54);
-      m.normalMap=scanDash.normalMap;m.normalScale.set(.26,.26);m.roughness=m.name==="Moulded graphite"?.68:.82;
+      m.color.multiplyScalar(m.name==="Warm French grey moulding"?.26:.42);
+      m.normalMap=scanDash.normalMap;m.normalScale.set(.26,.26);m.roughness=m.name==="Moulded graphite"?.70:.84;
     } else if(m.name==="Wheel worn hide"||m.name==="Wheel side hide"||m.name==="Wheel horn urethane"){
       m.color.multiplyScalar(m.name==="Wheel horn urethane"?.54:.66);
       m.normalMap=m.name==="Wheel horn urethane"?scanDash.normalMap:scanLeather.normalMap;
