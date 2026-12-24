@@ -109,12 +109,7 @@ def build_coupe99(E):
  # Outer round vents with silver bezel rings
  for x,w in [(-.97,.044),(.298,.040)]:
   g=obj('Outer fresh-air register',None,(x,-.359,-.626),(-.28,(-.20 if x>0 else .21),0));outlet(g,w)
- # Sculpted right A-pillar 52mm boost gauge pod seamlessly molded flush onto the right A-pillar!
- pod_cup=obj('APillarBoostPod',None,(.330,-.166,-.822),(-.12,-.30,0))
- pod_rings=[[(r*cos(2*pi*i/32),r*sin(2*pi*i/32),z) for i in range(32)] for r,z in [(.0335,.006),(.033,-.008),(.0315,-.034),(.027,-.058),(.018,-.072)]]
- loft('APillarPodCup',vinyl,pod_rings,pod_cup,False)
- # Molded mounting cradle connecting pod cup flush onto the right A-pillar trim
- tube('APillarPodMount',vinyl,[(.014,-.004,-.026),(.040,-.018,-.024),(.064,-.030,-.014)],[.030,.032,.034],sides=12,parent=pod_cup)
+ # Legacy A-pillar pod geometry removed here; live flush-mounted 52mm boost pod is placed in src/cockpit.ts.
  # Door stamping with scalloped shoulders, raked woven insert and floating pull.
  for side in (-1,1):
   X=-.37+side*.769

@@ -1,3 +1,4 @@
+import { Sky } from "three/examples/jsm/objects/Sky.js";
 import {assist} from "./assist";
 import {Telemetry} from "./telemetry";
 import{prebuildSound}from'./sound-plates';
@@ -152,7 +153,8 @@ const seed = Math.max(
     Math.trunc(Number(hashParams.get("route") || url.get("seed") || prefs.seed || 2004) || 2004),
   ),
 );
-let weather = Number(hashParams.get("weather") ?? prefs.weather ?? 0) % 5 || 0,
+const urlWeather = url.get("weather") ?? hashParams.get("weather");
+let weather = (urlWeather !== null ? Number(urlWeather) : Number(prefs.weather ?? 0)) % 5 || 0,
   radio = prefs.radio ?? true,
   wiper = weather === 0 ? 1 : 0,
   manualWiper = false,
@@ -264,29 +266,50 @@ function makeEnv(top: number, horizon: number, ground: number) {
   mat.dispose();
   return rt.texture;
 }
-const envDay = makeEnv(0x528ad0, 0xd8e5ee, 0x2c2e24);
-const envDusk = makeEnv(0x4b4f82, 0xe89b6e, 0x2c2726);
+// Bake physically scattered Preetham sky directly into PMREMGenerator IBL environment,
+// calibrated to linear albedo luminance so interiors & asphalt keep natural deep shadows.
+function makeSkyEnv(elevDeg: number, azimDeg: number, turb: number, rayleigh: number, gain: number) {
+  const es = new T.Scene();
+  const sk = new Sky();
+  sk.scale.setScalar(100);
+  sk.material.fragmentShader = sk.material.fragmentShader.replace(
+    "gl_FragColor = vec4( retColor, 1.0 );",
+    `gl_FragColor = vec4( min(retColor * ${gain.toFixed(3)}, vec3(2.4)), 1.0 );`,
+  );
+  const u = sk.material.uniforms;
+  u["turbidity"].value = turb;
+  u["rayleigh"].value = rayleigh;
+  u["mieCoefficient"].value = 0.0025;
+  u["mieDirectionalG"].value = 0.78;
+  u["sunPosition"].value.setFromSphericalCoords(1, T.MathUtils.degToRad(90 - elevDeg), T.MathUtils.degToRad(azimDeg));
+  es.add(sk);
+  const rt = pmrem.fromScene(es, 0.045);
+  return rt.texture;
+}
+const envDay = makeSkyEnv(34, -125, 2.8, 1.4, 0.28);
+const envDusk = makeSkyEnv(6.5, -158, 5.5, 2.8, 0.36);
 const envNight = makeEnv(0x030508, 0x0f141c, 0x050608);
 scene.environment = envNight;
 scene.environmentIntensity = 0.22;
 const valleyUniforms=atmosphereUniforms();
 const panorama = sky(scene,valleyUniforms);
-const hemi = new T.HemisphereLight(0xbcd8ff, 0x3b3228),
+const hemi = new T.HemisphereLight(0x9bb8d6, 0x2f3628),
   sun = new T.DirectionalLight(0xfff0d4);
 sun.position.set(-25, 32, -14);
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.near = 2;
-sun.shadow.camera.far = 110;
+sun.shadow.camera.far = 115;
 sun.shadow.camera.left = -36;
 sun.shadow.camera.right = 36;
 sun.shadow.camera.top = 36;
 sun.shadow.camera.bottom = -36;
-sun.shadow.bias = -0.0005;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.032;
 scene.add(hemi, sun, sun.target);
-const dayFog = new T.Color(0x7e99ab),
-  goldFog = new T.Color(0xad8980),
-  mistFog = new T.Color(0xc8ced0),
-  amberSun = new T.Color(0xff8844);
+const dayFog = new T.Color(0x6e8599),
+  goldFog = new T.Color(0xa67460),
+  mistFog = new T.Color(0xb8c0c4),
+  amberSun = new T.Color(0xff7830);
 const fog = new T.FogExp2(0x122035, 0.012);
 scene.fog = fog;
 scene.background = fog.color;
@@ -1066,11 +1089,11 @@ function frame(now: number) {
     sun.position.set(rig.position.x - 22, rig.position.y + 34, rig.position.z - 16);
     sun.target.position.copy(rig.position);
   }
-  scene.environmentIntensity = q < 0.8 ? 0.18 : T.MathUtils.lerp(0.22 + 0.64 * light, 0.26, tunnelMix);
-  renderer.toneMappingExposure = T.MathUtils.lerp(0.96 + 0.06 * light - 0.04 * mist, 1.12, tunnelMix);
-  const openSun = (0.035 + 3.45 * light) * (1 - 0.74 * mist) * (1 - 0.42 * water);
+  scene.environmentIntensity = q < 0.8 ? 0.16 : T.MathUtils.lerp(0.22 + 0.18 * light, 0.20, tunnelMix);
+  renderer.toneMappingExposure = T.MathUtils.lerp(0.95 + 0.01 * light - 0.04 * mist, 1.08, tunnelMix);
+  const openSun = (0.035 + 2.45 * light) * (1 - 0.74 * mist) * (1 - 0.42 * water);
   sun.intensity = T.MathUtils.lerp(openSun, 0.02, tunnelMix);
-  hemi.intensity = T.MathUtils.lerp(0.14 + 0.72 * light, 0.44, tunnelMix);
+  hemi.intensity = T.MathUtils.lerp(0.14 + 0.42 * light, 0.36, tunnelMix);
   sun.color.set(0xffefd7).lerp(amberSun, dusk);
   if (!paused) {
     if (Math.abs(signal) === 1) {

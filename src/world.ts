@@ -8,8 +8,9 @@ import drinksUrl from "../models/packed/Drinks.glb?url&inline";
 import ramenUrl from "../models/packed/Ramen.glb?url&inline";
 import houseUrl from "../models/packed/House.glb?url&inline";
 import konbiniUrl from "../models/packed/Konbini.glb?url&inline";
-import cedarUrl from "../models/packed/Cedar.glb?url&inline";
-import broadleafUrl from "../models/packed/Broadleaf.glb?url&inline";
+import cedarUrl from "../models/packed/HeroSugiA.glb?url&inline";
+import cedarBUrl from "../models/packed/HeroSugiB.glb?url&inline";
+import broadleafUrl from "../models/packed/HeroBroadleaf.glb?url&inline";
 import shrub3dUrl from "../models/packed/Shrub3D.glb?url&inline";
 import sugiUrl from "../models/packed/SugiGrove.glb?url&inline";
 import fernUrl from "../models/packed/FernBank.glb?url&inline";
@@ -39,13 +40,14 @@ export async function world(
   scene: T.Scene,
   point: (s: number, x: number) => T.Vector3,
 ) {
-  const [drinksBase, ramen, houseBase, konbini, cedarGlb, broadleafGlb, shrubGlb, sugiGrove, fernBank] =
+  const [drinksBase, ramen, houseBase, konbini, cedarGlb, cedarBGlb, broadleafGlb, shrubGlb, sugiGrove, fernBank] =
     await Promise.all([
       asset(drinksUrl),
       asset(ramenUrl),
       asset(houseUrl),
       asset(konbiniUrl),
       asset(cedarUrl),
+      asset(cedarBUrl),
       asset(broadleafUrl),
       asset(shrub3dUrl),
       asset(sugiUrl),asset(fernUrl),
@@ -113,14 +115,25 @@ export async function world(
       if (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0) continue;
       // Mute candy-red vending machine body slightly so it fits natural 2004 Gunma daylight.
       if (m.color.r > 0.45 && m.color.g < 0.25 && m.color.b < 0.25) {
-        m.color.lerp(new T.Color(0x6e2b26), 0.48);
-        m.roughness = Math.max(m.roughness, 0.56);
+        m.color.lerp(new T.Color(0x5c221d), 0.62);
+        m.roughness = Math.max(m.roughness, 0.58);
       }
     }
   });
-  registerEmissive(ramen, 0.1, 1.15);
-  registerEmissive(houseBase, 0.02, 1.05);
-  // Weather pure-white plaster/stucco walls slightly so village houses blend into 2004 Gunma daylight & dusk.
+  registerEmissive(ramen, 0.04, 0.72);
+  ramen.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!(m instanceof T.MeshStandardMaterial)) continue;
+      if (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0) continue;
+      m.color.multiplyScalar(0.80);
+      m.roughness = Math.max(m.roughness, 0.84);
+    }
+  });
+  registerEmissive(houseBase, 0.02, 0.95);
+  // Real weathered Gunma 2004 concrete/plaster PBR grain on village houses (eliminates flat white boxes!).
+  const housePlasterPBR = loadPBR("concrete", 3, 2);
   houseBase.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -128,9 +141,14 @@ export async function world(
       if (!(m instanceof T.MeshStandardMaterial)) continue;
       if (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0) continue;
       const lum = 0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
-      if (lum > 0.62) {
-        m.color.multiplyScalar(0.76).multiply(new T.Color(0xf4efe4));
-        m.roughness = Math.max(m.roughness, 0.88);
+      if (lum > 0.55) {
+        m.color.multiplyScalar(0.56).multiply(new T.Color(0xe2dace));
+        m.normalMap = housePlasterPBR.normalMap;
+        m.normalScale.set(0.38, 0.38);
+        m.roughnessMap = housePlasterPBR.roughnessMap;
+        m.roughness = 0.94;
+      } else {
+        m.roughness = Math.max(m.roughness, 0.82);
       }
     }
   });
@@ -357,16 +375,16 @@ export async function world(
   const solid = batch(cube, new T.MeshLambertMaterial(), 4800);
   const lit = batch(cube, new T.MeshBasicMaterial(), 1400);
   // Real CC0 Poly Haven photogrammetric cedar bark scan (chinese_cedar_bark) + mossy retaining wall concrete.
-  const scanBark = loadPBR("bark", 2, 3);
+  const scanBark = loadPBR("bark", 2.5, 4.5);
   const scanWall = loadPBR("concrete", 3, 2);
   const barkMat = new T.MeshStandardMaterial({
     map: scanBark.map,
     normalMap: scanBark.normalMap,
-    normalScale: new T.Vector2(1.15, 1.15),
+    normalScale: new T.Vector2(1.6, 1.6),
     roughnessMap: scanBark.roughnessMap,
     aoMap: scanBark.aoMap,
-    aoMapIntensity: 0.65,
-    color: 0x9b8672,
+    aoMapIntensity: 0.72,
+    color: 0xbba793,
     vertexColors: true,
     roughness: 0.94,
     metalness: 0.0,
@@ -394,15 +412,18 @@ export async function world(
   };
   crownField(barkMat);
   const cedarBark = batch(extractGeo(cedarGlb, "Bark"), barkMat, 1200, true);
+  const cedarBBark = batch(extractGeo(cedarBGlb, "Bark"), barkMat, 1200, false);
   const textureLoader=new T.TextureLoader();
   const atlas=(url:string,isColour=true)=>{
     const t=textureLoader.load(url);t.flipY=false;t.colorSpace=isColour?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;
     return t;
   };
   const openSpray=atlas(sugiOpenUrl),bentSpray=atlas(sugiDroopUrl),broadSpray=atlas(broadleafUrlAtlas);
-  const foliage=(map:T.Texture,threshold=.25)=>crownField(new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:threshold,vertexColors:true}));
-  const cedarFoliageMat = foliage(openSpray,.21), shelterFoliage=foliage(bentSpray,.21);
+  // Deep natural Japanese Sugi cedar & mountain deciduous foliage pigment (eliminates chalky pastel tint!)
+  const foliage=(map:T.Texture,threshold=.24,col=0x7a9072)=>crownField(new T.MeshLambertMaterial({color:col,map,side:T.DoubleSide,alphaTest:threshold,vertexColors:true}));
+  const cedarFoliageMat = foliage(openSpray,.22,0x738a6d), shelterFoliage=foliage(bentSpray,.22,0x677e62);
   const cedarLeaf = batch(extractGeo(cedarGlb,"Foliage"), cedarFoliageMat,1200,true);
+  const cedarBLeaf = batch(extractGeo(cedarBGlb,"Foliage"), shelterFoliage,1200,false);
   const sugiForms=[0,1,2].map(i=>{
     const bark=batch(extractGeo(sugiGrove,"Trunk"+i),barkMat,256,true);
     batches[batches.length-1].name="Sugi trunk "+i;
@@ -415,9 +436,10 @@ export async function world(
   const broadLeaf = batch(
     extractGeo(broadleafGlb, "Foliage"),
     crownField(new T.MeshLambertMaterial({
+      color: 0x7c926a,
       map: broadSpray,
       side: T.DoubleSide,
-      alphaTest: 0.27,
+      alphaTest: 0.28,
       vertexColors: true,
     })),
     1200,
@@ -433,18 +455,22 @@ export async function world(
     roadside = false,
   ) => {
     if (kind === 0) {
-      // Use rooted, stable road-edge specimens; no model swaps as the car moves.
       const stamp=Math.abs((Math.imul(Math.floor(p.x*1.7),73856093)^Math.imul(Math.floor(p.z*.9),19349663))|0);
       if(roadside && stamp%7<4) {
         const form=sugiForms[Math.floor(stamp/7)%3];
         form.bark(p,w,h,w,yaw,0xffffff);form.foliage(p,w,h,w,yaw,shade);
         return;
       }
-      cedarBark(p, w, h, w, yaw, 0xffffff);
-      cedarLeaf(p, w, h, w, yaw, shade);
+      if (stamp & 1) {
+        cedarBark(p, w * 1.15, h * 1.12, w * 1.15, yaw, 0xffffff);
+        cedarLeaf(p, w * 1.15, h * 1.12, w * 1.15, yaw, shade);
+      } else {
+        cedarBBark(p, w * 1.18, h * 1.16, w * 1.18, yaw, 0xffffff);
+        cedarBLeaf(p, w * 1.18, h * 1.16, w * 1.18, yaw, shade);
+      }
     } else {
-      broadBark(p, w, h, w, yaw, 0xffffff);
-      broadLeaf(p, w, h, w, yaw, shade);
+      broadBark(p, w * 1.05, h * 1.05, w * 1.05, yaw, 0xffffff);
+      broadLeaf(p, w * 1.05, h * 1.05, w * 1.05, yaw, shade);
     }
   };
   const grass = batch(
@@ -872,41 +898,41 @@ export async function world(
           }
         }
         if (town && side > 0) {
-          // Fill the upper embankment behind village houses so the hillside stays wooded.
-          for (let j = 0; j < 18; j++) {
-            const x = 13.5 + r() * 12,
+          // Fill the upper embankment behind village houses so the hillside stays wooded & vegetated.
+          for (let j = 0; j < 26; j++) {
+            const x = 12.6 + r() * 13.5,
               h = (j % 4 === 0 ? 6.5 : 12.2) * (1 + r() * 0.48),
               p = pos(a + r() * 32, x, -0.35 + Math.max(0, x - 8) * 0.6);
             if (i - start > 3 && j % 2) continue;
             const kind: 0 | 1 = h < 8.5 || r() < 0.35 ? 1 : 0,
               ang = yaw + r() * Math.PI * 2,
-              width = h * (kind === 0 ? 0.56 + r() * 0.16 : 0.64 + r() * 0.20),
-              shade = r() < 0.35 ? 0xc9d1be : 0xffffff;
+              width = h * (kind === 0 ? 0.58 + r() * 0.16 : 0.66 + r() * 0.20),
+              shade = r() < 0.35 ? 0xbcc7b2 : 0xffffff;
             placeTree(kind, p, width, h, ang, shade,x<17);
           }
-          for (let j = 0; j < 22; j++) {
-            const x = 11.4 + q() * 6.8;
-            const sc = 1.8 + q() * 1.3;
+          for (let j = 0; j < 44; j++) {
+            const x = 10.6 + q() * 12.0;
+            const sc = 2.0 + q() * 1.5;
             shrub(
-              pos(a + (j * 32) / 22, x, Math.max(0, x - 8) * 0.6 + 0.06),
+              pos(a + (j * 32) / 44, x, Math.max(0, x - 8) * 0.6 + 0.04),
               sc,
-              1.1 + q() * 1.0,
+              1.25 + q() * 1.15,
               sc,
               yaw + q() * 3.14,
-              q() > 0.45 ? 0xd0d9b8 : 0xb0c2b2,
+              q() > 0.45 ? 0xb4c29e : 0x8ea492,
             );
           }
-          // Low grass & moss tufts along bare soil skirt beside village houses (no dark multiply on pre-toned texture).
-          for (let j = 0; j < 18; j++) {
-            const b = a + (j * 32) / 18;
-            const gx = 10.6 + r() * 4.6;
+          // Low grass & moss tufts along bare soil skirt beside village houses.
+          for (let j = 0; j < 28; j++) {
+            const b = a + (j * 32) / 28;
+            const gx = 9.8 + r() * 6.8;
             grass(
-              pos(b, gx, Math.max(0, gx - 8) * 0.6 + 0.14),
-              2.0 + r() * 0.9,
-              0.42 + r() * 0.56,
+              pos(b, gx, Math.max(0, gx - 8) * 0.6 + 0.12),
+              2.2 + r() * 1.0,
+              0.46 + r() * 0.62,
               1,
               yaw + 1.4 + r() * 0.8,
-              r() > 0.45 ? 0xffffff : 0xe2e8d4,
+              r() > 0.45 ? 0xd9e0cc : 0xc4cfb8,
             );
           }
         }
@@ -1130,8 +1156,14 @@ export async function world(
     wallPoints.needsUpdate = wallUV.needsUpdate = wallColors.needsUpdate = true;
     if (cursor > 0) wallGeometry.computeVertexNormals();
     for (const m of batches) {
+      m.instanceMatrix.clearUpdateRanges();
+      if (m.count) m.instanceMatrix.addUpdateRange(0, m.count * 16);
       m.instanceMatrix.needsUpdate = true;
-      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      if (m.instanceColor) {
+        m.instanceColor.clearUpdateRanges();
+        if (m.count) m.instanceColor.addUpdateRange(0, m.count * 3);
+        m.instanceColor.needsUpdate = true;
+      }
     }
   }; return Object.assign(update,{prepForest:distantWood.prewarm,resetForest:distantWood.reset});
 }

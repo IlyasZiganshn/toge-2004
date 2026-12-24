@@ -219,7 +219,7 @@ function pavement(gravel: boolean) {
 }
 export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const moisture = { value: 0 };
-  const reflTex = new T.WebGLRenderTarget(384, 216, {
+  const reflTex = new T.WebGLRenderTarget(448, 252, {
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
   });
@@ -265,11 +265,11 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
             `
      #include <map_fragment>
      if (uUseScan > 0.5) {
-       vec2 scanUvA = vRoadWorld.xz * 0.28;
-       vec2 scanUvB = vRoadWorld.xz * 0.075;
-       vec3 sd = mix(texture2D(uScanDiff, scanUvA).rgb, texture2D(uScanDiff, scanUvB).rgb, 0.35);
+       vec2 scanUvA = vRoadWorld.xz * 0.25;
+       vec2 scanUvB = vRoadWorld.xz * 0.068 + vec2(0.31, 0.17);
+       vec3 sd = mix(texture2D(uScanDiff, scanUvA).rgb, texture2D(uScanDiff, scanUvB).rgb, 0.42);
        float isPaint = texture2D(roughnessMap, vRoughnessMapUv).a;
-       diffuseColor.rgb = mix(diffuseColor.rgb * (0.48 + sd * 1.12), diffuseColor.rgb, isPaint * 0.85);
+       diffuseColor.rgb = mix(sd * 0.56, diffuseColor.rgb, isPaint * 0.88);
      }
     `,
           )
@@ -325,8 +325,8 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
            texture2D(uReflTex, clamp(ruv + vec2(0.0, 0.028), 0.0, 1.0)).rgb * 0.12 +
            texture2D(uReflTex, clamp(ruv - vec2(0.0, 0.028), 0.0, 1.0)).rgb * 0.12
          );
-         float mask = clamp(fres * (0.68 + 0.62 * aggregate.b) * (1.0 - aggregate.a * 0.55), 0.0, 0.72);
-         outgoingLight = mix(outgoingLight, reflCol * 1.18, mask);
+         float mask = clamp(fres * (0.72 + 0.64 * aggregate.b) * (1.0 - aggregate.a * 0.55), 0.0, 0.78);
+         outgoingLight = mix(outgoingLight, reflCol * 1.38, mask);
        }
      }
      #include <opaque_fragment>
@@ -420,12 +420,12 @@ export function road(scene: T.Scene, point: ReturnType<typeof route>["point"]) {
   const rc = railCanvas.getContext("2d")!;
   {
     const g = rc.createLinearGradient(0, 0, 128, 0);
-    g.addColorStop(0.0, "#7c8186");
-    g.addColorStop(0.18, "#aeb4b8");
-    g.addColorStop(0.45, "#686d72");
-    g.addColorStop(0.55, "#686d72");
-    g.addColorStop(0.82, "#a9afb3");
-    g.addColorStop(1.0, "#64696e");
+    g.addColorStop(0.0, "#64696e");
+    g.addColorStop(0.18, "#8e9499");
+    g.addColorStop(0.45, "#54595e");
+    g.addColorStop(0.55, "#54595e");
+    g.addColorStop(0.82, "#878d92");
+    g.addColorStop(1.0, "#4f5459");
     rc.fillStyle = g;
     rc.fillRect(0, 0, 128, 256);
     let s = 91;

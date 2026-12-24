@@ -266,20 +266,21 @@ export async function cockpit(
     m.emissiveIntensity = 0;
     if (m.name === "DashVinyl" || m.name === "DashUpper") {
       // Deep charcoal anti-glare soft-touch dash vinyl with subtle form-revealing grain (matches S15 ref).
-      m.color.multiplyScalar(m.name === "DashUpper" ? 0.78 : 0.88);
+      m.color.multiplyScalar(m.name === "DashUpper" ? 0.60 : 0.72);
       m.normalMap = scanDash.normalMap;
       m.normalScale.set(0.28, 0.28);
       m.roughnessMap = null;
-      m.roughness = m.name === "DashUpper" ? 0.76 : 0.72;
-      m.metalness = 0.02;
+      m.roughness = m.name === "DashUpper" ? 0.80 : 0.76;
+      m.metalness = 0.01;
       m.aoMap = scanDash.aoMap;
-      m.aoMapIntensity = 0.72;
+      m.aoMapIntensity = 0.78;
     } else if (m.name === "Cluster brushed silver" || m.name === "Stack metallic silver" || m.name === "Wheel spoke satin") {
+      m.color.multiplyScalar(m.name === "Wheel spoke satin" ? 0.72 : 0.78);
       m.bumpMap = brushedBump;
       m.bumpScale = 0.00042;
       m.roughnessMap = brushedRough;
       m.roughness = 0.96;
-      m.metalness = m.name === "Stack metallic silver" ? 0.65 : 0.82;
+      m.metalness = m.name === "Stack metallic silver" ? 0.62 : 0.74;
     } else if (m.name === "Wheel emblem chrome") {
       m.roughness = 0.16;
       m.metalness = 0.92;
@@ -296,13 +297,13 @@ export async function cockpit(
       m.bumpMap=weave;m.bumpScale=.00075;m.roughness=.95;
       const tex=paint(128,128,c=>{const img=c.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4,warp=((x>>2)+(y>>2))&1,v=(warp?.84:1.10)*(1+.10*Math.cos((warp?y:x)*1.3))*(.92+.14*hash2(x,y,516));img.data[i]=136*v;img.data[i+1]=134*v;img.data[i+2]=128*v;img.data[i+3]=255}c.putImageData(img,0,0)});tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,20);m.map=tex;
     } else if(m.name==="Moulded graphite"||m.name==="Warm French grey moulding"){
-      m.color.multiplyScalar(m.name==="Warm French grey moulding"?.54:.68);
-      m.normalMap=scanDash.normalMap;m.normalScale.set(.26,.26);m.roughness=m.name==="Moulded graphite"?.64:.78;
+      m.color.multiplyScalar(m.name==="Warm French grey moulding"?.40:.54);
+      m.normalMap=scanDash.normalMap;m.normalScale.set(.26,.26);m.roughness=m.name==="Moulded graphite"?.68:.82;
     } else if(m.name==="Wheel worn hide"||m.name==="Wheel side hide"||m.name==="Wheel horn urethane"){
-      m.color.multiplyScalar(m.name==="Wheel horn urethane"?.70:.82);
+      m.color.multiplyScalar(m.name==="Wheel horn urethane"?.54:.66);
       m.normalMap=m.name==="Wheel horn urethane"?scanDash.normalMap:scanLeather.normalMap;
       m.normalScale.setScalar(m.name==="Wheel side hide"?.34:.22);
-      m.roughness=m.name==="Wheel worn hide"?.44:m.name==="Wheel side hide"?.58:.76;
+      m.roughness=m.name==="Wheel worn hide"?.48:m.name==="Wheel side hide"?.62:.80;
       m.metalness=0;
     } else if (m.name === "SportLeather") {
       m.normalMap = scanLeather.normalMap;
@@ -438,10 +439,12 @@ export async function cockpit(
   // A quiet, era-correct 52 mm manifold-pressure gauge on the right A-pillar.
   // The 1999 S15 launch press kit describes its 250° sweep. The case, artwork
   // and mechanics here are original; this is not a reproduction of its dial.
-  const pod=mount(base,.330,-.166,-.822,-.12);pod.rotation.y=-.30;
-  const housing=mesh(pod,new T.CylinderGeometry(.031,.030,.050,36),hide,0,0,-.020);housing.rotation.x=Math.PI/2;
-  box(pod,rubber,.023,-.020,-.033,.050,.053,.029,.011);
-  ring(pod,trim,0,0,.007,.0279,.0024);
+  const pod=mount(base,.334,-.158,-.726,-.12);pod.rotation.y=-.34;
+  const housing=mesh(pod,new T.CylinderGeometry(.031,.028,.054,36),rubber,0,0,-.024);housing.rotation.x=Math.PI/2;
+  // Thick sculpted mounting arm + collar fusing boost pod solidly into the right A-pillar (ZERO floating gap!)
+  box(pod,rubber,.036,-.010,-.034,.078,.038,.040,.012).rotation.set(0.08,-0.22,-0.20);
+  box(pod,hide,.064,-.018,-.036,.048,.052,.050,.014).rotation.set(0.06,0.08,-0.16);
+  ring(pod,trim,0,0,.007,.0279,.0026);
   function pressureFace(night:boolean){return paint(256,256,c=>{
     c.translate(128,128);c.fillStyle=night?'#100d0b':'#ccd3da';c.fillRect(-128,-128,256,256);
     const pigment=night?'#f0c080':'#181c22';c.textAlign='center';c.textBaseline='middle';
@@ -452,7 +455,7 @@ export async function cockpit(
   const bDay=pressureFace(false), bNight=pressureFace(true),bFace=new T.MeshBasicMaterial({map:bDay,toneMapped:false});
   faces.push({m:bFace,day:bDay,night:bNight});mesh(pod,new T.CircleGeometry(.026,40),bFace,0,0,.0075);
   // A live pivot must not be folded into the static material batches.
-  const boostNeedle=mount(rig,.330,-.166,-.822,-.12);boostNeedle.rotation.y=-.30;
+  const boostNeedle=mount(rig,.334,-.158,-.726,-.12);boostNeedle.rotation.y=-.34;
   const pressurePivot=mount(boostNeedle,0,0,.0088);pressurePivot.name="Pillar manifold pressure needle";
   const pointer=new T.Shape();pointer.moveTo(-.0013,-.003);pointer.lineTo(-.00035,.0208);pointer.lineTo(.00035,.0212);pointer.lineTo(.0012,-.003);pointer.closePath();
   mesh(pressurePivot,new T.ShapeGeometry(pointer),ember);mesh(pressurePivot,new T.CircleGeometry(.00235,20),rubber,0,0,.0006);

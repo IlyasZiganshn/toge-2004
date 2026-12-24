@@ -118,7 +118,7 @@ export async function driver(rig: T.Group) {
     m.emissive.setHex(0x000000);
     m.emissiveIntensity = 0;
     m.bumpMap = grain;
-    if(m.name==="Tenohira skin"){m.vertexColors=true;m.color.setRGB(.84,.74,.68);m.bumpMap=epidermis;m.bumpScale=.000075;m.roughness=.72;m.metalness=0;m.side=T.FrontSide;return;}
+    if(m.name==="Tenohira skin"){m.vertexColors=true;m.color.setRGB(.72,.60,.54);m.bumpMap=epidermis;m.bumpScale=.000075;m.roughness=.78;m.metalness=0;m.side=T.FrontSide;return;}
     if(m.name==="Translucent nail bed"||m.name==="Nail free margin"){m.bumpMap=null;m.roughness=m.name==="Nail free margin"?.56:.39;m.metalness=0;return;}
     if(m.name==="DriverJacket"||m.name==="SleeveCuff"){m.map=twill;m.bumpMap=twill;m.bumpScale=.00024;m.roughness=.94;return}
     if(m.name==="ExposedSkin"){m.bumpScale=.00012;m.roughness=.69;return;}
