@@ -1,0 +1,3 @@
+TŌGE 2004 — reconstruction A45. Separate work-in-progress preview on the 2.3.0 baseline.
+Public root is unchanged. Source baseline a7c3c1fb2418ad03f91a44d5c5176428305c1079. Credits: credits.html
+Not final visual, listening or hardware acceptance.

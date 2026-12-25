@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="icon" href="data:," /><title>峠 TŌGE 2004</title>
+  <script type="module" crossorigin src="./assets/index-CBCHryNN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BkERV8ci.css">
+
+  <body>
+    <style>#passBoot{z-index:9000;color:#eee7d9;background:#111b20;place-items:center;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#passBoot[hidden]{display:none}#passBoot>div{width:min(82vw,35rem)}#passBoot small{color:#8bb7b5;letter-spacing:.15em}#passBoot strong,#passBoot span{margin:1rem 0;display:block}#passBoot progress{accent-color:#db9c60;width:100%}#passBoot button{color:#fff;background:#26363c;border:1px solid #84999c;min-height:42px;margin-top:1rem;padding:.5rem 1rem}</style>
+    <aside id="passBoot" hidden aria-busy="false" aria-label="Подготовка поездки"><div><small>峠　TŌGE 2004</small><strong id="bootPhase" role="status"></strong><progress id="bootBar" max="7" value="7"></progress><span id="bootDetail"></span><button id="bootControl" type="button"></button></div></aside>
+    <script>
+    (()=>{const noop=()=>{};window.passBoot={metrics:{},again:noop,phase:noop,detail:noop,gate:()=>Promise.resolve(),finish:noop,fail:noop};})();
+    </script>
+    <style>#startNotice{z-index:9010;color:#f4eee2;background:#192226f5;border-left:3px solid #cfa569;align-items:center;gap:1rem;max-width:min(88vw,40rem);padding:.65rem .9rem;font:15px/1.4 system-ui,sans-serif;display:flex;position:fixed;bottom:2vh;left:clamp(12px,6vw,75px)}#startNotice[hidden]{display:none}#startNotice button{color:#fff;font:inherit;cursor:pointer;background:#182024;border:1px solid #8c999a;padding:.35rem .7rem}</style>
+    <div id="startNotice" hidden><span id="startMessage" role="status" aria-live="polite"></span><button id="startNoticeAction" type="button"></button></div>
+    <script>
+    /* Capture the native menu gesture before the game module or fonts arrive.
+       A cancelled choice never launches; takeAudio transfers, but never recreates, its device. */
+    (() => {
+      const box=document.getElementById('startNotice'),label=document.getElementById('startMessage'),action=document.getElementById('startNoticeAction');
+      let state='loading',choice='',ctx=null,cause='';
+      const L={
+        ru:['Готовим поездку. Выбранный маршрут запустится автоматически.','Отмена','Не удалось подготовить игру.','Повторить'],
+        en:['Preparing the drive. Your selected route will start automatically.','Cancel','Could not start the game.','Retry'],
+        ja:['走行の準備中です。選んだコースは自動的に始まります。','取消','ゲームの準備に失敗しました。','再試行']
+      };
+      function paint(){let lang=document.documentElement.lang;try{lang=localStorage.language||lang}catch{}const t=L[lang]||L.ru;box.hidden=!choice&&state!=='failed';label.textContent=state==='failed'?t[2]+(cause?' '+cause:''):t[0];action.textContent=state==='failed'?t[3]:t[1];}
+      function release(){const c=ctx;ctx=null;if(c&&c.state!=='closed')void c.close().catch(()=>{});}
+      function cancel(){choice='';release();paint();}
+      function fail(message){if(state==='ready')return;state='failed';cause=String(message||'').slice(0,140);cancel();}
+      action.onclick=()=>{if(state==='failed')location.reload();else cancel();};
+      document.addEventListener('click',e=>{
+        if(state==='ready')return;
+        const b=e.target instanceof Element?e.target.closest('button[data-mode]'):null;if(!b||b.disabled)return;
+        e.preventDefault();e.stopImmediatePropagation();if(state==='failed')return;
+        choice=b.dataset.mode;
+        if(!ctx&&e.isTrusted){try{const C=window.AudioContext||window.webkitAudioContext;if(C){ctx=new C();void ctx.resume().catch(()=>{});window.dispatchEvent(new Event("toge-device-armed"));}}catch{}}
+        paint();
+      },true);
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&choice&&state==='loading')cancel();});
+      window.addEventListener('pagehide',release);
+      addEventListener('error',e=>{if(state!=='loading')return;
+        const n=e.target instanceof HTMLScriptElement?e.target:null;
+        if(n&&(n.type==='module'||n.src.includes('portable-game-')))fail('JS');
+        else if(e.target===window&&String(e.filename||'').match(/assets\/(?:index|portable-game)-/))fail(e.message);
+      },true);
+      addEventListener('unhandledrejection',e=>{if(state==='loading'&&String(e.reason?.stack||'').match(/assets\/(?:index|portable-game)-/))fail(e.reason?.message);});
+      window.togeStartGate={ready(){if(state!=='loading')return null;state='ready';const m=choice;choice='';paint();return m||null;},
+        fail,peekAudio(){return ctx;},takeAudio(){const c=ctx;ctx=null;return c;}};
+    })();
+    </script>
+    <canvas id="game"></canvas>
+    <div id="driveReadouts"><div id="hud"></div><span id="audioStatus" hidden><small role="status" id="audioStatusText"></small> <button type="button" id="audioRetry"></button></span>
+    <div id="pacenote" hidden><span id="paceArrow" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path class="bend" d="M5 27 C6 20 15 13 25 6 M16 6 H25 V15"/><path class="angle" d="M6 27 V18 Q6 11 13 11 H25 M19 5 L25 11 L19 17"/></svg></span><div><b id="paceDist"></b><small id="paceSpd"></small></div></div></div>
+    <div id="topActions" hidden>
+      <button id="btnRec" title="Запись видео (MP4/WebM)">●</button>
+      <button id="btnMute" data-muted="0" title="Звук / Музыка" aria-label="Звук / Музыка"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/><path class="muteX" d="M22 9l-6 6M16 9l6 6"/></svg></button>
+      <button id="btnExterior" type="button" title="Вид из салона / снаружи (F2)" aria-label="Вид из салона или снаружи (F2)">F2</button>
+      <button id="btnStats" title="Телеметрия" aria-label="Телеметрия"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button id="btnFullHud" title="Полный экран" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+      <button id="btnPause" title="Пауза" aria-label="Пауза"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+    </div>
+    <div id="directionPod" hidden><button id="directionButton" type="button"></button><button id="gearboxButton" type="button"></button><span id="directionHelp" role="status" aria-live="polite"></span></div>
+    <div id="gaugeCluster" hidden><span id="hudGear">1</span><b id="hudSpeed">0</b><small id="hudUnit" data-i18n="kmh">км/ч</small></div>
+    <div id="driftBox" hidden><em data-i18n="drift">ЗАНОС</em><span id="driftVal">0° · 0.0 м</span></div>
+    <div id="telemetry" hidden></div>
+    <div id="touchPad" hidden>
+      <div class="touchL"><button data-touch="left">◀</button><button data-touch="right">▶</button></div>
+      <div class="touchR"><button data-touch="handbrake">HB</button><button data-touch="brake">■</button><button data-touch="gas">▲</button></div>
+    </div>
+    <main>
+      <header>
+        <span><i></i> 群馬県　 /　 GUNMA　 36° 29' N</span
+        ><div class="tools"><button id="help" data-i18n="help"></button>
+<select id="language"><option value="ru">RU</option><option value="en">EN</option><option value="ja">日本語</option></select><button id="full" title="Полный экран" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button></div>
+      </header>
+      <section>
+        <div class="brand">
+          <strong>峠</strong>
+          <div>TŌGE<small>2 0 0 4</small></div>
+        </div>
+        <nav id="menu">
+          <button id="resume" data-i18n="resume" hidden>Продолжить</button>
+          <button data-mode="free" data-i18n="free">Свободная поездка</button>
+          <button data-mode="endless" data-i18n="endless">Бесконечный маршрут</button>
+          <button data-mode="sprint" data-i18n="sprint">Спринт <em>2 KM</em></button>
+          <button id="races">TŌGE <em data-i18n="challenges"></em></button>
+          <button id="history" data-i18n="history">Журнал поездок</button>
+          <button id="music" data-i18n="music">Магнитола</button>
+          <button id="options" data-i18n="options">Настройки</button>
+        </nav>
+        <nav id="events" hidden>
+          <em>群馬　 /　 2.00 KM</em>
+          <button data-mode="up"><span data-i18n="up"></span><em>+134 M</em></button>
+          <button data-mode="down"><span data-i18n="down"></span><em>-134 M</em></button>
+          <button data-mode="daily"><span data-i18n="daily"></span><em id="dayId"></em></button>
+          <p id="brief"></p>
+          <button class="close" data-i18n="close"></button></nav>
+        <nav id="stereo" hidden>
+          <div class="deckHead"><span>AOZORA  DEH-2004</span><em id="track"></em></div>
+          <div class="deckTransport">
+            <button id="previous" data-i18n="previous">Назад ◂</button>
+            <button id="playPause" data-i18n="pausePlay">⏯</button>
+            <button id="next" data-i18n="next">Следующая ▸</button>
+          </div>
+          <div class="seekRow"><span id="seekCur">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0" /><span id="seekDur">0:00</span></div>
+          <div class="eqPresets">
+            <button data-preset="flat">FLAT</button>
+            <button data-preset="bass">BASS</button>
+            <button data-preset="club">CLUB</button>
+            <button data-preset="night">NIGHT</button>
+            <button data-preset="vocal">VOCAL</button>
+            <button data-preset="cabin">CABIN</button>
+          </div>
+          <div class="cdMemory"><button id="eqStore" data-i18n="saveEQ"></button><button id="eqRecall" data-i18n="recallEQ"></button><small id="eqFeedback" aria-live="polite"></small></div>
+          <div class="eqBands">
+            <label><span>60</span><input data-band="0" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>230</span><input data-band="1" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>910</span><input data-band="2" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>3.6k</span><input data-band="3" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>14k</span><input data-band="4" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+          </div>
+          <div class="mixerGrid">
+            <label data-i18n="volume">Громкость <input id="volume" type="range" min="0" max="100" /></label>
+            <label data-i18n="subwoofer">Сабвуфер <input id="sub" type="range" min="0" max="100" value="35" /></label>
+            <label data-i18n="fader">Фейдер <input id="fader" type="range" min="-100" max="100" value="-18" /></label>
+            <label data-i18n="balance">Баланс L/R <input id="balance" type="range" min="-100" max="100" value="0" /></label>
+            <label data-i18n="mixEngine">Двигатель <input id="mixEngine" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixExhaust">Выхлоп <input id="mixExhaust" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixTires">Шины / дорога <input id="mixTires" type="range" min="0" max="100" value="80" /></label>
+            <label data-i18n="mixRain">Дождь <input id="mixRain" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixAmbience">Окружение <input id="mixAmbience" type="range" min="0" max="100" value="80" /></label>
+            <label data-i18n="mixMusic">Музыка <input id="mixMusic" type="range" min="0" max="100" value="90" /></label>
+          </div>
+          <div id="playlistChips"></div>
+          <div class="pair">
+            <button id="import" data-i18n="import">Мои записи</button>
+            <button class="close" data-i18n="close">В меню</button>
+          </div>
+          <input type="file" id="files" accept="audio/*" multiple hidden />
+        </nav>
+        <nav id="log" hidden>
+          <div class="pair">
+            <button id="trips" data-i18n="trips">Поездки</button
+            ><button id="ranking" data-i18n="ranking">Рекорды</button>
+          </div>
+          <div class="columns">
+            <span data-i18n="run">Заезд</span><span data-i18n="route">Маршрут</span><span data-i18n="distance">Путь</span
+            ><span data-i18n="time">Время</span><span data-i18n="impacts">Удары</span>
+          </div>
+          <div id="rows"></div>
+          <button class="close" data-i18n="close">В меню</button>
+        </nav>
+        <nav id="controls" hidden><div id="keyNotice" aria-live="polite"></div><div id="keys"></div>
+<details id="padSetup"><summary data-i18n="padSetup">Геймпад и руль</summary><select id="padDevice" aria-label="Gamepad"></select><small id="padState" aria-live="polite"></small><div id="padBindings"></div><button id="padReset" data-i18n="padReset"></button></details><div class="pair"><button id="resetKeys" data-i18n="resetKeys">Сброс клавиш</button><button class="close" data-i18n="close"></button></div></nav>
+<nav id="panel" hidden>
+          <label data-i18n="hands">Руки водителя<input type="checkbox" id="hands" /></label>
+          <label data-i18n="brightness"
+            >Подсветка приборов<input
+              type="range"
+              min="25"
+              max="160"
+              id="brightness"
+          /></label>
+          <label data-i18n="seat"
+            >Высота посадки
+            <input id="seat" type="range" min="-6" max="7" step="1"
+          /></label>
+          <label data-i18n="seatX"
+            >Посадка X (лево/право)
+            <input id="seatX" type="range" min="-8" max="8" step="1"
+          /></label>
+          <label data-i18n="seatZ"
+            >Посадка Z (ближе/дальше)
+            <input id="seatZ" type="range" min="-10" max="10" step="1"
+          /></label>
+          <label data-i18n="lookPitch"
+            >Наклон взгляда
+            <input id="lookPitch" type="range" min="-8" max="8" step="1"
+          /></label>
+          <label data-i18n="horizon"
+            >Стабилизация горизонта
+            <input id="horizon" type="range" min="0" max="100" step="5"
+          /></label>
+          <label data-i18n="optics"
+            >Оптика камеры (bloom/CA)
+            <input id="optics" type="checkbox"
+          /></label>
+          <label data-i18n="telemetryOn"
+            >Телеметрия FPS
+            <input id="telemetryOn" type="checkbox"
+          /></label>
+          <div><button type="button" id="download-csv" disabled>↓ CSV</button> <button type="button" id="download-json" disabled>↓ JSON</button></div>
+          <label data-i18n="autoClutch">Автосцепление в МКПП <input id="autoClutch" type="checkbox"></label>
+          <label data-i18n="assist">Помощь в поворотах <input id="assist" type="checkbox"></label>
+          <label data-i18n="adaptiveRack">Помощь рулём на скорости (выкл.: фиксированная рейка) <input id="adaptiveRack" type="checkbox" checked></label>
+          <label data-i18n="softKeys">Точные короткие нажатия руля (клавиши) <input id="softKeys" type="checkbox" checked></label>
+          <label data-i18n="steering"
+            >Руль <input id="steering" type="range" min="50" max="150"
+          /></label>
+          <label data-i18n="motion"
+            >Движение камеры <input id="motion" type="range" min="0" max="100"
+          /></label>
+          <label data-i18n="fov"
+            >Поле зрения <input id="fov" type="range" min="50" max="80"
+          /></label>
+          <label data-i18n="quality"
+            >Рендер
+            <select id="quality">
+              <option value=".65">Low (65%)</option>
+              <option value=".85">Medium (85%)</option>
+              <option value="1">High (100%)</option>
+              <option value="1.25">Ultra (125%)</option>
+            </select></label
+          >
+          <label data-i18n="pilot"
+            >Имя пилота <input id="playerName" type="text" maxlength="20" placeholder="Takumi"
+          /></label>
+          <label data-i18n="mirrorsOn"
+            >Зеркала (рендер) <input id="mirrorsOn" type="checkbox"
+          /></label>
+          <label data-i18n="touchOn"
+            >Сенсорные кнопки <input id="touchOn" type="checkbox"
+          /></label>
+          <label data-i18n="fpsCap"
+            >Лимит FPS
+            <select id="fpsCap">
+              <option value="0">Без лимита</option>
+              <option value="60">60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+            </select></label
+          >
+          <label data-i18n="padDeadzone"
+            >Мёртвая зона геймпада <input id="padDeadzone" type="range" min="0" max="25" value="5"
+          /></label>
+          <label data-i18n="padCurve"
+            >Кривая руля геймпада <input id="padCurve" type="range" min="60" max="220" value="120"
+          /></label>
+          <label data-i18n="route"
+            >Маршрут <input id="seed" type="number" min="1" max="999999"
+          /></label>
+          <div class="pair">
+            <button id="shareRoute" data-i18n="shareRoute">Скопировать ссылку</button>
+            <button id="back" data-i18n="back">Назад</button>
+          </div>
+        </nav>
+      </section>
+      <footer>
+        <button id="weather"></button><button id="radio"></button
+        ><span id="record"></span>
+      </footer>
+    </main>
+    <div id="tips" data-i18n="tips">
+      WASD - движение　 SPACE - ручник　 L - свет　 V - дворники　 M - радио　 [
+      ] - треки　 ESC - меню
+    </div>
+  </body>
+</html>

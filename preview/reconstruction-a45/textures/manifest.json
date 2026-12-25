@@ -1,0 +1,77 @@
+[
+  {
+    "slug": "asphalt_02",
+    "name": "Asphalt 02",
+    "prefix": "asphalt",
+    "authors": "Rob Tuytel",
+    "maps": [
+      "asphalt_diff.jpg",
+      "asphalt_nor.jpg",
+      "asphalt_rough.jpg",
+      "asphalt_ao.jpg"
+    ]
+  },
+  {
+    "slug": "chinese_cedar_bark",
+    "name": "Chinese Cedar Bark",
+    "prefix": "bark",
+    "authors": "Charlotte Baglioni",
+    "maps": [
+      "bark_diff.jpg",
+      "bark_nor.jpg",
+      "bark_rough.jpg",
+      "bark_ao.jpg"
+    ]
+  },
+  {
+    "slug": "concrete_moss",
+    "name": "Concrete Moss",
+    "prefix": "concrete",
+    "authors": "Rob Tuytel",
+    "maps": [
+      "concrete_diff.jpg",
+      "concrete_nor.jpg",
+      "concrete_rough.jpg",
+      "concrete_ao.jpg"
+    ]
+  },
+  {
+    "slug": "forest_ground_04",
+    "name": "Forest Ground 04",
+    "prefix": "ground",
+    "authors": "Rob Tuytel, Rico Cilliers",
+    "maps": [
+      "ground_diff.jpg",
+      "ground_nor.jpg",
+      "ground_rough.jpg",
+      "ground_ao.jpg"
+    ]
+  },
+  {
+    "slug": "fabric_leather_02",
+    "name": "Fabric Leather 02",
+    "prefix": "leather",
+    "authors": "Rob Tuytel",
+    "maps": [
+      "leather_diff.jpg",
+      "leather_nor.jpg",
+      "leather_rough.jpg",
+      "leather_ao.jpg"
+    ]
+  },
+  {
+    "slug": "metal_plate_02",
+    "name": "Metal Plate 02; substrate variation for surveyed Gr-C rolled barrier coating",
+    "prefix": "grc",
+    "authors": "Rob Tuytel",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/metal_plate_02",
+    "maps": [
+      "grc-ivory-rm.webp",
+      "grc-ivory.webp",
+      "grc-nm.webp",
+      "grc-zinc-rm.webp",
+      "grc-zinc.webp"
+    ]
+  }
+]

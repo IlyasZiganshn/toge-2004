@@ -1,0 +1,35 @@
+{
+ "asset": "metal_plate_02",
+ "author": {
+  "Rob Tuytel": "All"
+ },
+ "dimensions": [
+  2000,
+  2000
+ ],
+ "page": "https://polyhaven.com/a/metal_plate_02",
+ "license": "CC0-1.0",
+ "licensePage": "https://polyhaven.com/license",
+ "maps": {
+  "Diffuse": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg",
+   "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c",
+   "bytes": 625917
+  },
+  "Rough": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg",
+   "sha256": "73a6bd6393f6de7be42058584c2d382f2a3e9148ceabc2d02e748e2c860e74d1",
+   "bytes": 911772
+  },
+  "Metal": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_metal_1k.jpg",
+   "sha256": "fb1b120a2be5887dfeebed7a198a8151b292e963713d914b74ed7669434afb41",
+   "bytes": 551170
+  },
+  "nor_gl": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg",
+   "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7",
+   "bytes": 183264
+  }
+ }
+}
