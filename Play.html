@@ -8,8 +8,8 @@
 <script defer src="./assets/portable-models1-5628fdd45559.js"></script>
 <script defer src="./assets/portable-textures0-eb0cdab5eeb5.js"></script>
 <script defer src="./assets/portable-textures1-ee785ffc2e42.js"></script>
-<script defer src="./assets/portable-game-f2c59249db5e.js"></script>
-  <link rel="stylesheet" href="./assets/index-CHQyWhXS.css">
+<script defer src="./assets/portable-game-4edb2ab3e02e.js"></script>
+  <link rel="stylesheet" href="./assets/index-BtlZq0Mo.css">
 
   <body>
     <style>#passBoot{z-index:9000;color:#eee7d9;background:#111b20;place-items:center;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#passBoot[hidden]{display:none}#passBoot>div{width:min(82vw,35rem)}#passBoot small{color:#8bb7b5;letter-spacing:.15em}#passBoot strong,#passBoot span{margin:1rem 0;display:block}#passBoot progress{accent-color:#db9c60;width:100%}#passBoot button{color:#fff;background:#26363c;border:1px solid #84999c;min-height:42px;margin-top:1rem;padding:.5rem 1rem}</style>
@@ -48,21 +48,28 @@
         </div>
         <nav id="menu">
           <button id="resume" data-i18n="resume" hidden>Продолжить</button>
-          <button data-mode="free" data-i18n="free">Свободная поездка</button>
-          <button data-mode="endless" data-i18n="endless">Бесконечный маршрут</button>
-          <button data-mode="sprint" data-i18n="sprint">Спринт <em>2 KM</em></button>
-          <button id="races">TŌGE <em data-i18n="challenges"></em></button>
+          <button id="races" data-i18n="driveMenu">Выбрать поездку</button>
           <button id="history" data-i18n="history">Журнал поездок</button>
           <button id="music" data-i18n="music">Магнитола</button>
           <button id="options" data-i18n="options">Настройки</button>
         </nav>
         <nav id="events" hidden>
-          <em>群馬　 /　 2.00 KM</em>
-          <button data-mode="up"><span data-i18n="up"></span><em>+134 M</em></button>
-          <button data-mode="down"><span data-i18n="down"></span><em>-134 M</em></button>
-          <button data-mode="daily"><span data-i18n="daily"></span><em id="dayId"></em></button>
+          <h2 data-i18n="driveMenu">Выбрать поездку</h2>
+          <fieldset id="modePicker">
+            <legend data-i18n="driveMode">Режим</legend>
+            <label><input type="radio" name="drive-mode" value="free" checked><span data-i18n="free"></span></label>
+            <label><input type="radio" name="drive-mode" value="endless"><span data-i18n="endless"></span></label>
+            <label><input type="radio" name="drive-mode" value="sprint"><span data-i18n="sprint"></span><small>2 km</small></label>
+            <label><input type="radio" name="drive-mode" value="up"><span data-i18n="up"></span><small>+134 m</small></label>
+            <label><input type="radio" name="drive-mode" value="down"><span data-i18n="down"></span><small>-134 m</small></label>
+            <label><input type="radio" name="drive-mode" value="daily"><span data-i18n="daily"></span><small id="dayId"></small></label>
+          </fieldset>
+          <div class="drive-actions">
+            <button id="beginDrive" data-mode="free" data-i18n="beginDrive">Начать поездку</button>
+            <button class="close" data-i18n="close"></button>
+          </div>
           <p id="brief"></p>
-          <button class="close" data-i18n="close"></button></nav>
+        </nav>
         <nav id="stereo" hidden>
           <div class="deckHead"><span>AOZORA  DEH-2004</span><em id="track"></em></div>
           <div class="deckTransport">
