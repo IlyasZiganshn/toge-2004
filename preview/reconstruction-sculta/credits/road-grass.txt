@@ -1,0 +1,3 @@
+
+Roadside botanical geometry: Grass Medium 01, Rico Cilliers (modelling), Rob Tuytel (photography), Poly Haven, CC0. https://polyhaven.com/a/grass_medium_01
+Three different actual rooted grass clumps (including one retopologized tall plant), original UVs; source manifest and Blender master in models/verge-grass. These are appearance references for native roadside grasses, not a botanical survey of Haruna.

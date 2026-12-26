@@ -1,0 +1,85 @@
+{
+ "asset": "Concrete Wall 007",
+ "url": "https://polyhaven.com/a/concrete_wall_007",
+ "license": "CC0 https://polyhaven.com/license",
+ "authors": {
+  "Dario Barresi": "Processing",
+  "Rico Cilliers": "Tiling",
+  "Charlotte Baglioni": "Photography"
+ },
+ "scan_mm": [
+  2160,
+  2160
+ ],
+ "maps": {
+  "Diffuse": {
+   "sha256_original": "1a5ff668a66e147d9fb795d8407ca67a144a1ca010779a5b8386137a4917a086",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_007/concrete_wall_007_diff_1k.jpg",
+   "packed_bytes": 138956
+  },
+  "nor_gl": {
+   "sha256_original": "cccb1841908ced8b89b65b5de97c1926f717dab63a14559264703a99639c291f",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_007/concrete_wall_007_nor_gl_1k.jpg",
+   "packed_bytes": 104868
+  },
+  "arm": {
+   "sha256_original": "b403affeb0eaac2386bd6d91d41acb99f7862e1b9101a14ab0af6da21fdf544f",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_007/concrete_wall_007_arm_1k.jpg",
+   "packed_bytes": 125888
+  }
+ },
+ "mesh": "Original metric Blender construction study; eight meter pours, two 88\u2013100mm weeps per unit, 19cm visible drainage throats and back filter, genuine chamfered joints and cap. Engineering interpretation, not a scan of Gunma infrastructure.",
+ "patch_and_original_pours": {
+  "concrete_wall_006": {
+   "source": "https://polyhaven.com/a/concrete_wall_006",
+   "license": "CC0 https://polyhaven.com/license",
+   "dimensions_mm": [
+    2000,
+    2000
+   ],
+   "authors": {
+    "Dario Barresi": "Processing",
+    "Charlotte Baglioni": "Photography"
+   },
+   "maps": {
+    "Diffuse": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_006/concrete_wall_006_diff_1k.jpg",
+     "sha256": "fea247dd085cd05d8deb335234c834764d622029da351f8bcc8913935316bacd"
+    },
+    "nor_gl": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_006/concrete_wall_006_nor_gl_1k.jpg",
+     "sha256": "4ff16bb96fc2df3ef71d22007151aff1d8bf7cb10a493d3f8e973213a99dd428"
+    },
+    "arm": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_006/concrete_wall_006_arm_1k.jpg",
+     "sha256": "b5ab58c363e1802611c30bc456066d32b3f9b9697fb73d6acc983b8390a662ac"
+    }
+   }
+  },
+  "concrete_wall_009": {
+   "source": "https://polyhaven.com/a/concrete_wall_009",
+   "license": "CC0 https://polyhaven.com/license",
+   "dimensions_mm": [
+    1804.9999475479126,
+    1804.9999475479126
+   ],
+   "authors": {
+    "Charlotte Baglioni": "All"
+   },
+   "maps": {
+    "Diffuse": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_diff_1k.jpg",
+     "sha256": "59811fad71658323462287b072eef22ebb857c13bba63eeff34842a4d4dba8fe"
+    },
+    "nor_gl": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_nor_gl_1k.jpg",
+     "sha256": "0caa2f8681b5c81de775d32deb6ad0644e9f943015faf42e1e7cccfbd6c5c04f"
+    },
+    "arm": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_arm_1k.jpg",
+     "sha256": "e8c5155a2bd11734143b659b727304ed3a5afaae9e82f379dfc0833728d5fbc4"
+    }
+   }
+  }
+ }
+}
