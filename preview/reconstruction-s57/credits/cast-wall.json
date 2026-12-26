@@ -1,0 +1,32 @@
+{
+ "asset": "Concrete Wall 007",
+ "url": "https://polyhaven.com/a/concrete_wall_007",
+ "license": "CC0 https://polyhaven.com/license",
+ "authors": {
+  "Dario Barresi": "Processing",
+  "Rico Cilliers": "Tiling",
+  "Charlotte Baglioni": "Photography"
+ },
+ "scan_mm": [
+  2160,
+  2160
+ ],
+ "maps": {
+  "Diffuse": {
+   "sha256_original": "1a5ff668a66e147d9fb795d8407ca67a144a1ca010779a5b8386137a4917a086",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_007/concrete_wall_007_diff_1k.jpg",
+   "packed_bytes": 138956
+  },
+  "nor_gl": {
+   "sha256_original": "cccb1841908ced8b89b65b5de97c1926f717dab63a14559264703a99639c291f",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_007/concrete_wall_007_nor_gl_1k.jpg",
+   "packed_bytes": 104868
+  },
+  "arm": {
+   "sha256_original": "b403affeb0eaac2386bd6d91d41acb99f7862e1b9101a14ab0af6da21fdf544f",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_007/concrete_wall_007_arm_1k.jpg",
+   "packed_bytes": 125888
+  }
+ },
+ "mesh": "Original metric Blender construction study; eight meter pours, two 88\u2013100mm weeps per unit, 19cm visible drainage throats and back filter, genuine chamfered joints and cap. Engineering interpretation, not a scan of Gunma infrastructure."
+}

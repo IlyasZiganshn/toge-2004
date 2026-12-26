@@ -1,0 +1,5 @@
+Clean Asphalt, Dimitrios Savva, Poly Haven, CC0: https://polyhaven.com/a/clean_asphalt
+Physical original scan extent 2.100 m; covers selected original authored resurfacing locations in the TŌGE 2004 pass.
+Asphalt 02, Rob Tuytel, Poly Haven, CC0: https://polyhaven.com/a/asphalt_02
+Older pavement uses the original 3.000 m scan, with independent water film and road paint.
+Relative pore height inferred from each original OpenGL normal using a screened gradient reconstruction. No claim to a measured real Haruna road survey.
