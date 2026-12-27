@@ -1,0 +1,36 @@
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+{
+  "native": {
+    "notice": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "data": "https://registry.opendata.aws/copernicus-dem/",
+    "conditions": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "accessed": "2026-12-27",
+    "filename": "haruna-distant-utm54.af1ae5de40bd.glb",
+    "sha256": "af1ae5de40bd7eed94fa4c1b3d11b833483c1279229f7dacb9e1869f928eeb12",
+    "compressedBytes": 2716701,
+    "vertices": 93184,
+    "triangles": 183079,
+    "centreLatLon": [
+      36.4724508773738,
+      138.891710198871
+    ],
+    "centreSurfaceElevationM": 1121.280029296875,
+    "largestRadiusM": 14000,
+    "elevationRange_m": -1026.960205078125,
+    "rangeMax": 318.3847961425781,
+    "nativeSourceSHA256": {
+      "N36E138.tif": "30a206f8b980f042a067986fbb980dc09a1857c06316b223375982c40d057f0a",
+      "N36E139.tif": "cf118975f20aad78f9e8e447eea23e60a3867caafa367f62d4e03c1cd84218b1"
+    },
+    "model": "2011–2018-era DSM shapes, not contemporaneous survey of 2004 or exact survey of the fictional playable road. Inner corridor correction smooths local grade from 110 to 610 m; legal landclass site filter, retains paved geometry, true terrain outside. No surveyed road alignment. Horizon blockers computed in 8 directions to 2100m."
+  },
+  "optimized": {
+    "name": "haruna-distant-utm54-opt.4f0bd30ab302.glb",
+    "sha256": "4f0bd30ab302296305522a8e697ac4632367a6e21c29dfd8a04b7ecf3df116a0",
+    "bytes": 1072980,
+    "gzipBytes": 957557,
+    "triangles": 89451,
+    "vertices": 45351
+  }
+}
