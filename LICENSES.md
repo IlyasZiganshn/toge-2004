@@ -35,3 +35,11 @@ Adaptation: mounted in the cockpit with a live title display and scaled for the 
 Model by David Fischer, Creative Commons Attribution.
 Source: https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db
 Adaptation: hands isolated from the original sleeves at runtime, resized and retargeted to the steering wheel, gear selector and handbrake.
+
+## Toyota AE86 Sprinter Trueno Zenki cockpit
+
+Martin Trafas (Bexxie), Creative Commons Attribution 4.0 International.
+https://sketchfab.com/3d-models/toyota-ae86-sprinter-trueno-zenki-a5737bf3cc9b4179a6e5ebe173ff70d9
+https://creativecommons.org/licenses/by/4.0/
+
+Cockpit meshes and original textures extracted from the downloadable Sketchfab model. Adapted to the game driver's eye coordinates and scaled from centimetres. Textures resized to at most 1024 pixels per side and exported as WebP. Geometry packed with Meshoptimizer. The dashboard's live overlays and animated controls come from the game.
