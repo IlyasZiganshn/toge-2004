@@ -1,0 +1,61 @@
+{
+  "scope": "Original fictional road/collisions and near earthwork left intact; actual Haruna transect graded to original centreline. Biological and physical forest placement uses same terrain sampler. No reference photos used.",
+  "site": {
+    "E": 311112.071694109,
+    "N": 4038418.56718254,
+    "height0": 1121.280029296875,
+    "rangeRoadM": 130.5897216796875,
+    "p90Grade": 0.23076742887496948,
+    "p90RoadDifference": 54.3850843120584,
+    "crossSlopePatternFraction": 0.8606060606060606,
+    "medianCrossAlongRouteM": [
+      -14.88,
+      -15.69,
+      19.32,
+      33.89,
+      42.41
+    ],
+    "forestCover": 0.9272727272727272,
+    "openWater": 0.0,
+    "builtUp": 0.0,
+    "cost": 40.65240640523915,
+    "lonLat": [
+      138.891710198871,
+      36.4724508773738
+    ]
+  },
+  "geoProjectedEPSG": 32654,
+  "sGameplay": [
+    -320,
+    2432
+  ],
+  "entries": [
+    345,
+    2,
+    17
+  ],
+  "lateralDistanceFromEdgeMetres": [
+    0.0,
+    3.0,
+    7.0,
+    12.0,
+    18.0,
+    25.0,
+    33.0,
+    42.0,
+    53.0,
+    68.0,
+    86.0,
+    108.0,
+    136.0,
+    169.0,
+    207.0,
+    248.0,
+    298.0
+  ],
+  "granularityMetres": 0.03125,
+  "quantizationErrorMaxM": 0.015625,
+  "inputSHA": "bc23d8b3d9f9e195af262d89288d7275db00dd6dfac56e034e3d0178ff91beef",
+  "sha256": "19f80057268eefd15d5b1c4d1efab4322cfbea0194b3656bd1065344d3dc42f5",
+  "landcover": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0; class values only used to reject water and built-up centres. https://esa-worldcover.org/en/data-access ; https://doi.org/10.5281/zenodo.7254221. Modern landscape context, not a 2004 land use survey."
+}

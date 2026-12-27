@@ -1,0 +1,292 @@
+{
+  "sourceSha": "4254762452f740e4a7607d742e07498f5aa1202abb491f8fc826666dd41e9dd1",
+  "sourceLiftM": 0.059643,
+  "staticShellTriangles": 92070,
+  "raysPerVertex": 24,
+  "shellRadiusM": 0.65,
+  "wheelRadiusM": 0.42,
+  "meshNodeEntries": {
+    "DonorParkedWipers": {
+      "offset": 0,
+      "count": 3199,
+      "positionSha": "1ef33d7fa6be4b0b15ad9ae8d638a1ff120084ddd04e08bf7cf063799d890b92"
+    },
+    "CarBody_Trim2_0": {
+      "offset": 3199,
+      "count": 8066,
+      "positionSha": "b56db2337d221e62f7225b5e87b4215fac5c43a942654176b04c21670795e42e"
+    },
+    "CarBody_TailightFrame_0": {
+      "offset": 11265,
+      "count": 1994,
+      "positionSha": "1b359e0e02672c825d292c82d3639185f3da0336383220dd8c8464b2b13b5322"
+    },
+    "CarBody_Reflector_0": {
+      "offset": 13259,
+      "count": 6031,
+      "positionSha": "b9d148db36f42497bdf287e77d43deccfcd060b715b52f80f088fbcd073c0dcd"
+    },
+    "CarBody_Primary_0": {
+      "offset": 19290,
+      "count": 9371,
+      "positionSha": "5ecc33a723f13f9248f7a1403c2713d41514ae409e7c0825358ce6aacbb9ae05"
+    },
+    "CarBody_Secondary_0": {
+      "offset": 28661,
+      "count": 4559,
+      "positionSha": "ffeb320892b8fcdd8075df47e2653435e53814ac660a8821652c113abe0d08ed"
+    },
+    "CarBody_Trim1_0": {
+      "offset": 33220,
+      "count": 21038,
+      "positionSha": "3d48b228ff08f969f7aa3057e0f6b594554a49904dfc40c1879fcaa683034773"
+    },
+    "FL_Wheel_Brake Disc_0": {
+      "offset": 54258,
+      "count": 2412,
+      "positionSha": "beed8f145cc6edbe6f371d7d50b2ebd5b19e5bf8a67970780dcbbf351d8c941f"
+    },
+    "FL_Wheel_TireMaterial_0": {
+      "offset": 56670,
+      "count": 5332,
+      "positionSha": "ad7c2a98e7a61f1cbf6a1fe9d1b1791c0248d31d50c7534635d6c137ce400432"
+    },
+    "FL_Wheel_RimMaterial_0": {
+      "offset": 62002,
+      "count": 9474,
+      "positionSha": "1b412d1afdf7eec3fef9b150a51655ba5c956962d3aab5fcadfaded480588a6f"
+    },
+    "FR_Wheel_Brake Disc_0": {
+      "offset": 71476,
+      "count": 2412,
+      "positionSha": "b1be6332f337e0497a083b94b0c148bd290bad8c55b128b593e3ed354400d6fc"
+    },
+    "FR_Wheel_TireMaterial_0": {
+      "offset": 73888,
+      "count": 5335,
+      "positionSha": "d70dcc888c5b6f9c3229736633934f3add3141d8278d3b2f8685d22b1d35c5e3"
+    },
+    "FR_Wheel_RimMaterial_0": {
+      "offset": 79223,
+      "count": 9442,
+      "positionSha": "9b820ecc22da16f2fac00bd9069bbde18f1280d645a8670b532616153f8c7995"
+    },
+    "RL_Wheel_Brake Disc_0": {
+      "offset": 54258,
+      "count": 2412,
+      "positionSha": "beed8f145cc6edbe6f371d7d50b2ebd5b19e5bf8a67970780dcbbf351d8c941f"
+    },
+    "RL_Wheel_TireMaterial_0": {
+      "offset": 88665,
+      "count": 5333,
+      "positionSha": "e09abd902a893bbeb6b0821fe60a422ceb76e68b287ccf7f5bc04552be432351"
+    },
+    "RL_Wheel_RimMaterial_0": {
+      "offset": 62002,
+      "count": 9474,
+      "positionSha": "1b412d1afdf7eec3fef9b150a51655ba5c956962d3aab5fcadfaded480588a6f"
+    },
+    "RR_Wheel_Brake Disc_0": {
+      "offset": 71476,
+      "count": 2412,
+      "positionSha": "b1be6332f337e0497a083b94b0c148bd290bad8c55b128b593e3ed354400d6fc"
+    },
+    "RR_Wheel_TireMaterial_0": {
+      "offset": 93998,
+      "count": 5334,
+      "positionSha": "6bc2459450d22f74dabfe99586d686692db604da1cba7bb1d664773618df8127"
+    },
+    "RR_Wheel_RimMaterial_0": {
+      "offset": 79223,
+      "count": 9442,
+      "positionSha": "9b820ecc22da16f2fac00bd9069bbde18f1280d645a8670b532616153f8c7995"
+    },
+    "DonorInnerWheelTub": {
+      "offset": 99332,
+      "count": 5242,
+      "positionSha": "87f950e6f9c959bc749c74acefe818665174f5b2309eb25e241646ef4958f6c5"
+    }
+  },
+  "statistics": {
+    "DonorParkedWipers": {
+      "vertices": 3199,
+      "unique": 2045,
+      "visibility_p10_p50_p90": [
+        0.043137254901960784,
+        0.5019607843137255,
+        0.9450980392156862
+      ],
+      "mean": 0.5256961427897198,
+      "zero": 291
+    },
+    "CarBody_Trim2_0": {
+      "vertices": 8066,
+      "unique": 7084,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.5215686274509804,
+        1.0
+      ],
+      "mean": 0.509969224486224,
+      "zero": 1126
+    },
+    "CarBody_TailightFrame_0": {
+      "vertices": 1994,
+      "unique": 1536,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.41568627450980394,
+        0.9568627450980393
+      ],
+      "mean": 0.45253013943792164,
+      "zero": 222
+    },
+    "CarBody_Reflector_0": {
+      "vertices": 6031,
+      "unique": 5922,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.41568627450980394,
+        0.7098039215686275
+      ],
+      "mean": 0.3651636479496458,
+      "zero": 1005
+    },
+    "CarBody_Primary_0": {
+      "vertices": 9371,
+      "unique": 9180,
+      "visibility_p10_p50_p90": [
+        0.043137254901960784,
+        0.9568627450980393,
+        1.0
+      ],
+      "mean": 0.7677122369596648,
+      "zero": 873
+    },
+    "CarBody_Secondary_0": {
+      "vertices": 4559,
+      "unique": 4511,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.792156862745098,
+        1.0
+      ],
+      "mean": 0.5880047654069305,
+      "zero": 1137
+    },
+    "CarBody_Trim1_0": {
+      "vertices": 21038,
+      "unique": 19261,
+      "visibility_p10_p50_p90": [
+        0.043137254901960784,
+        0.7098039215686275,
+        1.0
+      ],
+      "mean": 0.6066732653704128,
+      "zero": 1882
+    },
+    "FL_Wheel_Brake Disc_0": {
+      "vertices": 2412,
+      "unique": 2113,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.0,
+        0.7490196078431373
+      ],
+      "mean": 0.15589698565993562,
+      "zero": 1228
+    },
+    "FL_Wheel_TireMaterial_0": {
+      "vertices": 5332,
+      "unique": 5013,
+      "visibility_p10_p50_p90": [
+        0.6666666666666666,
+        0.9568627450980393,
+        1.0
+      ],
+      "mean": 0.8834223261697778,
+      "zero": 104
+    },
+    "FL_Wheel_RimMaterial_0": {
+      "vertices": 9474,
+      "unique": 7328,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.3764705882352941,
+        0.9019607843137255
+      ],
+      "mean": 0.41139713643532144,
+      "zero": 2373
+    },
+    "FR_Wheel_Brake Disc_0": {
+      "vertices": 2412,
+      "unique": 2113,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.0,
+        0.7490196078431373
+      ],
+      "mean": 0.15605794556628622,
+      "zero": 1222
+    },
+    "FR_Wheel_TireMaterial_0": {
+      "vertices": 5335,
+      "unique": 5013,
+      "visibility_p10_p50_p90": [
+        0.6666666666666666,
+        0.9568627450980393,
+        1.0
+      ],
+      "mean": 0.8843339397614716,
+      "zero": 104
+    },
+    "FR_Wheel_RimMaterial_0": {
+      "vertices": 9442,
+      "unique": 7301,
+      "visibility_p10_p50_p90": [
+        0.0,
+        0.3764705882352941,
+        0.9019607843137255
+      ],
+      "mean": 0.4124246690839013,
+      "zero": 2361
+    },
+    "RL_Wheel_TireMaterial_0": {
+      "vertices": 5333,
+      "unique": 5013,
+      "visibility_p10_p50_p90": [
+        0.6666666666666666,
+        0.9568627450980393,
+        1.0
+      ],
+      "mean": 0.8828720912704102,
+      "zero": 104
+    },
+    "RR_Wheel_TireMaterial_0": {
+      "vertices": 5334,
+      "unique": 5013,
+      "visibility_p10_p50_p90": [
+        0.6666666666666666,
+        0.9568627450980393,
+        1.0
+      ],
+      "mean": 0.8842740245704581,
+      "zero": 104
+    },
+    "DonorInnerWheelTub": {
+      "vertices": 5242,
+      "unique": 4700,
+      "visibility_p10_p50_p90": [
+        0.043137254901960784,
+        0.6862745098039216,
+        1.0
+      ],
+      "mean": 0.6505876368097793,
+      "zero": 469
+    }
+  },
+  "bytes": 104574,
+  "sha256": "6e998fd700d74cab6a3c73aa00bfe6b30987363b65b954e61daacc264c8d70df",
+  "seconds": 9.09076738357544,
+  "scope": "Actual donor triangles, finite cosine hemisphere. Static shell and own rotating assembly only; excludes translucent glass/lenses and dynamic caliper/popup blocker. No geometry or direct light changed."
+}
