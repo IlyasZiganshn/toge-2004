@@ -1,0 +1,244 @@
+{
+  "sources": [
+    {
+      "slot": 0,
+      "id": "forest_ground_06",
+      "span_m": 2.109999895095825,
+      "license": "CC0 https://polyhaven.com/license",
+      "source": "https://polyhaven.com/a/forest_ground_06",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "maps": {
+        "Diffuse": {
+          "file": "forest_ground_06_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_06/forest_ground_06_diff_1k.jpg",
+          "sha256": "2bcfe6e3de263e50c236b1e7db09b674a4385e79f8906c94dce4c9d10afa7e18",
+          "md5": "a91ecaf924f680905dd8be50b32bf3cb"
+        },
+        "nor_gl": {
+          "file": "forest_ground_06_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_06/forest_ground_06_nor_gl_1k.jpg",
+          "sha256": "73d28252b149b46c9274b3da84d2ffb6b7749ad9e2cf1c73906811dd90643822",
+          "md5": "67ce2b9c31cee76eda36947c0cf9b5b5"
+        },
+        "arm": {
+          "file": "forest_ground_06_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_06/forest_ground_06_arm_1k.jpg",
+          "sha256": "5e2f5aa8199c1b8979701be2c472ee733280b338e3b12fc54e75d131496fe02c",
+          "md5": "9e803f9f393124b40d7ebe7c0e324e60"
+        },
+        "Displacement": {
+          "file": "forest_ground_06_disp_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_06/forest_ground_06_disp_1k.jpg",
+          "sha256": "ca0b9ced46903823613ac140bcf721eaaec52036c76c4c81668229b1f13f6371",
+          "md5": "7ab09b4c4bfb82b60f069a54807c01a8"
+        }
+      },
+      "linear_mean": [
+        0.10368894040584564,
+        0.05908440798521042,
+        0.028931669890880585
+      ],
+      "rough_mean": 0.9321271777153015,
+      "ao_mean": 0.766021192073822,
+      "texels_per_m_bc": 348.8151832190374,
+      "texels_per_m_pbr": 227.48816296893744
+    },
+    {
+      "slot": 1,
+      "id": "forrest_ground_03",
+      "span_m": 2.0,
+      "license": "CC0 https://polyhaven.com/license",
+      "source": "https://polyhaven.com/a/forrest_ground_03",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "maps": {
+        "Diffuse": {
+          "file": "forrest_ground_03_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_03/forrest_ground_03_diff_1k.jpg",
+          "sha256": "69c3ae8a40c70eecbb312c2ca1044b5dea4f48d37f2a6f84ca7ed56b95f04a7b",
+          "md5": "0a63f012ae0e3663451b5a0e5049975a"
+        },
+        "nor_gl": {
+          "file": "forrest_ground_03_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_03/forrest_ground_03_nor_gl_1k.jpg",
+          "sha256": "2f2a18622ff1fde203ad7b17f12da5e46608b77b27307f6a91cc5a016cc72e41",
+          "md5": "9f44096b43a0f796ae6f52d7fe784698"
+        },
+        "arm": {
+          "file": "forrest_ground_03_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_03/forrest_ground_03_arm_1k.jpg",
+          "sha256": "7856a569af65d19e2982c1f062277f24e507b7954a74fbeb808fab2907006b53",
+          "md5": "6f166341687a85219ad54e22aabd2547"
+        },
+        "Displacement": {
+          "file": "forrest_ground_03_disp_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_03/forrest_ground_03_disp_1k.jpg",
+          "sha256": "987ff41e92cbebbde90510c5346e617a84bff56943051ad14d6af73c7a563624",
+          "md5": "82b34faa2d3c5a13b08586745505f185"
+        }
+      },
+      "linear_mean": [
+        0.34921231865882874,
+        0.2275940328836441,
+        0.14122453331947327
+      ],
+      "rough_mean": 0.8851373195648193,
+      "ao_mean": 0.45100024342536926,
+      "texels_per_m_bc": 368.0,
+      "texels_per_m_pbr": 240.0
+    },
+    {
+      "slot": 2,
+      "id": "forest_leaves_02",
+      "span_m": 3.0009725093841553,
+      "license": "CC0 https://polyhaven.com/license",
+      "source": "https://polyhaven.com/a/forest_leaves_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "maps": {
+        "Diffuse": {
+          "file": "forest_leaves_02_diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_diffuse_1k.jpg",
+          "sha256": "2bac85cdc76927fa7dc311037bbbc4dfa2633ea56eb0a24c9cabe163a68c9aa5",
+          "md5": "13e9bfac07cb72ca143e153cc2f589a8"
+        },
+        "nor_gl": {
+          "file": "forest_leaves_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_nor_gl_1k.jpg",
+          "sha256": "cf6a40ab24f44d3e891a92a1c252416ed1192af54ac92a5704bdfbda0805e290",
+          "md5": "72002432222467c74cd9980cbddb25a4"
+        },
+        "arm": {
+          "file": "forest_leaves_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_arm_1k.jpg",
+          "sha256": "af70dcaa5f6c8770504132b5a3c25e9b9b5b431148c8796226492c8fff2bd6eb",
+          "md5": "876b7f364943f65c104c7b3127097596"
+        },
+        "Displacement": {
+          "file": "forest_leaves_02_disp_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_disp_1k.jpg",
+          "sha256": "9a350cee97dce5c3a2da7f41c1adc526c4bcb3b47008860a82c27f04f29f2b08",
+          "md5": "37d65a79d38f307d09ab2a20e5d4d6b1"
+        }
+      },
+      "linear_mean": [
+        0.2946402132511139,
+        0.17891758680343628,
+        0.057037193328142166
+      ],
+      "rough_mean": 0.9332687258720398,
+      "ao_mean": 0.6020347476005554,
+      "texels_per_m_bc": 245.25382944978668,
+      "texels_per_m_pbr": 159.94814964116523
+    },
+    {
+      "slot": 3,
+      "id": "lichen_rock",
+      "span_m": 2.0,
+      "license": "CC0 https://polyhaven.com/license",
+      "source": "https://polyhaven.com/a/lichen_rock",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "maps": {
+        "Diffuse": {
+          "file": "lichen_rock_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/lichen_rock/lichen_rock_diff_1k.jpg",
+          "sha256": "780128a5757920a7e30c50042e8975e8333ef4ae5809b30bb5be6a2f9fec3ec5",
+          "md5": "453cc496091c1be83d0151249c97cecd"
+        },
+        "nor_gl": {
+          "file": "lichen_rock_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/lichen_rock/lichen_rock_nor_gl_1k.jpg",
+          "sha256": "a3510a296030a1e312ef589a872ae416f2d23203a7b7c0c9e3646e8109c6a61c",
+          "md5": "93783a7b605a162b4be4600f561ea408"
+        },
+        "arm": {
+          "file": "lichen_rock_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/lichen_rock/lichen_rock_arm_1k.jpg",
+          "sha256": "10b16d185c2ff5f4ac3894f2d3aec2a959c0d34766f8e5445ff1d10d7170aae9",
+          "md5": "b3c9c957b09540f1fcc10e2bd226f981"
+        },
+        "Displacement": {
+          "file": "lichen_rock_disp_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/lichen_rock/lichen_rock_disp_1k.jpg",
+          "sha256": "4f92597a03fc305931e58bcb362744efc0e54cda0a45fad6f4eeab3483b4d814",
+          "md5": "a3d94ed1381ae64a45005601c1d3048c"
+        }
+      },
+      "linear_mean": [
+        0.06992204487323761,
+        0.054923418909311295,
+        0.03947797045111656
+      ],
+      "rough_mean": 0.8001510500907898,
+      "ao_mean": 0.9032794237136841,
+      "texels_per_m_bc": 368.0,
+      "texels_per_m_pbr": 240.0
+    },
+    {
+      "slot": 4,
+      "id": "rocks_ground_02",
+      "span_m": 2.0,
+      "license": "CC0 https://polyhaven.com/license",
+      "source": "https://polyhaven.com/a/rocks_ground_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "maps": {
+        "Diffuse": {
+          "file": "rocks_ground_02_col_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_02/rocks_ground_02_col_1k.jpg",
+          "sha256": "729e26281b28b9c05a53e755658da184ccd673ac291e6ec0532229743c06bf66",
+          "md5": "e13bff613fb440add6d9502b2be35901"
+        },
+        "nor_gl": {
+          "file": "rocks_ground_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_02/rocks_ground_02_nor_gl_1k.jpg",
+          "sha256": "28f6f35894cb60da7ecd639506c385e3c9e868f7e3ce24a6ceae1d08198b9e69",
+          "md5": "c9858a7f2d625ee40f30ddd9a7ca714a"
+        },
+        "arm": {
+          "file": "rocks_ground_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_02/rocks_ground_02_arm_1k.jpg",
+          "sha256": "dc5ff337b43f141dbf809468d97b9b7d50ffd1ea1390e67ca53917e24ea1bb82",
+          "md5": "266c0cf01c51817a2cd89c0c1c67caef"
+        },
+        "Displacement": {
+          "file": "rocks_ground_02_height_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_02/rocks_ground_02_height_1k.jpg",
+          "sha256": "4ad4a2d33e1b35b1f0f027a876aaed5666879f3ecb9fd94e5f3bbc9d25932033",
+          "md5": "b9ea99df365c17a3ecc8550018df5dfd"
+        }
+      },
+      "linear_mean": [
+        0.17480288445949554,
+        0.13274432718753815,
+        0.08248843997716904
+      ],
+      "rough_mean": 0.7928938865661621,
+      "ao_mean": 0.6913291811943054,
+      "texels_per_m_bc": 368.0,
+      "texels_per_m_pbr": 240.0
+    }
+  ],
+  "classification": "Source scan displacement/moss chromatic coverage used as ecological mask only, not painted or stretched surface textures. Geology inspiration GSJ https://gbank.gsj.jp/volcano/Quat_Vol/volcano_data/E18.html ; rock is visually compatible analogue, no verified lithology or actual Haruna scan. Soil 06 from Ichikawa, Japan, according to source listing. Existing route is fictional and the material scans are from modern dates.",
+  "atlas": {
+    "bc_cell": 768,
+    "pbr_cell": 512,
+    "padding": 16,
+    "grid": [
+      3,
+      2
+    ]
+  },
+  "hashes": {
+    "haruna-geology-pbr.webp": "20fde21215fe24bdacccedf79586397d53e267cd2d0b59665c0aabdb857ee2cb",
+    "haruna-geology-class.webp": "5c72be381943009617f43f65c4cf29e6586ed6370ed7aacbbfde7635d87faccd",
+    "haruna-geology-bc.webp": "3a360a25da56819a04a347068543d36cdec1e3621ee124a96b9ed16a886c768c"
+  }
+}
