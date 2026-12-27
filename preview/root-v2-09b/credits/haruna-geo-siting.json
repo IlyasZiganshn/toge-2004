@@ -1,0 +1,52 @@
+{
+  "scope": "physically compatible nearby terrain side-slope for an authored fictional corridor, not a historically exact road match",
+  "original": {
+    "E": 312692.071694109,
+    "N": 4039388.56718254,
+    "height0": 1242.1451416015625,
+    "rangeRoadM": 398.00335693359375,
+    "p90Grade": 0.5428901314735413,
+    "p90RoadDifference": 368.73811282919115,
+    "crossSlopePatternFraction": 0.07878787878787878,
+    "medianCrossAlongRouteM": [
+      26.17,
+      43.91,
+      -20.47,
+      -31.41,
+      -49.06
+    ],
+    "forestCover": 1.0,
+    "openWater": 0.0,
+    "builtUp": 0.0,
+    "cost": 380.0492674338927,
+    "lonLat": [
+      138.9091,
+      36.4815
+    ]
+  },
+  "surveyedAlternative": {
+    "E": 311112.071694109,
+    "N": 4038418.56718254,
+    "height0": 1121.280029296875,
+    "rangeRoadM": 130.5897216796875,
+    "p90Grade": 0.23076742887496948,
+    "p90RoadDifference": 54.3850843120584,
+    "crossSlopePatternFraction": 0.8606060606060606,
+    "medianCrossAlongRouteM": [
+      -14.88,
+      -15.69,
+      19.32,
+      33.89,
+      42.41
+    ],
+    "forestCover": 0.9272727272727272,
+    "openWater": 0.0,
+    "builtUp": 0.0,
+    "cost": 40.65240640523915,
+    "lonLat": [
+      138.891710198871,
+      36.4724508773738
+    ]
+  },
+  "candidates": 5005
+}

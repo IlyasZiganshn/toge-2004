@@ -1,0 +1,165 @@
+{
+  "palette": [
+    {
+      "source": "https://polyhaven.com/a/clean_asphalt",
+      "license": "CC0 https://polyhaven.com/license",
+      "span_m": 2.1,
+      "maps": {
+        "bc": {
+          "file": "clean_asphalt_diff_1k.jpg",
+          "sha256": "ddf9224e9cfa3eb2998d9097e4cd34bd3630c85e0e6798e5a0a000415a684083",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_diff_1k.jpg"
+        },
+        "normal": {
+          "file": "clean_asphalt_nor_gl_1k.jpg",
+          "sha256": "99cdf6b6f0b8a319d206e1d561bf2a5d9933d8d33e1d685f8e25388101d21310",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_nor_gl_1k.jpg"
+        },
+        "arm": {
+          "file": "clean_asphalt_arm_1k.jpg",
+          "sha256": "dedb9a28ebadd2848856af8672eeabed1286b5729c3387c0734efa66819dbed3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_arm_1k.jpg"
+        }
+      },
+      "slot": 0,
+      "bc_texels_per_m": 411.4285714285714,
+      "pbr_texels_per_m": 259.04761904761904,
+      "normal_quant_p95_deg": 2.2401711687176546,
+      "roughness_quant_rms": 0.009281867626037804,
+      "bc_median": [
+        69.0,
+        70.0,
+        70.0
+      ],
+      "roughness_mean": 0.6601908626772508,
+      "AO_mean": 0.8911813868605402
+    },
+    {
+      "source": "https://ambientcg.com/view?id=Asphalt020L",
+      "archive_url": "https://ambientcg.com/get?file=Asphalt020L_1K-JPG.zip",
+      "archive_sha256": "854be0d4086c68d3cb6c8c260f3a2e957573c386c08b0ddf8b3aac0f50f9f4ad",
+      "license": "CC0 https://docs.ambientcg.com/license/",
+      "span_m": 4.6,
+      "maps": {
+        "bc": {
+          "file": "Asphalt020L_1K-JPG_Color.jpg",
+          "sha256": "ed8631d57c69f647b90f197ec0a5da4bd866eefbe29f347a2fa818d0ef8f7ad7"
+        },
+        "normal": {
+          "file": "Asphalt020L_1K-JPG_NormalGL.jpg",
+          "sha256": "1980fbec0abc7deaef16038b5d455a18e41bc2d7e19cc2d8f374c926a59d7b3e"
+        },
+        "ao": {
+          "file": "Asphalt020L_1K-JPG_AmbientOcclusion.jpg",
+          "sha256": "a102e5d08ddce6e71b4b543932dc9d613a1f88433e7c96411c30bc307f342cd1"
+        },
+        "roughness": {
+          "file": "Asphalt020L_1K-JPG_Roughness.jpg",
+          "sha256": "7a82eef16e17edfccf69602c359995ca2ef95aff2afc2e0948d0ef369f97e748"
+        },
+        "height": {
+          "file": "Asphalt020L_1K-JPG_Displacement.jpg",
+          "sha256": "cf1406a5871d42f7470ddc9e89d4f3041853a4cabe74ba3234fda25ccd75e0b4"
+        }
+      },
+      "slot": 1,
+      "bc_texels_per_m": 187.82608695652175,
+      "pbr_texels_per_m": 118.2608695652174,
+      "normal_quant_p95_deg": 2.3928161886923514,
+      "roughness_quant_rms": 0.009418094652061199,
+      "bc_median": [
+        109.0,
+        110.0,
+        105.0
+      ],
+      "roughness_mean": 0.6305212785806363,
+      "AO_mean": 0.6225374908830313
+    },
+    {
+      "source": "https://ambientcg.com/view?id=Asphalt021",
+      "archive_url": "https://ambientcg.com/get?file=Asphalt021_1K-JPG.zip",
+      "archive_sha256": "fde354f78fc839a9642c68f2b1a47e4abd44a78e07889dbe8d32b007a2672ddb",
+      "license": "CC0 https://docs.ambientcg.com/license/",
+      "span_m": 1.85,
+      "maps": {
+        "bc": {
+          "file": "Asphalt021_1K-JPG_Color.jpg",
+          "sha256": "647e31a384276f0410e1d569a233598cfcb5542f441be10a68f38126e33b2058"
+        },
+        "normal": {
+          "file": "Asphalt021_1K-JPG_NormalGL.jpg",
+          "sha256": "07414fdb68cbf7977f3e24da03e5e7bc25a681b70946b9c94eede787692c4ebc"
+        },
+        "ao": {
+          "file": "Asphalt021_1K-JPG_AmbientOcclusion.jpg",
+          "sha256": "044d294d0e1e1925b4ba5b3a73af2b32129529e700710d88eaebe7fe9ffc7867"
+        },
+        "roughness": {
+          "file": "Asphalt021_1K-JPG_Roughness.jpg",
+          "sha256": "edb671e0ac9fb49e77a0bfdd9252b3826ca64aac526557d0f4501220c8051ec5"
+        },
+        "height": {
+          "file": "Asphalt021_1K-JPG_Displacement.jpg",
+          "sha256": "d9c2a31e2c25e433ef70ee2223f2393c68a1fcd0eac20fb21266fe3f273eb576"
+        }
+      },
+      "slot": 2,
+      "bc_texels_per_m": 467.02702702702703,
+      "pbr_texels_per_m": 294.05405405405406,
+      "normal_quant_p95_deg": 2.36208749151824,
+      "roughness_quant_rms": 0.009721319451349035,
+      "bc_median": [
+        97.0,
+        97.0,
+        93.0
+      ],
+      "roughness_mean": 0.6891324409305245,
+      "AO_mean": 0.8775358689107131
+    },
+    {
+      "source": "https://polyhaven.com/a/gravel_ground_01",
+      "license": "CC0 https://polyhaven.com/license",
+      "span_m": 3.0,
+      "maps": {
+        "bc": {
+          "file": "gravel_ground_01_diff_1k.jpg",
+          "sha256": "c3a12b0e3a9399913158dd5cfa1d67ede066970acd1f99e5b89969ac13f89089",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_diff_1k.jpg"
+        },
+        "normal": {
+          "file": "gravel_ground_01_nor_gl_1k.jpg",
+          "sha256": "3a832b27276d1457031b164147434558bd245469dc27fd1ff6ae075bde0b12b2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_nor_gl_1k.jpg"
+        },
+        "arm": {
+          "file": "gravel_ground_01_arm_1k.jpg",
+          "sha256": "cf78bb8dd9c0079874ebceba2cbb58fc3eccf03d84204b3fccdcf0549b808e03",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_arm_1k.jpg"
+        }
+      },
+      "slot": 3,
+      "bc_texels_per_m": 288.0,
+      "pbr_texels_per_m": 181.33333333333334,
+      "normal_quant_p95_deg": 2.793803211347752,
+      "roughness_quant_rms": 0.009730627034397251,
+      "bc_median": [
+        147.0,
+        132.0,
+        105.0
+      ],
+      "roughness_mean": 0.8689196842772575,
+      "AO_mean": 0.8377235777529005
+    }
+  ],
+  "packed": "PBR RG=unit normal xy, B=roughness, A=AO; all linear; BC only sRGB. source units exact.",
+  "files": {
+    "haruna-road-history-pbr.webp": {
+      "bytes": 1934544,
+      "sha256": "75ffa1bcd57104cbb181f013c14877368c7f85b0722282206496c8952343cb61"
+    },
+    "haruna-road-history-bc.webp": {
+      "bytes": 1198614,
+      "sha256": "25c63e8f8d8329731c5fb642e5ba8d3e02f9fc65100652e212a4cea0fcbb0608"
+    }
+  }
+}
