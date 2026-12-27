@@ -1,0 +1,32 @@
+﻿# LICENSES
+
+Права на авторский код и 3D-модели не передаются по открытой лицензии автоматически. Для распространения сборки сохраняйте файлы уведомлений в dist.
+
+- Three.js, Three.js Authors, https://github.com/mrdoob/three.js - MIT, public/three.txt.
+- idb-keyval, Jake Archibald, https://github.com/jakearchibald/idb-keyval - Apache 2.0, public/idb.txt.
+- meshoptimizer, Arseny Kapoulkine, https://github.com/zeux/meshoptimizer - MIT, public/meshoptimizer.txt.
+- Шрифты - ASSET_REGISTRY.md, public/zen.txt и public/barlow.txt.
+- Фотограмметрические PBR-текстуры (Poly Haven, CC0 1.0 Public Domain) - полный перечень авторов и правок в ASSET_REGISTRY.md и public/textures/manifest.json.
+- Снимки референса предназначены только для локального анализа. Исключены из dist и архива.
+
+Ishi Cut: Mossy Stone Wall by Amal Kumar (Poly Haven, CC0 1.0), https://polyhaven.com/a/mossy_stone_wall . Derivative albedo/normal/ORM/height textures; origin and conversion record: models/surface/ishi-provenance.json.
+
+Kaidō timber base/normal/roughness: Wood Planks, Amal Kumar, Poly Haven, CC0. https://polyhaven.com/a/wood_planks — exact source files in models/kaido/wood-license.json. Shapes and signage were authored independently; no Pioneer assets used. Atlas kanji/Latin rendered from Noto Sans/Serif CJK (SIL Open Font License); fonts not newly embedded in the model.
+
+### Tanigawa natural stone
+Poly Haven Rock Face 04 (Dimitrios Savva) and Rock Face 02 (Dario Barresi, Rico Cilliers): CC0, https://polyhaven.com/license . Individual source links and credits are included under models/tanigawa/. Neither source is evidence that the scan was taken in Gunma.
+
+
+## 2026-12-26 - Gunma night
+
+Night pass introduces no new external assets. Existing sample attribution in AUDIO_SOURCES.md still applies.
+
+
+## 2026-12-26 - Haruna woodland
+
+Imported S61 woodland attribution, including CedarCypress3D CC BY 4.0 and the credited CC0 scan donors, is in public/credits/haruna-woodland.txt. The concrete textures and author credits are in public/credits/haruna-cast-wall.json.
+
+## Vintage Car Stereo 1DIN Low Poly
+Model by ijiklvn (Kelvin Carvalho), Creative Commons Attribution.
+Source: https://sketchfab.com/3d-models/vintage-car-stereo-1din-low-poly-bdbb102cd30c4e69bf4905f59854de38
+Adaptation: mounted in the cockpit with a live title display and scaled for the dashboard.
