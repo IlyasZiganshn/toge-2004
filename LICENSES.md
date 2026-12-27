@@ -43,3 +43,7 @@ https://sketchfab.com/3d-models/toyota-ae86-sprinter-trueno-zenki-a5737bf3cc9b41
 https://creativecommons.org/licenses/by/4.0/
 
 Cockpit meshes and original textures extracted from the downloadable Sketchfab model. Adapted to the game driver's eye coordinates and scaled from centimetres. Textures resized to at most 1024 pixels per side and exported as WebP. Geometry packed with Meshoptimizer. The dashboard's live overlays and animated controls come from the game.
+
+## Recorded vehicle and roadside effects
+
+CC0 Freesound recordings are listed by clip, author and source in AUDIO_SOURCES.md.
