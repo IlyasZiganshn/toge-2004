@@ -30,3 +30,8 @@ Imported S61 woodland attribution, including CedarCypress3D CC BY 4.0 and the cr
 Model by ijiklvn (Kelvin Carvalho), Creative Commons Attribution.
 Source: https://sketchfab.com/3d-models/vintage-car-stereo-1din-low-poly-bdbb102cd30c4e69bf4905f59854de38
 Adaptation: mounted in the cockpit with a live title display and scaled for the dashboard.
+
+## First Person hands rigged
+Model by David Fischer, Creative Commons Attribution.
+Source: https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db
+Adaptation: hands isolated from the original sleeves at runtime, resized and retargeted to the steering wheel, gear selector and handbrake.
