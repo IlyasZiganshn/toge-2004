@@ -1,0 +1,58 @@
+Corrugated Iron: https://polyhaven.com/a/corrugated_iron ; Dimitrios Savva (photography), Jenelle van Heerden (processing). CC0: https://polyhaven.com/license . Modified: removed original roofing-wave tangent slopes across columns, calibrated conductor reflectance, downsampled and encoded three material maps. W-beam is newly modeled, not the original corrugated roof. Actual source SHA256 and derived SHA256: {
+  "files": {
+    "coat": {
+      "name": "haruna-rolled-coat.1c90672a6aaf.webp",
+      "sha256": "1c90672a6aafbd50708fa74b7dd6b5ecf6b0c0b2108f7122e3c5ec3dd6f6e27c",
+      "bytes": 161098
+    },
+    "normal": {
+      "name": "haruna-rolled-normal.f49689c3bc61.webp",
+      "sha256": "f49689c3bc61912763592463b8f3906e71ad7eec9bd668ec725fb0d10ba57796",
+      "bytes": 141862
+    },
+    "arm": {
+      "name": "haruna-rolled-arm.23e1a6284da5.webp",
+      "sha256": "23e1a6284da5d37e558bd4030ee0254778887f1c9ecd4c90c9629403b18b832f",
+      "bytes": 78848
+    }
+  },
+  "physicalRepeatM": 1.1,
+  "scan": {
+    "asset": "Corrugated Iron",
+    "url": "https://polyhaven.com/a/corrugated_iron",
+    "authors": "Dimitrios Savva (photography), Jenelle van Heerden (processing)",
+    "license": "CC0-1.0",
+    "licenseURL": "https://polyhaven.com/license",
+    "width_m": 1.1,
+    "files": [
+      {
+        "role": "arm",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/corrugated_iron/corrugated_iron_arm_4k.jpg",
+        "sha256": "7bf39fb0b7fe34ddf971b9b15dd44c20c861f00be614a06f973b04ff4fd55854",
+        "bytes": 6463877
+      },
+      {
+        "role": "diff",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/corrugated_iron/corrugated_iron_diff_4k.jpg",
+        "sha256": "b8dca8b8e47765e76cca42a4b5d46f3132f447a974eec011e2c377e63f6da963",
+        "bytes": 8533000
+      },
+      {
+        "role": "nor_gl",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/corrugated_iron/corrugated_iron_nor_gl_4k.jpg",
+        "sha256": "a1532396bcb0a2ea42ef74ecc912f1a8960659f741143df30792e62c4c505a66",
+        "bytes": 14393488
+      }
+    ]
+  },
+  "column_mean_abs_error_deg": 1.51400259140203e-14,
+  "original_column_mean_abs_deg": 26.36354482490202,
+  "retained_rms_residual_normal_deg": 3.83088498293412,
+  "original_srgb_median": [
+    0.6627450980392157,
+    0.6980392156862745,
+    0.6823529411764706
+  ],
+  "roughness_med": 0.7019607843137254,
+  "metalness_med": 0.996078431372549
+}
