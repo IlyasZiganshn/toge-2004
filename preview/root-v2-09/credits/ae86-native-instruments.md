@@ -1,0 +1,3 @@
+# AE86 electronic instruments and steering wheel
+Mesh and source cockpit textures: **Toyota AE86 Sprinter Trueno Zenki** by Martin Trafas (Bexxie), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original model and author](https://sketchfab.com/3d-models/toyota-ae86-sprinter-trueno-zenki-a5737bf3cc9b4179a6e5ebe173ff70d9). See also the bundled LICENSES.md.
+TŌGE modifications: extracted and optimized the steering-wheel mesh from the same source as the car, registered its pivot and the driver's hands, and drove the original instrument-panel segments from the simulation. The GT APEX electronic instruments are a production-era configuration, not a Toyota-endorsed simulator or a claim that every AE86 had this cluster.
