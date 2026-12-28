@@ -97,7 +97,14 @@ function approachSugi(variant,lod,assets){
  if(nodes.some(n=>!n||n.n?.length!==n.p.length))throw Error('Missing authored approach Sugi LOD or volume normals');
  return nodes.map((a,i)=>({p:a.p.slice(),uv:a.uv.slice(),idx:a.idx.slice(),c:new Array(a.p.length).fill(1),mat:lod===0&&i===0?'bark':lod===0?'sugiStandNear':'sugiStand',n:a.n.slice()}))
 }
+// Local original Acer models. No old sphere lobes in the selected route sector.
+function approachAcer(variant,lod,assets){
+ const v=variant-3,names=lod===0?['AcerWood'+v+'L0','AcerLeaves'+v+'L0']:['AcerAll'+v+'L'+lod],nodes=names.map(n=>assets?.acerModels?.[n]);
+ if(nodes.some(n=>!n||n.n?.length!==n.p.length))throw Error('Missing authored Acer LOD or wood/canopy normals');
+ return nodes.map((a,i)=>({p:a.p.slice(),uv:a.uv.slice(),idx:a.idx.slice(),c:new Array(a.p.length).fill(1),mat:lod===0&&i===0?'acerBark':lod===0?'acerNear':'acerFar',n:a.n.slice()}));
+}
 export function form(kind,variant,lod,assets){
+ if(kind===2&&variant>=3)return approachAcer(variant,lod,assets);
  if(kind===0&&variant>=3)return approachSugi(variant,lod,assets);
  if(kind<=2&&lod!==0&&kind===0)return sugiLod(variant,lod);
  if(kind===1)return authorPine(variant,lod,assets);

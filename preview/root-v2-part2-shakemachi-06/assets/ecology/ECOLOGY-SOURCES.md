@@ -109,3 +109,77 @@ parameter ?sugi=0 restores the exact prior regional forest. Other game regions r
 
 #### Road-edge R2 binding
 The local stand table is rebound to the exact final Route33 road-edge exclusion (SHA-256 6854d8f760d193e1265af211c5d4c78ae6a2a5abdd58b59cc1328652d4921db3). Existing terrain/road-edge masks remove 27 original vegetation IDs, and the base algorithm has four newly valid/11 shifted vegetation records under these masks: current pre-stand layout is 114,199. The three rejected sugi variant replacement IDs remain absent (1,096 replacements remain); all 289 original new grove stems still independently clear the final mask, so their positions are preserved without any extra replenishment. No original removed pine/maple/understory records are restored. Model art and Blender source are unchanged.
+
+
+### Local Acer summer broadleaf model reconstruction, R7 basis
+
+Existing `kind=2` maples in the first 1,150.155 m inbound and the first 350 m
+of the lake approach, with a bounded 280 metre crown-scene corridor selected
+against exact R7 roads, are artistically replaced by three original editable
+Acer canopy variants 3–5. The 1302 model selections preserve EVERY stem ID,
+world coordinate, height, radius, rotation, age stage and tone. No layout seed,
+land-cover decision, terrain field, existing Pinus/Cryptomeria art, clearing,
+river, road, or ground cover is altered. Legacy models outside this geographic
+sector remain unchanged. The static table is validated against the actual
+R7/R2 layout before scene creation. Internal QA `?acer=0` restores the exact
+prior models; default is on. The prior `?sugi=0` remains independent.
+
+Botanical visual reference: [RHS Acer palmatum var. amoenum](https://www.rhs.org.uk/plants/232427/acer-palmatum-thunb-var-amoenum/details)
+and [NCSU Extension Acer palmatum](https://plants.ces.ncsu.edu/plants/acer-palmatum/)
+for mature rounded branching form, paired leaves and the deeply palmately
+lobed, 5–10 cm blade. These are botanical morphology sources ONLY, not
+photographs used as textures; not a confirmation of individual species or
+stems around Haruna in 2004. All new leaf blade geometry, venation, twigs,
+branchlet bake, tree geometry, UVs and LODs are original project assets,
+provided CC0-1.0 in the editable `AcerTerminalLeafStudies.blend` and
+`AcerApproach.blend` source archive. They are summer green, with no invented
+autumn tint or generic opaque sphere crown.
+
+The realistic trunk material uses **Bark005** by ambientCG / Lennart Demes,
+[CC0 1.0 source](https://ambientcg.com/view?id=Bark005), downloaded 1K JPG
+ZIP (`https://ambientcg.com/get?file=Bark005_1K-JPG.zip`, SHA-256
+`3a6181f9b1f056d4807532ce456518d81ccd63d44532bd31320136bd9012ec84`).
+It is a smooth light hardwood-like scanned game-art surrogate, **not a
+verified Acer bark sample**. Near material uses resampled diffuse, OpenGL
+normal and roughness maps (512x256); normal/roughness use lossless linear
+encoding, map and roughness response are physical not a painted highlight.
+Medium/far reuse the same donor color in the atlas alongside the actual
+modeled twig leaflets. All source asset bytes and generation steps are retained.
+
+The three LODs use one woody architecture and normalized common height/radius,
+with many small curved leaf-bearing groups anchored to specific fork sockets,
+rendered via exact alpha and local 3D canopy normals. No camera-facing tree,
+solid crown ball, fog mask or runtime scattering is used. New model resources
+are completely read and image-decoded before scene construction. Shadow forms
+use the same actual model geometry and materials, including selected variants.
+
+#### Acer crown volume normal correction (V2)
+
+The actual daytime F1 comparison at inbound 645 m showed excessive even
+upper illumination on the previous newly reconstructed leafy tree forms.
+This revision changes **only foliage normal data** in the GLB. It is not
+an albedo, opacity, ambient multiplier or colour grade adjustment. Within
+each actual original L0 leafy branchlet cluster, deterministic triangular
+quadrature samples the parts of the original support mesh that survive the
+unchanged foliage texture's alpha threshold. The resulting physical metre
+centroid and regularized 3D covariance define an outward ellipsoid field;
+22% of the normalized field uses the same whole-crown geometric outward
+normal for continuity between neighbouring boughs. Matching L1/L2 derive
+from those identical L0 cluster/whole-crown reference volumes. The former
+fixed +Z term is removed. Wood surface normals remain unchanged. No
+geometry, UV, index, color, texture, position or material byte changes.
+Existing double-side shader cancellation only prevents reversing this
+3D crown field when observing the reverse face of a support triangle.
+
+Native CPU checks confirmed identical GLB JSON and bytes outside the
+foliage normal accessors, identical vertex indices/positions/UVs, unchanged
+alpha, exact current layout/ground field and all geometry budgets. At the
+R7 actual 11:30 solar direction, deterministic alpha-bearing triangle
+samples give ~53–54% upward normals for near and ~46–51% for mid/far, versus
+~94% near and ~90–93% mid/far in the prior version. Both the direct dot
+product and integrated sky irradiance are reduced according to the
+physically derived outward normal distribution, not through a global
+brightness control. The source archive includes the complete editable
+Blender geometry and deterministic normal fitting script. This numerical
+unoccluded irradiance proxy does not claim a measured leaf BRDF, actual
+frame acceptance or full self-shadowing.

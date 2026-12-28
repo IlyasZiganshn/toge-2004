@@ -104,9 +104,13 @@ export function installHaruna(T){
  const link=(parent,text,href)=>{let l=el('a',parent,text);l.href=href;l.target='_blank';l.rel='noopener';l.style.color='#d7eace';return l};
  link(notice,'© OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright');notice.append(' · ');link(notice,'Данные маршрута',url('haruna-road.json'));notice.append(' · ');link(notice,'Лицензии',url('DATA-LICENCES.md'));notice.append(' · ');link(notice,'Рельеф',url('COPERNICUS-NOTICE.txt'));notice.append(' · ');link(notice,'Данные реки и моста',url('bridge/BRIDGE-LICENCES.md'));notice.append(' · ');link(notice,'Модели леса',url('ecology/ECOLOGY-SOURCES.md'));notice.append(' · ');link(notice,'Прокат лодок: источники и реконструкция',url('environment/CONCESSION-SOURCES.md'));notice.append(' · ');link(notice,'Озеро Харуна',url('lake/LAKE-LICENCES.md'));notice.append(' · ');link(notice,'Береговая линия',url('lake/lake-osm-snapshot.json'));notice.append(' · ');link(notice,'Источники дорог вокруг озера',url('world06-geodata/DATA-LICENCES.md'));
  const pause=el('button',root,'Пауза'),refill=el('button',root,'Заправить бак'),exit=el('button',root,'В меню');for(const b of [pause,refill,exit]){b.type='button';b.style.cssText='margin:5px 5px 0 0;padding:4px 8px;font:inherit'}
+ const brief=el('div',root);brief.style.cssText='font-size:10px;opacity:.8;line-height:1.3';
+ link(brief,'© OpenStreetMap contributors','https://www.openstreetmap.org/copyright');
+ brief.append(' · ');const more=el('button',brief,'Маршрут и источники');more.type='button';more.style.cssText='padding:0;border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;cursor:pointer';more.onclick=()=>{if(ride&&!paused)toggle()};
  root.style.display='none';let loaded=null,ride=null,net=null,paused=false,busy=false,car=null,pose=null,prev=null,acc=0,last=null,arm=null,trace=[];
- const key='toge.shakemachi.checkpoint.1';
- function save(){if(!ride)return false;try{const data=JSON.stringify({version:1,pose,fuel:T.saveFuel(car)});localStorage.setItem(key,data);return localStorage.getItem(key)===data}catch{return false}}
+ const key='toge.shakemachi.checkpoint.1';let lastSaveVerified=false;
+ function save(){if(!ride)return false;try{const data=JSON.stringify({version:1,pose,fuel:T.saveFuel(car)});localStorage.setItem(key,data);return lastSaveVerified=localStorage.getItem(key)===data}catch{return lastSaveVerified=false}}
+ function handoffReady(){if(!pose||!car)return true;try{return lastSaveVerified&&localStorage.getItem(key)===JSON.stringify({version:1,pose,fuel:T.saveFuel(car)})}catch{return false}}
  const overlay=makeRecoveryOverlay(document,()=>location.reload());let recoveryShadow=null;
  const recovery=makeRegionalRecovery({active:()=>!!ride,usable:T.contextUsable,
   freeze:()=>{const wasPaused=paused;paused=true;last=null;acc=0;T.setPaused(true);T.clearKeys();pause.textContent='Продолжить';document.body.dataset.routeState='region-recovering';const saved=save();drawStatus();return {wasPaused,saved}},
@@ -118,7 +122,7 @@ export function installHaruna(T){
  T.contextCanvas.addEventListener('webglcontextlost',e=>recovery.onLost(e));
  T.contextCanvas.addEventListener('webglcontextrestored',()=>recovery.onRestored());
  for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{if(recovery.blocking){T.clearKeys();if(e.code!=='Tab'&&!(e.target?.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))){e.preventDefault();e.stopImmediatePropagation()}}},true);
- function toggle(){if(!ride||recovery.blocking)return;paused=!paused;T.setPaused(paused);last=null;acc=0;T.clearKeys();if(paused)save();pause.textContent=paused?'Продолжить':'Пауза'}
+ function toggle(){if(!ride||recovery.blocking)return;paused=!paused;T.setPaused(paused);last=null;acc=0;T.clearKeys();if(paused)save();pause.textContent=paused?'Продолжить':'Пауза';drawStatus()}
  pause.onclick=toggle;
  function stop(){if(!ride)return;save();T.clearKeys();T.normalCar(prev);T.scene.add(T.rig);T.setPaused(true);ride=null;paused=false;last=null;T.menuLayer.hidden=false;root.style.display='none';T.restoreMenu();T.resetTime()}
  exit.onclick=()=>{if(!recovery.blocking)stop()};refill.onclick=()=>{if(!recovery.blocking&&ride&&paused&&T.refuel(car,55)>0){save();drawStatus()}};
@@ -126,7 +130,7 @@ export function installHaruna(T){
  const h=net.hit(pose.x,pose.z),id=h?.arm??'edge';if(id!==arm){arm=id;trace.push(id);if(trace.length>18)trace.shift()}
  const labels={inbound:'33 · Такасаки',lake:'33 · озеро Харуна',shrine:'126 · Харуна-дзиндзя',junction:'перекрёсток 33/126',junction28:'развилка 33/28',r28east:'28/33 · восточное направление',r28north:'28 · северное направление','shore-west':'поворот на северный берег','shore-circuit':'дорога вокруг озера Харуна'};
  state.textContent=(paused?'Пауза · ':'')+(labels[id]??'обочина')+' · '+Math.round(Math.abs(car.v)*3.6)+' км/ч · '+(car.fuel*55).toFixed(1)+' л'+(pose.atLimit?' · граница участка':'');
- refill.hidden=!paused;refill.disabled=!!(car.engine||car.ignition.phase!=='off'||car.fuel>=1||Math.abs(car.v)>.25);exit.hidden=!paused;
+ refill.hidden=!paused;refill.disabled=!!(car.engine||car.ignition.phase!=='off'||car.fuel>=1||Math.abs(car.v)>.25);exit.hidden=!paused;hint.hidden=!paused;notice.hidden=!paused;brief.hidden=paused;hint.style.display=paused?'':'none';notice.style.display=paused?'':'none';brief.style.display=paused?'none':'';
  }
  async function begin(){
  if(ride||busy)return;busy=true;button.disabled=true;button.textContent='Подготовка дорожной сети…';
@@ -152,7 +156,7 @@ export function installHaruna(T){
  const shadow=ride.daylight.update(pose,contact.y,now,T.regionalShadowQuality());T.render(ride.scene,car,dt,c,paused,shadow,net.hit);
  drawStatus();return shadow;
  }
- return {failure:e=>{if(recovery.blocking||!T.contextUsable()){if(!recovery.blocking)recovery.onLost();return}console.error('Shakemachi: returning to control course',e);if(ride)stop();button.textContent='Сякамати: ошибка просмотра · повторить'},get active(){return !!ride},get paused(){return paused},get recovering(){return recovery.blocking},pause:()=>{if(!paused)toggle()},resume:()=>{if(paused)toggle()},
+ return {failure:e=>{if(recovery.blocking||!T.contextUsable()){if(!recovery.blocking)recovery.onLost();return}console.error('Shakemachi: returning to control course',e);if(ride)stop();button.textContent='Сякамати: ошибка просмотра · повторить'},get active(){return !!ride},get paused(){return paused},get recovering(){return recovery.blocking},handoffReady,pause:()=>{if(!paused)toggle()},resume:()=>{if(paused)toggle()},
  snapshot:()=>({active:!!ride,paused,recovery:recovery.snapshot(),arm,trace:[...trace],pose:pose&&{...pose},geometry:net&&{junction:net.node,junctions:net.junctions.map(j=>j.node),arms:net.arms.map(a=>[a.id,a.length]),physicalGraph:net.topology,triangles:net.triangles.length},lakeConcession:loaded?.lakeLot?.summary||null,roadEdge:loaded?.roadEdge||null,frontage:loaded?.house||null,light:loaded?.daylight?.stats()||null}),
  frame(now){
  if(!ride)return false;

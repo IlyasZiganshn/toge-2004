@@ -5,8 +5,9 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><link rel="icon" href="data:," /><title>峠 TŌGE 2004</title>
-  <script>(()=>{const p=["models/gunma/driver-hands-rig.f262f890dc499104.glb", "models/gunma/trueno-zenki-cockpit-trim-full.36bb109cd214c04d.glb", "models/gunma/din-receiver.92e665c22c5760c8.glb", "models/gunma/cockpit-controls-and-bonnet.d3cb5015e7af2af5.glb"];for(const u of p){if(u.includes('/trueno-zenki-')&&new URLSearchParams(location.search).get('cockpit')==='original')continue;const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='./'+u+(typeof DecompressionStream==='function'?'.gz':'');document.head.append(l)}})()</script>
-  <script type="module" crossorigin src="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-shakemachi-c79e102ccd368790.js"></script>
+  <script type="importmap">{"imports":{"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/haruna-runtime.mjs":"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/haruna-runtime-8c0c5f57598eeebc.mjs","/toge-2004/preview/root-v2-part2-shakemachi-06/assets/haruna-daylight.mjs":"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/haruna-daylight-52a0f52a8e8386e9.mjs","/toge-2004/preview/root-v2-part2-shakemachi-06/assets/region-recovery.mjs":"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/region-recovery-c29b48116751f7ee.mjs","/toge-2004/preview/root-v2-part2-shakemachi-06/assets/ecology/ecology.mjs":"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/ecology/ecology-3503655580110d6d.mjs","/toge-2004/preview/root-v2-part2-shakemachi-06/assets/ecology/forms.mjs":"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/ecology/forms-27b4de1e4ce92725.mjs","/toge-2004/preview/root-v2-part2-shakemachi-06/assets/ecology/acer-apply.mjs":"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/ecology/acer-apply-60800ae308dc2ae6.mjs"}}</script>
+<script>(()=>{const p=["models/gunma/driver-hands-rig.f262f890dc499104.glb", "models/gunma/trueno-zenki-cockpit-trim-full.36bb109cd214c04d.glb", "models/gunma/din-receiver.92e665c22c5760c8.glb", "models/gunma/cockpit-controls-and-bonnet.d3cb5015e7af2af5.glb"];for(const u of p){if(u.includes('/trueno-zenki-')&&new URLSearchParams(location.search).get('cockpit')==='original')continue;const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='./'+u+(typeof DecompressionStream==='function'?'.gz':'');document.head.append(l)}})()</script>
+  <script type="module" crossorigin src="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-shakemachi-7efa7ec2dee68775.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Bh-Q94NT.css">
 
   <body>
@@ -20,7 +21,30 @@
       const bar = document.getElementById("bootBar");
       const retry = document.getElementById("bootControl");
       const quick = document.getElementById("bootRegion"), back = document.getElementById("bootMenu");
-      let requested=false, reservedAudio=null, first=true;
+// One-shot same-document URL handoff, deliberately stored per tab. Never
+// leaves a URL parameter or a token that can auto-start a second reload.
+const HOP_KEY='toge.haruna.mode-handoff.v1';
+const HOP_MODES=new Set(['free','endless','sprint','up','down','daily']);
+function validHop(x,href,now){
+ return !!x&&x.version===1&&x.href===href&&Number.isFinite(x.created)&&x.created<=now+1000&&now-x.created<=120000&&
+ ((x.kind==='region'&&x.mode===null&&x.resume===false&&x.from==='legacy')||
+  (x.kind==='legacy'&&HOP_MODES.has(x.mode)&&typeof x.resume==='boolean'&&(!x.resume||x.mode==='free'||x.mode==='endless')&&x.from==='region'));
+}
+function consumeHop(storage,href,now){
+ try{const raw=storage.getItem(HOP_KEY);if(raw===null)return null;storage.removeItem(HOP_KEY);if(storage.getItem(HOP_KEY)!==null)return null;
+ const x=JSON.parse(raw);return validHop(x,href,now)?Object.freeze(x):null}catch{return null}
+}
+function queueHop(storage,href,now,kind,mode,resume,from){
+ const payload={version:1,href,created:now,kind,mode,resume,from};
+ if(!validHop(payload,href,now))return false;
+ try{const raw=JSON.stringify(payload);storage.setItem(HOP_KEY,raw);return storage.getItem(HOP_KEY)===raw}catch{return false}
+}
+
+      let hopStorage=null;try{hopStorage=window.sessionStorage}catch{}
+      const handoff=consumeHop(hopStorage,location.href,Date.now());
+      let requested=handoff?.kind==='region',reservedAudio=null,first=true;
+      if(requested){quick.disabled=true;quick.textContent='Сякамати выбран · ожидайте подготовки';}
+ 
       quick.onclick=()=>{
         if(requested)return;requested=true;quick.disabled=true;quick.textContent='Сякамати выбран · ожидайте подготовки';
         try{reservedAudio=new AudioContext();reservedAudio.resume().catch(()=>{})}catch{}
@@ -29,12 +53,14 @@
       retry.textContent = "Повторить";
       retry.onclick = () => location.reload();
       window.passBoot = {
-        metrics: {},
+        metrics: handoff?{safeModeHop:{from:handoff.from,to:handoff.kind,mode:handoff.mode,resume:handoff.resume,tokenConsumed:true}}:{},
         get earlyRegionRequested(){return requested},
+        get modeHandoff(){return handoff},
+        queueModeHop(kind,mode,resume,from){return queueHop(hopStorage,location.href,Date.now(),kind,mode,resume,from)},
         claimGestureAudio(){const v=reservedAudio;reservedAudio=null;return v},
         offerMenu(){back.hidden=false},
         again() {
-          quick.hidden=!first;back.hidden=true;
+          quick.hidden=!first||!!handoff;back.hidden=true;
           first=false;overlay.hidden = false;
           overlay.setAttribute("aria-busy","true");
           retry.hidden = true;
