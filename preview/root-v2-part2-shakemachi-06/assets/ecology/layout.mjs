@@ -14,6 +14,32 @@ const area04=(x,z)=>x>=-600&&x<=1600&&z>=-2075&&z<=1175;
 const rim04=(x,z,r)=>x-r< -600||x+r>1600||z-r< -2075||z+r>1175;
 const oldRim=(x,z,r)=>x-r< -600||x+r>350||z-r< -700||z+r>1175;
 const tag=(i,j)=>i+','+j;
+// The four inherited road vintages have different extents. Index each separately:
+// a World06 segment must never change an earlier stand's seeded placement.
+// A node stores the bounds of its full segments and their maximum half-width.
+// Point-to-box distance minus that width lower-bounds the exact verge distance.
+function roadDistanceIndex(lines){
+ function build(items){
+  if(!items.length)return null;
+  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity,w=0;
+  for(const [a,b,c,d,r] of items){x0=Math.min(x0,a,c);z0=Math.min(z0,b,d);x1=Math.max(x1,a,c);z1=Math.max(z1,b,d);w=Math.max(w,r)}
+  const box={x0,z0,x1,z1,w};
+  if(items.length<=8){box.lines=items;return box}
+  const k=x1-x0>=z1-z0?0:1;items.sort((a,b)=>(a[k]+a[k+2])-(b[k]+b[k+2]));
+  const n=items.length>>1;box.a=build(items.slice(0,n));box.b=build(items.slice(n));return box
+ }
+ const root=build(lines.slice());
+ const bound=(b,x,z)=>{const dx=Math.max(0,b.x0-x,x-b.x1),dz=Math.max(0,b.z0-z,z-b.z1);return Math.sqrt(dx*dx+dz*dz)-b.w};
+ return (x,z)=>{let nearest=1e9;
+  function visit(node){
+   if(node.lines){for(const s of node.lines){const d=Math.sqrt(seg2(x,z,s[0],s[1],s[2],s[3]))-s[4];if(d<nearest)nearest=d}return}
+   const a=bound(node.a,x,z),b=bound(node.b,x,z);
+   if(a<=b){if(a<=nearest+1e-9)visit(node.a);if(b<=nearest+1e-9)visit(node.b)}
+   else{if(b<=nearest+1e-9)visit(node.b);if(a<=nearest+1e-9)visit(node.a)}
+  }
+  if(root)visit(root);return nearest
+ }
+}
 export function makeMask(net,grid,house,exclude=()=>false){
  const bins=new Map(),width=18,segments=[],original=[],prior=[],prior05=[];
  for(const a of net.arms)for(let i=1;i<a.p.length;i++){const seg=[a.p[i-1][0],a.p[i-1][2],a.p[i][0],a.p[i][2],a.half+.85];segments.push(seg);if(!is06(a))prior05.push(seg);if(!is06(a)&&!newer(a)){prior.push(seg);if(a.seam==null||a.d[i]<=a.seam)original.push(seg)}}
@@ -21,7 +47,8 @@ export function makeMask(net,grid,house,exclude=()=>false){
   const p=[tri.A,tri.B,tri.C],xs=p.map(v=>v[0]),zs=p.map(v=>v[2]);
   for(let i=Math.floor(Math.min(...xs)/width);i<=Math.floor(Math.max(...xs)/width);i++)for(let j=Math.floor(Math.min(...zs)/width);j<=Math.floor(Math.max(...zs)/width);j++){let k=tag(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(p)}
  }
- const dist=(x,z)=>{let d=1e9;for(const s of (oldArea(x,z)?original:area04(x,z)?prior:area05(x,z)?prior05:segments))d=Math.min(d,Math.sqrt(seg2(x,z,...s))-s[4]);return d};
+ const [d03,d04,d05,d06]=[original,prior,prior05,segments].map(roadDistanceIndex);
+ const dist=(x,z)=>(oldArea(x,z)?d03:area04(x,z)?d04:area05(x,z)?d05:d06)(x,z);
  const limits=[grid.x0,grid.x0+(grid.cols-1)*grid.step,-grid.n0-(grid.rows-1)*grid.step,-grid.n0];
  function blocked(x,z,r){
   if(x-r<limits[0]||x+r>limits[1]||z-r<limits[2]||z+r>limits[3]||exclude?.(x,z,r))return true;

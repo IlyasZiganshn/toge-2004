@@ -20,17 +20,47 @@ export function buildEcology(T,args){
   sugi:new T.Material({map:pins.sugi,vertexColors:true,side:2,alphaTest:.25,roughness:.94}),
   fern:new T.Material({map:pins.fern,vertexColors:true,side:2,alphaTest:.34,roughness:.85})
  };
- const count=new Map(),cells=new Map(),batches=new Map(),levels=new Int8Array(layout.length).fill(-1),offset=new Int32Array(layout.length).fill(-1);
+ // Each L2 grove owns a bounded instance buffer. All groves of the same botanical
+ // form still share the exact geometry/material. No extra distance cutoff or fog.
+ const SECTOR=384,farCells=new Map(),forms=new Map(),count=new Map(),cells=new Map(),batches=new Map(),levels=new Int8Array(layout.length).fill(-1),offset=new Int32Array(layout.length).fill(-1);
  const loc=(kind,variant)=>kind+':'+variant;
- layout.forEach((p,i)=>{const key=loc(p.kind,p.variant);count.set(key,(count.get(key)||0)+1);const x=Math.floor(p.x/28),z=Math.floor(p.z/28),ck=x+','+z;if(!cells.has(ck))cells.set(ck,{x:x*28+14,z:z*28+14,tree:99,low:99,ts:[],us:[]});cells.get(ck)[p.kind<3?'ts':'us'].push(i)});
+ const sectorKey=(p,model)=>model+'@'+Math.floor(p.x/SECTOR)+','+Math.floor(p.z/SECTOR);
+ layout.forEach((p,i)=>{const key=loc(p.kind,p.variant);count.set(key,(count.get(key)||0)+1);
+  if(p.kind<3){
+   const k=sectorKey(p,key);let a=farCells.get(k);
+   if(!a){a={n:0,lx:Infinity,ly:Infinity,lz:Infinity,hx:-Infinity,hy:-Infinity,hz:-Infinity,mr:0,mh:0};farCells.set(k,a)}
+   a.n++;a.lx=Math.min(a.lx,p.x);a.hx=Math.max(a.hx,p.x);a.ly=Math.min(a.ly,p.y);a.hy=Math.max(a.hy,p.y);a.lz=Math.min(a.lz,p.z);a.hz=Math.max(a.hz,p.z);
+   a.mr=Math.max(a.mr,Math.abs(p.r));a.mh=Math.max(a.mh,Math.abs(p.h));
+  }
+  const x=Math.floor(p.x/28),z=Math.floor(p.z/28),ck=x+','+z;if(!cells.has(ck))cells.set(ck,{x:x*28+14,z:z*28+14,tree:99,low:99,ts:[],us:[]});cells.get(ck)[p.kind<3?'ts':'us'].push(i)});
  let disposed=false;const geometries=[],M=new T.Matrix(),C=new T.Color();
  function batch(p,lod){
-  const model=loc(p.kind,p.variant),key=model+':'+lod;
-  if(!batches.has(key)){const meshes=form(p.kind,p.variant,lod,assets).map(f=>{
+  const model=loc(p.kind,p.variant),formKey=model+':'+lod,key=lod===2?sectorKey(p,model):formKey;
+  if(batches.has(key))return batches.get(key);
+  if(!forms.has(formKey))forms.set(formKey,form(p.kind,p.variant,lod,assets).map(f=>{
    const g=new T.Geometry();g.setAttribute('position',new T.Attr(f.p,3));g.setAttribute('uv',new T.Attr(f.uv,2));g.setAttribute('color',new T.Attr(f.c,3));g.setIndex(f.idx);g.computeVertexNormals();g.computeBoundingSphere();geometries.push(g);
-   const mesh=new T.Instanced(g,materials[f.mat],count.get(model));mesh.name=SPECIES[p.kind]+' '+p.variant+' L'+lod+' '+f.mat;
-   mesh.count=0;mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.castShadow=p.kind<3&&lod===0;group.add(mesh);return mesh;
-  });batches.set(key,{meshes,members:[]})}return batches.get(key)
+   // Bounds from the actual float vertex data (including roots below y=0).
+   let radial=0,below=0,above=0;
+   if(lod===2){const xyz=g.attributes.position.array;for(let j=0;j<xyz.length;j+=3){radial=Math.max(radial,Math.hypot(xyz[j],xyz[j+2]));below=Math.max(below,-xyz[j+1]);above=Math.max(above,xyz[j+1])}}
+   return {g,mat:f.mat,radial,below,above}
+  }));
+  const a=lod===2?farCells.get(key):null;
+  const meshes=forms.get(formKey).map(({g,mat,radial,below,above})=>{
+   const mesh=new T.Instanced(g,materials[mat],a?a.n:count.get(model));mesh.name=SPECIES[p.kind]+' '+p.variant+' L'+lod+' '+mat;
+   mesh.count=0;mesh.frustumCulled=!!a;mesh.receiveShadow=true;mesh.castShadow=p.kind<3&&lod===0;
+   if(a){
+    // T's stock material has no wind displacement on L2. Horizontal radial
+    // bound is invariant under every yaw. Static bounds cover EVERY member
+    // ever assigned here, including one cycling back into this LOD later.
+    const pad=a.mr*radial,lo=a.ly-a.mh*below,hi=a.hy+a.mh*above;
+    const ball=g.boundingSphere.clone();ball.center.set((a.lx+a.hx)*.5,(lo+hi)*.5,(a.lz+a.hz)*.5);
+    // Outward 1cm also covers position/matrix quantisation across this 4km map.
+    ball.radius=Math.hypot(.5*(a.hx-a.lx)+pad,.5*(hi-lo),.5*(a.hz-a.lz)+pad)+.01;
+    mesh.boundingSphere=ball;
+   }
+   group.add(mesh);return mesh
+  });
+  const b={meshes,members:[]};batches.set(key,b);return b
  }
  function move(i,lod){const prev=levels[i],p=layout[i];if(prev===lod)return;
   if(prev>=0){const b=batch(p,prev),last=b.members.length-1,k=offset[i],other=b.members[last];if(k!==last){b.members[k]=other;offset[other]=k}
