@@ -1,0 +1,7 @@
+import {test}from'node:test';import assert from'node:assert/strict';import{createForestPrefetch,idleSlice}from'./astra-stream.mjs';
+function order(p,cell){const seen=new Set;for(let i=0;i<10;i++){const n=p.next(cell,n=>seen.has(n));if(n===null)break;seen.add(n);}return [...seen];}
+test('resting vehicle prepares neighboring cells in both directions with a bounded window',()=>{const p=createForestPrefetch();p.update(321,4);assert.deepEqual(order(p,10),[10,11,9,12,8,13,7]);});
+test('after sustained backing the far end mirrors rather than building beyond the bonnet',()=>{const p=createForestPrefetch();for(let i=0;i<130;i++)p.update(400-i*.5,i*16);assert.equal(p.direction,-1);assert.deepEqual(order(p,10),[10,9,11,8,7,6,5]);});
+test('mode resets, discontinuous jumps and small stationary jitter do not select a false high-speed window',()=>{const p=createForestPrefetch();p.update(500,0);p.update(100,15);p.update(100.02,30);assert.deepEqual(order(p,8),[8,9,7,10,6,11,5]);p.reset();assert.equal(p.direction,1);assert.equal(p.next(-2,()=>true),null);});
+test('slicing respects idle time, skips an exhausted idle slot and guarantees timeout progress',()=>{assert.equal(idleSlice(),2.1);assert.equal(idleSlice({timeRemaining:()=>0}),0);assert.equal(idleSlice({timeRemaining:()=>0,didTimeout:true}),.5);assert.ok(idleSlice({timeRemaining:()=>1.4})<1);assert.equal(idleSlice({timeRemaining:()=>15}),2.1);});
+
