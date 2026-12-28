@@ -1,0 +1,10 @@
+{
+  "method": "Inverse source patch regenerates exact runtime from previous ground/forest acceptance, then executes both actual addTerrainAndRoad functions with the same verified native scene geometry in a CPU capture adapter. No terrain, physics or other file changes. Each old/non-east shoulder position remains bit exact; only the two bottom vertices per new east shoulder quad lower by 0.15m; corresponding UV-v shifts by -0.05. All other drawn mesh arrays match.",
+  "previousAcceptedRuntimeSHA256": "7af9edb2a74c505fea0e43ede80e9a1e12fdeb0ed1f489611771b073193cc577",
+  "correctedRuntimeSHA256": "c86708757318682ea46a66daf9d57d5bffe6b8f12510ce2007beb6265d038d64",
+  "otherDrawnMeshesBitExact": 11,
+  "nonEastSkirtQuadsBitExact": 8501,
+  "eastSkirtQuadsDeepened": 1680,
+  "eastBottomVerticesLowered": 3360,
+  "extraBurialM": 0.15
+}

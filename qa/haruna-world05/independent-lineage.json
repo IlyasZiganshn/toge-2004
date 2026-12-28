@@ -1,0 +1,66 @@
+{
+  "method": "Packaged played-region notices and machine-readable lineages only. No external availability, visual or 2004 survey assertion.",
+  "checkedHistoricalCutUTC": "2017-01-01T00:00:00Z",
+  "roadWays": {
+    "215105525": 4,
+    "77893072": 13
+  },
+  "lakeRelationVersion": 3,
+  "lakeWayVersions": {
+    "371973895": 1,
+    "72865637": 6
+  },
+  "shoreNodes": 214,
+  "roadNodes": 56,
+  "partialRoadNextEditKnown": 0,
+  "maxShoreVertexFitM": 0.0006631075909137357,
+  "maxRoadSourceVertexFitM": {
+    "r28east": 0.000628248584458536,
+    "r28north": 0.000669035703877724
+  },
+  "nominalLakeLevelMSL": 1084,
+  "lakeAreaM2": 1226270.492,
+  "lakePerimeterM": 4826.234,
+  "allDirectInGameLicenceAndSourcePaths": [
+    "COPERNICUS-NOTICE.txt",
+    "DATA-LICENCES.md",
+    "bridge/BRIDGE-LICENCES.md",
+    "ecology/ECOLOGY-SOURCES.md",
+    "haruna-road.json",
+    "lake/LAKE-LICENCES.md",
+    "lake/lake-osm-snapshot.json"
+  ],
+  "resolvedLocalDocumentLinks": {
+    "DATA-LICENCES.md": [
+      "world05-geodata/DATA-LICENCES.md",
+      "world05-geodata/README.md",
+      "world04-geodata/DATA-LICENCES.md",
+      "lake/LAKE-LICENCES.md",
+      "COPERNICUS-NOTICE.txt",
+      "COPERNICUS-NOTICE.txt"
+    ],
+    "lake/LAKE-LICENCES.md": [
+      "lake-osm-snapshot.json",
+      "haruna-lake.json",
+      "../COPERNICUS-NOTICE.txt",
+      "../DATA-LICENCES.md"
+    ],
+    "world05-geodata/DATA-LICENCES.md": [
+      "COPERNICUS-NOTICE.txt"
+    ]
+  },
+  "exactCopernicusCreditsCopies": 3,
+  "odblAndNonSurveyWordingPresent": true,
+  "unchangedBridgeForestAndFrontageAssets": 14,
+  "inputHashes": {
+    "DATA-LICENCES.md": "5ec0416eaa6c6186fba9cb0a256595496a5307c1c3d3c290ca0aa42e25aae6c3",
+    "lake/LAKE-LICENCES.md": "7aaed7e079c9b6d72524735211be73804915dcff6d3e2599027282c8f22275c5",
+    "world05-geodata/DATA-LICENCES.md": "3eed87548e2a96f3d48e89e7dee13d08222362a86e08aaba24112043983259b6",
+    "COPERNICUS-NOTICE.txt": "d1049f06b0df2d96ce3964946d07d82a1b83f835b7c3f563a5ca2151094d120c",
+    "lake/lake-osm-snapshot.json": "67a6e52dbfda1fa9fd5a0073f2530d55fda4cd1becfc7847d40abe5cb1fba4b3",
+    "world05-geodata/osm-snapshot.json": "dc81dc0400fca45cc3eb8f44d3548da6c9e27e6be0b00c91c32b9dafc3901293",
+    "lake/haruna-lake.json": "025349b14bd1c0a0e2b85fa5bb7bff36fd351a669eaed5ea7afb9030fe9081c9",
+    "haruna-road.json": "3afdcc8885d0663a67bf6a0e7eef2b1cf97633e8cc43f5ecaf084fbc68995580",
+    "haruna-runtime.mjs": "c86708757318682ea46a66daf9d57d5bffe6b8f12510ce2007beb6265d038d64"
+  }
+}

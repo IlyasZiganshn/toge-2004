@@ -1,0 +1,22 @@
+{
+  "method": "Real W04 end stop, encode actual version 1 pose and fuel, W05 identical-pose restore then normal pedals/steering into the R28/33 east branch without repositioning. CPU only.",
+  "version": 1,
+  "savedPose": {
+    "x": 1431.8176939967807,
+    "z": -1887.578061841304,
+    "heading": 1.6491919971500222,
+    "travel": 517.3591309781023,
+    "atLimit": true
+  },
+  "savedFuelLitres": 22.93065511431037,
+  "restoredFuelLitres": 22.93065511431037,
+  "legacyTicks": 921,
+  "restartTicks": 1489,
+  "postRestoreTravelM": 32.014792607902905,
+  "restoredArm": "junction28",
+  "arrivedArm": "r28east",
+  "hits": 0,
+  "maxStepM": 0.02317849954384092,
+  "fourWheelProbes": 5956,
+  "fuelUsedLitres": 0.006756860047648416
+}

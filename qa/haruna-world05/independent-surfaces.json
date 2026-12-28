@@ -1,0 +1,98 @@
+{
+  "method": "Exact piecewise-linear projection of EVERY overlapping native road/terrain triangle. Evaluates their height difference at every clipped polygon vertex and verifies complete area of each road triangle is covered. Water uses independent convex intersections and edge measurements. No GPU/browser claim.",
+  "inputs": {
+    "haruna-network.mjs": "573d368377a21f3d9a0c4e7558fb8b8fae9a9abcb25f0551a5a444b9ee63c492",
+    "haruna-runtime.mjs": "c86708757318682ea46a66daf9d57d5bffe6b8f12510ce2007beb6265d038d64",
+    "world05-ground.mjs": "ec1ae01fcb1e8a6caf1371f3f2a90126b36371dc9a4556ca786e6cc16052708f",
+    "world05-junction.mjs": "78c9a38b6f9ee76f4ba3466e0a86087e6f355240e447f203f3b50d8acfea3bca",
+    "haruna-road.json": "3afdcc8885d0663a67bf6a0e7eef2b1cf97633e8cc43f5ecaf084fbc68995580",
+    "terrain-grid.json": "da98e0920555ee3df376eed17dac930a0d3c45573364763bf1a51c9198f53a31",
+    "lake/haruna-lake.json": "025349b14bd1c0a0e2b85fa5bb7bff36fd351a669eaed5ea7afb9030fe9081c9",
+    "lake/haruna-lake.mjs": "4ad4917ec59bbd62b5558ec1110d8fa27607b61c31f4dc77598fbe1b32101bd5",
+    "ecology/layout.mjs": "56da52f1742f7ce7079e0aa3393ad236f3c699e2163868f4a7e7d295b3a42007",
+    "bridge/bridge.mjs": "beef02ca5376faef71c14b65099ee0f110e60bd41605bda89c54080a8eeddb17"
+  },
+  "soilFaces": 855960,
+  "roadFaces": 40722,
+  "roadPlanAreaM2": 56912.22903233332,
+  "roadSoilOverlapPolygons": 92268,
+  "extremalVerticesChecked": 322819,
+  "maxUnexplainedRoadAreaPerFaceM2": 1.8136603330276557e-12,
+  "minClearanceM": 0.2967593814913698,
+  "maxClearanceM": 9.08318174373926,
+  "maxClearanceByArmM": {
+    "inbound": 2.845208319956896,
+    "junction": 1.4074167131163737,
+    "lake": 8.916627598727459,
+    "shrine": 2.595009901026408,
+    "r28east": 9.08318174373926,
+    "junction28": 6.0674637634430155,
+    "r28north": 6.351536439571646
+  },
+  "largestVerticalGap": {
+    "dy": 9.08318174373926,
+    "id": "r28east",
+    "q": [
+      2173.06139368944,
+      -1650.5434782608695
+    ],
+    "roadFace": 32432,
+    "tile": "2:1",
+    "groundFace": 52963
+  },
+  "maxSkirtBottomAboveSoilByArmM": {
+    "inbound": 0.04017881584706107,
+    "junction": 0.05597952178902532,
+    "lake": 0.49950151891481376,
+    "shrine": -0.0075843897673522065,
+    "r28east": -0.08842960668454225,
+    "junction28": -0.03473059225518682,
+    "r28north": -0.0011037585354074508
+  },
+  "worstSkirt": {
+    "gap": 0.49950151891481376,
+    "q": [
+      40.233576462032325,
+      -115.93450479233229
+    ],
+    "id": "lake",
+    "i": 5111
+  },
+  "minByMaterialArm": {
+    "inbound": 0.2985195196136061,
+    "junction": 0.7270689265464904,
+    "lake": 0.30695268644745966,
+    "shrine": 1.158845995595989,
+    "r28east": 0.2967593814913698,
+    "junction28": 0.8836215737852626,
+    "r28north": 0.3054602505204116
+  },
+  "minLocation": {
+    "arm": "r28east",
+    "roadFace": 27911,
+    "tile": "1:1",
+    "groundFace": 78593,
+    "x": 1519.4393570078307,
+    "z": -1823.9130434782608
+  },
+  "waterCandidatePairs": 50749,
+  "waterRoadIntersectionM2": 0,
+  "minRoadEdgeToShoreM": 16.114744614402717,
+  "closestRoadFace": 27416,
+  "closestRoadArm": "r28east",
+  "oldIdenticalFaces": 27239,
+  "oldTotalFaces": 27455,
+  "changedOnlyOn": [
+    "lake"
+  ],
+  "approachCutM": 38.46811980771781,
+  "maxChangedDistanceBehindCutM": 1.0005885009434223e-13,
+  "graphDegree": {
+    "south": 1,
+    "junction": 3,
+    "lake-limit": 3,
+    "shrine-limit": 1,
+    "r28east-limit": 1,
+    "r28north-limit": 1
+  }
+}

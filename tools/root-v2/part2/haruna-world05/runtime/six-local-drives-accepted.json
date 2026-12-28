@@ -1,0 +1,121 @@
+{
+  "nativeEntry": "game-shakemachi-0d2997b1d38c2cf6.js",
+  "nativeEntrySHA256": "3cadc1071310aa6fab796471ae73e756c6d3d6539c6e322c9e1378476dab22f9",
+  "method": "Actual 120Hz compiled car; no pose resets, route snapping, new driving mechanics or graphics claims.",
+  "results": [
+    {
+      "from": "lake",
+      "to": "r28north",
+      "seen": [
+        "lake",
+        "junction28",
+        "r28north"
+      ],
+      "ticks": 3549,
+      "metres": 77.42778118780909,
+      "maxStepM": 0.02336282419106614,
+      "maxMps": 2.8035389029190334,
+      "leastLoadN": 0,
+      "ordinaryPedalsAndRack": true,
+      "hits": 0,
+      "geometricWheelContacts": 14196,
+      "fuelBurnLitres": 0.016139216727765415,
+      "guide": {}
+    },
+    {
+      "from": "lake",
+      "to": "r28east",
+      "seen": [
+        "lake",
+        "junction28",
+        "r28east"
+      ],
+      "ticks": 5125,
+      "metres": 115.85728318268184,
+      "maxStepM": 0.02336282419106614,
+      "maxMps": 2.8035389029190334,
+      "leastLoadN": 0,
+      "ordinaryPedalsAndRack": true,
+      "hits": 0,
+      "geometricWheelContacts": 20500,
+      "fuelBurnLitres": 0.014179270382889797,
+      "guide": {}
+    },
+    {
+      "from": "r28north",
+      "to": "lake",
+      "seen": [
+        "r28north",
+        "junction28",
+        "lake"
+      ],
+      "ticks": 4136,
+      "metres": 84.4088168961272,
+      "maxStepM": 0.02316768706061396,
+      "maxMps": 2.7436172038004925,
+      "leastLoadN": 0,
+      "ordinaryPedalsAndRack": true,
+      "hits": 0,
+      "geometricWheelContacts": 16544,
+      "fuelBurnLitres": 0.029429570873176658,
+      "guide": {}
+    },
+    {
+      "from": "r28north",
+      "to": "r28east",
+      "seen": [
+        "r28north",
+        "junction28",
+        "r28east"
+      ],
+      "ticks": 5187,
+      "metres": 115.14379839109013,
+      "maxStepM": 0.022882797542381976,
+      "maxMps": 2.7451617987151384,
+      "leastLoadN": 0,
+      "ordinaryPedalsAndRack": true,
+      "hits": 0,
+      "geometricWheelContacts": 20748,
+      "fuelBurnLitres": 0.01774135206893135,
+      "guide": {}
+    },
+    {
+      "from": "r28east",
+      "to": "lake",
+      "seen": [
+        "r28east",
+        "junction28",
+        "lake"
+      ],
+      "ticks": 5858,
+      "metres": 114.60629849423887,
+      "maxStepM": 0.020782564165717415,
+      "maxMps": 2.4938117226811234,
+      "leastLoadN": 0,
+      "ordinaryPedalsAndRack": true,
+      "hits": 0,
+      "geometricWheelContacts": 23432,
+      "fuelBurnLitres": 0.05062221613975737,
+      "guide": {}
+    },
+    {
+      "from": "r28east",
+      "to": "r28north",
+      "seen": [
+        "r28east",
+        "junction28",
+        "r28north"
+      ],
+      "ticks": 5662,
+      "metres": 114.16789924796454,
+      "maxStepM": 0.022530870818273933,
+      "maxMps": 2.7036793664151166,
+      "leastLoadN": 0,
+      "ordinaryPedalsAndRack": true,
+      "hits": 0,
+      "geometricWheelContacts": 22648,
+      "fuelBurnLitres": 0.0419312674972403,
+      "guide": {}
+    }
+  ]
+}

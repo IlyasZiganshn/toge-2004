@@ -1,0 +1,102 @@
+{
+  "pairwiseWaterFillPairs": 1720,
+  "shoreFacesReplaced": 1711,
+  "shoreFacesNew": 5991,
+  "checkedWaterTerrainPairs": 26774,
+  "potentialTerrainExposures": 0,
+  "dryBankGrade": {
+    "1": 3.665319202383994,
+    "0.5": 0.3226708025891464,
+    "0.9": 0.7344532000309124,
+    "0.95": 0.8151629476816364,
+    "0.99": 1.781860557089185
+  },
+  "unmodifiedDEMGradeOnOriginalTriangles": {
+    "1": 3.665319202383994,
+    "0.5": 0.25828536323807283,
+    "0.9": 0.598797549297429,
+    "0.95": 0.691936509744669,
+    "0.99": 1.8398829652379718
+  },
+  "steepestDryTriangle": [
+    3.665319202383994,
+    3.6653192023840035,
+    2065.0698602794414,
+    -1628.6231884057972,
+    17.898984639416803
+  ],
+  "method": "Exact historical water area, native triangle clearance, triangle/shore and road-surface regression, render-bed exposure bound, edge contact and optional full crown layout; CPU/GIS checks, not a survey or live GPU proof.",
+  "areaM2": 1226270.4921555,
+  "stageRelativeM": 262.00699999999995,
+  "shoreVertices": 214,
+  "surfaceTriangles": 212,
+  "perimeterM": 4826.234,
+  "closestRoadFormationM": 16.114744614402717,
+  "potentialDryVertexDistanceM": 0.08034030355361235,
+  "maxTerrainTriangleEdgeM": 8.461443959245718,
+  "undersurfaceVertices": 34690,
+  "waterInteriorProbes": 3180,
+  "changedDryAreaM2": 78912.46287265782,
+  "changedOver1_5": {
+    "faces": 12,
+    "totalAreaM2": 4.120003368350447,
+    "maxProjectedFaceM2": 1.2760520271271742,
+    "maxHeightSpanM": 1.4143987507149518
+  },
+  "changedDryGradeQuantiles": {
+    "1": 2.610667287812125,
+    "0.5": 0.6091367933282689,
+    "0.9": 0.8173405278229455,
+    "0.95": 0.8675282638360647,
+    "0.99": 1.123478784220832
+  },
+  "changedDryReferenceQuantiles": {
+    "1": 1.106807195700662,
+    "0.5": 0.27676756479538495,
+    "0.9": 0.5489903856103681,
+    "0.95": 0.6272555507177388,
+    "0.99": 0.8471990488070162
+  },
+  "steepestChangedVsPrior": [
+    2.610667287812125,
+    0.4583567954704353,
+    1146.0548760067088,
+    -2376.9126565912516,
+    0.1573822570955472,
+    1.0992177996450323
+  ],
+  "largestChangedSlopeIncrease": [
+    2.3306562971109885,
+    0.03221780166714712,
+    2222.585994011976,
+    -3144.0002840065317,
+    0.21699194850605869,
+    1.4143987507149518
+  ],
+  "rejectedNarrowBankProfileNow": [
+    0.7681441085714497,
+    0.7115198656579803,
+    2027.1457085828342,
+    -2324.0942028985505
+  ],
+  "maxVisibleSourceCorrectionAtAnyVertex": [
+    16.416008213383293,
+    2013.1736526946108,
+    -2320.108695652174,
+    5.432958309256317
+  ],
+  "outermostChangedDryVertexM": 71.8215305730163,
+  "groundVerticesChanged": 36440,
+  "maxLocalRenderBedCutM": 16.416008213383293,
+  "roadGroundProbes": 106113,
+  "maxRoadGroundChangeM": 0,
+  "minWettedSeamM": 0.06499999999965667,
+  "maxWettedSeamM": 0.06500000000050932,
+  "wettedEdgeTriangles": 6656,
+  "unchangedBridgeSHA256": "e63631c2b0d095c5aa9a39f088da9b0af1b00df51ca85ad3a19deb9471e18af5",
+  "ecology": {
+    "checkedLayout": 86022,
+    "lakeside": 8075,
+    "overlappingWater": 0
+  }
+}

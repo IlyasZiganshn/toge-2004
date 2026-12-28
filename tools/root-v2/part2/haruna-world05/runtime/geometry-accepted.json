@@ -1,0 +1,31 @@
+{
+  "method": "Independent indexed topology, SAT interior overlap test, barycentric height & gradient including native 5-arm sampler, legacy face XY/height/color-slot identity, dense clipped old-cap save XY and full bidirectional vehicle hull & wheel envelope, CPU only.",
+  "totalFaces": 40722,
+  "legacyFaces": 27455,
+  "unchangedFaces": 27239,
+  "removedOldTerminalFaces": 216,
+  "clippedMetres": {
+    "lake": 38.46811980771781,
+    "r28east": 9,
+    "r28north": 37.5
+  },
+  "peakGradeByArm": {
+    "inbound": 0.1666270496836924,
+    "lake": 0.1979501178988906,
+    "shrine": 0.19323665101167212,
+    "r28east": 0.10573907035571087,
+    "r28north": 0.10779043082522473,
+    "junction": 0.09000000000000008,
+    "junction28": 0.07296139059583064
+  },
+  "junctionWelds": 12,
+  "components": 1,
+  "overlapPairs": 0,
+  "smallestProjectedArea": 0.12078993612447292,
+  "barycentricProbes": 122166,
+  "legacyTerminalAreaM2": 305.42267888019285,
+  "uncoveredOldAreaM2": 4.969358258222201e-13,
+  "legacyTerminalXYProbes": 14256,
+  "vehiclePoses": 28564,
+  "geometricWheelContacts": 114256
+}

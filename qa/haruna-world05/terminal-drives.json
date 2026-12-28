@@ -1,0 +1,56 @@
+{
+  "method": "Actual compiled AE86 and native road mesh, 120 Hz forward stop then reverse and normal brake without relocating. Not a browser or physical controller test.",
+  "vehicleSliceSHA256": "e31a941b52265abffab58f575ea8058397089c253b70c2d4758b28701f11d94e",
+  "dataSHA256": "3afdcc8885d0663a67bf6a0e7eef2b1cf97633e8cc43f5ecaf084fbc68995580",
+  "networkSHA256": "573d368377a21f3d9a0c4e7558fb8b8fae9a9abcb25f0551a5a444b9ee63c492",
+  "checks": {
+    "r28east": {
+      "pass": true,
+      "edge": "r28east",
+      "terminalNode": "1058377948",
+      "stop": {
+        "ticks": 1036,
+        "travelM": 17.540079075378305,
+        "centreToCapM": 1.9600174159599313,
+        "frontCornerToCapM": 0.000006996050863655734
+      },
+      "reverse": {
+        "ticks": 436,
+        "centreToCapM": 7.020752207552744,
+        "speedMps": -2.496
+      },
+      "finalSpeedMps": 0,
+      "entireReplayHits": 1,
+      "expectedCapStops": 1,
+      "missingWheelContacts": 0,
+      "wheelContactChecks": 7808,
+      "maximumStepM": 0.02079999999995692,
+      "normalInputTicks": 1952,
+      "throttleTicks": 1472
+    },
+    "r28north": {
+      "pass": true,
+      "edge": "r28north",
+      "terminalNode": "1931511185",
+      "stop": {
+        "ticks": 1024,
+        "travelM": 17.540100369102664,
+        "centreToCapM": 1.9600168353974134,
+        "frontCornerToCapM": 0.000005152262113061745
+      },
+      "reverse": {
+        "ticks": 436,
+        "centreToCapM": 7.020751626880874,
+        "speedMps": -2.496
+      },
+      "finalSpeedMps": 0,
+      "entireReplayHits": 1,
+      "expectedCapStops": 1,
+      "missingWheelContacts": 0,
+      "wheelContactChecks": 7760,
+      "maximumStepM": 0.02079999999996974,
+      "normalInputTicks": 1940,
+      "throttleTicks": 1460
+    }
+  }
+}
