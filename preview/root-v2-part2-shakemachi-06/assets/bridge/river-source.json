@@ -1,0 +1,61 @@
+{
+  "way": {
+    "id": 60716302,
+    "version": 4,
+    "timestamp": "2016-01-02T16:24:15Z",
+    "tags": {
+      "name": "榛名川",
+      "name:ja": "榛名川",
+      "note": "National-Land Numerical Information (River) 2006, MLIT Japan",
+      "note:ja": "国土数値情報(河川データ)平成18年国土交通省",
+      "source": "KSJ2",
+      "source_ref": "http://nlftp.mlit.go.jp/ksj/jpgis/datalist/KsjTmplt-W05.html",
+      "waterway": "river"
+    }
+  },
+  "section": "First six nodes of way, in downstream order; excerpt only.",
+  "nodes": [
+    {
+      "id": 759441751,
+      "version": 2,
+      "timestamp": "2016-01-02T16:24:23Z",
+      "lat": 36.454199,
+      "lon": 138.848587
+    },
+    {
+      "id": 760065759,
+      "version": 2,
+      "timestamp": "2016-01-02T16:24:23Z",
+      "lat": 36.4541907,
+      "lon": 138.8484434
+    },
+    {
+      "id": 759428426,
+      "version": 2,
+      "timestamp": "2016-01-02T16:24:23Z",
+      "lat": 36.4541782,
+      "lon": 138.8482348
+    },
+    {
+      "id": 759334361,
+      "version": 2,
+      "timestamp": "2016-01-02T16:24:22Z",
+      "lat": 36.4541595,
+      "lon": 138.8481538
+    },
+    {
+      "id": 760093727,
+      "version": 2,
+      "timestamp": "2016-01-02T16:24:23Z",
+      "lat": 36.4541085,
+      "lon": 138.8480621
+    },
+    {
+      "id": 3923779836,
+      "version": 1,
+      "timestamp": "2016-01-02T16:24:10Z",
+      "lat": 36.4540095,
+      "lon": 138.8479362
+    }
+  ]
+}
