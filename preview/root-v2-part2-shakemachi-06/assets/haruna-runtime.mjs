@@ -134,6 +134,8 @@ export function installHaruna(T){
  const h=net.hit(pose.x,pose.z),id=h?.arm??'edge';if(id!==arm){arm=id;trace.push(id);if(trace.length>18)trace.shift()}
  const labels={inbound:'33 · Такасаки',lake:'33 · озеро Харуна',shrine:'126 · Харуна-дзиндзя',junction:'перекрёсток 33/126',junction28:'развилка 33/28',r28east:'28/33 · восточное направление',r28north:'28 · северное направление','shore-west':'поворот на северный берег','shore-circuit':'дорога вокруг озера Харуна'};
  state.textContent=(paused?'Пауза · ':'')+(labels[id]??'обочина')+' · '+Math.round(Math.abs(car.v)*3.6)+' км/ч · '+(car.fuel*55).toFixed(1)+' л'+(pose.atLimit?' · граница участка':'');
+ // The original AE86's rear-view mirror sits above the passenger's side. Keep the compact on-road controls clear of its physical aperture.
+ root.style.left=paused?'12px':'auto';root.style.right=paused?'auto':'12px';
  refill.hidden=!paused;refill.disabled=!!(car.engine||car.ignition.phase!=='off'||car.fuel>=1||Math.abs(car.v)>.25);exit.hidden=!paused;hint.hidden=!paused;notice.hidden=!paused;brief.hidden=paused;hint.style.display=paused?'':'none';notice.style.display=paused?'':'none';brief.style.display=paused?'none':'';
  }
  async function begin(){
