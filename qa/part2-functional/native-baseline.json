@@ -1,0 +1,197 @@
+{
+  "blob": "c003c01f750f6ebb3630f9193b2a3dfa85002690",
+  "method": "Actual compiled numerical geometry and collision queries, isolated containers. No browser/render/visual quality.",
+  "tests": {
+    "native centerline deterministic including ring cache rewind": {
+      "status": "PASS",
+      "literalChainageM": 2048,
+      "extensionSampleM": 6144,
+      "hash": "090cd07acf644a984daff426974b399b812605621dc2f27bf915d84b6dbd8b1c",
+      "minStepXZ": 0.9999999999995595,
+      "maxStepXZ": 1.0000000000004496,
+      "maxGradePct": 8.72549688308235,
+      "altitudeRangeM": 11.892032252568871
+    },
+    "native feature mapping and authored road categories": {
+      "status": "PASS",
+      "repeatedBankM": 2048,
+      "seed2004SecondBank": [
+        320,
+        384,
+        448,
+        512,
+        576,
+        640,
+        704,
+        768,
+        832,
+        1600,
+        1664,
+        1728,
+        1792,
+        1856,
+        1152,
+        1216,
+        1280,
+        896,
+        960,
+        1024,
+        1088,
+        0,
+        64,
+        128,
+        192,
+        256,
+        1344,
+        1408,
+        1472,
+        1536,
+        1920,
+        1984
+      ],
+      "counts": {
+        "sky": 1856,
+        "bore": 128,
+        "gallery": 64
+      },
+      "layby": [
+        192,
+        256
+      ],
+      "character": "single s-axis; shuffled scenery is not geographic network"
+    },
+    "real DEM transect and ecology sampling": {
+      "status": "PASS",
+      "quantizedSamples": 11730,
+      "finite": 16558,
+      "classes": {
+        "0": 3998,
+        "1": 1600,
+        "2": 4571,
+        "3": 3611,
+        "4": 2778
+      },
+      "terrainRangeM": [
+        -87.0078125,
+        132.3960509033649
+      ],
+      "moistureRange": [
+        0,
+        1
+      ],
+      "rockRange": [
+        0,
+        0.96
+      ]
+    },
+    "actual ground mesh and 64m adjoining geometry/normal seams": {
+      "status": "PASS",
+      "vertices": 48459,
+      "triangles": 92483,
+      "invertedXZ": 0,
+      "degenerate3D": 0,
+      "refined": 9623,
+      "seams": {
+        "pairs": 33,
+        "vertices": 1096,
+        "missing": 0,
+        "maxNormalDelta": 0
+      }
+    },
+    "ground collision sampler vs actual triangles": {
+      "status": "PASS",
+      "samples": 867,
+      "noTriangle": 0,
+      "ambiguous": 0,
+      "mismatch": 0,
+      "maxDistanceToRenderedSurfaceM": 1.7763568394002505e-15,
+      "worst": []
+    },
+    "actual road strip seams and road-index wheel collision": {
+      "status": "PASS",
+      "vertices": 891,
+      "missing": 0,
+      "maxSeamM": 0,
+      "wheelQueries": 1724,
+      "misses": 0,
+      "maxRoadDisplacementM": 0.006675408234042557
+    },
+    "native car footprint/rail clearance and layby": {
+      "status": "PASS",
+      "laneSamples": 2048,
+      "minLaneClearanceM": 1.3920004662711198,
+      "violations": 0,
+      "parkUsableAtXMinus6_1": 34,
+      "parkS": [
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241
+      ],
+      "note": "Existing left layby and actual body footprint only"
+    }
+  },
+  "observations": {
+    "ground": {
+      "vertices": 48459,
+      "triangles": 92483,
+      "invertedXZ": 0,
+      "degenerate3D": 0,
+      "refined": 9623,
+      "seams": {
+        "pairs": 33,
+        "vertices": 1096,
+        "missing": 0,
+        "maxNormalDelta": 0
+      }
+    },
+    "groundCollision": {
+      "samples": 867,
+      "noTriangle": 0,
+      "ambiguous": 0,
+      "mismatch": 0,
+      "maxDistanceToRenderedSurfaceM": 1.7763568394002505e-15,
+      "worst": []
+    },
+    "road": {
+      "vertices": 891,
+      "missing": 0,
+      "maxSeamM": 0,
+      "wheelQueries": 1724,
+      "misses": 0,
+      "maxRoadDisplacementM": 0.006675408234042557
+    }
+  },
+  "passed": 7,
+  "failed": 0
+}

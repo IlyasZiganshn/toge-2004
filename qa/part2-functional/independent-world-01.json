@@ -1,0 +1,161 @@
+{
+  "specPart": "II",
+  "partComplete": false,
+  "baseline": "c003c01f750f6ebb3630f9193b2a3dfa85002690",
+  "entry": "b69eec857a0ff60312c17c498309782d65c82fa9",
+  "componentSuites": {
+    "node": {
+      "passed": 34,
+      "failed": 0
+    },
+    "routeGeometry": {
+      "reachableDestinations": 9,
+      "minNativeBodyClearanceM": 1.0163146214520236,
+      "maxBranchGrade": 0.07133345965343824,
+      "maxMainGrade": 0.08547647049752315,
+      "maxBranchYawDegrees": 23.328101777165653,
+      "branchStations": 69,
+      "routeFrom170Metres": 61.58210441124939,
+      "routeFrom270Metres": 48.766369056388896,
+      "mainMetres": 2050.1889215478614,
+      "accessMetres": 38.8420632055582,
+      "class": "native pre-existing road and layby, NOT a new regional route"
+    },
+    "drainage": {
+      "sites": [
+        {
+          "station": 364,
+          "pipeLengthM": 16.869999999999983,
+          "grade": 0.02657141740853747,
+          "roadCoverM": 0.3007742748862817,
+          "outletOffsetM": -12,
+          "chuteDropM": 0.8025897683805088,
+          "geometry": {
+            "concrete": {
+              "triangles": 672,
+              "minTriangleM2": 0.005356283920343563
+            },
+            "inside": {
+              "triangles": 480,
+              "minTriangleM2": 0.001549430089844057
+            },
+            "water": {
+              "triangles": 12,
+              "minTriangleM2": 0.05612759941408456
+            }
+          }
+        },
+        {
+          "station": 860,
+          "pipeLengthM": 16.119999999999916,
+          "grade": 0.03405336326424988,
+          "roadCoverM": 0.30803176236632257,
+          "outletOffsetM": -11.25,
+          "chuteDropM": 0.7652118368250136,
+          "geometry": {
+            "concrete": {
+              "triangles": 672,
+              "minTriangleM2": 0.004990576054599
+            },
+            "inside": {
+              "triangles": 480,
+              "minTriangleM2": 0.001441468874028899
+            },
+            "water": {
+              "triangles": 12,
+              "minTriangleM2": 0.05591408465389194
+            }
+          }
+        }
+      ],
+      "check": "native road and adaptive ground; finite metric mesh, positive triangle areas, existing inlet chainage; no hydraulic/browser claim"
+    },
+    "shelter": {
+      "productionPin": "c003c01f750f6ebb3630f9193b2a3dfa85002690",
+      "syntax": "pass",
+      "geometryBytes": 207476,
+      "materialBatches": 6,
+      "triangles": 3008,
+      "vertices": 5706,
+      "minTriangleAreaM2": 7.920673539274503e-07,
+      "nominalLateralBoundsM": [
+        5.416,
+        10.356
+      ],
+      "verticalGlassClearanceAboveBoardM": 0.0755,
+      "transaction": "Transactional shell installation 4/4"
+    },
+    "grassGLES": {
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "bladeCount": 45,
+      "pixels": 7494,
+      "windChangedPixels": 2231,
+      "depthMaskMatches": true
+    },
+    "signageGLES": "PASS: generated GLSL compiled and sampled with llvmpipe (LLVM 19.1.7, 256 bits); both directional colours preserve normalized observation/entrance data, off-axis return disappears."
+  },
+  "numericalRegression": {
+    "baselinePasses": 7,
+    "candidatePasses": 7,
+    "allTestMeasurementsIdentical": true,
+    "observations": {
+      "ground": {
+        "vertices": 48459,
+        "triangles": 92483,
+        "invertedXZ": 0,
+        "degenerate3D": 0,
+        "refined": 9623,
+        "seams": {
+          "pairs": 33,
+          "vertices": 1096,
+          "missing": 0,
+          "maxNormalDelta": 0
+        }
+      },
+      "groundCollision": {
+        "samples": 867,
+        "noTriangle": 0,
+        "ambiguous": 0,
+        "mismatch": 0,
+        "maxDistanceToRenderedSurfaceM": 1.7763568394002505e-15,
+        "worst": []
+      },
+      "road": {
+        "vertices": 891,
+        "missing": 0,
+        "maxSeamM": 0,
+        "wheelQueries": 1724,
+        "misses": 0,
+        "maxRoadDisplacementM": 0.006675408234042557
+      }
+    }
+  },
+  "http": {
+    "entry": "/toge-2004/preview/root-v2-part2-world-01/assets/game-part2-b69eec857a0ff603.js",
+    "entryBlob": "b69eec857a0ff60312c17c498309782d65c82fa9",
+    "entryMIME": "text/javascript",
+    "entryBytes": 5772486,
+    "checkedRecords": 394,
+    "uniqueURLs": 394,
+    "totalReferenceBytes": 86256345,
+    "result": "PASS",
+    "scope": "HTML and HTTP response integrity over loopback, all pinned resources. Not a browser."
+  },
+  "menu": {
+    "method": "shipped HTML and imports, exact compiled menu wiring/native geometry; DOM + car state fixtures, no browser",
+    "entryBlob": "b69eec857a0ff60312c17c498309782d65c82fa9",
+    "verifiedImports": 13,
+    "checks": [
+      "menu → map → destination → map back",
+      "fuel 13.75 L → 55 L; save callback and disabled state",
+      "HUD pause/hide, translated guidance and arrival",
+      "non-free, seed and corridor gating",
+      "same store/rehydration and route clear"
+    ],
+    "result": "PASS"
+  },
+  "realBrowser": {
+    "status": "NOT_VERIFIED",
+    "scope": "No actual game drive in this QA pass; local chromium wrapper lacks binary, cloud-browser WebGL unavailable. Isolated GLES and DOM fixtures are not the full game."
+  }
+}
