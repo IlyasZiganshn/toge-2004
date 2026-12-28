@@ -6,6 +6,7 @@ import {createBridge} from './bridge/bridge.mjs';
 import {buildEcology,loadEcologyAssets} from './ecology/ecology.mjs';
 import {buildExtensionGround} from './world06-ground.mjs';
 import {installLakeLot} from './environment/lake-lot.mjs';
+import {roadStations,loadRoadScans,scannedRoadMaterial} from './road-scans.mjs';
 import {createLake} from './lake/haruna-lake.mjs';
 const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
 const url=k=>new URL('./'+k,import.meta.url).href;
@@ -36,13 +37,13 @@ export function buildGround(net,grid){
  const h=n=>pos[3*n+1];return u>=v?h(o)*(1-u)+h(o+1)*(u-v)+h(o+nx+1)*v:h(o)*(1-v)+h(o+nx)*(v-u)+h(o+nx+1)*u};
  return {pos,idx,uv,col,at};
 }
-function addTerrainAndRoad(T,scene,net,grid,bridge,lake){
+function addTerrainAndRoad(T,scene,net,grid,bridge,lake,pavement){
  const mesh=(g,m,name)=>{const o=new T.Mesh(g,m);o.name=name;o.receiveShadow=true;scene.add(o);return o};
- const asphalt=new T.Material({...T.pbr('asphalt',1,1),vertexColors:true,roughness:.87,metalness:.015});
+ const asphalt=scannedRoadMaterial(T,pavement);
  const earth=new T.Material({...T.pbr('ground',1,1),vertexColors:true,roughness:.98});
  const verge=new T.Material({...T.pbr('ground',1,1),vertexColors:true,roughness:.98,side:2});
  const batches=[[],[]];for(let i=0;i<net.slots.length;i++)batches[net.slots[i]].push(...net.indices.slice(3*i,3*i+3));
- const road=triGeo(T,net.positions,batches[0].concat(batches[1]),net.uv,net.colors);road.addGroup(0,batches[0].length,0);road.addGroup(batches[0].length,batches[1].length,1)
+ const road=triGeo(T,net.positions,batches[0].concat(batches[1]),net.uv,net.colors);road.setAttribute('roadStation',new T.Attr(roadStations(net),4));road.addGroup(0,batches[0].length,0);road.addGroup(batches[0].length,batches[1].length,1)
  mesh(road,[asphalt,verge],'Shakemachi 33/126/28 — connected road contact triangles');
  const ground=buildExtensionGround(net,grid,bridge,buildGround,terrainSample);
  for(const tile of ground.tiles){const g=tile.ground;lake.conditionGround(g);mesh(triGeo(T,g.pos,g.idx,g.uv,g.col),earth,'Shakemachi survey DSM / road-adjusted cut and fill'+(tile.id==='legacy'?'':' '+tile.id))}
@@ -71,11 +72,11 @@ export function planHouse(net,ground){
  return best&&best.diff<2.6?best:null;
 }
 const el=(tag,parent,txt)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;if(parent)parent.append(x);return x};
-function makeScene(T,net,grid,models,assets,lake){
+function makeScene(T,net,grid,models,assets,lake,pavement){
  const scene=new T.Scene();scene.name='Shakemachi separate network pilot';scene.background=new T.Color(0xb5c6ce);scene.fog=new T.Fog(0xb5c6ce,.0018);scene.environment=T.scene.environment;scene.environmentIntensity=.45;
  const hemi=T.hemi.clone();hemi.color.set(0xdbe5f9);hemi.groundColor?.set(0x77755c);hemi.intensity=1.15;scene.add(hemi);
  const sun=T.sun.clone();sun.color.set(0xffeed4);sun.intensity=2.25;sun.castShadow=false;scene.add(sun,sun.target);
- lake.validate(net,grid);const bridge=createBridge(net),ground=addTerrainAndRoad(T,scene,net,grid,bridge,lake),house=planHouse(net,ground);
+ lake.validate(net,grid);const bridge=createBridge(net),ground=addTerrainAndRoad(T,scene,net,grid,bridge,lake,pavement),house=planHouse(net,ground);
  const terrainDetail=buildTerrainDetail(net,ground);terrainDetail.addToScene(T,scene);
  bridge.addToScene(T,scene,ground.bridgeGround);lake.addToScene(T,scene);
  const lakeLot=installLakeLot(T,scene,net,ground,lake);
@@ -109,8 +110,8 @@ export function installHaruna(T){
  }
  async function begin(){
  if(ride||busy)return;busy=true;button.disabled=true;button.textContent='Подготовка дорожной сети…';
- try{if(!loaded){const [data,grid,assets,water,...models]=await Promise.all([json('haruna-road.json'),json('terrain-grid.json'),loadEcologyAssets(),json('lake/haruna-lake.json'),...[0,1,2].map(i=>T.load(url('shakemachi-frontage-lod'+i+'.glb')))]);
- net=buildJunction(data);loaded=makeScene(T,net,grid,models,assets,createLake(water,data.origin))}
+ try{if(!loaded){const [data,grid,assets,water,pavement,...models]=await Promise.all([json('haruna-road.json'),json('terrain-grid.json'),loadEcologyAssets(),json('lake/haruna-lake.json'),loadRoadScans(T),...[0,1,2].map(i=>T.load(url('shakemachi-frontage-lod'+i+'.glb')))]);
+ net=buildJunction(data);loaded=makeScene(T,net,grid,models,assets,createLake(water,data.origin),pavement)}
  if(T.menuLayer.hidden||T.menu.hidden){button.textContent='Харуна · Сякамати (отдельный участок)';return}
  car=T.makeCar();pose=spawnPose(net);try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v?.version===1&&[v.pose?.x,v.pose?.z,v.pose?.heading,v.pose?.travel].every(Number.isFinite)&&v.pose.travel>=0&&footprint(net,v.pose)){pose={...v.pose};T.loadFuel(car,v.fuel)}}catch{}
  prev=T.oldCar();ride=loaded;T.normalCar(car);ride.scene.add(T.rig);paused=false;acc=0;last=null;arm=null;trace=[];T.clearKeys();T.setPaused(false);T.menuLayer.hidden=true;root.style.display='';pause.textContent='Пауза';T.audioInit();drawStatus();button.textContent='Харуна · Сякамати (отдельный участок)';
