@@ -91,7 +91,14 @@ function authorPine(variant,lod,assets){
  const prefix=lod===0?['PineWood'+variant+'L0','PineNeedles'+variant+'L0']:['PineAll'+variant+'L'+lod],nodes=prefix.map(n=>assets?.pine?.[n]);if(nodes.some(n=>!n))throw Error('Missing authored Pinus grove LOD');
  return nodes.map((a,i)=>{const micro=lod===0&&i===1,mat=lod===0&&i===0?'bark':micro?'pineMicro':'pine',c=new Array(a.p.length).fill(1);if(micro&&a.n?.length!==a.p.length)throw Error('Missing authored Pinus terminal crown normals');return {p:a.p.slice(),uv:a.uv.slice(),idx:a.idx.slice(),c,mat,n:micro?a.n.slice():null}})
 }
+// Stand variants 3..5 are local. Old 0..2 elsewhere retain the prior art.
+function approachSugi(variant,lod,assets){
+ const v=variant-3,names=lod===0?['StandWood'+v+'L0','StandNeedles'+v+'L0']:['StandAll'+v+'L'+lod],nodes=names.map(n=>assets?.standModels?.[n]);
+ if(nodes.some(n=>!n||n.n?.length!==n.p.length))throw Error('Missing authored approach Sugi LOD or volume normals');
+ return nodes.map((a,i)=>({p:a.p.slice(),uv:a.uv.slice(),idx:a.idx.slice(),c:new Array(a.p.length).fill(1),mat:lod===0&&i===0?'bark':lod===0?'sugiStandNear':'sugiStand',n:a.n.slice()}))
+}
 export function form(kind,variant,lod,assets){
+ if(kind===0&&variant>=3)return approachSugi(variant,lod,assets);
  if(kind<=2&&lod!==0&&kind===0)return sugiLod(variant,lod);
  if(kind===1)return authorPine(variant,lod,assets);
  if(kind===2)return broadPine(kind,variant,lod);

@@ -71,3 +71,41 @@ The trunk and bough network remains authored. Each broad branch support now has 
 ### V3: preserve needle mass at real camera distance
 
 V3 keeps the exact V2 near needle atlas RGB and alpha, the original bough atlas, PBR roughness and the same near .37/mid-far .34 cutout limits. It corrects double suppression of already minified alpha in native alpha-to-coverage: medium/far use hard cutout; near large leaf edges keep native multisample smoothing, gradually returning to exact hard sample coverage for minified terminal sprays. This is texture footprint based, not distance fog, opacity tint or changing leaf color. The same original branch architecture has additional physically attached tapered secondary twig forks and small terminal needle groups at two depths; each remains in the same normalized finite tree envelope. The editable model is PinusGroveV3.blend. The modeled terminal-needle source and both atlases are the same V2 sources.
+
+### Sugi / local 1.5 km Haruna approach visual pilot
+
+This designed local layer covers the existing inbound road (1,150.155 m)
+and the first 350 m of the lake approach, not the remainder of World06.
+The original historical OSM road snapshot is 2017 and contains no forest-stand
+polygons; the later Copernicus DSM is not a land-cover map or bare-earth survey.
+The [Gunma Prefecture Haruna trail description](https://www.pref.gunma.jp/page/1189.html)
+documents cedar and broadleaf woods around Haruna Shrine and sugi/hinoki
+plantations on lower mountainsides. [Takasaki local history](https://www.city.takasaki.gunma.jp/uploaded/attachment/5987.pdf#page=2)
+describes the southern Haruna slopes predominantly as secondary forest and
+managed stands, and notes the preserved cypress forest in the shrine environs.
+These support locally layered conifers, not the exact 2004 species, stand or
+installation coordinates. The existing pine, maple, understory, stream, roads,
+buildings and open windows are preserved. No new tree is an assertion of a
+particular historical stem.
+
+Three editable original model variants (SugiApproach.blend) have irregular
+vertical trunks, layered drooping branchlets and common LOD sockets. Their alpha
+needle source is the exact project's own previously modeled sugi-droop.webp
+(see original asset chain above), with unchanged alpha in the new atlas.
+The bark tile is the exact existing game's Chinese Cedar Bark diffuse (Charlotte
+Baglioni / Poly Haven, CC0; [source](https://polyhaven.com/a/chinese_cedar_bark)),
+used as a game-art donor, not a verified Cryptomeria bark specimen. No
+reference photographs or proprietary assets are imported.
+
+The static overlay haruna-approach-stand.json selects only the local model
+variants on existing cedar placements and small author-designed infill groups.
+All new stems were evaluated offline against the current native road triangles,
+actual terrain/batter mesh, slope, river, bridge, property and shore exclusions,
+with a canopy buffer to the road and local stem-spacing limits. The loader
+validates the small authored table once before entering the region; no
+new seed, geometry generation or map streaming while driving. This candidate
+is enabled by default in the local daylight candidate. The internal QA rollback
+parameter ?sugi=0 restores the exact prior regional forest. Other game regions remain unchanged.
+
+#### Road-edge R2 binding
+The local stand table is rebound to the exact final Route33 road-edge exclusion (SHA-256 6854d8f760d193e1265af211c5d4c78ae6a2a5abdd58b59cc1328652d4921db3). Existing terrain/road-edge masks remove 27 original vegetation IDs, and the base algorithm has four newly valid/11 shifted vegetation records under these masks: current pre-stand layout is 114,199. The three rejected sugi variant replacement IDs remain absent (1,096 replacements remain); all 289 original new grove stems still independently clear the final mask, so their positions are preserved without any extra replenishment. No original removed pine/maple/understory records are restored. Model art and Blender source are unchanged.

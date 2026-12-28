@@ -98,7 +98,7 @@ return ds};
  }
  // Original period-informed lane delineation, not a survey of paint in 2004.
  const addMark=(s0,s1,l,w,color)=>{if(s1<=s0)return;const a0=sample(a,s0,l-w),a1=sample(a,s0,l+w),b0=sample(a,s1,l-w),b1=sample(a,s1,l+w);marks.push({p:[a0,b0,b1,a0,b1,a1],color})};
- const paint=(lo,hi)=>{for(let s=lo;s<hi;s+=2){const t=Math.min(hi,s+2);for(const l of [-a.half+.18,a.half-.18])addMark(s,t,l,.055,[.84,.82,.72]);if(a.id!=='shrine'&&(Math.floor((s-cut)/6)%2===0))addMark(s,t,0,.055,[.78,.60,.23])}};
+ const paint=(lo,hi)=>{for(let s=lo;s<hi;s+=2){const t=Math.min(hi,s+2);for(const l of [-a.half+.18,a.half-.18])addMark(s,t,l,.055,[.84,.82,.72]);if(a.id!=='shrine'&&((a.id==='inbound'&&[[130,178],[320,356],[1038,1090]].some(([lo,hi])=>s>=lo&&s<hi))||(Math.floor((s-cut)/6)%2===0)))addMark(s,t,0,.055,[.78,.60,.23])}};
  if(extra)paint(ds[0]+1,a.length-1);else if(a.seam===null)paint(cut+1,a.length-1);else{paint(cut+1,a.seam-1);paint(a.seam-1,ds.at(-1)-1)}
  }
  // Shared fan attaches all cross-section vertices (including shoulders) by index.

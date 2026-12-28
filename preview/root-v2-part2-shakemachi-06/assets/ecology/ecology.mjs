@@ -1,6 +1,7 @@
 // Standalone native Three adapter. World 02 and the control course never import into their scenes.
 import {planEcology,SPECIES} from './layout.mjs';
 import {decodeGlb,form} from './forms.mjs';
+import {applyApproachStand} from './stand-apply.mjs';
 const file=n=>new URL('./'+n,import.meta.url).href;
 async function loadPinusAtlas(read,name){
  const raw=await read(file(name));
@@ -14,8 +15,8 @@ async function loadPinusAtlas(read,name){
   return {image,release:()=>URL.revokeObjectURL(href)}
  }catch(e){URL.revokeObjectURL(href);throw e}
 }
-export async function loadEcologyAssets(read=async href=>{const r=await fetch(href);if(!r.ok)throw Error(href+' HTTP '+r.status);return r.arrayBuffer()}){
- const [cedar,fern,pine,pineAtlas,pineDetailAtlas]=await Promise.all([...['SugiGrove.glb','FernBank.glb','PinusGrove.glb'].map(async n=>decodeGlb(await read(file(n)))),loadPinusAtlas(read,'pinus-branchlets.webp'),loadPinusAtlas(read,'pinus-terminal.webp')]);return {cedar,fern,pine,pineAtlas,pineDetailAtlas};
+export async function loadEcologyAssets(read=async href=>{const r=await fetch(href);if(!r.ok)throw Error(href+' HTTP '+r.status);return r.arrayBuffer()},approach=typeof location==='undefined'||new URLSearchParams(location.search).get('sugi')!=='0'){
+ const [cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData]=await Promise.all([...['SugiGrove.glb','FernBank.glb','PinusGrove.glb'].map(async n=>decodeGlb(await read(file(n)))),loadPinusAtlas(read,'pinus-branchlets.webp'),loadPinusAtlas(read,'pinus-terminal.webp'),...(approach?[read(file('SugiApproach.glb')).then(decodeGlb),loadPinusAtlas(read,'sugi-stand.webp'),read(file('haruna-approach-stand.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[])]);return {cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData};
 }
 function metrics(layout){
  const counts=Object.fromEntries(SPECIES.map(k=>[k,0])),stages=[0,0,0];for(const p of layout){counts[SPECIES[p.kind]]++;if(p.kind<3)stages[p.stage]++}
@@ -24,7 +25,7 @@ function metrics(layout){
 export function buildEcology(T,args){
  const {assets,net}=args;if(!(assets?.cedar?.Trunk0&&assets?.fern?.FernA&&assets?.pine?.PineNeedles0L0))throw Error('Ecology GLBs not ready');
  if(!T.Instanced||!T.Matrix||!T.ecologyTexture)throw Error('Incomplete native ecology adapter');
- const layout=planEcology(args),stats=metrics(layout),group=new T.Group();group.name='Shakemachi / summer forest and graded verge';
+ const layout=applyApproachStand(planEcology(args),args,assets.standData),stats=metrics(layout),group=new T.Group();group.name='Shakemachi / summer forest and graded verge';
  const pins={sugi:T.ecologyTexture(file('sugi-droop.webp')),fern:T.ecologyTexture(file('fern-scan.webp'))};
  function readyPin(atlas,name){
   if(!atlas)return T.ecologyTexture(file(name)); // no DOM in numerical fixture
@@ -33,6 +34,7 @@ export function buildEcology(T,args){
  }
  pins.pine=readyPin(assets.pineAtlas,'pinus-branchlets.webp');
  pins.pineMicro=readyPin(assets.pineDetailAtlas,'pinus-terminal.webp');
+ if(assets.standData)pins.stand=readyPin(assets.standAtlas,'sugi-stand.webp');
  // Hard coverage-preserving cutout remains valid even without MSAA.
  // On the game's existing direct multisampled color framebuffer, the
  // native Three shader enables sample alpha-to-coverage antialiasing.
@@ -80,6 +82,14 @@ export function buildEcology(T,args){
 `);
  };
  micro.customProgramCacheKey=()=> 'pinus-terminal-envelope-r3-footprint-alpha';
+ if(assets.standData){
+  for(const [name,near] of [['sugiStandNear',true],['sugiStand',false]]){
+   const material=new T.Material({map:pins.stand,vertexColors:true,side:2,alphaTest:.40,alphaToCoverage:near&&multisampled,roughness:.94,metalness:0});
+   material.onBeforeCompile=micro.onBeforeCompile;
+   material.customProgramCacheKey=()=> near?'sugi-approach-volume-near-r1':'sugi-approach-volume-far-r1';
+   materials[name]=material
+  }
+ }
  // Each L2 grove owns a bounded instance buffer. All groves of the same botanical
  // form still share the exact geometry/material. No extra distance cutoff or fog.
  const SECTOR=384,farCells=new Map(),forms=new Map(),count=new Map(),cells=new Map(),batches=new Map(),levels=new Int8Array(layout.length).fill(-1),offset=new Int32Array(layout.length).fill(-1);
@@ -146,6 +156,6 @@ export function buildEcology(T,args){
   }
  }
  update(net.origin[0],net.origin[2]);
- function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();group.clear()}
+ function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();assets.standAtlas?.release();group.clear()}
  return {group,layout,stats,update,dispose,shadowForms:(kind,variant,lod)=>sourceFormData({kind,variant},lod).map(x=>({geometry:x.g,material:materials[x.mat]}))};
 }
