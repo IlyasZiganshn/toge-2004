@@ -1,0 +1,15 @@
+{
+  "addedM": 3091.281,
+  "grid": [
+    89,
+    131
+  ],
+  "historicallyTaggedExtensionBridges": 2,
+  "oldTerrainSamplesPreserved": 2964,
+  "pass": true,
+  "preservedOldLakeSamples": 135,
+  "regeneratedIdentical": true,
+  "sourceNodes": 258,
+  "totalM": 5047.074,
+  "verifiedExtensionWays": 6
+}

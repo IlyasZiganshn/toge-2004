@@ -1,0 +1,51 @@
+{
+  "method": "Geometry from distributed indexed triangles. Pairwise XY clipping tests for double coverage, exact extrema on road/terrain intersection polygons. Numeric regression; not a GPU, 2004 survey or driving claim.",
+  "inputSHA256": {
+    "entry": "3cadc1071310aa6fab796471ae73e756c6d3d6539c6e322c9e1378476dab22f9",
+    "network": "fc4239b17628b99e2edb085d4772aacec298ee72707ca30194d3598fe6408ef0",
+    "road": "05b31af5ae1c1ec163413999413f5691c0c26eaced413f547d8925cf1fc4ff6e",
+    "ground": "dfcac5e66fe2f832dc85898ceab9909e573b966afcf3edb0108d0bfd4ed23a92",
+    "runtime": "6ad97013fc374acbbcdb7c742ca92fe1e571772536ee6a43b500a68b843e08c3",
+    "ecology": "3be17b3b0389be8e246c999212add45f887015d8f872b0a08a4e235f45f884af"
+  },
+  "roads": {
+    "priorFaces": 7767,
+    "identicallyRetained": 7767,
+    "allFaces": 27455,
+    "newFaces": 19688,
+    "maxNativeTriangleGradeRatio": {
+      "old": 0.19323665101167212,
+      "newAsphalt": 0.17678781863865545,
+      "newShoulder": 0.1979501178988906
+    },
+    "testedRoadFacePairs": 151560,
+    "overlappingFacePairs": 0,
+    "projectedNewAsphaltAreaM2": 19208.73957392,
+    "projectedNewShoulderAreaM2": 5233.15020443,
+    "lakeSeamStationM": 584.35397448,
+    "terminalEndCapY": 274.381,
+    "noRoadQuarterMetreBeyondCap": true
+  },
+  "terrain": {
+    "indexedTerrainFacesUnderNewRoad": 2459,
+    "intersectionPolygons": 41502,
+    "extremumVertices": 144942,
+    "minimumRoadAboveGroundM": 0.29777287,
+    "maximumRoadAboveGroundM": 8.9166276,
+    "maximumAreaIntegrationErrorM2": 0
+  },
+  "legacy": {
+    "bridgePositionsIndicesSHA256": "e63631c2b0d095c5aa9a39f088da9b0af1b00df51ca85ad3a19deb9471e18af5",
+    "housePlacementByteEquivalent": true
+  },
+  "ecology": {
+    "oldCount": 12970,
+    "newCount": 47918,
+    "oldIdentical": 12961,
+    "oldMissing": 7,
+    "oldChanged": 2,
+    "furthestChangedOrRemovedOldPlantToNewRoadM": 9.88139832,
+    "minimumAllCrownClearanceToRoadM": 0.45115352,
+    "maxRootErrorM": 0
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "attributionAndSourceFiles": true,
+  "bootstrapAndLocalESMSyntaxChecks": 22,
+  "browserOrGPUSignoff": false,
+  "candidateEntry": "assets/game-shakemachi-0d2997b1d38c2cf6.js",
+  "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+  "exactLegacyDSMPosts": 2964,
+  "indexedUniqueHTTP200": 433,
+  "inputPins": {
+    "asset-origins.json": "e517208d05befe9627a94f524a899551b18afeb9",
+    "assets/game-shakemachi-0d2997b1d38c2cf6.js": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "assets/haruna-network.mjs": "ef7e2ad910d0fc3dc75ccf805fa02ba5086c1ab8",
+    "assets/haruna-road.json": "d6ad6d39e9f63ea585d2cacbbe8ca777d969e648",
+    "assets/haruna-runtime.mjs": "bb2f071feea8aa6acf6907bf5c87ab5151e38b81",
+    "assets/terrain-grid.json": "0b5c0408495ade6ac2ce40e8d74b0a8eb38d8eef",
+    "index.html": "ce8d0d86c2dbe7bb890e7673107c516dc083a371"
+  },
+  "manifestBlob": "1d4e11e088442f568a24f992e3a7e924e8f8f38f",
+  "mirrorTree": {
+    "files": 437,
+    "sha256": "89238180816ef5ed575c4468a39f21b410af853f88b94aa367b75e1829981c10"
+  },
+  "nativeControlEntryByteExact": true,
+  "networkBlob": "4b2f293bc40aa8879606d5243c796a5343786eae",
+  "newDSMDimensions": [
+    89,
+    131
+  ],
+  "newHorizontalM": 3091.281,
+  "newMappedWayVersions": {
+    "198364671": 3,
+    "214327008": 4,
+    "215296695": 3,
+    "215296696": 3,
+    "215296701": 4,
+    "78591988": 11
+  },
+  "overlayTree": {
+    "files": 55,
+    "sha256": "71cb4dafd7196e8bc7ffa7501aae498bcfcd0dcddc7fab0566e845c384ded560"
+  },
+  "priorChangedKeys": [
+    "assets/DATA-LICENCES.md",
+    "assets/cop-dem-crop.json",
+    "assets/derive.py",
+    "assets/ecology/layout.mjs",
+    "assets/haruna-network.mjs",
+    "assets/haruna-road.json",
+    "assets/haruna-runtime.mjs",
+    "assets/osm-snapshot.json",
+    "assets/terrain-grid.json",
+    "credits/COPERNICUS-NOTICE.txt",
+    "index.html"
+  ],
+  "roadLengthsM": {
+    "inbound": 1150.155,
+    "lake": 3675.635,
+    "shrine": 221.284
+  },
+  "route": "/toge-2004/preview/root-v2-part2-shakemachi-04/",
+  "runtimeBlob": "1e9259dbd191baf24d7865312f41bab4530d5b72",
+  "threeValidGLBHeaders": true,
+  "unchangedRoadPrefixSamples": {
+    "inbound": 251,
+    "lake": 135,
+    "shrine": 49
+  },
+  "uniqueHorizontalM": 5047.075
+}

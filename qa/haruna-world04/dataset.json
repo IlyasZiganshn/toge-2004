@@ -1,0 +1,77 @@
+{
+  "method": "Distributed historical data and canonical offline manifest; no external survey or 2004 road assertion. Every new EN sample must be on correct source interval, ordered with no reversals.",
+  "cutoffUTC": "2017-01-01T00:00:00Z",
+  "sourceWayVersions": [
+    {
+      "way": "198364671",
+      "version": 3,
+      "timestamp": "2014-10-29T15:13:57Z"
+    },
+    {
+      "way": "215296701",
+      "version": 4,
+      "timestamp": "2015-09-22T22:36:55Z"
+    },
+    {
+      "way": "215296696",
+      "version": 3,
+      "timestamp": "2014-10-29T15:13:57Z"
+    },
+    {
+      "way": "215296695",
+      "version": 3,
+      "timestamp": "2014-10-29T15:13:51Z"
+    },
+    {
+      "way": "214327008",
+      "version": 4,
+      "timestamp": "2014-10-29T15:13:49Z"
+    },
+    {
+      "way": "78591988",
+      "version": 11,
+      "timestamp": "2014-10-29T15:13:53Z"
+    }
+  ],
+  "controlNodesInOrder": 176,
+  "newMappedGameSegments": 700,
+  "newAddedM": 3091.281109341226,
+  "uniqueNetworkUnroundedM": 5047.074767695705,
+  "sumOfAlreadyRoundedArmLengthsInManifestM": 5047.074,
+  "armLengthsUnroundedM": {
+    "inbound": 1150.1554510480491,
+    "lake": 3675.635083823071,
+    "shrine": 221.28423282458553
+  },
+  "historicalEndpoint": "915594904",
+  "ref28EvidenceOnlyWays": [
+    {
+      "firstNode": 1058377948,
+      "lastNode": 915594904,
+      "name": "高崎東吾妻線",
+      "nextEdit": "2017-09-17T15:27:00Z",
+      "roadRef": "28;33",
+      "timestamp": "2015-04-04T12:53:11Z",
+      "version": 13,
+      "way": "77893072"
+    },
+    {
+      "firstNode": 915594904,
+      "lastNode": 1931511185,
+      "name": "高崎東吾妻線",
+      "nextEdit": "2017-09-17T15:27:10Z",
+      "roadRef": "28",
+      "timestamp": "2015-09-22T22:36:56Z",
+      "version": 4,
+      "way": "215105525"
+    }
+  ],
+  "maxGameSampleToCorrectHistoricalSegmentM": 0.0006748105700140439,
+  "priorLakeSamplesPreserved": 135,
+  "oldDSMPostsPreserved": 2964,
+  "resourceClosure": {
+    "verifiedReferences": 433,
+    "registeredOwnedFiles": 54,
+    "overlayManifestSHA256": "7fee0caeca8aea007bd8e3dc8316bc36c51e18f22686d71c6f6d9671c4409cc2"
+  }
+}

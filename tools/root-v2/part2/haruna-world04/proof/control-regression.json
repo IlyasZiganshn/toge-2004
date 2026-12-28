@@ -1,0 +1,23 @@
+{
+  "allControlGeometryMetricsUnchanged": true,
+  "controlGeometryTestCount": 7,
+  "controlMenu": {
+    "checks": [
+      "menu → map → destination → map back",
+      "fuel 13.75 L → 55 L; save callback and disabled state",
+      "HUD pause/hide, translated guidance and arrival",
+      "non-free, seed and corridor gating",
+      "same store/rehydration and route clear"
+    ],
+    "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "method": "shipped HTML and imports, exact compiled menu wiring/native geometry; DOM + car state fixtures, no browser",
+    "result": "PASS",
+    "verifiedImports": 14
+  },
+  "entries": [
+    "b69eec857a0ff60312c17c498309782d65c82fa9",
+    "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a"
+  ],
+  "result": "PASS",
+  "source": "Pinned compiled game entries, synthetic world/DOM fixtures; no actual renderer."
+}

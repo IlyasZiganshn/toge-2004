@@ -1,0 +1,65 @@
+{
+  "adjustedForNewCutOnly": 101,
+  "bridgeSpanM": 18.931309523666982,
+  "forest": {
+    "adjustedNearNewFormation": 9,
+    "complete": 47918,
+    "furthestAdjustedMetres": 13.851397790645082,
+    "legacy": 12970,
+    "newTrees": 39210,
+    "oldTrees": 9501,
+    "unchanged": 12961
+  },
+  "internalCapEdges": 4,
+  "lakeM": 3675.635083823076,
+  "leftAndRightDirectionFootprints": 12370,
+  "maxConsecutiveHalfMetreHeightChangeM": 0.07611746331537006,
+  "maxCutM": 8.83553899984797,
+  "maxOldChangeRadiusM": 16.57497472097316,
+  "maxTerrainSeamM": 7.624772706549265e-07,
+  "method": "Shipped native modules: exact legacy faces/paint/bridge, common-index cap, terrain sampling and both left-hand lanes. CPU probes, no browser/GPU claim; see separate compiled-car six-direction --ends replay.",
+  "minGroundClearanceM": 0.3108404161204419,
+  "newFaces": 27455,
+  "newNativeEntry": "game-shakemachi-0d2997b1d38c2cf6.js",
+  "newOnlyM": 3091.281109341231,
+  "newPaint": 6228,
+  "newRoadContactProbes": 43295,
+  "newRoadM": 5047.07476769571,
+  "oldFaces": 7767,
+  "oldNativeEntry": "game-shakemachi-0d2997b1d38c2cf6.js",
+  "oldPaint": 2362,
+  "oldRoadM": 1955.7936583544792,
+  "oldTerrainVerticesStable": 62844,
+  "seamSharedVertices": 5,
+  "seamStation": 584.3539744818452,
+  "terrainSeamProbes": 5454,
+  "terrainSeams": 4,
+  "tiles": [
+    {
+      "id": "legacy",
+      "triangles": 124104
+    },
+    {
+      "id": "0:1",
+      "triangles": 73140
+    },
+    {
+      "id": "1:0",
+      "triangles": 130834
+    },
+    {
+      "id": "1:1",
+      "triangles": 96140
+    }
+  ],
+  "unchangedBridgeSHA256": "e63631c2b0d095c5aa9a39f088da9b0af1b00df51ca85ad3a19deb9471e18af5",
+  "unchangedHouse": {
+    "diff": 0.9451121143759451,
+    "lo": 21.909875270468333,
+    "s": 176,
+    "x": 142.40300815688065,
+    "y": 22.879987384844277,
+    "yaw": 0.5088290632199631,
+    "z": -105.31372041254774
+  }
+}

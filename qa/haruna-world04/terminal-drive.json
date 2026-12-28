@@ -1,0 +1,27 @@
+{
+  "method": "Actual compiled AE86 at 120 Hz and real net.driveStep. Only initial pose assigned. Forward to hard mapped cap then native reverse and ordinary braking; no teleports or onward Route 28 branch.",
+  "vehicleSliceSHA256": "e31a941b52265abffab58f575ea8058397089c253b70c2d4758b28701f11d94e",
+  "dataSHA256": "05b31af5ae1c1ec163413999413f5691c0c26eaced413f547d8925cf1fc4ff6e",
+  "networkSHA256": "fc4239b17628b99e2edb085d4772aacec298ee72707ca30194d3598fe6408ef0",
+  "junctionNode": "915594904",
+  "startedBeforeCapM": 19.5,
+  "stop": {
+    "ticks": 961,
+    "travelM": 17.532248636824804,
+    "centreToCapM": 1.9600282392079849,
+    "frontCornerToCapM": 0.0000029503958119125873
+  },
+  "reverse": {
+    "ticks": 436,
+    "centreToCapM": 7.02076302878979,
+    "speedMps": -2.496
+  },
+  "finalSpeedMps": 0,
+  "entireReplayHits": 1,
+  "expectedCapStops": 1,
+  "missingWheelContacts": 0,
+  "wheelContactChecks": 7508,
+  "maximumStepM": 0.020799999999898695,
+  "normalInputTicks": 1877,
+  "throttleTicks": 1397
+}

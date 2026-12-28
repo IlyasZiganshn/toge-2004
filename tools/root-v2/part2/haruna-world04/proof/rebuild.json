@@ -1,0 +1,30 @@
+[
+  {
+    "entry": "assets/game-shakemachi-0d2997b1d38c2cf6.js",
+    "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "mirrorTree": {
+      "files": 437,
+      "sha256": "89238180816ef5ed575c4468a39f21b410af853f88b94aa367b75e1829981c10"
+    },
+    "name": "root-v2-part2-shakemachi-04",
+    "overlayTree": {
+      "files": 55,
+      "sha256": "71cb4dafd7196e8bc7ffa7501aae498bcfcd0dcddc7fab0566e845c384ded560"
+    },
+    "verifiedURLs": 433
+  },
+  {
+    "entry": "assets/game-shakemachi-0d2997b1d38c2cf6.js",
+    "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "mirrorTree": {
+      "files": 437,
+      "sha256": "89238180816ef5ed575c4468a39f21b410af853f88b94aa367b75e1829981c10"
+    },
+    "name": "root-v2-part2-shakemachi-04",
+    "overlayTree": {
+      "files": 55,
+      "sha256": "71cb4dafd7196e8bc7ffa7501aae498bcfcd0dcddc7fab0566e845c384ded560"
+    },
+    "verifiedURLs": 433
+  }
+]

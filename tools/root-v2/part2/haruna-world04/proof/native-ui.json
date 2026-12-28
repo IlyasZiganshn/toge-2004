@@ -1,0 +1,36 @@
+{
+  "actualGlbHeadersChecked": 3,
+  "checkedWebPFiles": [
+    "ecology/sugi-droop.webp",
+    "ecology/fern-scan.webp"
+  ],
+  "drawCallsToRendererFixture": 645,
+  "driveM": 32.74598434428092,
+  "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+  "escapePauseAndExit": true,
+  "fixtureUsesNativeCamera": true,
+  "isolatedResumedCheckpoint": true,
+  "localGLBRequests": [
+    "haruna-road.json",
+    "terrain-grid.json",
+    "ecology/SugiGrove.glb",
+    "ecology/FernBank.glb"
+  ],
+  "localRegionNoticeLinks": true,
+  "menuLaunch": true,
+  "nativeBridgeDrive": {
+    "exitedOtherEnd": true,
+    "nativeImpactCount": 0,
+    "onDeckCentres": 262,
+    "spanM": 18.931309523666982,
+    "startedBeyondAbutment": true,
+    "steps": 373,
+    "wheelProbes": 1048
+  },
+  "nativeBridgeMeshCount": 8,
+  "nativeControlCheckpointUnchanged": true,
+  "nativeInstancedForestBatches": 37,
+  "nativeThreeRoadFaces": 27455,
+  "nativeThreeTerrainFaces": 124104,
+  "realBrowserWebGL": false
+}

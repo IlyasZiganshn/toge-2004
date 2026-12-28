@@ -1,0 +1,18 @@
+{
+  "method": "Actual shipped AE86 solver at 120 Hz, old version-1 checkpoint validation/fuel transfer, reverse uphill across old end, brake and forward return without resetting pose. CPU, no browser claim.",
+  "entry": "game-shakemachi-0d2997b1d38c2cf6.js",
+  "entrySHA256": "3cadc1071310aa6fab796471ae73e756c6d3d6539c6e322c9e1378476dab22f9",
+  "checkpointVersion": 1,
+  "startSignedM": -6.059362390662891,
+  "maxReverseSignedM": 4.0103580286441165,
+  "returnSignedM": -4.008296395656425,
+  "fuelLoadedL": 22.715,
+  "burnedL": 0.014811423315137517,
+  "brakedMps": 0,
+  "fixedTicks": 1571,
+  "geometricWheelContacts": 6284,
+  "minNativeWheelLoadN": 0,
+  "travelM": 18.814927089293295,
+  "maxStepM": 0.023386626784528384,
+  "hits": 0
+}
