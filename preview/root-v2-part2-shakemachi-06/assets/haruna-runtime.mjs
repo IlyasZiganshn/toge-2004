@@ -169,7 +169,7 @@ export function installHaruna(T){
  const shadow=ride.daylight.update(pose,contact.y,now,T.regionalShadowQuality());T.render(ride.scene,car,dt,c,paused,shadow,net.hit);
  drawStatus();return shadow;
  }
- return {failure:e=>{if(recovery.blocking||!T.contextUsable()){if(!recovery.blocking)recovery.onLost();return}console.error('Shakemachi: returning to control course',e);if(ride)stop();button.textContent='Сякамати: ошибка просмотра · повторить'},get active(){return !!ride},get paused(){return paused},get recovering(){return recovery.blocking},handoffReady,pause:()=>{if(!paused)toggle()},resume:()=>{if(paused)toggle()},
+ return {failure:e=>{if(recovery.blocking||!T.contextUsable()){if(!recovery.blocking)recovery.onLost();return}console.error('Shakemachi: returning to control course',e);if(ride)stop();button.textContent='Сякамати: ошибка просмотра · повторить'},get active(){return !!ride},get paused(){return paused},get recovering(){return recovery.blocking},inspectionGroundAt(x,z){if(!ride)return NaN;return net.hit(x,z)?.y??ride.ground.at(x,z)},handoffReady,pause:()=>{if(!paused)toggle()},resume:()=>{if(paused)toggle()},
  snapshot:()=>({active:!!ride,paused,recovery:recovery.snapshot(),arm,trace:[...trace],pose:pose&&{...pose},geometry:net&&{junction:net.node,junctions:net.junctions.map(j=>j.node),arms:net.arms.map(a=>[a.id,a.length]),physicalGraph:net.topology,triangles:net.triangles.length},lakeConcession:loaded?.lakeLot?.summary||null,roadEdge:loaded?.roadEdge||null,residences:loaded?.residences?.snapshot()||null,surfaceSectors:loaded?.surfaceSectors||null,gsiSurface:loaded?.gsiSurface||null,frontage:loaded?.house||null,light:loaded?.daylight?.stats()||null}),
  frame(now){
  if(!ride)return false;

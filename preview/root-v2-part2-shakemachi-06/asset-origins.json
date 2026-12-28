@@ -1504,7 +1504,7 @@
     },
     "index.html": {
       "url": "/toge-2004/preview/root-v2-part2-shakemachi-06/index.html",
-      "gitBlob": "3ccde25c40be6026cd19b15ff89bbf1d823e023d",
+      "gitBlob": "a5aa8bee1015cf7e5a3b68d911d001d64b2602f3",
       "bytes": 25760
     },
     "meshoptimizer.txt": {
@@ -2349,8 +2349,8 @@
     },
     "assets/haruna-runtime.mjs": {
       "url": "/toge-2004/preview/root-v2-part2-shakemachi-06/assets/haruna-runtime.mjs",
-      "gitBlob": "b95fcd7d8ae1c7bfa90972a3cbd6f6ec17c63cef",
-      "bytes": 21685
+      "gitBlob": "6b49ae4712156a3083668a9dca1a2c52504d81c1",
+      "bytes": 21774
     },
     "assets/haruna-road.json": {
       "url": "/toge-2004/preview/root-v2-part2-shakemachi-06/assets/haruna-road.json",
@@ -3146,6 +3146,16 @@
       "url": "/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-shakemachi-859a5f53f4972c01.js",
       "gitBlob": "39335269ccd13c61dc374bbf8ee0e0178868cdb8",
       "bytes": 5850984
+    },
+    "assets/game-shakemachi-e576b5d6ab7c8d3d.js": {
+      "url": "/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-shakemachi-e576b5d6ab7c8d3d.js",
+      "gitBlob": "4dc7f779ec00a779f768a808dfef2c1560952533",
+      "bytes": 5856878
+    },
+    "assets/haruna-runtime-ec861542c02962cc.mjs": {
+      "url": "/toge-2004/preview/root-v2-part2-shakemachi-06/assets/haruna-runtime-ec861542c02962cc.mjs",
+      "gitBlob": "6b49ae4712156a3083668a9dca1a2c52504d81c1",
+      "bytes": 21774
     }
   },
   "immutableEntryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
