@@ -140,7 +140,7 @@ export function installHaruna(T){
  T.setView(pose,contact.y,grade,car,dt,paused);
  ride.ecology.update(pose.x,pose.z);ride.lakeLot.update(pose.x,pose.z);
  if(ride.house){const range=Math.hypot(pose.x-ride.house.x,pose.z-ride.house.z),lod=range<48?0:range<100?1:2;ride.models.forEach((m,i)=>m.visible=i===lod)}
- const shadow=ride.daylight.update(pose,contact.y,now,T.regionalShadowQuality());T.render(ride.scene,car,dt,c,paused,shadow);
+ const shadow=ride.daylight.update(pose,contact.y,now,T.regionalShadowQuality());T.render(ride.scene,car,dt,c,paused,shadow,net.hit);
  drawStatus();return true;
  }};
 }
