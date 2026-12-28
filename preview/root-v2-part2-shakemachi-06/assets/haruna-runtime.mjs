@@ -7,6 +7,7 @@ import {buildEcology,loadEcologyAssets} from './ecology/ecology.mjs';
 import {buildExtensionGround} from './world06-ground.mjs';
 import {installLakeLot} from './environment/lake-lot.mjs';
 import {roadStations,loadRoadScans,scannedRoadMaterial} from './road-scans.mjs';
+import {loadCorridorMesh,installCorridorBatters} from './terrain-detail/corridor-resource.mjs';
 import {createLake} from './lake/haruna-lake.mjs';
 const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
 const url=k=>new URL('./'+k,import.meta.url).href;
@@ -72,7 +73,7 @@ export function planHouse(net,ground){
  return best&&best.diff<2.6?best:null;
 }
 const el=(tag,parent,txt)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;if(parent)parent.append(x);return x};
-function makeScene(T,net,grid,models,assets,lake,pavement){
+function makeScene(T,net,grid,models,assets,lake,pavement,corridorMesh){
  const scene=new T.Scene();scene.name='Shakemachi separate network pilot';scene.background=new T.Color(0xb5c6ce);scene.fog=new T.Fog(0xb5c6ce,.0018);scene.environment=T.scene.environment;scene.environmentIntensity=.45;
  const hemi=T.hemi.clone();hemi.color.set(0xdbe5f9);hemi.groundColor?.set(0x77755c);hemi.intensity=1.15;scene.add(hemi);
  const sun=T.sun.clone();sun.color.set(0xffeed4);sun.intensity=2.25;sun.castShadow=false;scene.add(sun,sun.target);
@@ -80,12 +81,15 @@ function makeScene(T,net,grid,models,assets,lake,pavement){
  const terrainDetail=buildTerrainDetail(net,ground);terrainDetail.addToScene(T,scene);
  bridge.addToScene(T,scene,ground.bridgeGround);lake.addToScene(T,scene);
  const lakeLot=installLakeLot(T,scene,net,ground,lake);
+ // The original skirts, water, bridge and houses have already been authored.
+ // This immutable surface augments only Route 33 earth; flora now queries its actual triangles.
+ const corridorBatters=installCorridorBatters(T,scene,ground,corridorMesh);
  const ecology=buildEcology(T,{net,ground,grid,house,assets,exclude:(x,z,r)=>bridge.contains(x,z,r)||lake.blocked(x,z,r)||terrainDetail.blocked(x,z,r)||lakeLot.blocked(x,z,r)});scene.add(ecology.group);
  if(house){
  const group=new T.Group();group.name='Fictional period-informed Shakemachi frontage';group.rotation.y=house.yaw;group.position.set(house.x,house.y,house.z);group.add(...models);scene.add(group);
  const depth=house.y-house.lo+.22,plinth=new T.Mesh(triGeo(T,[-4.75,-depth/2,-3.825,4.75,-depth/2,-3.825,4.75,-depth/2,3.825,-4.75,-depth/2,3.825,-4.75,depth/2,-3.825,4.75,depth/2,-3.825,4.75,depth/2,3.825,-4.75,depth/2,3.825],[4,7,6,4,6,5,0,1,2,0,2,3,0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0]),new T.Material({color:0x797467,roughness:.96}));plinth.position.set(house.x,house.y-depth/2,house.z+.20);plinth.rotation.y=house.yaw;scene.add(plinth);
  }
- return {scene,house,models,sun,ground,ecology,lakeLot};
+ return {scene,house,models,sun,ground,ecology,lakeLot,corridorBatters};
 }
 export function installHaruna(T){
  const button=el('button',T.menu,'Харуна · Сякамати (отдельный участок)');button.id='astraShakemachi';button.type='button';
@@ -110,8 +114,8 @@ export function installHaruna(T){
  }
  async function begin(){
  if(ride||busy)return;busy=true;button.disabled=true;button.textContent='Подготовка дорожной сети…';
- try{if(!loaded){const [data,grid,assets,water,pavement,...models]=await Promise.all([json('haruna-road.json'),json('terrain-grid.json'),loadEcologyAssets(),json('lake/haruna-lake.json'),loadRoadScans(T),...[0,1,2].map(i=>T.load(url('shakemachi-frontage-lod'+i+'.glb')))]);
- net=buildJunction(data);loaded=makeScene(T,net,grid,models,assets,createLake(water,data.origin),pavement)}
+ try{if(!loaded){const [data,grid,assets,water,pavement,corridorMesh,...models]=await Promise.all([json('haruna-road.json'),json('terrain-grid.json'),loadEcologyAssets(),json('lake/haruna-lake.json'),loadRoadScans(T),loadCorridorMesh(),...[0,1,2].map(i=>T.load(url('shakemachi-frontage-lod'+i+'.glb')))]);
+ net=buildJunction(data);loaded=makeScene(T,net,grid,models,assets,createLake(water,data.origin),pavement,corridorMesh)}
  if(T.menuLayer.hidden||T.menu.hidden){button.textContent='Харуна · Сякамати (отдельный участок)';return}
  car=T.makeCar();pose=spawnPose(net);try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v?.version===1&&[v.pose?.x,v.pose?.z,v.pose?.heading,v.pose?.travel].every(Number.isFinite)&&v.pose.travel>=0&&footprint(net,v.pose)){pose={...v.pose};T.loadFuel(car,v.fuel)}}catch{}
  prev=T.oldCar();ride=loaded;T.normalCar(car);ride.scene.add(T.rig);paused=false;acc=0;last=null;arm=null;trace=[];T.clearKeys();T.setPaused(false);T.menuLayer.hidden=true;root.style.display='';pause.textContent='Пауза';T.audioInit();drawStatus();button.textContent='Харуна · Сякамати (отдельный участок)';
