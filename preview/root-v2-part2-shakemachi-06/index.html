@@ -6,12 +6,12 @@
     content="width=device-width,initial-scale=1"
   /><link rel="icon" href="data:," /><title>峠 TŌGE 2004</title>
   <script>(()=>{const p=["models/gunma/driver-hands-rig.f262f890dc499104.glb", "models/gunma/trueno-zenki-cockpit-trim-full.36bb109cd214c04d.glb", "models/gunma/din-receiver.92e665c22c5760c8.glb", "models/gunma/cockpit-controls-and-bonnet.d3cb5015e7af2af5.glb"];for(const u of p){if(u.includes('/trueno-zenki-')&&new URLSearchParams(location.search).get('cockpit')==='original')continue;const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='./'+u+(typeof DecompressionStream==='function'?'.gz':'');document.head.append(l)}})()</script>
-  <script type="module" crossorigin src="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-shakemachi-0d2997b1d38c2cf6.js"></script>
+  <script type="module" crossorigin src="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-shakemachi-65bccc2c6e78540c.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Bh-Q94NT.css">
 
   <body>
     <style>#passBoot{z-index:9000;color:#eee7d9;background:#111b20;place-items:center;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#passBoot[hidden]{display:none}#passBoot>div{width:min(82vw,35rem)}#passBoot small{color:#8bb7b5;letter-spacing:.15em}#passBoot strong,#passBoot span{margin:1rem 0;display:block}#passBoot progress{accent-color:#db9c60;width:100%}#passBoot button{color:#fff;background:#26363c;border:1px solid #84999c;min-height:42px;margin-top:1rem;padding:.5rem 1rem}</style>
-    <aside id="passBoot" hidden aria-busy="false" aria-label="Подготовка поездки"><div><small>峠　TŌGE 2004</small><strong id="bootPhase" role="status"></strong><progress id="bootBar" max="7" value="7"></progress><span id="bootDetail"></span><button id="bootControl" type="button"></button></div></aside>
+    <aside id="passBoot" hidden aria-busy="false" aria-label="Подготовка поездки"><div><small>峠　TŌGE 2004</small><strong id="bootPhase" role="status"></strong><progress id="bootBar" max="7" value="7"></progress><span id="bootDetail"></span><button id="bootRegion" type="button">Ехать в Сякамати после загрузки</button> <button id="bootMenu" type="button" hidden>В меню</button> <button id="bootControl" type="button"></button></div></aside>
     <script>
     (() => {
       const overlay = document.getElementById("passBoot");
@@ -19,12 +19,23 @@
       const info = document.getElementById("bootDetail");
       const bar = document.getElementById("bootBar");
       const retry = document.getElementById("bootControl");
+      const quick = document.getElementById("bootRegion"), back = document.getElementById("bootMenu");
+      let requested=false, reservedAudio=null, first=true;
+      quick.onclick=()=>{
+        if(requested)return;requested=true;quick.disabled=true;quick.textContent='Сякамати выбран · ожидайте подготовки';
+        try{reservedAudio=new AudioContext();reservedAudio.resume().catch(()=>{})}catch{}
+      };
+      back.onclick=()=>window.passBoot.finish();
       retry.textContent = "Повторить";
       retry.onclick = () => location.reload();
       window.passBoot = {
         metrics: {},
+        get earlyRegionRequested(){return requested},
+        claimGestureAudio(){const v=reservedAudio;reservedAudio=null;return v},
+        offerMenu(){back.hidden=false},
         again() {
-          overlay.hidden = false;
+          quick.hidden=!first;back.hidden=true;
+          first=false;overlay.hidden = false;
           overlay.setAttribute("aria-busy","true");
           retry.hidden = true;
           bar.removeAttribute("value");
@@ -38,7 +49,7 @@
         fail(message) {
           overlay.hidden=false;
           overlay.setAttribute("aria-busy","false");
-          info.textContent=message;
+          quick.hidden=true;info.textContent=message;
           retry.hidden=false;
         }
       };
