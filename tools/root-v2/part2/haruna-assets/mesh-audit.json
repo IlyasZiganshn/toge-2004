@@ -1,0 +1,62 @@
+[
+  {
+    "file": "shakemachi-frontage-lod0.glb",
+    "sha256": "f9a1cd17cf6b80e6728104ee01ecb341e528382b09ef05a7bfe757b1feb1ea22",
+    "bytes": 335240,
+    "triangles": 4296,
+    "vertices": 8334,
+    "minTriangleAreaM2": 5.301832510440363e-05,
+    "materials": 13,
+    "embeddedTextures": 4,
+    "minM": [
+      -4.679999828338623,
+      0.0,
+      -3.25600004196167
+    ],
+    "maxM": [
+      4.679999828338623,
+      6.829290866851807,
+      3.740000009536743
+    ]
+  },
+  {
+    "file": "shakemachi-frontage-lod1.glb",
+    "sha256": "5c41387035405dcd48f3633003f9915aaf32183f1f7c582b0960b62665a42509",
+    "bytes": 217216,
+    "triangles": 2596,
+    "vertices": 5022,
+    "minTriangleAreaM2": 0.00010484631380336396,
+    "materials": 11,
+    "embeddedTextures": 4,
+    "minM": [
+      -4.679999828338623,
+      0.0,
+      -3.25600004196167
+    ],
+    "maxM": [
+      4.679999828338623,
+      6.829290866851807,
+      3.740000009536743
+    ]
+  },
+  {
+    "file": "shakemachi-frontage-lod2.glb",
+    "sha256": "82af3312eb0c170ea8c308e883b6562f0e46507bb4adb59a1b0f04df84e6c309",
+    "bytes": 118076,
+    "triangles": 1180,
+    "vertices": 2190,
+    "minTriangleAreaM2": 0.00010484631380336396,
+    "materials": 11,
+    "embeddedTextures": 4,
+    "minM": [
+      -4.679999828338623,
+      0.0,
+      -3.25600004196167
+    ],
+    "maxM": [
+      4.679999828338623,
+      6.829290866851807,
+      3.740000009536743
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "attributionAndSourceFiles": true,
+  "bootstrapAndLocalESMSyntaxChecks": 16,
+  "browserOrGPUSignoff": false,
+  "candidateEntry": "assets/game-shakemachi-c3622991eb863ef6.js",
+  "entryBlob": "c3622991eb863ef6d65cd5e617abaadf7245be80",
+  "indexedUniqueHTTP200": 407,
+  "inputPins": {
+    "asset-origins.json": "bd73fc284fb949b4152d1ba64c9e831efc854828",
+    "assets/game-part2-b69eec857a0ff603.js": "b69eec857a0ff60312c17c498309782d65c82fa9",
+    "index.html": "c34979e85040c220c7da3dac3cdc2fcbf0be9093"
+  },
+  "manifestBlob": "d8c06871e1cbf150542d80e287e313b4879ac9cd",
+  "mirrorTree": {
+    "files": 411,
+    "sha256": "645e38c12d4deb89f297737fabc162fde3a6dc5d38b1fb9527dc725c285a44a4"
+  },
+  "networkBlob": "ef7e2ad910d0fc3dc75ccf805fa02ba5086c1ab8",
+  "overlayTree": {
+    "files": 30,
+    "sha256": "1c914083656cdd9548e0570800e987666ad9610d1290a093731444bdaa927f2f"
+  },
+  "route": "/toge-2004/preview/root-v2-part2-shakemachi-02/",
+  "runtimeBlob": "5ccfe11df8853ba992419e84f0b95286cf058b1c",
+  "threeValidGLBHeaders": true
+}

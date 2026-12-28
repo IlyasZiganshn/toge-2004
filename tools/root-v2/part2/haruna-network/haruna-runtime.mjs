@@ -1,0 +1,125 @@
+// Alternate region in the existing game's renderer, cockpit and native AE86
+// dynamics. Inactive until selected; original course, save and assets untouched.
+import {buildJunction,spawnPose,driveStep,footprint} from './haruna-network.mjs';
+const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
+const url=k=>new URL('./'+k,import.meta.url).href;
+const json=async k=>{const res=await fetch(url(k));if(!res.ok)throw Error(k+' HTTP '+res.status);return res.json()};
+function triGeo(T,pos,idx,uv,col){const g=new T.Geometry();g.setAttribute('position',new T.Attr(pos,3));if(uv){g.setAttribute('uv',new T.Attr(uv,2));g.setAttribute('uv1',new T.Attr(uv,2))}if(col)g.setAttribute('color',new T.Attr(col,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g}
+export function terrainSample(g,x,z){
+ const ix=clip((x-g.x0)/g.step,0,g.cols-1.0000001),iy=clip((-z-g.n0)/g.step,0,g.rows-1.0000001),i=Math.floor(ix),j=Math.floor(iy),sx=ix-i,sy=iy-j;
+ const a=g.heights,off=j*g.cols+i;return (1-sy)*((1-sx)*a[off]+sx*a[off+1])+sy*((1-sx)*a[off+g.cols]+sx*a[off+g.cols+1]);
+}
+export function buildGround(net,grid){
+ if(!(grid.cols>=2&&grid.rows>=2&&grid.step>0&&grid.heights?.length===grid.rows*grid.cols&&grid.heights.every(Number.isFinite)))throw Error('Incomplete measured terrain');
+ // Continuous interpolant for the bounded DSM. Near-road grading is an
+ // explicit mesh adaptation, not extra DEM precision. Flatten conservatively
+ // below nearby pavement, then join using a vertical cut/fill face at shoulder.
+ const pos=[],idx=[],uv=[],col=[],step=Math.min(6,grid.step),dx=(grid.cols-1)*grid.step,dn=(grid.rows-1)*grid.step,nx=Math.ceil(dx/step)+1,ny=Math.ceil(dn/step)+1;
+ if(nx*ny>600000)throw Error('Region exceeds pilot geometry bound');
+ const near=new Set();for(const t of net.triangles){for(let i=Math.floor((Math.min(t.A[0],t.B[0],t.C[0])-10)/12);i<=Math.floor((Math.max(t.A[0],t.B[0],t.C[0])+10)/12);i++)for(let j=Math.floor((Math.min(t.A[2],t.B[2],t.C[2])-10)/12);j<=Math.floor((Math.max(t.A[2],t.B[2],t.C[2])+10)/12);j++)near.add(i+','+j)}
+ const surface=(x,z)=>{const h=terrainSample(grid,x,z);if(!near.has(Math.floor(x/12)+','+Math.floor(z/12)))return h;let upper=Infinity;
+ for(let oz=-9;oz<=9;oz+=3)for(let ox=-9;ox<=9;ox+=3){let t=net.hit(x+ox,z+oz);if(t)upper=Math.min(upper,t.y-.32)}
+ return Math.min(h,upper)};
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ const x=grid.x0+dx*i/(nx-1),z=-grid.n0-dn*j/(ny-1),y=surface(x,z);
+ pos.push(x,y,z);uv.push(x/5,-z/5);
+ const tint=.85+.055*Math.sin(x*.15+z*.11)+.045*Math.sin(x*.037-z*.093);col.push(.49*tint,.61*tint,.43*tint);
+ if(i+1<nx&&j+1<ny){const a=j*nx+i;idx.push(a,a+1,a+nx+1,a,a+nx+1,a+nx)}
+ }
+ const at=(x,z)=>{const ix=clip((x-grid.x0)*(nx-1)/dx,0,nx-1.0000001),iy=clip((-z-grid.n0)*(ny-1)/dn,0,ny-1.0000001),i=Math.floor(ix),j=Math.floor(iy),u=ix-i,v=iy-j,o=j*nx+i;
+ const h=n=>pos[3*n+1];return u>=v?h(o)*(1-u)+h(o+1)*(u-v)+h(o+nx+1)*v:h(o)*(1-v)+h(o+nx)*(v-u)+h(o+nx+1)*u};
+ return {pos,idx,uv,col,at};
+}
+function addTerrainAndRoad(T,scene,net,grid){
+ const mesh=(g,m,name)=>{const o=new T.Mesh(g,m);o.name=name;o.receiveShadow=true;scene.add(o);return o};
+ const asphalt=new T.Material({...T.pbr('asphalt',1,1),vertexColors:true,roughness:.87,metalness:.015});
+ const earth=new T.Material({...T.pbr('ground',1,1),vertexColors:true,roughness:.98});
+ const verge=new T.Material({...T.pbr('ground',1,1),vertexColors:true,roughness:.98,side:2});
+ const batches=[[],[]];for(let i=0;i<net.slots.length;i++)batches[net.slots[i]].push(...net.indices.slice(3*i,3*i+3));
+ const road=triGeo(T,net.positions,batches[0].concat(batches[1]),net.uv,net.colors);road.addGroup(0,batches[0].length,0);road.addGroup(batches[0].length,batches[1].length,1)
+ mesh(road,[asphalt,verge],'Shakemachi 33/126 — connected road contact triangles');
+ const ground=buildGround(net,grid);mesh(triGeo(T,ground.pos,ground.idx,ground.uv,ground.col),earth,'Shakemachi survey DSM / road-adjusted cut and fill');
+ // Join exposed edges of rendered pavement to the exact ground-mesh surface,
+ // not to a different sampling resolution; internal edges have two owners.
+ const boundaries=new Map(),idx=net.indices;
+ for(let t=0;t<idx.length;t+=3)for(let e=0;e<3;e++){const a=idx[t+e],b=idx[t+(e+1)%3],k=Math.min(a,b)+':'+Math.max(a,b);if(boundaries.has(k))boundaries.delete(k);else boundaries.set(k,[a,b])}
+ const sp=[],si=[],su=[],sc=[];
+ for(const [i,j] of boundaries.values()){const a=net.positions.slice(i*3,i*3+3),b=net.positions.slice(j*3,j*3+3),aa=[a[0],Math.min(a[1]-.05,ground.at(a[0],a[2])-.05),a[2]],bb=[b[0],Math.min(b[1]-.05,ground.at(b[0],b[2])-.05),b[2]],off=sp.length/3;
+ for(let p of[a,b,bb,aa]){sp.push(...p);su.push((p[0]+p[2])/3,p[1]/3);sc.push(.64,.58,.50)}si.push(off,off+1,off+2,off,off+2,off+3)}
+ mesh(triGeo(T,sp,si,su,sc),verge,'Shoulder / terrain seams');
+ const mp=[],mi=[],mc=[];for(const m of net.marks){for(const v of m.p){mi.push(mi.length);mp.push(v[0],v[1]+.014,v[2]);mc.push(...m.color)}}
+ mesh(triGeo(T,mp,mi,null,mc),new T.Material({vertexColors:true,roughness:.92,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),'Modelled lane markings / widths estimated');
+ return ground;
+}
+export function planHouse(net,ground){
+ // Asset is a fictional period-informed frontage, not a mapped real inn.
+ const a=net.byId.shrine;let best;
+ for(let s=Math.min(a.length-20,net.cut+25);s<Math.min(a.length-10,net.cut+180);s+=4)for(let sign of [-1,1]){
+ const f=a.frame(s),p=net.sample(a,s,sign*(a.half+10.8)),toX=f.p[0]-p[0],toZ=f.p[2]-p[2],yaw=Math.atan2(toX,toZ),cs=Math.cos(yaw),sn=Math.sin(yaw);
+ let yy=[],clear=true;
+ for(let x=-4.9;x<=4.91;x+=2.45)for(let z=-3.9;z<=3.91;z+=1.95){let X=p[0]+x*cs+z*sn,Z=p[2]-x*sn+z*cs;yy.push(ground.at(X,Z));if(net.hit(X,Z))clear=false}
+ if(!clear)continue;const hi=Math.max(...yy),lo=Math.min(...yy),diff=hi-lo;
+ if(!best||diff<best.diff)best={x:p[0],z:p[2],y:hi+.025,yaw,diff,lo,s}
+ }
+ return best&&best.diff<2.6?best:null;
+}
+const el=(tag,parent,txt)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;if(parent)parent.append(x);return x};
+function makeScene(T,net,grid,models){
+ const scene=new T.Scene();scene.name='Shakemachi separate network pilot';scene.background=new T.Color(0xb5c6ce);scene.fog=new T.Fog(0xb5c6ce,.0018);scene.environment=T.scene.environment;scene.environmentIntensity=.45;
+ const hemi=T.hemi.clone();hemi.color.set(0xdbe5f9);hemi.groundColor?.set(0x77755c);hemi.intensity=1.15;scene.add(hemi);
+ const sun=T.sun.clone();sun.color.set(0xffeed4);sun.intensity=2.25;sun.castShadow=false;scene.add(sun,sun.target);
+ const ground=addTerrainAndRoad(T,scene,net,grid),house=planHouse(net,ground);
+ if(house){
+ const group=new T.Group();group.name='Fictional period-informed Shakemachi frontage';group.rotation.y=house.yaw;group.position.set(house.x,house.y,house.z);group.add(...models);scene.add(group);
+ const depth=house.y-house.lo+.22,plinth=new T.Mesh(triGeo(T,[-4.75,-depth/2,-3.825,4.75,-depth/2,-3.825,4.75,-depth/2,3.825,-4.75,-depth/2,3.825,-4.75,depth/2,-3.825,4.75,depth/2,-3.825,4.75,depth/2,3.825,-4.75,depth/2,3.825],[4,7,6,4,6,5,0,1,2,0,2,3,0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0]),new T.Material({color:0x797467,roughness:.96}));plinth.position.set(house.x,house.y-depth/2,house.z+.20);plinth.rotation.y=house.yaw;scene.add(plinth);
+ }
+ return {scene,house,models,sun,ground};
+}
+export function installHaruna(T){
+ const button=el('button',T.menu,'Харуна · Сякамати (отдельный участок)');button.id='astraShakemachi';button.type='button';
+ const root=el('section',document.body);root.id='astraRegionPanel';root.style.cssText='position:fixed;z-index:99;left:12px;top:12px;max-width:min(87vw,480px);box-sizing:border-box;padding:10px 12px;background:#172321e8;color:#f2eddb;border-radius:4px;font:13px/1.45 system-ui;';
+ const title=el('strong',root,'榛名町 · 社家町 / Сякамати'),state=el('div',root),hint=el('div',root,'33: Такасаки ↔ озеро Харуна · 126: подъезд к святилищу'),notice=el('div',root);
+ notice.style.cssText='font-size:10px;opacity:.88';notice.append('Сеть до реконструкции, не съёмка 2004 г. · ');
+ const link=(parent,text,href)=>{let l=el('a',parent,text);l.href=href;l.target='_blank';l.rel='noopener';l.style.color='#d7eace';return l};
+ link(notice,'© OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright');notice.append(' · ');link(notice,'Данные маршрута',url('haruna-road.json'));notice.append(' · ');link(notice,'Лицензии',url('DATA-LICENCES.md'));notice.append(' · ');link(notice,'Рельеф',url('COPERNICUS-NOTICE.txt'));
+ const pause=el('button',root,'Пауза'),refill=el('button',root,'Заправить бак'),exit=el('button',root,'В меню');for(const b of [pause,refill,exit]){b.type='button';b.style.cssText='margin:5px 5px 0 0;padding:4px 8px;font:inherit'}
+ root.style.display='none';let loaded=null,ride=null,net=null,paused=false,busy=false,car=null,pose=null,prev=null,acc=0,last=null,arm=null,trace=[];
+ const key='toge.shakemachi.checkpoint.1';
+ function save(){if(!ride)return;try{localStorage.setItem(key,JSON.stringify({version:1,pose,fuel:T.saveFuel(car)}))}catch{}}
+ function toggle(){if(!ride)return;paused=!paused;T.setPaused(paused);last=null;acc=0;T.clearKeys();if(paused)save();pause.textContent=paused?'Продолжить':'Пауза'}
+ pause.onclick=toggle;
+ function stop(){if(!ride)return;save();T.clearKeys();T.normalCar(prev);T.scene.add(T.rig);T.setPaused(true);ride=null;paused=false;last=null;T.menuLayer.hidden=false;root.style.display='none';T.restoreMenu();T.resetTime()}
+ exit.onclick=stop;refill.onclick=()=>{if(ride&&paused&&T.refuel(car,55)>0){save();drawStatus()}};
+ function drawStatus(){if(!ride)return;
+ const h=net.hit(pose.x,pose.z),id=h?.arm??'edge';if(id!==arm){arm=id;trace.push(id);if(trace.length>18)trace.shift()}
+ const labels={inbound:'33 · Такасаки',lake:'33 · озеро Харуна',shrine:'126 · Харуна-дзиндзя',junction:'перекрёсток 33/126'};
+ state.textContent=(paused?'Пауза · ':'')+(labels[id]??'обочина')+' · '+Math.round(Math.abs(car.v)*3.6)+' км/ч · '+(car.fuel*55).toFixed(1)+' л'+(pose.atLimit?' · граница участка':'');
+ refill.hidden=!paused;refill.disabled=!!(car.engine||car.ignition.phase!=='off'||car.fuel>=1||Math.abs(car.v)>.25);exit.hidden=!paused;
+ }
+ async function begin(){
+ if(ride||busy)return;busy=true;button.disabled=true;button.textContent='Подготовка дорожной сети…';
+ try{if(!loaded){const [data,grid,...models]=await Promise.all([json('haruna-road.json'),json('terrain-grid.json'),...[0,1,2].map(i=>T.load(url('shakemachi-frontage-lod'+i+'.glb')))]);
+ net=buildJunction(data);loaded=makeScene(T,net,grid,models)}
+ if(T.menuLayer.hidden||T.menu.hidden){button.textContent='Харуна · Сякамати (отдельный участок)';return}
+ car=T.makeCar();pose=spawnPose(net);try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v?.version===1&&[v.pose?.x,v.pose?.z,v.pose?.heading,v.pose?.travel].every(Number.isFinite)&&v.pose.travel>=0&&footprint(net,v.pose)){pose={...v.pose};T.loadFuel(car,v.fuel)}}catch{}
+ prev=T.oldCar();ride=loaded;T.normalCar(car);ride.scene.add(T.rig);paused=false;acc=0;last=null;arm=null;trace=[];T.clearKeys();T.setPaused(false);T.menuLayer.hidden=true;root.style.display='';pause.textContent='Пауза';T.audioInit();drawStatus();button.textContent='Харуна · Сякамати (отдельный участок)';
+ }catch(e){button.textContent='Сякамати не загружен · повторить';console.error('Shakemachi candidate:',e)}
+ finally{busy=false;button.disabled=false}
+ }
+ button.onclick=begin;
+ window.addEventListener('pagehide',save);
+ window.addEventListener('keydown',e=>{if(ride&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)toggle()}},true);
+ return {failure:e=>{console.error('Shakemachi: returning to control course',e);if(ride)stop();button.textContent='Сякамати: ошибка просмотра · повторить'},get active(){return !!ride},get paused(){return paused},pause:()=>{if(!paused)toggle()},resume:()=>{if(paused)toggle()},
+ snapshot:()=>({active:!!ride,paused,arm,trace:[...trace],pose:pose&&{...pose},geometry:net&&{junction:net.node,arms:net.arms.map(a=>[a.id,a.length]),triangles:net.triangles.length},frontage:loaded?.house||null}),
+ frame(now){
+ if(!ride)return false;
+ const dt=last===null?0:clip((now-last)*.001,0,.1);last=now;const c=T.controls();if(!paused){acc+=dt;car.autoClutch=car.auto||c.autoClutch;car.clutchPedal=+c.clutch;
+ while(acc>=1/120){driveStep(net,pose,car,1/120,c.gas,c.brake,c.steer,c.hand,false);acc-=1/120}}
+ const contact=net.hit(pose.x,pose.z);if(!contact)throw Error('Lost road surface');
+ const grade=contact.normalX*Math.sin(pose.heading)-contact.normalZ*Math.cos(pose.heading);
+ T.setView(pose,contact.y,grade,car,dt,paused);
+ if(ride.house){const range=Math.hypot(pose.x-ride.house.x,pose.z-ride.house.z),lod=range<48?0:range<100?1:2;ride.models.forEach((m,i)=>m.visible=i===lod)}
+ ride.sun.position.set(pose.x-34,contact.y+50,pose.z-23);ride.sun.target.position.set(pose.x,contact.y,pose.z);T.render(ride.scene,car,dt,c,paused);
+ drawStatus();return true;
+ }};
+}

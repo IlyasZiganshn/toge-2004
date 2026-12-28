@@ -1,0 +1,29 @@
+{
+  "mirrorSnapshot": "root-v2-part2-shakemachi-02",
+  "manifestSHA256": "4d5d4f9c59823083b1074fbd5082085dda172a091cc7da050c478aa1524feb57",
+  "manifestURLCount": 407,
+  "sizeAndBlobVerifiedForAll": true,
+  "entryBlob": "c3622991eb863ef6d65cd5e617abaadf7245be80",
+  "runtimeSceneBlob": "5ccfe11df8853ba992419e84f0b95286cf058b1c",
+  "geoFilesComparedToSource": [
+    "COPERNICUS-NOTICE.txt",
+    "DATA-LICENCES.md",
+    "cop-dem-crop.json",
+    "derive.py",
+    "haruna-road.json",
+    "osm-snapshot.json",
+    "terrain-grid.json"
+  ],
+  "regionalAttributionLinkTargetsVerified": true,
+  "modelSHA256": [
+    "f9a1cd17cf6b80e6728104ee01ecb341e528382b09ef05a7bfe757b1feb1ea22",
+    "5c41387035405dcd48f3633003f9915aaf32183f1f7c582b0960b62665a42509",
+    "82af3312eb0c170ea8c308e883b6562f0e46507bb4adb59a1b0f04df84e6c309"
+  ],
+  "modelTriangles": [
+    4296,
+    2596,
+    1180
+  ],
+  "result": "PASS"
+}
