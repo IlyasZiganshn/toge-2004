@@ -1,0 +1,17 @@
+# World 03: Shakemachi / Haruna River crossing
+
+This structure belongs to the separately selectable route 33 three-arm network, not to the fictional main course. Use the junction’s lake arm, station **140.086–159.018 m** from its origin. The mapped river crosses at **148.601 m**. Both are reconstructed from pre-2017 OSM way/node revisions; see [the complete source/rights note](./BRIDGE-LICENCES.md). This is not a 2004 survey.
+
+## Native contract
+Place `bridge.mjs`, `river-data.mjs`, `river-source.json` and `BRIDGE-LICENCES.md` within the packaged assets/bridge/ directory, one level below the region runtime. No network requests are necessary to make the bridge.
+
+1. Call `const bridge = createBridge(net)` after the native `buildJunction(data)`. It validates anchors against the original vertices. Keep the original road triangles and physics; do not draw a second driving plane.
+2. Use `const ground = bridge.reshapeGround(buildGround(net,grid),grid)` *before* creating the ground mesh and return this exact ground to all systems. Render its `pos/idx/uv/col`; `ground.at(x,z)` samples the same triangles. This replaces complete terrain cells in one local rectangular patch (8× subdivision, ~0.75 m grid). At the outer seam all heights still lie on the original terrain. Beyond the patch the original sampling/vertices/triangles are unchanged.
+3. When extruding native shoulder/ground seam walls, iterate `bridge.solidEdgeIntervals(ax,az,bx,bz)`. Interpolate a retained end at each fractional t in its input segment first, then sample the replacement ground there. Never extrude the discarded interval, or the side of the bridge will be sealed shut. Four partial end segments are clipped exactly.
+4. Call `bridge.addToScene(T,scene,ground)` once at region construction; call `bridge.contains(x,z,margin)` to exclude silhouettes, trees and frontage from the water and structure envelope.
+5. The actual upper deck is the original physical asphalt/gravel mesh, over 85 clipped native source triangles, with a matching lowered soffit and edge faces. Fixed road edge collision is provided by native footprint limits; the modeled parapets do not narrow the original usable lanes. No separate rail impact dynamics, driveable riverbed or water simulation is claimed.
+
+The original game structure has three built-up girders, diaphragms, six bearing pads, two concrete bearing seats, four flared wing walls, outer kerbs/newels and double rail. There is no invented middle pier in the channel. The nominal slab thickness is 0.42 m and the structural depth to the bottom flange is nominally 1.10 m. Open reach is tied to six pinned river centerline points (~64.94 m); its terrain gradually returns to the native DSM and the modeled water naturally intersects the local banks. These dimensions are authorial, not measured. Channel model: water 7.35 m below the native center contact at the mapped crossing, downhill modeled gradient 2.8%, narrow variable bed roughly 0.28 m below the water. Clip water to actual refined terrain triangles; do not use a floating fixed-width strip. The upstream/downstream fades express limited modeled coverage, not a real-life dry boundary.
+
+## Reproduce
+From this folder: `node bridge.test.mjs`; from an assembled build: `node bridge.test.mjs /path/to/overlay/assets`. The same test uses the real production network interpolator/contact, triangulated geometry and bundled road/DSM files. `bridge-proof.json` records the source run. No browser, GPU, real hydrological survey or structural sign-off is claimed by the numerical test.

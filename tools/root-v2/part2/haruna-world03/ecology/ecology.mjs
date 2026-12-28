@@ -1,0 +1,56 @@
+// Standalone native Three adapter. World 02 and the control course never import into their scenes.
+import {planEcology,SPECIES} from './layout.mjs';
+import {decodeGlb,form} from './forms.mjs';
+const file=n=>new URL('./'+n,import.meta.url).href;
+export async function loadEcologyAssets(read=async href=>{const r=await fetch(href);if(!r.ok)throw Error(href+' HTTP '+r.status);return r.arrayBuffer()}){
+ const [cedar,fern]=await Promise.all(['SugiGrove.glb','FernBank.glb'].map(async n=>decodeGlb(await read(file(n)))));return {cedar,fern};
+}
+function metrics(layout){
+ const counts=Object.fromEntries(SPECIES.map(k=>[k,0])),stages=[0,0,0];for(const p of layout){counts[SPECIES[p.kind]]++;if(p.kind<3)stages[p.stage]++}
+ return {total:layout.length,trees:counts.sugi+counts.pine+counts.maple,understory:counts.fern+counts.sedge,species:counts,canopyStages:stages,placement:'designed / native road-adjusted terrain',active:[0,0,0]};
+}
+export function buildEcology(T,args){
+ const {assets,net}=args;if(!(assets?.cedar?.Trunk0&&assets?.fern?.FernA))throw Error('Ecology GLBs not ready');
+ if(!T.Instanced||!T.Matrix||!T.ecologyTexture)throw Error('Incomplete native ecology adapter');
+ const layout=planEcology(args),stats=metrics(layout),group=new T.Group();group.name='Shakemachi / summer forest and graded verge';
+ const pins={sugi:T.ecologyTexture(file('sugi-droop.webp')),fern:T.ecologyTexture(file('fern-scan.webp'))};
+ const materials={
+  opaque:new T.Material({vertexColors:true,roughness:.91,side:2}),
+  bark:new T.Material({...T.pbr('bark',1,1),vertexColors:true,roughness:.93,side:2}),
+  sugi:new T.Material({map:pins.sugi,vertexColors:true,side:2,alphaTest:.25,roughness:.94}),
+  fern:new T.Material({map:pins.fern,vertexColors:true,side:2,alphaTest:.34,roughness:.85})
+ };
+ const count=new Map(),cells=new Map(),batches=new Map(),levels=new Int8Array(layout.length).fill(-1),offset=new Int32Array(layout.length).fill(-1);
+ const loc=(kind,variant)=>kind+':'+variant;
+ layout.forEach((p,i)=>{const key=loc(p.kind,p.variant);count.set(key,(count.get(key)||0)+1);const x=Math.floor(p.x/28),z=Math.floor(p.z/28),ck=x+','+z;if(!cells.has(ck))cells.set(ck,{x:x*28+14,z:z*28+14,tree:99,low:99,ts:[],us:[]});cells.get(ck)[p.kind<3?'ts':'us'].push(i)});
+ let disposed=false;const geometries=[],M=new T.Matrix(),C=new T.Color();
+ function batch(p,lod){
+  const model=loc(p.kind,p.variant),key=model+':'+lod;
+  if(!batches.has(key)){const meshes=form(p.kind,p.variant,lod,assets).map(f=>{
+   const g=new T.Geometry();g.setAttribute('position',new T.Attr(f.p,3));g.setAttribute('uv',new T.Attr(f.uv,2));g.setAttribute('color',new T.Attr(f.c,3));g.setIndex(f.idx);g.computeVertexNormals();g.computeBoundingSphere();geometries.push(g);
+   const mesh=new T.Instanced(g,materials[f.mat],count.get(model));mesh.name=SPECIES[p.kind]+' '+p.variant+' L'+lod+' '+f.mat;
+   mesh.count=0;mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.castShadow=p.kind<3&&lod===0;group.add(mesh);return mesh;
+  });batches.set(key,{meshes,members:[]})}return batches.get(key)
+ }
+ function move(i,lod){const prev=levels[i],p=layout[i];if(prev===lod)return;
+  if(prev>=0){const b=batch(p,prev),last=b.members.length-1,k=offset[i],other=b.members[last];if(k!==last){b.members[k]=other;offset[other]=k}
+   b.members.pop();for(const m of b.meshes){if(k!==last){m.instanceMatrix.array.copyWithin(16*k,16*last,16*last+16);if(m.instanceColor)m.instanceColor.array.copyWithin(3*k,3*last,3*last+3)}m.count=last;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.visible=last>0}stats.active[prev]--;
+  }
+  levels[i]=lod;if(lod<0){offset[i]=-1;return}
+  const b=batch(p,lod),k=b.members.length;b.members.push(i);offset[i]=k;
+  const c=Math.cos(p.rot)*p.r,s=Math.sin(p.rot)*p.r;M.set(c,0,s,p.x,0,p.h,0,p.y,-s,0,c,p.z,0,0,0,1);
+  C.setRGB(p.tone,p.tone*(p.kind===2?1.015:1),p.tone*(.97+.01*p.stage));
+  for(const m of b.meshes){m.setMatrixAt(k,M);m.setColorAt(k,C);m.count=k+1;m.visible=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}stats.active[lod]++;
+ }
+ function update(x,z){if(disposed||!Number.isFinite(x)||!Number.isFinite(z))return;
+  for(const cell of cells.values()){
+   const d=Math.hypot(Math.max(0,Math.abs(x-cell.x)-14),Math.max(0,Math.abs(z-cell.z)-14));
+   const tree=d<(cell.tree===0?70:61)?0:d<(cell.tree===1?196:178)?1:2,low=d<(cell.low===0?52:44)?0:-1;
+   if(tree!==cell.tree){cell.tree=tree;for(const i of cell.ts)move(i,tree)}
+   if(low!==cell.low){cell.low=low;for(const i of cell.us)move(i,low)}
+  }
+ }
+ update(net.origin[0],net.origin[2]);
+ function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();group.clear()}
+ return {group,layout,stats,update,dispose};
+}

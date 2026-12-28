@@ -1,0 +1,157 @@
+{
+  "method": "Release modules; independent X/Z indexed triangle overlap, world-space batch matrices, disk/triangle distance. Not a browser or survey.",
+  "bridge": {
+    "spanM": 18.93130952,
+    "roadAboveSoil": {
+      "intersections": 2741,
+      "extremumVertices": 9697,
+      "projectedAreaM2": 311.39236104,
+      "minM": 0.42514905,
+      "maxM": 7.67984122
+    },
+    "roadAboveWater": {
+      "intersections": 329,
+      "extremumVertices": 1145,
+      "projectedAreaM2": 29.29814908,
+      "minM": 7.0194507,
+      "maxM": 7.62731888
+    },
+    "waterAboveBed": {
+      "intersections": 1030,
+      "extremumVertices": 3108,
+      "projectedAreaM2": 198.67816133,
+      "minM": 0.003,
+      "maxM": 0.30377178
+    },
+    "centralGirderSurfacesAboveSoil": {
+      "intersections": 2644,
+      "extremumVertices": 9780,
+      "projectedAreaM2": 71.00587246,
+      "minM": 3.53037598,
+      "maxM": 7.258869
+    },
+    "slabUndersideMinusPhysicalRoad": {
+      "intersections": 93,
+      "extremumVertices": 285,
+      "projectedAreaM2": 150.24336455,
+      "minM": -0.42,
+      "maxM": -0.42
+    },
+    "deckProjectedAreaM2": 150.24336455,
+    "footBottomMinusSoil": {
+      "intersections": 277,
+      "extremumVertices": 1008,
+      "projectedAreaM2": 28.61158422,
+      "minM": -3.64192595,
+      "maxM": -0.34986437
+    }
+  },
+  "ecology": {
+    "layoutCount": 12970,
+    "counts": {
+      "sugi": 4798,
+      "pine": 1975,
+      "maple": 2728,
+      "fern": 2046,
+      "sedge": 1423
+    },
+    "maxRootToActualIndexedGroundM": 0,
+    "minCrownToActualRoadM": 0.45115352,
+    "minCrownToActualWaterM": 3.89329138,
+    "minCrownToFrontageEnvelopeM": 1.58901763,
+    "consecutiveIndependentRuns": 2,
+    "deterministicTrace": {
+      "rows": [
+        {
+          "levels": [
+            475,
+            578,
+            8804
+          ],
+          "identityAndLOD": "a3ebafed397a5bfce153c3cd4bedb680e4660d8d5b5df643bc45c6c852fd06c1"
+        },
+        {
+          "levels": [
+            377,
+            626,
+            8744
+          ],
+          "identityAndLOD": "370d366798402678b561e27a377540501cf1769373ac9479536f4f9192333d96"
+        },
+        {
+          "levels": [
+            357,
+            476,
+            8895
+          ],
+          "identityAndLOD": "d297b0fbeb54c6de8bdbfef3ce345b8a0a6605914272ebcceb8b6b9d1ac06a55"
+        },
+        {
+          "levels": [
+            282,
+            625,
+            8777
+          ],
+          "identityAndLOD": "e96d7a7605cc94fe04bf4b4cecdd4ef8ccdee3af1acbf2a044b84e2312949bad"
+        },
+        {
+          "levels": [
+            309,
+            529,
+            8881
+          ],
+          "identityAndLOD": "68c196eb5ed8c73e00ffe35ee8d5b40768030fab7a8be8ab6f7ca887dbe04fd3"
+        },
+        {
+          "levels": [
+            280,
+            468,
+            8895
+          ],
+          "identityAndLOD": "d892d64d7112f49128b464b84d03a85b636c67c12fe5f69e07fb9486e76c5c5e"
+        },
+        {
+          "levels": [
+            296,
+            537,
+            8865
+          ],
+          "identityAndLOD": "902b0e70fd8e094733ff89ef09015975ef80c9d11835a589d85aa5e7076bab6f"
+        },
+        {
+          "levels": [
+            364,
+            688,
+            8728
+          ],
+          "identityAndLOD": "68d630cd7b0c38bc39570b2803d1e5ebbc06fcd4eb1bc10bc9571b86e31703ad"
+        },
+        {
+          "levels": [
+            249,
+            575,
+            8762
+          ],
+          "identityAndLOD": "dd97ba9db4fb9b5512ab14e95655e8795681d070e425c207e8cf02fda90ab675"
+        },
+        {
+          "levels": [
+            330,
+            748,
+            8665
+          ],
+          "identityAndLOD": "0a4f2c3376a3e04aa6097481cd7ad37e07bf7a9e785cf054f21f1bbe0fd5e172"
+        },
+        {
+          "levels": [
+            481,
+            592,
+            8784
+          ],
+          "identityAndLOD": "699e8d540443e64b08ebe7b26ef2fe39b4da91c1ebd9267a3d491187a98241db"
+        }
+      ],
+      "matrixSamples": 107634
+    }
+  }
+}

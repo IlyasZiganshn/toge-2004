@@ -1,0 +1,71 @@
+{
+  "sourceBridgeWay": "198364672 v4",
+  "sourceRiverWay": "60716302 v4",
+  "anchorFromS": 140.08645,
+  "anchorToS": 159.01776,
+  "span": 18.93131,
+  "riverExcerptLength": 64.93962,
+  "crossingStation": 148.60101,
+  "nativeContactSha256": "3eea972c3679b731b370fdee74bafa10c0de7a693104b0eaf2fc9235099ec966",
+  "roadTests": 1771,
+  "footprints": 506,
+  "refinedCellM": [
+    0.74686,
+    0.7488
+  ],
+  "nativeRoadFaces": 7767,
+  "nativeFacesDefiningDeck": 85,
+  "minGirderGroundGapCentralOpeningM": 3.43879,
+  "minCarriagewayGroundGapAcrossBothApproachesM": 0.4353,
+  "minFoundationBurialM": 0.34987,
+  "modelledWaterDepthAtMappedCrossingM": 0.2403,
+  "wetAreaM2": 198.75655,
+  "allWetTrianglesChecked": 1030,
+  "minMaxWaterGapM": [
+    0.00321,
+    0.2908
+  ],
+  "terrainEdgeMismatchM": 0,
+  "groundAtVsRenderedTriangleMaxErrorM": 0,
+  "maxOutsideChange": 0,
+  "openedShoulderLengths": [
+    18.93509,
+    18.93692
+  ],
+  "partiallyClippedBoundaryEdges": 4,
+  "parts": [
+    {
+      "name": "Deck underside and fascia",
+      "triangles": 167
+    },
+    {
+      "name": "Plate girders and end diaphragms",
+      "triangles": 1356
+    },
+    {
+      "name": "Concrete abutments and splayed wings",
+      "triangles": 72
+    },
+    {
+      "name": "Bearing pads",
+      "triangles": 72
+    },
+    {
+      "name": "Outside kerbs and terminal newels",
+      "triangles": 344
+    },
+    {
+      "name": "Painted steel posts",
+      "triangles": 336
+    },
+    {
+      "name": "Double rail with terminal returns",
+      "triangles": 560
+    },
+    {
+      "name": "Haruna River · modelled water stage",
+      "triangles": 1030
+    }
+  ],
+  "gpuOrHistoricalSurveySignoff": false
+}

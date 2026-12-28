@@ -1,0 +1,46 @@
+{
+  "attributionAndSourceFiles": true,
+  "bootstrapAndLocalESMSyntaxChecks": 21,
+  "browserOrGPUSignoff": false,
+  "candidateEntry": "assets/game-shakemachi-0d2997b1d38c2cf6.js",
+  "controlBundleOtherwiseByteExact": true,
+  "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+  "indexedUniqueHTTP200": 421,
+  "inputPins": {
+    "asset-origins.json": "d8c06871e1cbf150542d80e287e313b4879ac9cd",
+    "assets/game-shakemachi-c3622991eb863ef6.js": "c3622991eb863ef6d65cd5e617abaadf7245be80",
+    "assets/haruna-network.mjs": "ef7e2ad910d0fc3dc75ccf805fa02ba5086c1ab8",
+    "assets/haruna-runtime.mjs": "5ccfe11df8853ba992419e84f0b95286cf058b1c",
+    "index.html": "e295bf3915f4a09075689f3d0f0b0c25042d10ea"
+  },
+  "manifestBlob": "e517208d05befe9627a94f524a899551b18afeb9",
+  "mirrorTree": {
+    "files": 425,
+    "sha256": "78ae8970a80f808fc0c03f4e56162635e5458ede7f46f077110f41af7ebc227c"
+  },
+  "networkAndWheelSolverUnchanged": true,
+  "networkBlob": "ef7e2ad910d0fc3dc75ccf805fa02ba5086c1ab8",
+  "newAssets": {
+    "ecology/FernBank.glb": {
+      "meshes": 4,
+      "sha256": "3c73a63906064365502481e9a1d31aa017562918cbf97f27b6b5607e98954b12"
+    },
+    "ecology/SugiGrove.glb": {
+      "meshes": 6,
+      "sha256": "bc3f11f98aa12072a488671c4463c01773927b3a5472e9c98a96122348a8f666"
+    },
+    "ecology/fern-scan.webp": {
+      "sha256": "75e02620ec9366f65427bb83c61e3cdeb0ca5c0a0065469273d4936b8a223d4f"
+    },
+    "ecology/sugi-droop.webp": {
+      "sha256": "51bb5721f00af6ac87f23c231cdd1656c73178bbd50583eecd3edc6e6fd3c53c"
+    }
+  },
+  "overlayTree": {
+    "files": 43,
+    "sha256": "a43d4e9a8351ad19bb26fa0bc2f2b7974bf97baf6f68c1d19054490d0bfbae56"
+  },
+  "route": "/toge-2004/preview/root-v2-part2-shakemachi-03/",
+  "runtimeBlob": "bb2f071feea8aa6acf6907bf5c87ab5151e38b81",
+  "threeValidGLBHeaders": true
+}
