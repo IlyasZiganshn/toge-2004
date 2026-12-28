@@ -102,5 +102,12 @@ export function buildDaylight(T,scene,sun,hemi,ecology){
   }else counts.refresh=false;
   return {enabled:true,refresh,exposure:day.exposure,light:sun}
  };
- return {update,solar:day.solar,stats:()=>({...counts,day:day.solar.clock,basis}),capacity:pool,dispose(){for(const {meshes} of caster.values())for(const m of meshes)m.dispose?.();day.dispose?.();group.clear()}}
+ function restore(){
+  // Native Three re-created its GL internals. GPU-only light content has no
+  // surviving pixels: regenerate the PMREM and discard the old shadow RT.
+  day.restore();
+  const sh=sun.shadow;sh.map=null;sh.mapPass=null; // old-context handles are already invalid; do not call old dispose handlers
+  sun.castShadow=false;sh.needsUpdate=false;last=null;enabled=false;refreshTime=-Infinity;versions.clear();counts={};
+ }
+ return {update,restore,solar:day.solar,stats:()=>({...counts,day:day.solar.clock,basis}),capacity:pool,dispose(){for(const {meshes} of caster.values())for(const m of meshes)m.dispose?.();day.dispose?.();group.clear()}}
 }
