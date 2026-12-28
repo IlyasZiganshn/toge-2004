@@ -1,0 +1,103 @@
+{
+  "check": "native-scene",
+  "result": {
+    "activePhysicalGraph": [
+      {
+        "arm": "inbound",
+        "from": "south",
+        "s0": 1150.1554510480487,
+        "s1": 0,
+        "to": "junction"
+      },
+      {
+        "arm": "lake",
+        "from": "junction",
+        "s0": 0,
+        "s1": 3675.635083823076,
+        "to": "lake-limit"
+      },
+      {
+        "arm": "shrine",
+        "from": "junction",
+        "s0": 0,
+        "s1": 221.28423282458544,
+        "to": "shrine-limit"
+      },
+      {
+        "arm": "r28east",
+        "from": "lake-limit",
+        "s0": 0,
+        "s1": 1036.16269301869,
+        "to": "r28east-limit"
+      },
+      {
+        "arm": "r28north",
+        "from": "lake-limit",
+        "s0": 0,
+        "s1": 997.7830717223527,
+        "to": "shore-west"
+      },
+      {
+        "arm": "r28north",
+        "from": "shore-west",
+        "s0": 997.7830717223527,
+        "s1": 1086.1253870410585,
+        "to": "r28north-limit"
+      },
+      {
+        "arm": "shore-circuit",
+        "from": "shore-west",
+        "s0": 0,
+        "s1": 4850.155678226646,
+        "to": "r28east-limit"
+      }
+    ],
+    "actualGlbHeadersChecked": 3,
+    "checkedWebPFiles": [
+      "ecology/sugi-droop.webp",
+      "ecology/fern-scan.webp"
+    ],
+    "drawCallsToRendererFixture": 645,
+    "driveM": 32.74598434428092,
+    "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "escapePauseAndExit": true,
+    "fixtureUsesNativeCamera": true,
+    "isolatedResumedCheckpoint": true,
+    "localGLBRequests": [
+      "haruna-road.json",
+      "terrain-grid.json",
+      "ecology/SugiGrove.glb",
+      "ecology/FernBank.glb",
+      "lake/haruna-lake.json"
+    ],
+    "localRegionNoticeLinks": true,
+    "menuLaunch": true,
+    "nativeBridgeDrive": {
+      "exitedOtherEnd": true,
+      "nativeImpactCount": 0,
+      "onDeckCentres": 262,
+      "spanM": 18.931309523666982,
+      "startedBeyondAbutment": true,
+      "steps": 373,
+      "wheelProbes": 1048
+    },
+    "nativeBridgeMeshCount": 8,
+    "nativeControlCheckpointUnchanged": true,
+    "nativeInstancedForestBatches": 37,
+    "nativeThreeRoadFaces": 72376,
+    "nativeThreeTerrainFaces": 124104,
+    "nativeW06SceneNames": [
+      "Haruna / R28 modeled earthwork: gravel crest and seeded batters",
+      "Haruna / R28 original rough-stone toe dressing",
+      "Haruna lakeshore | fictional 2004 boat concession"
+    ],
+    "realBrowserWebGL": false
+  },
+  "verifiedInput": {
+    "executableSourceSHA256": "be4fab7aa3a77530247157ca10b2de91eb4b655795b5c2aed45d2d8b9e651146",
+    "overlay": {
+      "files": 103,
+      "sha256": "a1ad39c58448e90c6aaa1f418868bc8661d57b89a88685ee588f390172698e51"
+    }
+  }
+}

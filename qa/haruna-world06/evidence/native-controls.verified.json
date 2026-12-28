@@ -1,0 +1,203 @@
+{
+  "check": "native-controls",
+  "result": {
+    "controlEntryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "controlGeometryTests": {
+      "actual ground mesh and 64m adjoining geometry/normal seams": {
+        "degenerate3D": 0,
+        "invertedXZ": 0,
+        "refined": 9623,
+        "seams": {
+          "maxNormalDelta": 0,
+          "missing": 0,
+          "pairs": 33,
+          "vertices": 1096
+        },
+        "status": "PASS",
+        "triangles": 92483,
+        "vertices": 48459
+      },
+      "actual road strip seams and road-index wheel collision": {
+        "maxRoadDisplacementM": 0.006675408234042557,
+        "maxSeamM": 0,
+        "misses": 0,
+        "missing": 0,
+        "status": "PASS",
+        "vertices": 891,
+        "wheelQueries": 1724
+      },
+      "ground collision sampler vs actual triangles": {
+        "ambiguous": 0,
+        "maxDistanceToRenderedSurfaceM": 1.7763568394002505e-15,
+        "mismatch": 0,
+        "noTriangle": 0,
+        "samples": 867,
+        "status": "PASS",
+        "worst": []
+      },
+      "native car footprint/rail clearance and layby": {
+        "laneSamples": 2048,
+        "minLaneClearanceM": 1.3920004662711198,
+        "note": "Existing left layby and actual body footprint only",
+        "parkS": [
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241
+        ],
+        "parkUsableAtXMinus6_1": 34,
+        "status": "PASS",
+        "violations": 0
+      },
+      "native centerline deterministic including ring cache rewind": {
+        "altitudeRangeM": 11.892032252568871,
+        "extensionSampleM": 6144,
+        "hash": "090cd07acf644a984daff426974b399b812605621dc2f27bf915d84b6dbd8b1c",
+        "literalChainageM": 2048,
+        "maxGradePct": 8.72549688308235,
+        "maxStepXZ": 1.0000000000004496,
+        "minStepXZ": 0.9999999999995595,
+        "status": "PASS"
+      },
+      "native feature mapping and authored road categories": {
+        "character": "single s-axis; shuffled scenery is not geographic network",
+        "counts": {
+          "bore": 128,
+          "gallery": 64,
+          "sky": 1856
+        },
+        "layby": [
+          192,
+          256
+        ],
+        "repeatedBankM": 2048,
+        "seed2004SecondBank": [
+          320,
+          384,
+          448,
+          512,
+          576,
+          640,
+          704,
+          768,
+          832,
+          1600,
+          1664,
+          1728,
+          1792,
+          1856,
+          1152,
+          1216,
+          1280,
+          896,
+          960,
+          1024,
+          1088,
+          0,
+          64,
+          128,
+          192,
+          256,
+          1344,
+          1408,
+          1472,
+          1536,
+          1920,
+          1984
+        ],
+        "status": "PASS"
+      },
+      "real DEM transect and ecology sampling": {
+        "classes": {
+          "0": 3998,
+          "1": 1600,
+          "2": 4571,
+          "3": 3611,
+          "4": 2778
+        },
+        "finite": 16558,
+        "moistureRange": [
+          0,
+          1
+        ],
+        "quantizedSamples": 11730,
+        "rockRange": [
+          0,
+          0.96
+        ],
+        "status": "PASS",
+        "terrainRangeM": [
+          -87.0078125,
+          132.3960509033649
+        ]
+      }
+    },
+    "menu": [
+      {
+        "checks": [
+          "menu → map → destination → map back",
+          "fuel 13.75 L → 55 L; save callback and disabled state",
+          "HUD pause/hide, translated guidance and arrival",
+          "non-free, seed and corridor gating",
+          "same store/rehydration and route clear"
+        ],
+        "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+        "method": "shipped HTML and imports, exact compiled menu wiring/native geometry; DOM + car state fixtures, no browser",
+        "result": "PASS",
+        "verifiedImports": 14
+      },
+      {
+        "checks": [
+          "menu → map → destination → map back",
+          "fuel 13.75 L → 55 L; save callback and disabled state",
+          "HUD pause/hide, translated guidance and arrival",
+          "non-free, seed and corridor gating",
+          "same store/rehydration and route clear"
+        ],
+        "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+        "method": "shipped HTML and imports, exact compiled menu wiring/native geometry; DOM + car state fixtures, no browser",
+        "result": "PASS",
+        "verifiedImports": 14
+      }
+    ],
+    "sameGeometryObservations": true,
+    "scope": "Both shipped HTML/entries, DOM fixtures and numerical control; not actual browser/GPU."
+  },
+  "verifiedInput": {
+    "executableSourceSHA256": "be4fab7aa3a77530247157ca10b2de91eb4b655795b5c2aed45d2d8b9e651146",
+    "overlay": {
+      "files": 103,
+      "sha256": "a1ad39c58448e90c6aaa1f418868bc8661d57b89a88685ee588f390172698e51"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "method": "Compiled numerical proof against pinned W06 assets. Not visual browser verification. Distances below are repeated test travel, not unique route kilometres.",
+  "lapMetres": 13685.169043599999,
+  "lapTicks": 331251,
+  "lapGeometricWheelChecks": 1325004,
+  "allTestMetres": 14463.74923932,
+  "allTestTicks": 367062,
+  "allGeometricWheelChecks": 1468248,
+  "newOverlapPairs": 0,
+  "unchangedWorld05Triangles": 40722,
+  "sha256": {
+    "clockwise.json": "1413fe8551c0a1a71c0be99fc50d49e25ad379267bc7bcb45a43f00fe55235ff",
+    "cornerForward.json": "0850c38828d1ced13fe3f5b70573a48997da30eb7d2f8ed29205984592afd01c",
+    "cornerReverse.json": "fca838076627d3d164b1dc104d342c7e08f20128e929a7421bcdc74c5fa8d01f",
+    "counterclockwise.json": "c82e5094342f7c0c6bea2e882131f73934fa4e0a79758c377cc726180bfc7dc5",
+    "geometry.json": "37b85f7ec54459ab9323c5161a2d0df19849d19272c88453024db8f2516dbb78",
+    "northToShore.json": "64a71e3f4c8932837235d80b58d16282171d77fa822d32e6b1b5514ae862942c",
+    "shoreToNorth.json": "b205bbbcfea47641eef14d4c842909e78ca606b155c38d8698d3e259a034f4c6",
+    "shoreToSouth.json": "a2294c7a430a2e24a12de59ac00d65aa3086bd7c7bdf34e325601d97157f2517",
+    "southToShore.json": "474c9b8e9477e6f44d90f56559873d28143d3783cd831d2b1916ac88e99ffb0a",
+    "turnForward.json": "f8ac1e278f9ee66f8d8f8a482f15581bbdc0c0adff004e6a1546ea6348c5e16c",
+    "turnReverse.json": "f48fc85d7511df536f99b78622c1c16f395014901de922f24c8ee4ee9e0dcbbe"
+  }
+}

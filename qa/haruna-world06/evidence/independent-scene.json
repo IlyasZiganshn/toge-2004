@@ -1,0 +1,107 @@
+{
+  "scope": "Original shipped Three.BufferGeometry, Float32BufferAttribute, matrices/normals, PBR materials; rendered arrays before GL upload, no GPU or screenshot claims. Tests all three asset LODs, exact runtime mask union on real population.",
+  "hashes": {
+    "game-shakemachi-0d2997b1d38c2cf6.js": "3cadc1071310aa6fab796471ae73e756c6d3d6539c6e322c9e1378476dab22f9",
+    "haruna-runtime.mjs": "4b1f76ed8181b86fc39b95f828cf85ee13ffb4d874453709c0580f5b8e67263d",
+    "haruna-road.json": "e5ff0b814b333e7dd4ab4bfd30ae6979a9d311dd76e18321411fc00833231dd6",
+    "terrain-grid.json": "e45e0905a95c30f49972e9bfe7a9640afa72dc1d89c34cf479555eb054524f92",
+    "ecology/layout.mjs": "1fbb7e2f618351d8af0258a0e2360f3c62d3041571304085ae93c56dab8aaf82",
+    "terrain-detail/terrain-detail.mjs": "9c5498289d2b316c4897bdbc9527abe248371d0e51c6db0a33c203db9f341437",
+    "environment/lake-lot.mjs": "c1daceffee8efd49de33bb519521427f089bb5765d8908552e98c2709b183fc3",
+    "environment/boathouse-geometry.mjs": "0f82c79ebf965419277475fffd96288f934a41b6164acb3c9a16367dd50a2f5b"
+  },
+  "threeSliceSHA256": "c025b23f15c948841d55cd7ecbb158f905450228e3bc3325b3b1d2fa3c72bb0e",
+  "nativeMeshes": 31,
+  "trianglesByActualGroup": {
+    "concession/Dry packed maintenance terrace": 204,
+    "concession/kiosk / LOD 0": 1804,
+    "concession/kiosk / LOD 1": 612,
+    "concession/kiosk / LOD 2": 270,
+    "concession/boat / LOD 0": 1420,
+    "concession/boat / LOD 1": 456,
+    "concession/boat / LOD 2": 376,
+    "concession/oarRack / LOD 0": 588,
+    "concession/oarRack / LOD 1": 328,
+    "concession/oarRack / LOD 2": 240,
+    "earthwork/Haruna / R28 modeled earthwork: gravel crest and seeded batters": 4464,
+    "earthwork/Haruna / R28 original rough-stone toe dressing": 1932
+  },
+  "concessionVertices": 18894,
+  "earthworkVertices": 4872,
+  "concessionOrApronRoadVertices": 0,
+  "shorelineWetVertices": 0,
+  "outsideOwnExclusion": 0,
+  "invalidGeometryNormals": 0,
+  "minimumLocalDryDistanceM": 19.978171676516084,
+  "minimumNonFoundationPropReliefOverGroundM": 0.10950633280845068,
+  "minimumReliefByRealizedPartM": {
+    "Dry packed maintenance terrace/2004 rental concession / mineral": -0.04000005034458809,
+    "kiosk / LOD 0/2004 rental concession / mineral": -0.3688543616116249,
+    "kiosk / LOD 0/2004 rental concession / painted": 0.265788820809405,
+    "kiosk / LOD 0/2004 rental concession / timber": 0.260068854111978,
+    "kiosk / LOD 0/2004 rental concession / zinc": 0.3439225113897919,
+    "kiosk / LOD 0/2004 rental concession / glazing": 1.1660887805879838,
+    "kiosk / LOD 1/2004 rental concession / mineral": -0.3688543616116249,
+    "kiosk / LOD 1/2004 rental concession / painted": 0.265788820809405,
+    "kiosk / LOD 1/2004 rental concession / timber": 0.260068854111978,
+    "kiosk / LOD 1/2004 rental concession / zinc": 1.1349388196840664,
+    "kiosk / LOD 1/2004 rental concession / glazing": 1.1660887805879838,
+    "kiosk / LOD 2/2004 rental concession / mineral": -0.3688543616116249,
+    "kiosk / LOD 2/2004 rental concession / painted": 0.265788820809405,
+    "kiosk / LOD 2/2004 rental concession / timber": 0.260068854111978,
+    "kiosk / LOD 2/2004 rental concession / zinc": 1.780925624266672,
+    "boat / LOD 0/2004 rental concession / timber": 0.10950633280845068,
+    "boat / LOD 0/2004 rental concession / hull": 0.6961713826156029,
+    "boat / LOD 0/2004 rental concession / painted": 0.7341713702178367,
+    "boat / LOD 0/2004 rental concession / zinc": 1.0723168581388336,
+    "boat / LOD 1/2004 rental concession / timber": 0.10950633280845068,
+    "boat / LOD 1/2004 rental concession / hull": 0.7015800695766075,
+    "boat / LOD 1/2004 rental concession / painted": 0.7397306666496775,
+    "boat / LOD 2/2004 rental concession / timber": 0.10950633280845068,
+    "boat / LOD 2/2004 rental concession / hull": 0.6961713826156029,
+    "boat / LOD 2/2004 rental concession / painted": 0.7341713702178367,
+    "oarRack / LOD 0/2004 rental concession / timber": 0.1723815082626743,
+    "oarRack / LOD 0/2004 rental concession / painted": 1.5059073973519048,
+    "oarRack / LOD 1/2004 rental concession / timber": 0.1723815082626743,
+    "oarRack / LOD 2/2004 rental concession / timber": 0.1723815082626743
+  },
+  "levelsAtDistances": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      2,
+      2,
+      2
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      2,
+      2,
+      2
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "plantFootprints": 114216,
+  "plantFootprintsInExcludedRegions": 0
+}

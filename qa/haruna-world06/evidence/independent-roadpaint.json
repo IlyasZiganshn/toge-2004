@@ -1,0 +1,20 @@
+{
+  "method": "Verified original third-stage result with all executable/data dependencies of this isolated check byte-identical in fourth candidate.",
+  "matchedThirdToFourthInputs": {
+    "haruna-road.json": "e5ff0b814b333e7dd4ab4bfd30ae6979a9d311dd76e18321411fc00833231dd6",
+    "haruna-runtime.mjs": "4b1f76ed8181b86fc39b95f828cf85ee13ffb4d874453709c0580f5b8e67263d",
+    "haruna-network.mjs": "2495cbad1538a07480d3f2e3a0f349a7d3c987845bbe1dd6de2833a09d558507",
+    "world05-junction.mjs": "78c9a38b6f9ee76f4ba3466e0a86087e6f355240e447f203f3b50d8acfea3bca",
+    "world06-network.mjs": "7919d17018ab9075640833dbb7f86f3a02e9d207b6c4a2ddca3e43621d317bb0"
+  },
+  "result": {
+    "scope": "Every new paint triangle projected against indexed road faces, integral area and extrema of the vertical separation, not GPU rendering.",
+    "networkSHA256": "7919d17018ab9075640833dbb7f86f3a02e9d207b6c4a2ddca3e43621d317bb0",
+    "runtimeSHA256": "4b1f76ed8181b86fc39b95f828cf85ee13ffb4d874453709c0580f5b8e67263d",
+    "newPaintTriangles": 11978,
+    "overlapPolygons": 57788,
+    "maxUncoveredPlanAreaPerTriangleM2": 8.976708265606703e-12,
+    "lowestPaintAboveRoadM": 0.006788658964978822,
+    "highestPaintAboveRoadM": 0.02630359598646237
+  }
+}

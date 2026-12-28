@@ -1,0 +1,28 @@
+{
+  "oldTriangles": 40722,
+  "unchangedOldTriangles": 40722,
+  "newTriangles": 31654,
+  "newRoadKm": 4.850155678226646,
+  "graphEdges": 7,
+  "graphVertices": 7,
+  "cycleRank": 1,
+  "existingOuterMarkSectionsRemoved": 13,
+  "westCollar": {
+    "hostSide": 1,
+    "hostStart": 987.1670212680749,
+    "hostEnd": 1011.6529449723257,
+    "branchStart": 10.5
+  },
+  "indexWelds": 26,
+  "connectedRoadVertexCount": 45238,
+  "barycentricProbes": 94962,
+  "wrongContact": 0,
+  "overlapPairs": 0,
+  "overlapExamples": [],
+  "vehiclePoses": 47942,
+  "geometryWheelProbes": 191768,
+  "maxGradeByNewSurface": {
+    "shore-circuit": 0.16512269348843725,
+    "shore-west": 0.09645145570138364
+  }
+}

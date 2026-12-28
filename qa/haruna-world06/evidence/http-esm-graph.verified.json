@@ -1,0 +1,97 @@
+{
+  "check": "http-esm-graph",
+  "result": {
+    "activeModules": [
+      "assets/astra-cull.mjs",
+      "assets/astra-fuel.mjs",
+      "assets/astra-optics.mjs",
+      "assets/astra-part2-botany.mjs",
+      "assets/astra-part2-drainage.mjs",
+      "assets/astra-part2-route.mjs",
+      "assets/astra-refill.mjs",
+      "assets/astra-stream.mjs",
+      "assets/astra-tyres.mjs",
+      "assets/bridge/bridge.mjs",
+      "assets/bridge/river-data.mjs",
+      "assets/ecology/ecology.mjs",
+      "assets/ecology/forms.mjs",
+      "assets/ecology/layout.mjs",
+      "assets/environment/boathouse-geometry.mjs",
+      "assets/environment/lake-lot.mjs",
+      "assets/frame-monitor.mjs",
+      "assets/game-shakemachi-0d2997b1d38c2cf6.js",
+      "assets/haruna-network.mjs",
+      "assets/haruna-runtime.mjs",
+      "assets/lake/haruna-lake.mjs",
+      "assets/loads.mjs",
+      "assets/road-index.mjs",
+      "assets/scatter.mjs",
+      "assets/terrain-detail/terrain-detail.mjs",
+      "assets/world05-junction.mjs",
+      "assets/world06-ground.mjs",
+      "assets/world06-network.mjs"
+    ],
+    "attributionAndSourceFiles": true,
+    "bootstrapAndLocalESMSyntaxChecks": 28,
+    "browserOrGPUSignoff": false,
+    "candidateEntry": "assets/game-shakemachi-0d2997b1d38c2cf6.js",
+    "changedParentResources": [
+      "assets/DATA-LICENCES.md",
+      "assets/ecology/layout.mjs",
+      "assets/haruna-network.mjs",
+      "assets/haruna-road.json",
+      "assets/haruna-runtime.mjs",
+      "assets/terrain-grid.json",
+      "index.html"
+    ],
+    "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "indexedUniqueHTTP200": 481,
+    "inputPins": {
+      "asset-origins.json": "b0ad0e7ed7fac5bfa30ddfac227897e8b01bfe36",
+      "assets/ecology/layout.mjs": "cba603f83968acaed8479ac8f07d8f45fbd96221",
+      "assets/game-shakemachi-0d2997b1d38c2cf6.js": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+      "assets/haruna-network.mjs": "d4b7d45cb8724fc3863b9ba22ff50374cc6796d5",
+      "assets/haruna-road.json": "bbd186ca14048fb9213ff2a396112542484ae9d5",
+      "assets/haruna-runtime.mjs": "31ea0a0d8b58cca0fe84903888c2828adcc665e3",
+      "assets/terrain-grid.json": "5e97af51670231e063b9aff75df6fdd004bd73cf",
+      "index.html": "71f68050176e8d3e50c8e14ee562a5614b6c7a45"
+    },
+    "manifestBlob": "7fa468148f10e9c63b172136301bfc63c751e5ac",
+    "mirrorTree": {
+      "files": 485,
+      "sha256": "9492c9e67a85c3dc01de92f04ae73fee9cddbcd57a45b63bd2389a00f4573dd5"
+    },
+    "networkBlob": "91b4ce755e68cc61fe7ba06e0b088bb92b189286",
+    "overlayTree": {
+      "files": 103,
+      "sha256": "a1ad39c58448e90c6aaa1f418868bc8661d57b89a88685ee588f390172698e51"
+    },
+    "packagedGeodataReproduces": true,
+    "physicalGraph": {
+      "W05EdgesAndNodesExact": true,
+      "addedHorizontalM": 4850.156,
+      "cycleRank": [
+        0,
+        1
+      ],
+      "newDSMSize": [
+        161,
+        187
+      ],
+      "newUniqueHorizontalM": 12019.519,
+      "oldDSMPostsUnchanged": 23994,
+      "oldUniqueHorizontalM": 7169.363,
+      "uniqueLapHorizontalM": 6884.101
+    },
+    "route": "/toge-2004/preview/root-v2-part2-shakemachi-06/",
+    "runtimeBlob": "1a0aa2131336980b1800db41271b1ae8f7d23e4e",
+    "threeValidGLBHeaders": true
+  },
+  "verifiedInput": {
+    "executableSourceSHA256": "be4fab7aa3a77530247157ca10b2de91eb4b655795b5c2aed45d2d8b9e651146",
+    "overlay": {
+      "files": 103,
+      "sha256": "a1ad39c58448e90c6aaa1f418868bc8661d57b89a88685ee588f390172698e51"
+    }
+  }
+}

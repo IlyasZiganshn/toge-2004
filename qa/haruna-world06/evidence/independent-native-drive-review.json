@@ -1,0 +1,189 @@
+{
+  "scope": "Independent reader validated all six executable/data pins plus entry against fourth distribution, both lap winding signs, closed arm sequence and all zero-event assertions. Old six raw result objects matched stored W05 records exactly; relevant W06 physics code and data verified byte-for-byte stable between stages. No GPU or browser baseline implied.",
+  "runtimePins": {
+    "haruna-road.json": "e5ff0b814b333e7dd4ab4bfd30ae6979a9d311dd76e18321411fc00833231dd6",
+    "haruna-network.mjs": "2495cbad1538a07480d3f2e3a0f349a7d3c987845bbe1dd6de2833a09d558507",
+    "world05-junction.mjs": "78c9a38b6f9ee76f4ba3466e0a86087e6f355240e447f203f3b50d8acfea3bca",
+    "world06-network.mjs": "7919d17018ab9075640833dbb7f86f3a02e9d207b6c4a2ddca3e43621d317bb0",
+    "astra-tyres.mjs": "571349b1f01980f043e3869e91507d70195b2f54dd6d6c318b1597544feab423",
+    "astra-fuel.mjs": "174565e72064bbc39666ccc33a21bd219f4157bd976485a949b07fbfef6b743c",
+    "game-shakemachi-0d2997b1d38c2cf6.js": "3cadc1071310aa6fab796471ae73e756c6d3d6539c6e322c9e1378476dab22f9"
+  },
+  "nativeDirections": {
+    "clockwise": {
+      "actualCycle": true,
+      "ticks": 166091,
+      "travelM": 6850.15767003,
+      "orderedContact": [
+        "r28east",
+        "junction28",
+        "r28north",
+        "shore-west",
+        "shore-circuit",
+        "r28east"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 664364,
+      "fuelL": 1.30970854,
+      "maxGuideOffsetM": 1.06353551
+    },
+    "counterclockwise": {
+      "actualCycle": true,
+      "ticks": 165160,
+      "travelM": 6835.01137357,
+      "orderedContact": [
+        "r28east",
+        "shore-circuit",
+        "shore-west",
+        "r28north",
+        "junction28",
+        "r28east"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 660640,
+      "fuelL": 1.29951686,
+      "maxGuideOffsetM": 1.16822818
+    },
+    "northToShore": {
+      "actualCycle": false,
+      "ticks": 4489,
+      "travelM": 97.31019161,
+      "orderedContact": [
+        "r28north",
+        "shore-west",
+        "shore-circuit"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 17956,
+      "fuelL": 0.0237018,
+      "maxGuideOffsetM": 1.01653314
+    },
+    "shoreToNorth": {
+      "actualCycle": false,
+      "ticks": 4854,
+      "travelM": 103.35638548,
+      "orderedContact": [
+        "shore-circuit",
+        "shore-west",
+        "r28north"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 19416,
+      "fuelL": 0.03220392,
+      "maxGuideOffsetM": 0.66818916
+    },
+    "southToShore": {
+      "actualCycle": false,
+      "ticks": 5112,
+      "travelM": 105.02255067,
+      "orderedContact": [
+        "r28north",
+        "shore-west",
+        "shore-circuit"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 20448,
+      "fuelL": 0.03748259,
+      "maxGuideOffsetM": 0.56007203
+    },
+    "shoreToSouth": {
+      "actualCycle": false,
+      "ticks": 4619,
+      "travelM": 104.61207653,
+      "orderedContact": [
+        "shore-circuit",
+        "shore-west",
+        "r28north"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 18476,
+      "fuelL": 0.01815395,
+      "maxGuideOffsetM": 0.49648542
+    },
+    "turnForward": {
+      "actualCycle": false,
+      "ticks": 3897,
+      "travelM": 90.19260362,
+      "orderedContact": [
+        "shore-circuit"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 15588,
+      "fuelL": 0.02145046,
+      "maxGuideOffsetM": 0.60972341
+    },
+    "turnReverse": {
+      "actualCycle": false,
+      "ticks": 3796,
+      "travelM": 84.18331394,
+      "orderedContact": [
+        "shore-circuit"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 15184,
+      "fuelL": 0.02869304,
+      "maxGuideOffsetM": 0.82001777
+    },
+    "cornerForward": {
+      "actualCycle": false,
+      "ticks": 4376,
+      "travelM": 94.98621409,
+      "orderedContact": [
+        "shore-circuit"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 17504,
+      "fuelL": 0.02017987,
+      "maxGuideOffsetM": 0.94710944
+    },
+    "cornerReverse": {
+      "actualCycle": false,
+      "ticks": 4668,
+      "travelM": 98.91685978,
+      "orderedContact": [
+        "shore-circuit"
+      ],
+      "hits": 0,
+      "missingWheelContacts": 0,
+      "geometricWheelChecks": 18672,
+      "fuelL": 0.02608921,
+      "maxGuideOffsetM": 1.10081051
+    }
+  },
+  "confirmedSixLegacyCases": {
+    "inbound -> lake": {
+      "ticks": 113374,
+      "travelM": 4687.659962
+    },
+    "inbound -> shrine": {
+      "ticks": 33909,
+      "travelM": 1346.703115
+    },
+    "lake -> inbound": {
+      "ticks": 106307,
+      "travelM": 4681.940794
+    },
+    "lake -> shrine": {
+      "ticks": 86608,
+      "travelM": 3752.158004
+    },
+    "shrine -> inbound": {
+      "ticks": 31410,
+      "travelM": 1344.480915
+    },
+    "shrine -> lake": {
+      "ticks": 90897,
+      "travelM": 3761.241671
+    }
+  },
+  "confirmedSixTravelMetres": 19574.184461
+}

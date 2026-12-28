@@ -1,0 +1,35 @@
+{
+  "check": "geodata",
+  "result": {
+    "asOf": "2017-01-01T00:00:00Z",
+    "cycleRank": 1,
+    "exactRebuild": true,
+    "graphNodeCount": 7,
+    "historicalWays": 6,
+    "horizontalAddedM": 4850.156,
+    "horizontalLapM": 6884.102,
+    "horizontalUniqueM": 12019.518,
+    "logicalLinkCount": 7,
+    "maxAbsGrade": 0.09927,
+    "minimumShoreCenterlineSeparationLowerBoundM": 13.577,
+    "newSamples": 1037,
+    "oldEdgeCount": 5,
+    "oldSamplesUnchanged": 1592,
+    "oldTerrainValuesUnchanged": 23994,
+    "passGeodata": true,
+    "roadSHA256": "e5ff0b814b333e7dd4ab4bfd30ae6979a9d311dd76e18321411fc00833231dd6",
+    "terrainDimensions": [
+      161,
+      187
+    ],
+    "terrainSHA256": "e45e0905a95c30f49972e9bfe7a9640afa72dc1d89c34cf479555eb054524f92",
+    "uniqueSourceNodes": 122
+  },
+  "verifiedInput": {
+    "executableSourceSHA256": "be4fab7aa3a77530247157ca10b2de91eb4b655795b5c2aed45d2d8b9e651146",
+    "overlay": {
+      "files": 103,
+      "sha256": "a1ad39c58448e90c6aaa1f418868bc8661d57b89a88685ee588f390172698e51"
+    }
+  }
+}

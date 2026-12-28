@@ -1,0 +1,89 @@
+{
+  "method": "Headless native CPU geometry + exact planar clipping and strip/soil interval endpoint extrema; not an observed GPU frame. Earthwork only; no traffic or physics added.",
+  "inputHashes": {
+    "haruna-network.mjs": "2495cbad1538a07480d3f2e3a0f349a7d3c987845bbe1dd6de2833a09d558507",
+    "haruna-runtime.mjs": "4b1f76ed8181b86fc39b95f828cf85ee13ffb4d874453709c0580f5b8e67263d",
+    "haruna-road.json": "e5ff0b814b333e7dd4ab4bfd30ae6979a9d311dd76e18321411fc00833231dd6",
+    "terrain-grid.json": "e45e0905a95c30f49972e9bfe7a9640afa72dc1d89c34cf479555eb054524f92",
+    "lake/haruna-lake.json": "025349b14bd1c0a0e2b85fa5bb7bff36fd351a669eaed5ea7afb9030fe9081c9"
+  },
+  "detailSHA256": "9c5498289d2b316c4897bdbc9527abe248371d0e51c6db0a33c203db9f341437",
+  "drawHook": true,
+  "nativeRoadAndSoilArraysBeforeAfter": "dcde8eba8418fa59b3ca797390e017570040005921dbd31ebd49aa8aff37aacb",
+  "roadFaces": 72376,
+  "sectionResults": [
+    {
+      "side": -1,
+      "rows": 187,
+      "stationM": [
+        713.5975161815787,
+        947.7813143034352
+      ],
+      "maxEastRoadToConditionedGroundM": 9.083052108174172,
+      "maxCrestToToeHorizontalM": 17.942800140380868,
+      "fullLipRows": 157
+    },
+    {
+      "side": 1,
+      "rows": 187,
+      "stationM": [
+        713.5982305672358,
+        947.7807270748673
+      ],
+      "maxEastRoadToConditionedGroundM": 7.919676399787306,
+      "maxCrestToToeHorizontalM": 11.083623733520515,
+      "fullLipRows": 157
+    }
+  ],
+  "batches": [
+    {
+      "name": "Haruna / R28 modeled earthwork: gravel crest and seeded batters",
+      "vertices": 2618,
+      "triangles": 4464
+    },
+    {
+      "name": "Haruna / R28 original rough-stone toe dressing",
+      "vertices": 2254,
+      "triangles": 1932
+    }
+  ],
+  "earthAreaM2": 3686.1995297360822,
+  "earthSoilOverlapM2": 3686.199529736084,
+  "earthSoilOverlapPairs": 8461,
+  "earthSelfOverlapM2": 0,
+  "stonePlanAreaM2": 31.694177946757694,
+  "roadCandidates": 3285,
+  "allDetailRoadOverlapM2": 0,
+  "allDetailWaterOverlapM2": 0,
+  "exactToeMaxAboveSoilM": -0.19278946584051937,
+  "soilSegmentExtrema": 8848,
+  "fullWidthCrestRows": 314,
+  "maxFullCrestDropBelowRoadM": 0.03500000000099135,
+  "maxCrossGradeAbs": 0.6172839506198076,
+  "originalApproachGapM": 0.49950151891481376,
+  "correctedApproachGapM": -0.23049848108518667,
+  "examinedBridgeApproachStrips": 15,
+  "changedOfExaminedBridgeApproachStrips": 15,
+  "legacyClosure": {
+    "inbound": {
+      "examined": 1148,
+      "targeted": 7,
+      "oldMaxBottomAboveGroundM": 0.04017881584706107,
+      "newMaxBottomAboveGroundM": -0.005795073834724107,
+      "maximumAdditionalDepthM": 0.05217881584707218
+    },
+    "junction": {
+      "examined": 3,
+      "targeted": 1,
+      "oldMaxBottomAboveGroundM": 0.05597952178902532,
+      "newMaxBottomAboveGroundM": -0.012000000000002009,
+      "maximumAdditionalDepthM": 0.06797952178902711
+    }
+  },
+  "forest": {
+    "oldCount": 114544,
+    "withEarthwork": 114216,
+    "oldFootprintsInEarthwork": 332,
+    "remainingFootprintsInEarthwork": 0
+  }
+}

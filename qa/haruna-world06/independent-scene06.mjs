@@ -1,0 +1,28 @@
+// Native Three classes extracted from the published entry (not a fake Mesh/Material).
+// Builds W06 scenery onto real Object3Ds and inspects its realized Float32 geometry.
+// No GL context, screenshot, timing, or hardware claims.
+import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {pathToFileURL} from 'node:url';
+const dir=path.resolve(process.argv[2]),read=f=>fs.readFileSync(path.join(dir,f)),json=f=>JSON.parse(read(f)),I=f=>import(pathToFileURL(path.join(dir,f))),sha=x=>createHash('sha256').update(x).digest('hex');
+const entry=fs.readdirSync(dir).find(f=>/^game-.+\.js$/.test(f)),s=read(entry).toString(),one=p=>{let i=s.indexOf(p);assert(i>=0&&i===s.lastIndexOf(p),p);return i};
+const ctorMap='Geometry:xo,Attr:q,Mesh:J,Material:Y,Group:hi,Scene:wi,Color:K';one(ctorMap);
+const three=s.slice(one('var e=`attached`'),one(',em=class extends Y'));const T=vm.runInNewContext(three+';({'+ctorMap+'})',{console},{timeout:3000});
+const [nn,rr,gg,lk,br,lotM,detM,ec]=await Promise.all(['haruna-network.mjs','haruna-runtime.mjs','world06-ground.mjs','lake/haruna-lake.mjs','bridge/bridge.mjs','environment/lake-lot.mjs','terrain-detail/terrain-detail.mjs','ecology/layout.mjs'].map(I));const data=json('haruna-road.json'),grid=json('terrain-grid.json'),net=nn.buildJunction(data),lake=lk.createLake(json('lake/haruna-lake.json'),data.origin),bridge=br.createBridge(net);lake.validate(net,grid);
+const ground=gg.buildExtensionGround(net,grid,bridge,rr.buildGround,rr.terrainSample);for(const t of ground.tiles)lake.conditionGround(t.ground);
+const scene=new T.Scene(),lot=lotM.installLakeLot(T,scene,net,ground,lake),site=lotM.planLakeLot(net,ground,lake),earth=detM.buildTerrainDetail(net,ground);T.pbr=()=>({});earth.addToScene(T,scene);scene.updateMatrixWorld(true);assert.equal(scene.children.length,3);
+const calls=read('haruna-runtime.mjs').toString();assert(calls.includes('bridge.contains(x,z,r)||lake.blocked(x,z,r)||terrainDetail.blocked(x,z,r)||lakeLot.blocked(x,z,r)')&&calls.includes('ride.lakeLot.update(pose.x,pose.z)'));
+const counts={},minByPart={};let objects=0,propsV=0,earthV=0,badRoad=0,wet=0,unmasked=0,badNormals=0,minPropsAboveGround=Infinity,minDry=Infinity;
+const trans=(m,x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
+for(const group of scene.children){let isLot=group===scene.children[0];
+ group.traverse(o=>{if(!o.isMesh)return;assert(o.geometry.isBufferGeometry&&o.material.isMeshStandardMaterial&&o.material.vertexColors);objects++;let g=o.geometry,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color;assert.equal(p.count,n.count);assert.equal(p.count,c.count);assert(!g.boundingSphere.isEmpty());let part=o.parent.name||group.name,k=isLot?'concession/'+part:'earthwork/'+o.name;counts[k]=(counts[k]||0)+(g.index?g.index.count:p.count)/3;
+ for(let i=0;i<p.count;i++){const P=trans(o.matrixWorld.elements,p.getX(i),p.getY(i),p.getZ(i));assert(P.every(Number.isFinite));let norm=Math.hypot(n.getX(i),n.getY(i),n.getZ(i));if(Math.abs(1-norm)>1e-5)badNormals++;
+  if(isLot){propsV++;if(net.hit(P[0],P[2]))badRoad++;if(lake.contains(P[0],P[2]))wet++;minDry=Math.min(minDry,lake.signed(P[0],P[2]));if(!lot.blocked(P[0],P[2],0))unmasked++;const relief=P[1]-ground.at(P[0],P[2]),cls=part+'/'+o.name;minByPart[cls]=Math.min(minByPart[cls]??Infinity,relief);if(!part.includes('terrace')&&!(part.includes('kiosk')&&o.name.endsWith('/ mineral')))minPropsAboveGround=Math.min(minPropsAboveGround,relief);}
+  else {earthV++;if(lake.contains(P[0],P[2]))wet++;if(!earth.blocked(P[0],P[2],.01))unmasked++}
+ }
+ });
+}
+assert.equal(badRoad+wet+unmasked+badNormals,0,JSON.stringify({badRoad,wet,unmasked,badNormals}));assert(minPropsAboveGround>0&&minDry>0,JSON.stringify({minPropsAboveGround,minDry,minByPart}));
+let lod=[];for(const dist of [0,75,175,50,118,135,0]){lot.update(...site.world(0,dist));lod.push(scene.children[0].children.slice(1).map(obj=>{const on=obj.children.map(q=>q.visible).reduce((a,b,i)=>b?[...a,i]:a,[]);assert.equal(on.length,1);return on[0]}))}
+for(let i=0;i<3;i++)assert.deepEqual(Array.from(lod[i]),[i,i,i]);assert.deepEqual(Array.from(lod.at(-1)),[0,0,0]);
+const house=rr.planHouse(net,ground);const exclude=(x,z,r)=>bridge.contains(x,z,r)||lake.blocked(x,z,r)||earth.blocked(x,z,r)||lot.blocked(x,z,r);
+const plants=ec.planEcology({ground,grid,net,house,exclude});let intrusions=0;for(const o of plants)if(exclude(o.x,o.z,o.r))intrusions++;assert.equal(intrusions,0);assert(plants.length>0);
+console.log(JSON.stringify({scope:'Original shipped Three.BufferGeometry, Float32BufferAttribute, matrices/normals, PBR materials; rendered arrays before GL upload, no GPU or screenshot claims. Tests all three asset LODs, exact runtime mask union on real population.',hashes:Object.fromEntries([entry,'haruna-runtime.mjs','haruna-road.json','terrain-grid.json','ecology/layout.mjs','terrain-detail/terrain-detail.mjs','environment/lake-lot.mjs','environment/boathouse-geometry.mjs'].map(k=>[k,sha(read(k))])),threeSliceSHA256:sha(three),nativeMeshes:objects,trianglesByActualGroup:counts,concessionVertices:propsV,earthworkVertices:earthV,concessionOrApronRoadVertices:badRoad,shorelineWetVertices:wet,outsideOwnExclusion:unmasked,invalidGeometryNormals:badNormals,minimumLocalDryDistanceM:minDry,minimumNonFoundationPropReliefOverGroundM:minPropsAboveGround,minimumReliefByRealizedPartM:minByPart,levelsAtDistances:lod,plantFootprints:plants.length,plantFootprintsInExcludedRegions:intrusions},null,2));

@@ -1,0 +1,96 @@
+{
+  "cutoffUTC": "2017-01-01T00:00:00Z",
+  "sixWays": [
+    [
+      "77894385",
+      5,
+      "tertiary",
+      35
+    ],
+    [
+      "263787566",
+      3,
+      "unclassified",
+      72
+    ],
+    [
+      "263787567",
+      3,
+      "unclassified",
+      7
+    ],
+    [
+      "197294652",
+      3,
+      "primary",
+      3
+    ],
+    [
+      "77893070",
+      10,
+      "primary",
+      6
+    ],
+    [
+      "214327022",
+      6,
+      "primary",
+      4
+    ]
+  ],
+  "verticesWithHistoricalCoordinates": 122,
+  "maxRawOSMVertexToInstalledPositionM": 0.0006911103085588549,
+  "loopM": 6884.10144296768,
+  "totalUniqueM": 12019.518525982092,
+  "newRoadM": 4850.155678226637,
+  "visitedLakeRingVerticesInsidePhysicalLoop": 214,
+  "northTailNodeNotUsedAsJunction": true,
+  "checkedLocalNoticeLinks": {
+    "DATA-LICENCES.md": [
+      "world06-geodata/DATA-LICENCES.md",
+      "environment/CONCESSION-SOURCES.md",
+      "terrain-detail/EARTHWORKS-NOTICE.md",
+      "world05-geodata/DATA-LICENCES.md",
+      "world05-geodata/README.md",
+      "world04-geodata/DATA-LICENCES.md",
+      "lake/LAKE-LICENCES.md",
+      "COPERNICUS-NOTICE.txt",
+      "COPERNICUS-NOTICE.txt"
+    ],
+    "world06-geodata/DATA-LICENCES.md": [
+      "osm-snapshot.json",
+      "fetch_sources.py",
+      "haruna-road.json",
+      "derive.py",
+      "README.md",
+      "COPERNICUS-NOTICE.txt",
+      "cop-dem-crop.json",
+      "terrain-grid.json"
+    ],
+    "world06-geodata/README.md": [
+      "DATA-LICENCES.md",
+      "COPERNICUS-NOTICE.txt"
+    ],
+    "environment/CONCESSION-SOURCES.md": [],
+    "terrain-detail/EARTHWORKS-NOTICE.md": [],
+    "lake/LAKE-LICENCES.md": [
+      "lake-osm-snapshot.json",
+      "haruna-lake.json",
+      "../COPERNICUS-NOTICE.txt",
+      "../DATA-LICENCES.md"
+    ]
+  },
+  "entryAndSourceHashes": {
+    "haruna-road.json": "e5ff0b814b333e7dd4ab4bfd30ae6979a9d311dd76e18321411fc00833231dd6",
+    "terrain-grid.json": "e45e0905a95c30f49972e9bfe7a9640afa72dc1d89c34cf479555eb054524f92",
+    "world06-geodata/osm-snapshot.json": "7feb75d8027892a7a63797c2b29f270b2489db480ce83b299106c69120f1ab53",
+    "world06-geodata/cop-dem-crop.json": "3cfc46b8cf3a9ccd35f82b8ca46b5f197ab3d1ff4b6224d4c58c25776f8ba2ba",
+    "lake/haruna-lake.json": "025349b14bd1c0a0e2b85fa5bb7bff36fd351a669eaed5ea7afb9030fe9081c9",
+    "DATA-LICENCES.md": "db4b4302ba32f5112db60efbab95be51102e733e1e1a88a3bcda7ba4b51171fc",
+    "world06-geodata/DATA-LICENCES.md": "5e4ed514a6c522de73e8fb900f4c0b066cc74c066cf560f2aa4afb063c572c6c",
+    "world06-geodata/README.md": "5d51a550e31b8d665fe328c58dadb180b690cd332868b1720db30e23f756fae5",
+    "environment/CONCESSION-SOURCES.md": "877465fcbe7380916c98f4af202d623c85b9613d8cd28281b5f5bb53cfeed1e7",
+    "terrain-detail/EARTHWORKS-NOTICE.md": "d31475c3b83f38d194fbe6250c26ee177cf9881d06ff24a2c01de49ef357ddbc",
+    "lake/LAKE-LICENCES.md": "7aaed7e079c9b6d72524735211be73804915dcff6d3e2599027282c8f22275c5"
+  }
+}

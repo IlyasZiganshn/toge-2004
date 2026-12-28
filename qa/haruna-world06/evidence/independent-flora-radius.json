@@ -1,0 +1,36 @@
+{
+  "method": "Verified original third-stage result with all executable/data dependencies of this isolated check byte-identical in fourth candidate.",
+  "matchedThirdToFourthInputs": {
+    "ecology/ecology.mjs": "a324511a0f53110f66201d3e9c7f10923c221cea2be05bb75fd81ddbde8a7f0c",
+    "ecology/forms.mjs": "dd7c39137c23d0f8236eac2906b35240a6fcf7597d48c7d4bab85a6ae145ee77",
+    "ecology/layout.mjs": "1fbb7e2f618351d8af0258a0e2360f3c62d3041571304085ae93c56dab8aaf82",
+    "ecology/SugiGrove.glb": "bc3f11f98aa12072a488671c4463c01773927b3a5472e9c98a96122348a8f666",
+    "ecology/FernBank.glb": "3c73a63906064365502481e9a1d31aa017562918cbf97f27b6b5607e98954b12"
+  },
+  "result": {
+    "scope": "All actually constructed mesh variants and reachable detail levels; normalized horizontal silhouette fits nominal exclusion radius, including parsed GLB vertices. Scale-by-radius and rotation verified in shipped instancer.",
+    "species": [
+      "sugi",
+      "pine",
+      "maple",
+      "fern",
+      "sedge"
+    ],
+    "forms": 34,
+    "vertices": 62464,
+    "maxRadius": {
+      "sugi": 1,
+      "pine": 1,
+      "maple": 1.0000000000000002,
+      "fern": 1.0000000000000002,
+      "sedge": 1
+    },
+    "hashes": {
+      "ecology.mjs": "a324511a0f53110f66201d3e9c7f10923c221cea2be05bb75fd81ddbde8a7f0c",
+      "forms.mjs": "dd7c39137c23d0f8236eac2906b35240a6fcf7597d48c7d4bab85a6ae145ee77",
+      "layout.mjs": "1fbb7e2f618351d8af0258a0e2360f3c62d3041571304085ae93c56dab8aaf82",
+      "SugiGrove.glb": "bc3f11f98aa12072a488671c4463c01773927b3a5472e9c98a96122348a8f666",
+      "FernBank.glb": "3c73a63906064365502481e9a1d31aa017562918cbf97f27b6b5607e98954b12"
+    }
+  }
+}

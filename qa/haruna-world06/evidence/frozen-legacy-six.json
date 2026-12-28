@@ -1,0 +1,170 @@
+{
+  "frozenTree": {
+    "files": 103,
+    "sha256": "a1ad39c58448e90c6aaa1f418868bc8661d57b89a88685ee588f390172698e51"
+  },
+  "identicalInputs": {
+    "astra-fuel.mjs": "174565e72064bbc39666ccc33a21bd219f4157bd976485a949b07fbfef6b743c",
+    "astra-tyres.mjs": "571349b1f01980f043e3869e91507d70195b2f54dd6d6c318b1597544feab423",
+    "game-shakemachi-0d2997b1d38c2cf6.js": "3cadc1071310aa6fab796471ae73e756c6d3d6539c6e322c9e1378476dab22f9",
+    "haruna-network.mjs": "2495cbad1538a07480d3f2e3a0f349a7d3c987845bbe1dd6de2833a09d558507",
+    "haruna-road.json": "e5ff0b814b333e7dd4ab4bfd30ae6979a9d311dd76e18321411fc00833231dd6",
+    "world05-junction.mjs": "78c9a38b6f9ee76f4ba3466e0a86087e6f355240e447f203f3b50d8acfea3bca",
+    "world06-network.mjs": "7919d17018ab9075640833dbb7f86f3a02e9d207b6c4a2ddca3e43621d317bb0"
+  },
+  "method": "Actual native W06 replay; tested assembly and frozen assembly have byte-identical solver, road dataset, fuel/tyres and transitive contact modules. Old W05 baseline metrics matched exactly.",
+  "result": {
+    "checks": {
+      "inbound -> lake": {
+        "from": "inbound",
+        "fuelUsedL": 1.483928,
+        "hits": 0,
+        "junctionTicks": 391,
+        "maxGradeRatio": 0.175101,
+        "maxHeadingChangeRad": 0.008343,
+        "maxMps": 5.465382,
+        "maxPathErrorM": 1.025225,
+        "maxStepM": 0.045545,
+        "minWheelLoadN": 0,
+        "missingWheelContacts": 0,
+        "orderedRoads": [
+          "inbound",
+          "junction",
+          "lake"
+        ],
+        "pass": true,
+        "secondJunctionTicks": 0,
+        "ticks": 113374,
+        "to": "lake",
+        "travelM": 4687.659962
+      },
+      "inbound -> shrine": {
+        "from": "inbound",
+        "fuelUsedL": 0.442429,
+        "hits": 0,
+        "junctionTicks": 569,
+        "maxGradeRatio": 0.193237,
+        "maxHeadingChangeRad": 0.004103,
+        "maxMps": 5.419462,
+        "maxPathErrorM": 0.603202,
+        "maxStepM": 0.045206,
+        "minWheelLoadN": 0,
+        "missingWheelContacts": 0,
+        "orderedRoads": [
+          "inbound",
+          "junction",
+          "shrine"
+        ],
+        "pass": true,
+        "secondJunctionTicks": 0,
+        "ticks": 33909,
+        "to": "shrine",
+        "travelM": 1346.703115
+      },
+      "lake -> inbound": {
+        "from": "lake",
+        "fuelUsedL": 0.513788,
+        "hits": 0,
+        "junctionTicks": 467,
+        "maxGradeRatio": 0.176788,
+        "maxHeadingChangeRad": 0.008293,
+        "maxMps": 5.549488,
+        "maxPathErrorM": 1.053194,
+        "maxStepM": 0.046413,
+        "minWheelLoadN": 0,
+        "missingWheelContacts": 0,
+        "orderedRoads": [
+          "lake",
+          "junction",
+          "inbound"
+        ],
+        "pass": true,
+        "secondJunctionTicks": 0,
+        "ticks": 106307,
+        "to": "inbound",
+        "travelM": 4681.940794
+      },
+      "lake -> shrine": {
+        "from": "lake",
+        "fuelUsedL": 0.482422,
+        "hits": 0,
+        "junctionTicks": 381,
+        "maxGradeRatio": 0.193237,
+        "maxHeadingChangeRad": 0.008088,
+        "maxMps": 5.54027,
+        "maxPathErrorM": 1.343266,
+        "maxStepM": 0.046319,
+        "minWheelLoadN": 0,
+        "missingWheelContacts": 0,
+        "orderedRoads": [
+          "lake",
+          "junction",
+          "shrine"
+        ],
+        "pass": true,
+        "secondJunctionTicks": 0,
+        "ticks": 86608,
+        "to": "shrine",
+        "travelM": 3752.158004
+      },
+      "shrine -> inbound": {
+        "from": "shrine",
+        "fuelUsedL": 0.144513,
+        "hits": 0,
+        "junctionTicks": 464,
+        "maxGradeRatio": 0.192908,
+        "maxHeadingChangeRad": 0.004286,
+        "maxMps": 5.511152,
+        "maxPathErrorM": 0.616131,
+        "maxStepM": 0.045939,
+        "minWheelLoadN": 0,
+        "missingWheelContacts": 0,
+        "orderedRoads": [
+          "shrine",
+          "junction",
+          "inbound"
+        ],
+        "pass": true,
+        "secondJunctionTicks": 0,
+        "ticks": 31410,
+        "to": "inbound",
+        "travelM": 1344.480915
+      },
+      "shrine -> lake": {
+        "from": "shrine",
+        "fuelUsedL": 1.150532,
+        "hits": 0,
+        "junctionTicks": 419,
+        "maxGradeRatio": 0.192908,
+        "maxHeadingChangeRad": 0.008351,
+        "maxMps": 5.511152,
+        "maxPathErrorM": 1.006652,
+        "maxStepM": 0.045939,
+        "minWheelLoadN": 0,
+        "missingWheelContacts": 0,
+        "orderedRoads": [
+          "shrine",
+          "junction",
+          "lake"
+        ],
+        "pass": true,
+        "secondJunctionTicks": 0,
+        "ticks": 90897,
+        "to": "lake",
+        "travelM": 3761.241671
+      }
+    },
+    "dataBlob": "daef9f5d55e4d3d977836a06ffd4a701581d768b",
+    "entryBlob": "0d2997b1d38c2cf6c1fe08f1388cb20b53ea770a",
+    "method": "Compiled AE86, fixed 120 Hz and actual network mesh; independent centerline controller supplies ordinary normalized pedal/rack inputs. Not a browser or measured historical fidelity test.",
+    "networkBlob": "91b4ce755e68cc61fe7ba06e0b088bb92b189286",
+    "oldTarget": "W05 original terminal reserves, including northern tail and former eastern end.",
+    "previousMetricsIdentical": true,
+    "travelMetres": 19574.184461,
+    "vehicleSliceSHA256": "e31a941b52265abffab58f575ea8058397089c253b70c2d4758b28701f11d94e"
+  },
+  "testedTree": {
+    "files": 103,
+    "sha256": "ab215b03b7e2d444beb8cdf8a4dff21c04ff2f4b7b327e76a65f1dd2be331968"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "models": {
+    "kiosk": {
+      "triangles": [
+        1804,
+        612,
+        270
+      ],
+      "sizeM": [
+        5.83,
+        4.039000000000001,
+        4.4025
+      ]
+    },
+    "boat": {
+      "triangles": [
+        1420,
+        456,
+        376
+      ],
+      "sizeM": [
+        3.8272980520253044,
+        1.1993930959557997,
+        1.5168954037579314
+      ]
+    },
+    "oarRack": {
+      "triangles": [
+        588,
+        328,
+        240
+      ],
+      "sizeM": [
+        2.06,
+        1.9947900187045662,
+        0.98
+      ]
+    }
+  },
+  "site": {
+    "bundleGround": "world06-ground.mjs",
+    "road": "r28north",
+    "stationM": 252,
+    "setbackM": 10,
+    "lotCenterXYZ": [
+      1201.4169328095281,
+      269.0327451716471,
+      -1974.466805651601
+    ],
+    "minRoadTriangleClearanceM": 2.509802812088818,
+    "minDryShoreGridClearanceM": 19.978171729176356,
+    "minExactShoreEdgeClearanceM": 19.978171729176356,
+    "modelledFlatReliefM": 0.525190442162625,
+    "minApronEmbedAtEdgeM": 0.03999999999999998,
+    "minApronTopAboveSoilM": 0.046264547411453805,
+    "houseDistanceM": 2148.3118369237914,
+    "lotMeshTriangles": 204,
+    "objectBoundsLocalXZ": [
+      [
+        -4.615,
+        1.215,
+        -2.1625,
+        2.2399999999999998
+      ],
+      [
+        1.7138909900519905,
+        5.57344558018558,
+        0.04238905382663671,
+        1.7730210786376168
+      ],
+      [
+        2.544609990964729,
+        4.625589730803081,
+        -1.8178085843470893,
+        -0.6221914156529106
+      ]
+    ],
+    "visibleLODTransitions": [
+      0,
+      1,
+      2,
+      0
+    ],
+    "occupiedRoadOrWaterVertices": 0
+  },
+  "gpuRendered": false
+}
