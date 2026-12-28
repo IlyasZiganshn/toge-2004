@@ -80,13 +80,21 @@ export function decodeGlb(buffer){
   const w=ct===5121?1:ct===5123?2:4,arr=[],s=v.byteStride||n*w;
   for(let k=0;k<a.count;k++)for(let c=0;c<n;c++){let p=off+(v.byteOffset||0)+(a.byteOffset||0)+k*s+c*w;let x=ct===5126?d.getFloat32(p,true):ct===5123?d.getUint16(p,true):ct===5125?d.getUint32(p,true):d.getUint8(p);arr.push(a.normalized?x/(2**(w*8)-1):x)}return arr};
  const obj={};for(const node of j.nodes){if(node.matrix||node.translation||node.scale||node.rotation)throw Error('Unexpected transformed botanical node');
- const q=j.meshes[node.mesh].primitives[0],p=get(q.attributes.POSITION),uv=get(q.attributes.TEXCOORD_0),c='COLOR_0' in q.attributes?get(q.attributes.COLOR_0):null;
+ const q=j.meshes[node.mesh].primitives[0],p=get(q.attributes.POSITION),uv=get(q.attributes.TEXCOORD_0),n='NORMAL' in q.attributes?get(q.attributes.NORMAL):null,c='COLOR_0' in q.attributes?get(q.attributes.COLOR_0):null;
  for(let i=1;i<uv.length;i+=2)uv[i]=1-uv[i]; // Native TextureLoader flips Y; GLTFLoader normally disables that.
- obj[node.name]={p,uv,c,idx:get(q.indices),name:node.name};}return obj;
+ obj[node.name]={p,uv,n,c,idx:get(q.indices),name:node.name};}return obj;
+}
+// The pine's three native Blender LOD geometries share common height and
+// radius normalization and corresponding branch sockets. No normalized
+// sphere or synthetic opaque crown remains in the actual pine path.
+function authorPine(variant,lod,assets){
+ const prefix=lod===0?['PineWood'+variant+'L0','PineNeedles'+variant+'L0']:['PineAll'+variant+'L'+lod],nodes=prefix.map(n=>assets?.pine?.[n]);if(nodes.some(n=>!n))throw Error('Missing authored Pinus grove LOD');
+ return nodes.map((a,i)=>{const micro=lod===0&&i===1,mat=lod===0&&i===0?'bark':micro?'pineMicro':'pine',c=new Array(a.p.length).fill(1);if(micro&&a.n?.length!==a.p.length)throw Error('Missing authored Pinus terminal crown normals');return {p:a.p.slice(),uv:a.uv.slice(),idx:a.idx.slice(),c,mat,n:micro?a.n.slice():null}})
 }
 export function form(kind,variant,lod,assets){
  if(kind<=2&&lod!==0&&kind===0)return sugiLod(variant,lod);
- if(kind===1||kind===2)return broadPine(kind,variant,lod);
+ if(kind===1)return authorPine(variant,lod,assets);
+ if(kind===2)return broadPine(kind,variant,lod);
  if(kind===4)return groundCover(variant,lod);
  if(kind===3&&lod!==0)return groundCover(variant,1); // never used: fern is omitted beyond the mid bank band
  const arr=kind===0?[assets.cedar['Trunk'+variant],assets.cedar['Crown'+variant]]:[assets.fern[['FernA','FernB','FernC','FernD'][variant]]];

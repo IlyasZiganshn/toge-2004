@@ -2,24 +2,84 @@
 import {planEcology,SPECIES} from './layout.mjs';
 import {decodeGlb,form} from './forms.mjs';
 const file=n=>new URL('./'+n,import.meta.url).href;
+async function loadPinusAtlas(read,name){
+ const raw=await read(file(name));
+ // CPU/native regression harnesses intentionally have no browser image API.
+ if(typeof Image!=='function')return null;
+ const href=URL.createObjectURL(new Blob([raw],{type:'image/webp'})),image=new Image();
+ try{
+  image.src=href;
+  if(typeof image.decode==='function')await image.decode();else await new Promise((ok,no)=>{if(image.complete&&image.naturalWidth)return ok();image.onload=ok;image.onerror=no});
+  if(image.naturalWidth!==1024||image.naturalHeight!==1024)throw Error('Unexpected Pinus atlas dimensions');
+  return {image,release:()=>URL.revokeObjectURL(href)}
+ }catch(e){URL.revokeObjectURL(href);throw e}
+}
 export async function loadEcologyAssets(read=async href=>{const r=await fetch(href);if(!r.ok)throw Error(href+' HTTP '+r.status);return r.arrayBuffer()}){
- const [cedar,fern]=await Promise.all(['SugiGrove.glb','FernBank.glb'].map(async n=>decodeGlb(await read(file(n)))));return {cedar,fern};
+ const [cedar,fern,pine,pineAtlas,pineDetailAtlas]=await Promise.all([...['SugiGrove.glb','FernBank.glb','PinusGrove.glb'].map(async n=>decodeGlb(await read(file(n)))),loadPinusAtlas(read,'pinus-branchlets.webp'),loadPinusAtlas(read,'pinus-terminal.webp')]);return {cedar,fern,pine,pineAtlas,pineDetailAtlas};
 }
 function metrics(layout){
  const counts=Object.fromEntries(SPECIES.map(k=>[k,0])),stages=[0,0,0];for(const p of layout){counts[SPECIES[p.kind]]++;if(p.kind<3)stages[p.stage]++}
  return {total:layout.length,trees:counts.sugi+counts.pine+counts.maple,understory:counts.fern+counts.sedge,species:counts,canopyStages:stages,placement:'designed / native road-adjusted terrain',active:[0,0,0]};
 }
 export function buildEcology(T,args){
- const {assets,net}=args;if(!(assets?.cedar?.Trunk0&&assets?.fern?.FernA))throw Error('Ecology GLBs not ready');
+ const {assets,net}=args;if(!(assets?.cedar?.Trunk0&&assets?.fern?.FernA&&assets?.pine?.PineNeedles0L0))throw Error('Ecology GLBs not ready');
  if(!T.Instanced||!T.Matrix||!T.ecologyTexture)throw Error('Incomplete native ecology adapter');
  const layout=planEcology(args),stats=metrics(layout),group=new T.Group();group.name='Shakemachi / summer forest and graded verge';
  const pins={sugi:T.ecologyTexture(file('sugi-droop.webp')),fern:T.ecologyTexture(file('fern-scan.webp'))};
+ function readyPin(atlas,name){
+  if(!atlas)return T.ecologyTexture(file(name)); // no DOM in numerical fixture
+  const source=pins.sugi;if(!source?.isTexture)throw Error('Missing native Three texture sampler');
+  const pin=new source.constructor(atlas.image);for(const k of ['colorSpace','wrapS','wrapT','anisotropy','minFilter','magFilter','flipY','generateMipmaps'])pin[k]=source[k];pin.repeat.copy(source.repeat);pin.needsUpdate=true;return pin
+ }
+ pins.pine=readyPin(assets.pineAtlas,'pinus-branchlets.webp');
+ pins.pineMicro=readyPin(assets.pineDetailAtlas,'pinus-terminal.webp');
+ // Hard coverage-preserving cutout remains valid even without MSAA.
+ // On the game's existing direct multisampled color framebuffer, the
+ // native Three shader enables sample alpha-to-coverage antialiasing.
+ let multisampled=false;
+ try{const canvas=globalThis.document?.getElementById?.('game'),gl=canvas?.getContext?.('webgl2');multisampled=!!gl?.getContextAttributes()?.antialias&&gl.getParameter(gl.SAMPLES)>1}catch{}
  const materials={
   opaque:new T.Material({vertexColors:true,roughness:.91,side:2}),
   bark:new T.Material({...T.pbr('bark',1,1),vertexColors:true,roughness:.93,side:2}),
   sugi:new T.Material({map:pins.sugi,vertexColors:true,side:2,alphaTest:.25,roughness:.94}),
+  pine:new T.Material({map:pins.pine,vertexColors:true,side:2,alphaTest:.34,alphaToCoverage:false,roughness:.92,metalness:0}),
+  pineMicro:new T.Material({map:pins.pineMicro,vertexColors:true,side:2,alphaTest:.37,alphaToCoverage:multisampled,roughness:.96,metalness:0}),
   fern:new T.Material({map:pins.fern,vertexColors:true,side:2,alphaTest:.34,roughness:.85})
  };
+ // The authored normals represent a local 3D envelope of thin needles,
+ // not the front/back plane of the support card. Keep the same outward
+ // field when seeing a support triangle from the reverse side.
+ const micro=materials.pineMicro;
+ // Native Three's alpha-to-coverage implementation uses smoothstep with
+ // one full fwidth of alpha. That is appropriate for a large, magnified
+ // individual needle edge, but in a minified 4-30px foliage card it erases
+ // a second large fraction of already filtered coverage. Keep the exact
+ // authored .37 threshold and fully cover samples that survive it at those
+ // scales. The common PBR color/roughness, UVs, depth, and envelope normals
+ // are unchanged. No blending or global opacity increase.
+ micro.onBeforeCompile=shader=>{
+  const marker='#include <normal_fragment_begin>',cut='#include <alphatest_fragment>';
+  if(!shader.fragmentShader.includes(marker)||!shader.fragmentShader.includes(cut))throw Error('Native foliage shader chunk absent');
+  shader.fragmentShader=shader.fragmentShader.replace(marker,marker+'\n#ifdef DOUBLE_SIDED\n normal *= faceDirection; nonPerturbedNormal=normal;\n#endif');
+  shader.fragmentShader=shader.fragmentShader.replace(cut,`
+#ifdef USE_ALPHATEST
+ #ifdef ALPHA_TO_COVERAGE
+   float needleAlpha = diffuseColor.a;
+   float alphaWidth = max(fwidth(needleAlpha),0.00001);
+   float texelFootprint = max(length(dFdx(vMapUv*1024.0)),length(dFdy(vMapUv*1024.0)));
+   // Fade the native edge smoothing over the 48-84-pixel sprite range.
+   float softenEdge = 1.0-smoothstep(6.0,10.5,texelFootprint);
+   if(needleAlpha < alphaTest)discard;
+   float antialiasedCoverage = smoothstep(alphaTest,alphaTest+alphaWidth,needleAlpha);
+   diffuseColor.a = mix(1.0,antialiasedCoverage,softenEdge);
+   if(diffuseColor.a <= 0.0)discard;
+ #else
+   if(diffuseColor.a < alphaTest)discard;
+ #endif
+#endif
+`);
+ };
+ micro.customProgramCacheKey=()=> 'pinus-terminal-envelope-r3-footprint-alpha';
  // Each L2 grove owns a bounded instance buffer. All groves of the same botanical
  // form still share the exact geometry/material. No extra distance cutoff or fog.
  const SECTOR=384,farCells=new Map(),forms=new Map(),count=new Map(),cells=new Map(),batches=new Map(),levels=new Int8Array(layout.length).fill(-1),offset=new Int32Array(layout.length).fill(-1);
@@ -38,7 +98,7 @@ export function buildEcology(T,args){
   const model=loc(p.kind,p.variant),formKey=model+':'+lod,key=lod===2?sectorKey(p,model):formKey;
   if(batches.has(key))return batches.get(key);
   if(!forms.has(formKey))forms.set(formKey,form(p.kind,p.variant,lod,assets).map(f=>{
-   const g=new T.Geometry();g.setAttribute('position',new T.Attr(f.p,3));g.setAttribute('uv',new T.Attr(f.uv,2));g.setAttribute('color',new T.Attr(f.c,3));g.setIndex(f.idx);g.computeVertexNormals();g.computeBoundingSphere();geometries.push(g);
+   const g=new T.Geometry();g.setAttribute('position',new T.Attr(f.p,3));g.setAttribute('uv',new T.Attr(f.uv,2));g.setAttribute('color',new T.Attr(f.c,3));g.setIndex(f.idx);if(f.n)g.setAttribute('normal',new T.Attr(f.n,3));else g.computeVertexNormals();g.computeBoundingSphere();geometries.push(g);
    // Bounds from the actual float vertex data (including roots below y=0).
    let radial=0,below=0,above=0;
    if(lod===2){const xyz=g.attributes.position.array;for(let j=0;j<xyz.length;j+=3){radial=Math.max(radial,Math.hypot(xyz[j],xyz[j+2]));below=Math.max(below,-xyz[j+1]);above=Math.max(above,xyz[j+1])}}
@@ -81,6 +141,6 @@ export function buildEcology(T,args){
   }
  }
  update(net.origin[0],net.origin[2]);
- function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();group.clear()}
+ function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();group.clear()}
  return {group,layout,stats,update,dispose};
 }
