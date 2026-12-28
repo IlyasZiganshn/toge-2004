@@ -1,6 +1,7 @@
 import {installResidences} from './residences.mjs';
 import {installSurfaceSectors} from './surface-sectors.mjs';
 import {loadGsiSurface,installGsiSurface} from './gsi-right-surface.mjs';
+import {loadGsiHabitat,installGsiHabitat} from './gsi-woodland-substrate.mjs';
 // Alternate region in the existing game's renderer, cockpit and native AE86
 // dynamics. Inactive until selected; original course, save and assets untouched.
 import {buildJunction,spawnPose,driveStep,footprint} from './haruna-network.mjs';
@@ -79,7 +80,7 @@ export function planHouse(net,ground){
  return best&&best.diff<2.6?best:null;
 }
 const el=(tag,parent,txt)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;if(parent)parent.append(x);return x};
-async function makeScene(T,net,grid,models,assets,lake,pavement,corridorMesh,roadEdgeModel,residenceModel,gsiSurfaceData){
+async function makeScene(T,net,grid,models,assets,lake,pavement,corridorMesh,roadEdgeModel,residenceModel,gsiSurfaceData,gsiHabitatData){
  const scene=new T.Scene();scene.name='Shakemachi separate network pilot';scene.background=new T.Color(0xb5c6ce);scene.fog=new T.Fog(0xb5c6ce,.0018);scene.environment=T.scene.environment;scene.environmentIntensity=.45;
  const hemi=T.hemi.clone();hemi.color.set(0xdbe5f9);hemi.groundColor?.set(0x77755c);hemi.intensity=1.15;scene.add(hemi);
  const sun=T.sun.clone();sun.color.set(0xffeed4);sun.intensity=2.25;sun.castShadow=false;scene.add(sun,sun.target);
@@ -103,8 +104,9 @@ async function makeScene(T,net,grid,models,assets,lake,pavement,corridorMesh,roa
  const depth=house.y-house.lo+.22,plinth=new T.Mesh(triGeo(T,[-4.75,-depth/2,-3.825,4.75,-depth/2,-3.825,4.75,-depth/2,3.825,-4.75,-depth/2,3.825,-4.75,depth/2,-3.825,4.75,depth/2,-3.825,4.75,depth/2,3.825,-4.75,depth/2,3.825],[4,7,6,4,6,5,0,1,2,0,2,3,0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0]),new T.Material({color:0x797467,roughness:.96}));plinth.position.set(house.x,house.y-depth/2,house.z+.20);plinth.rotation.y=house.yaw;scene.add(plinth);
  }
  const residences=installResidences(T,scene,residenceModel);
+ const gsiHabitat=await installGsiHabitat(T,scene,gsiSurface.stats,ecology,gsiHabitatData);
  const daylight=buildDaylight(T,scene,sun,hemi,ecology);
- return {scene,house,models,sun,ground,ecology,residences,surfaceSectors,lakeLot,corridorBatters,roadEdge,daylight,gsiSurface:gsiSurface.stats};
+ return {scene,house,models,sun,ground,ecology,residences,surfaceSectors,lakeLot,corridorBatters,roadEdge,daylight,gsiSurface:gsiSurface.stats,gsiHabitat};
 }
 export function installHaruna(T){
  const button=el('button',T.menu,'Харуна · Сякамати (отдельный участок)');button.id='astraShakemachi';button.type='button';
@@ -112,7 +114,7 @@ export function installHaruna(T){
  const title=el('strong',root,'榛名町 · 社家町 / Сякамати'),state=el('div',root),hint=el('div',root,'33: Такасаки ↔ озеро Харуна · 126: святилище · 28: дорога вдоль озера · у северо-западной развилки можно объехать озеро по кругу'),notice=el('div',root);
  notice.style.cssText='font-size:10px;opacity:.88';notice.append('Сеть до реконструкции, не съёмка 2004 г. · ');
  const link=(parent,text,href)=>{let l=el('a',parent,text);l.href=href;l.target='_blank';l.rel='noopener';l.style.color='#d7eace';return l};
- link(notice,'© OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright');notice.append(' · ');link(notice,'Данные маршрута',url('haruna-road.json'));notice.append(' · ');link(notice,'Лицензии',url('DATA-LICENCES.md'));notice.append(' · ');link(notice,'Рельеф',url('COPERNICUS-NOTICE.txt'));notice.append(' · ');link(notice,'Уточнённый рельеф: 国土地理院',url('gsi-surface/GSI-TERRAIN-SOURCES.md'));notice.append(' · ');link(notice,'Данные реки и моста',url('bridge/BRIDGE-LICENCES.md'));notice.append(' · ');link(notice,'Модели леса',url('ecology/ECOLOGY-SOURCES.md'));notice.append(' · ');link(notice,'Жилые дома: источники',url('RESIDENCES-SOURCES.md'));notice.append(' · ');link(notice,'Прокат лодок: источники и реконструкция',url('environment/CONCESSION-SOURCES.md'));notice.append(' · ');link(notice,'Озеро Харуна',url('lake/LAKE-LICENCES.md'));notice.append(' · ');link(notice,'Береговая линия',url('lake/lake-osm-snapshot.json'));notice.append(' · ');link(notice,'Источники дорог вокруг озера',url('world06-geodata/DATA-LICENCES.md'));
+ link(notice,'© OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright');notice.append(' · ');link(notice,'Данные маршрута',url('haruna-road.json'));notice.append(' · ');link(notice,'Лицензии',url('DATA-LICENCES.md'));notice.append(' · ');link(notice,'Рельеф',url('COPERNICUS-NOTICE.txt'));notice.append(' · ');link(notice,'Уточнённый рельеф: 国土地理院',url('gsi-surface/GSI-TERRAIN-SOURCES.md'));notice.append(' · ');link(notice,'Лесная подстилка: источники',url('gsi-habitat/RIGHT-SUBSTRATE-SOURCES.md'));notice.append(' · ');link(notice,'Данные реки и моста',url('bridge/BRIDGE-LICENCES.md'));notice.append(' · ');link(notice,'Модели леса',url('ecology/ECOLOGY-SOURCES.md'));notice.append(' · ');link(notice,'Жилые дома: источники',url('RESIDENCES-SOURCES.md'));notice.append(' · ');link(notice,'Прокат лодок: источники и реконструкция',url('environment/CONCESSION-SOURCES.md'));notice.append(' · ');link(notice,'Озеро Харуна',url('lake/LAKE-LICENCES.md'));notice.append(' · ');link(notice,'Береговая линия',url('lake/lake-osm-snapshot.json'));notice.append(' · ');link(notice,'Источники дорог вокруг озера',url('world06-geodata/DATA-LICENCES.md'));
  const pause=el('button',root,'Пауза'),refill=el('button',root,'Заправить бак'),exit=el('button',root,'В меню');for(const b of [pause,refill,exit]){b.type='button';b.style.cssText='margin:5px 5px 0 0;padding:4px 8px;font:inherit'}
  const brief=el('div',root);brief.style.cssText='font-size:10px;opacity:.8;line-height:1.3';
  link(brief,'© OpenStreetMap contributors','https://www.openstreetmap.org/copyright');brief.append(' · ');link(brief,'GSI','https://maps.gsi.go.jp/development/ichiran.html');
@@ -124,7 +126,7 @@ export function installHaruna(T){
  const overlay=makeRecoveryOverlay(document,()=>location.reload());let recoveryShadow=null;
  const recovery=makeRegionalRecovery({active:()=>!!ride,usable:T.contextUsable,
   freeze:()=>{const wasPaused=paused;paused=true;last=null;acc=0;T.setPaused(true);T.clearKeys();pause.textContent='Продолжить';document.body.dataset.routeState='region-recovering';const saved=save();drawStatus();return {wasPaused,saved}},
-  prepare:()=>{if(!T.contextUsable())return false;T.resetRegionalGPU();ride.daylight.restore();return T.contextUsable()},
+  prepare:()=>{if(!T.contextUsable())return false;T.resetRegionalGPU();ride.daylight.restore();ride.ecology.rightWoodland?.resetWarm?.();ride.gsiHabitat?.resetWarm?.();return T.contextUsable()},
   warm:now=>{T.clearKeys();recoveryShadow=renderFrame(now,true)},
   proof:()=>T.regionalRecoveryProof(recoveryShadow),show:overlay.show,hide:overlay.hide,
   ready:()=>{paused=true;last=null;acc=0;T.setPaused(true);T.clearKeys();pause.textContent='Продолжить';drawStatus();document.body.dataset.routeState='region-ready'}
@@ -146,11 +148,11 @@ export function installHaruna(T){
  }
  async function begin(){
  if(ride||busy)return;busy=true;button.disabled=true;button.textContent='Подготовка дорожной сети…';
- try{if(!loaded){const [data,grid,assets,water,pavement,corridorMesh,roadEdgeModel,residenceModel,gsiSurfaceData,...models]=await Promise.all([json('haruna-road.json'),json('terrain-grid.json'),loadEcologyAssets(),json('lake/haruna-lake.json'),loadRoadScans(T),loadCorridorMesh(),T.load(url('Route33-RoadEdge.glb')),T.load(url('Shakemachi-residences-5cb53150a039e706.glb')),loadGsiSurface(),...[0,1,2].map(i=>T.load(url('shakemachi-frontage-lod'+i+'.glb')))]);
- net=buildJunction(data);loaded=await makeScene(T,net,grid,models,assets,createLake(water,data.origin),pavement,corridorMesh,roadEdgeModel,residenceModel,gsiSurfaceData)}
+ try{if(!loaded){const [data,grid,assets,water,pavement,corridorMesh,roadEdgeModel,residenceModel,gsiSurfaceData,gsiHabitatData,...models]=await Promise.all([json('haruna-road.json'),json('terrain-grid.json'),loadEcologyAssets(),json('lake/haruna-lake.json'),loadRoadScans(T),loadCorridorMesh(),T.load(url('Route33-RoadEdge.glb')),T.load(url('Shakemachi-residences-5cb53150a039e706.glb')),loadGsiSurface(),loadGsiHabitat(T),...[0,1,2].map(i=>T.load(url('shakemachi-frontage-lod'+i+'.glb')))]);
+ net=buildJunction(data);loaded=await makeScene(T,net,grid,models,assets,createLake(water,data.origin),pavement,corridorMesh,roadEdgeModel,residenceModel,gsiSurfaceData,gsiHabitatData)}
  if(T.menuLayer.hidden||T.menu.hidden){button.textContent='Харуна · Сякамати (отдельный участок)';return}
  car=T.makeCar();pose=spawnPose(net);try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v?.version===1&&[v.pose?.x,v.pose?.z,v.pose?.heading,v.pose?.travel].every(Number.isFinite)&&v.pose.travel>=0&&footprint(net,v.pose)){pose={...v.pose};T.loadFuel(car,v.fuel)}}catch{}
- prev=T.oldCar();ride=loaded;T.normalCar(car);ride.scene.add(T.rig);paused=false;acc=0;last=null;arm=null;trace=[];T.clearKeys();T.setPaused(false);T.menuLayer.hidden=true;root.style.display='';pause.textContent='Пауза';T.audioInit();drawStatus();button.textContent='Харуна · Сякамати (отдельный участок)';
+ prev=T.oldCar();ride=loaded;ride.ecology.rightWoodland?.resetWarm?.();ride.gsiHabitat?.resetWarm?.();T.normalCar(car);ride.scene.add(T.rig);paused=false;acc=0;last=null;arm=null;trace=[];T.clearKeys();T.setPaused(false);T.menuLayer.hidden=true;root.style.display='';pause.textContent='Пауза';T.audioInit();drawStatus();button.textContent='Харуна · Сякамати (отдельный участок)';
  }catch(e){button.textContent='Сякамати не загружен · повторить';console.error('Shakemachi candidate:',e)}
  finally{busy=false;button.disabled=false}
  }
@@ -166,11 +168,17 @@ export function installHaruna(T){
  ride.residences.update(pose.x,pose.z);
  ride.ecology.update(pose.x,pose.z);ride.lakeLot.update(pose.x,pose.z);
  if(ride.house){const range=Math.hypot(pose.x-ride.house.x,pose.z-ride.house.z),lod=range<48?0:range<100?1:2;ride.models.forEach((m,i)=>m.visible=i===lod)}
- const shadow=ride.daylight.update(pose,contact.y,now,T.regionalShadowQuality());T.render(ride.scene,car,dt,c,paused,shadow,net.hit);
+ const shadow=ride.daylight.update(pose,contact.y,now,T.regionalShadowQuality());
+ const draw=()=>T.render(ride.scene,car,dt,c,paused,shadow,net.hit);
+ // Only under native covered preparation/recovery frames, one actual
+ // local patch material representative. No extra frames or dwell.
+ const cover=document.getElementById('passBoot'),covered=frozen||!!(cover&&!cover.hidden&&document.body.dataset.routeState!=='region-ready');
+ const inner=()=>ride.gsiHabitat?.aroundRender?ride.gsiHabitat.aroundRender(covered,draw):draw();
+ if(ride.ecology.rightWoodland?.aroundRender)ride.ecology.rightWoodland.aroundRender(covered,inner);else inner();
  drawStatus();return shadow;
  }
  return {failure:e=>{if(recovery.blocking||!T.contextUsable()){if(!recovery.blocking)recovery.onLost();return}console.error('Shakemachi: returning to control course',e);if(ride)stop();button.textContent='Сякамати: ошибка просмотра · повторить'},get active(){return !!ride},get paused(){return paused},get recovering(){return recovery.blocking},inspectionGroundAt(x,z){if(!ride)return NaN;return net.hit(x,z)?.y??ride.ground.at(x,z)},handoffReady,pause:()=>{if(!paused)toggle()},resume:()=>{if(paused)toggle()},
- snapshot:()=>({active:!!ride,paused,recovery:recovery.snapshot(),arm,trace:[...trace],pose:pose&&{...pose},geometry:net&&{junction:net.node,junctions:net.junctions.map(j=>j.node),arms:net.arms.map(a=>[a.id,a.length]),physicalGraph:net.topology,triangles:net.triangles.length},lakeConcession:loaded?.lakeLot?.summary||null,roadEdge:loaded?.roadEdge||null,residences:loaded?.residences?.snapshot()||null,surfaceSectors:loaded?.surfaceSectors||null,gsiSurface:loaded?.gsiSurface||null,frontage:loaded?.house||null,light:loaded?.daylight?.stats()||null}),
+ snapshot:()=>({active:!!ride,paused,recovery:recovery.snapshot(),arm,trace:[...trace],pose:pose&&{...pose},geometry:net&&{junction:net.node,junctions:net.junctions.map(j=>j.node),arms:net.arms.map(a=>[a.id,a.length]),physicalGraph:net.topology,triangles:net.triangles.length},lakeConcession:loaded?.lakeLot?.summary||null,roadEdge:loaded?.roadEdge||null,residences:loaded?.residences?.snapshot()||null,surfaceSectors:loaded?.surfaceSectors||null,gsiSurface:loaded?.gsiSurface||null,rightWoodland:loaded?.ecology?.stats?.rightWoodland||null,gsiHabitat:loaded?.gsiHabitat?.stats||null,frontage:loaded?.house||null,light:loaded?.daylight?.stats()||null}),
  frame(now){
  if(!ride)return false;
  if(!T.contextUsable()&&!recovery.blocking)recovery.onLost();

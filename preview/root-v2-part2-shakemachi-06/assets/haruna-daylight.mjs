@@ -55,7 +55,7 @@ export function buildDaylight(T,scene,sun,hemi,ecology){
  // Both sky and light come from the exact game solar and radiometry routines.
  // Existing region was always 11:30; do not turn this into a dusk filter.
  const day=T.makeRegionalDay(scene,sun,hemi),basis=lightBasis(day.solar);
- const pool=makeShadowSelector(ecology.layout,ecology.shadowForms),group=new T.Group();group.name='Haruna native shadow-only forest';scene.add(group);
+ const pool=makeShadowSelector(ecology.shadowLayout??ecology.layout,ecology.shadowForms),group=new T.Group();group.name='Haruna native shadow-only forest';scene.add(group);
  sun.userData.harunaRegionSolar=true;sun.castShadow=false;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=false;sun.shadow.camera.layers.set(SHADOW_LAYER);
  sun.shadow.camera.near=NEAR;sun.shadow.camera.far=FAR;sun.shadow.normalBias=.025;sun.shadow.bias=-.00015;
  const caster=new Map(),M=new T.Matrix(),versions=new Map();let last=null,refreshTime=-Infinity,enabled=false,counts={};
@@ -98,7 +98,11 @@ export function buildDaylight(T,scene,sun,hemi,ecology){
     for(const m of meshes){m.visible=p.length>0;m.count=p.length;if(p.length)m.instanceMatrix.needsUpdate=true}
    }
    watch();last=wanted;refreshTime=now;sun.shadow.needsUpdate=true;
-   counts={enabled:true,tris:selected.tris,instances:selected.n,refresh:true,candidates:selected.visited,size:config.size,anchor:wanted.center,texelM:wanted.texel};
+   // Diagnostic actual selected native layer29 proxy forms. Rendering,
+   // selection thresholds, sun radiometry and quality are unchanged.
+   let rightWoodlandCasters=0,rightWoodlandTriangles=0,rightWoodlandDraws=0;
+   for(const [k,p]of selected.out){if(+k.split(':')[1]<100)continue;rightWoodlandCasters+=p.length;const f=pool.forms.get(k);rightWoodlandTriangles+=f.bound.tris*p.length;rightWoodlandDraws+=f.parts.length}
+   counts={enabled:true,tris:selected.tris,instances:selected.n,refresh:true,candidates:selected.visited,size:config.size,anchor:wanted.center,texelM:wanted.texel,rightWoodlandCasters,rightWoodlandTriangles,rightWoodlandDraws};
   }else counts.refresh=false;
   return {enabled:true,refresh,exposure:day.exposure,light:sun}
  };
