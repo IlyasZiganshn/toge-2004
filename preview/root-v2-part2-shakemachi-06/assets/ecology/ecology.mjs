@@ -29,7 +29,7 @@ function metrics(layout){
 export function buildEcology(T,args){
  const {assets,net}=args;if(!(assets?.cedar?.Trunk0&&assets?.fern?.FernA&&assets?.pine?.PineNeedles0L0))throw Error('Ecology GLBs not ready');
  if(!T.Instanced||!T.Matrix||!T.ecologyTexture)throw Error('Incomplete native ecology adapter');
- const layout=applyMatureGroves(applyApproachAcer(applyApproachStand(planEcology(args),args,assets.standData),assets.acerData),args,assets.matureData),stats=metrics(layout),group=new T.Group();group.name='Shakemachi / summer forest and graded verge';
+ const layout=applyMatureGroves(applyApproachAcer(applyApproachStand(planEcology(args),args,assets.standData),assets.acerData),args,assets.matureData);const rooted=args.reanchorRoots?.(layout),stats=metrics(layout),group=new T.Group();if(rooted)stats.terrainReanchor=rooted;group.name='Shakemachi / summer forest and graded verge';
  const pins={sugi:T.ecologyTexture(file('sugi-droop.webp')),fern:T.ecologyTexture(file('fern-scan.webp'))};
  function readyPin(atlas,name,linear=false){
   if(!atlas)return T.ecologyTexture(file(name)); // no DOM in numerical fixture
@@ -183,7 +183,7 @@ export function buildEcology(T,args){
   }
  }
  update(net.origin[0],net.origin[2]);
- const willow=assets.willowData?installWillowShrubs(T,{...args,layout,models:assets.willowModels,data:assets.willowData,material:materials.willow,group}):null;if(willow)stats.willow=willow.stats;
+ const willow=assets.willowData?installWillowShrubs(T,{...args,ground:args.reanchorGround||args.ground,layout,models:assets.willowModels,data:assets.willowData,material:materials.willow,group}):null;if(willow)stats.willow=willow.stats;
  function dispose(){if(disposed)return;disposed=true;willow?.dispose();for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();assets.standAtlas?.release();assets.acerAtlas?.release();assets.acerBark?.release();assets.acerNormal?.release();assets.acerRough?.release();assets.matureNeedleAtlas?.release();assets.matureBroadAtlas?.release();assets.willowAtlas?.release();group.clear()}
  return {group,layout,stats,update,dispose,shadowForms:(kind,variant,lod)=>sourceFormData({kind,variant},lod).map(x=>({geometry:x.g,material:materials[x.mat]}))};
 }
