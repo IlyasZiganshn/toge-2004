@@ -94,9 +94,8 @@ export function buildEcology(T,args){
   }
   const x=Math.floor(p.x/28),z=Math.floor(p.z/28),ck=x+','+z;if(!cells.has(ck))cells.set(ck,{x:x*28+14,z:z*28+14,tree:99,low:99,ts:[],us:[]});cells.get(ck)[p.kind<3?'ts':'us'].push(i)});
  let disposed=false;const geometries=[],M=new T.Matrix(),C=new T.Color();
- function batch(p,lod){
-  const model=loc(p.kind,p.variant),formKey=model+':'+lod,key=lod===2?sectorKey(p,model):formKey;
-  if(batches.has(key))return batches.get(key);
+ function sourceFormData(p,lod){
+  const formKey=loc(p.kind,p.variant)+':'+lod;
   if(!forms.has(formKey))forms.set(formKey,form(p.kind,p.variant,lod,assets).map(f=>{
    const g=new T.Geometry();g.setAttribute('position',new T.Attr(f.p,3));g.setAttribute('uv',new T.Attr(f.uv,2));g.setAttribute('color',new T.Attr(f.c,3));g.setIndex(f.idx);if(f.n)g.setAttribute('normal',new T.Attr(f.n,3));else g.computeVertexNormals();g.computeBoundingSphere();geometries.push(g);
    // Bounds from the actual float vertex data (including roots below y=0).
@@ -104,6 +103,12 @@ export function buildEcology(T,args){
    if(lod===2){const xyz=g.attributes.position.array;for(let j=0;j<xyz.length;j+=3){radial=Math.max(radial,Math.hypot(xyz[j],xyz[j+2]));below=Math.max(below,-xyz[j+1]);above=Math.max(above,xyz[j+1])}}
    return {g,mat:f.mat,radial,below,above}
   }));
+  return forms.get(formKey);
+ }
+ function batch(p,lod){
+  const model=loc(p.kind,p.variant),formKey=model+':'+lod,key=lod===2?sectorKey(p,model):formKey;
+  if(batches.has(key))return batches.get(key);
+  sourceFormData(p,lod);
   const a=lod===2?farCells.get(key):null;
   const meshes=forms.get(formKey).map(({g,mat,radial,below,above})=>{
    const mesh=new T.Instanced(g,materials[mat],a?a.n:count.get(model));mesh.name=SPECIES[p.kind]+' '+p.variant+' L'+lod+' '+mat;
@@ -142,5 +147,5 @@ export function buildEcology(T,args){
  }
  update(net.origin[0],net.origin[2]);
  function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();group.clear()}
- return {group,layout,stats,update,dispose};
+ return {group,layout,stats,update,dispose,shadowForms:(kind,variant,lod)=>sourceFormData({kind,variant},lod).map(x=>({geometry:x.g,material:materials[x.mat]}))};
 }
