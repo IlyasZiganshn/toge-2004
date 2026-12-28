@@ -144,6 +144,8 @@ export function buildEcology(T,args){
   const meshes=forms.get(formKey).map(({g,mat,radial,below,above})=>{
    const mesh=new T.Instanced(g,materials[mat],a?a.n:count.get(model));mesh.name=SPECIES[p.kind]+' '+p.variant+' L'+lod+' '+mat;
    mesh.count=0;mesh.frustumCulled=!!a;mesh.receiveShadow=true;mesh.castShadow=p.kind<3&&lod===0;
+   // Native visual ecology forms have no vertex displacement. Do not tag a new species or later wind-deformed form without its proven bound.
+   mesh.userData.harunaStaticViewCull=lod<2&&p.kind>=0&&p.kind<=4;
    if(a){
     // T's stock material has no wind displacement on L2. Horizontal radial
     // bound is invariant under every yaw. Static bounds cover EVERY member
