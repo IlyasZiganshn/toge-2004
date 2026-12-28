@@ -4,6 +4,7 @@ import {decodeGlb,form} from './forms.mjs';
 import {applyApproachStand} from './stand-apply.mjs';
 import {applyApproachAcer} from './acer-apply.mjs';
 import {applyMatureGroves} from './grove-apply.mjs';
+import {installWillowShrubs} from './willow-layer.mjs';
 const file=n=>new URL('./'+n,import.meta.url).href;
 async function loadPinusAtlas(read,name,width=1024,height=width){
  const raw=await read(file(name));
@@ -18,7 +19,8 @@ async function loadPinusAtlas(read,name,width=1024,height=width){
  }catch(e){URL.revokeObjectURL(href);throw e}
 }
 export async function loadEcologyAssets(read=async href=>{const r=await fetch(href);if(!r.ok)throw Error(href+' HTTP '+r.status);return r.arrayBuffer()},approach=typeof location==='undefined'||new URLSearchParams(location.search).get('sugi')!=='0',acer=typeof location==='undefined'||new URLSearchParams(location.search).get('acer')!=='0',mature=approach&&acer&&(typeof location==='undefined'||new URLSearchParams(location.search).get('groves')!=='0')){
- const [cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData,acerModels,acerAtlas,acerBark,acerNormal,acerRough,acerData,matureConifer,matureBroad,matureNeedleAtlas,matureBroadAtlas,matureData]=await Promise.all([...['SugiGrove.glb','FernBank.glb','PinusGrove.glb'].map(async n=>decodeGlb(await read(file(n)))),loadPinusAtlas(read,'pinus-branchlets.webp'),loadPinusAtlas(read,'pinus-terminal.webp'),...(approach?[read(file('SugiApproach.glb')).then(decodeGlb),loadPinusAtlas(read,'sugi-stand.webp'),read(file('haruna-approach-stand.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null]),...(acer?[read(file('AcerApproach.glb')).then(decodeGlb),loadPinusAtlas(read,'acer-branchlets.webp'),...['acer-bark.webp','acer-bark-normal.webp','acer-bark-rough.webp'].map(n=>loadPinusAtlas(read,n,512,256)),read(file('haruna-acer-models.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null,null,null,null]),...(mature?[read(file('MatureConifer.glb')).then(decodeGlb),read(file('MatureBroad.glb')).then(decodeGlb),loadPinusAtlas(read,'mature-needle-clusters.webp'),loadPinusAtlas(read,'mature-broadleaf.webp'),read(file('haruna-mature-groves.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[])]);return {cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData,acerModels,acerAtlas,acerBark,acerNormal,acerRough,acerData,matureConifer,matureBroad,matureNeedleAtlas,matureBroadAtlas,matureData};
+ const willows=mature&&(typeof location==='undefined'||new URLSearchParams(location.search).get('willow')!=='0');
+ const [cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData,acerModels,acerAtlas,acerBark,acerNormal,acerRough,acerData,matureConifer,matureBroad,matureNeedleAtlas,matureBroadAtlas,matureData,willowModels,willowAtlas,willowData]=await Promise.all([...['SugiGrove.glb','FernBank.glb','PinusGrove.glb'].map(async n=>decodeGlb(await read(file(n)))),loadPinusAtlas(read,'pinus-branchlets.webp'),loadPinusAtlas(read,'pinus-terminal.webp'),...(approach?[read(file('SugiApproach.glb')).then(decodeGlb),loadPinusAtlas(read,'sugi-stand.webp'),read(file('haruna-approach-stand.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null]),...(acer?[read(file('AcerApproach.glb')).then(decodeGlb),loadPinusAtlas(read,'acer-branchlets.webp'),...['acer-bark.webp','acer-bark-normal.webp','acer-bark-rough.webp'].map(n=>loadPinusAtlas(read,n,512,256)),read(file('haruna-acer-models.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null,null,null,null]),...(mature?[read(file('MatureConifer.glb')).then(decodeGlb),read(file('MatureBroad.glb')).then(decodeGlb),loadPinusAtlas(read,'mature-needle-clusters.webp'),loadPinusAtlas(read,'mature-broadleaf.webp'),read(file('haruna-mature-groves.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null,null,null]),...(willows?[read(file('WillowShrubBank.glb')).then(decodeGlb),loadPinusAtlas(read,'willow-branchlets.webp'),read(file('haruna-willow-shrubland.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null])]);return {cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData,acerModels,acerAtlas,acerBark,acerNormal,acerRough,acerData,matureConifer,matureBroad,matureNeedleAtlas,matureBroadAtlas,matureData,willowModels,willowAtlas,willowData};
 }
 function metrics(layout){
  const counts=Object.fromEntries(SPECIES.map(k=>[k,0])),stages=[0,0,0];for(const p of layout){counts[SPECIES[p.kind]]++;if(p.kind<3)stages[p.stage]++}
@@ -41,6 +43,7 @@ export function buildEcology(T,args){
   pins.acer=readyPin(assets.acerAtlas,'acer-branchlets.webp');pins.acerBark=readyPin(assets.acerBark,'acer-bark.webp');pins.acerNormal=readyPin(assets.acerNormal,'acer-bark-normal.webp',true);pins.acerRough=readyPin(assets.acerRough,'acer-bark-rough.webp',true);
  }
  if(assets.matureData){pins.matureNeedle=readyPin(assets.matureNeedleAtlas,'mature-needle-clusters.webp');pins.matureBroad=readyPin(assets.matureBroadAtlas,'mature-broadleaf.webp')}
+ if(assets.willowData)pins.willow=readyPin(assets.willowAtlas,'willow-branchlets.webp');
  // Hard coverage-preserving cutout remains valid even without MSAA.
  // On the game's existing direct multisampled color framebuffer, the
  // native Three shader enables sample alpha-to-coverage antialiasing.
@@ -107,6 +110,7 @@ export function buildEcology(T,args){
  if(assets.matureData){for(const [name,atlas,threshold,near] of [['matureNeedleNear',pins.matureNeedle,.40,true],['matureNeedle',pins.matureNeedle,.40,false],['matureBroadNear',pins.matureBroad,.34,true],['matureBroad',pins.matureBroad,.34,false]]){
   const material=new T.Material({map:atlas,vertexColors:true,side:2,alphaTest:threshold,alphaToCoverage:near&&multisampled,roughness:threshold===.40?.94:.89,metalness:0});material.onBeforeCompile=micro.onBeforeCompile;material.customProgramCacheKey=()=>name+'-rooted-volume-r1';materials[name]=material
  }}
+ if(assets.willowData){const m=new T.Material({map:pins.willow,vertexColors:true,side:2,alphaTest:.34,alphaToCoverage:multisampled,roughness:.83,metalness:0});m.onBeforeCompile=micro.onBeforeCompile;m.customProgramCacheKey=()=> 'willow-low-upright-terminal-v2';materials.willow=m}
  // Each L2 grove owns a bounded instance buffer. All groves of the same botanical
  // form still share the exact geometry/material. No extra distance cutoff or fog.
  const SECTOR=320,farCells=new Map(),forms=new Map(),count=new Map(),cells=new Map(),batches=new Map(),levels=new Int8Array(layout.length).fill(-1),offset=new Int32Array(layout.length).fill(-1);
@@ -177,6 +181,7 @@ export function buildEcology(T,args){
   }
  }
  update(net.origin[0],net.origin[2]);
- function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();assets.standAtlas?.release();assets.acerAtlas?.release();assets.acerBark?.release();assets.acerNormal?.release();assets.acerRough?.release();assets.matureNeedleAtlas?.release();assets.matureBroadAtlas?.release();group.clear()}
+ const willow=assets.willowData?installWillowShrubs(T,{...args,layout,models:assets.willowModels,data:assets.willowData,material:materials.willow,group}):null;if(willow)stats.willow=willow.stats;
+ function dispose(){if(disposed)return;disposed=true;willow?.dispose();for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();assets.standAtlas?.release();assets.acerAtlas?.release();assets.acerBark?.release();assets.acerNormal?.release();assets.acerRough?.release();assets.matureNeedleAtlas?.release();assets.matureBroadAtlas?.release();assets.willowAtlas?.release();group.clear()}
  return {group,layout,stats,update,dispose,shadowForms:(kind,variant,lod)=>sourceFormData({kind,variant},lod).map(x=>({geometry:x.g,material:materials[x.mat]}))};
 }
