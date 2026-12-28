@@ -103,7 +103,15 @@ function approachAcer(variant,lod,assets){
  if(nodes.some(n=>!n||n.n?.length!==n.p.length))throw Error('Missing authored Acer LOD or wood/canopy normals');
  return nodes.map((a,i)=>({p:a.p.slice(),uv:a.uv.slice(),idx:a.idx.slice(),c:new Array(a.p.length).fill(1),mat:lod===0&&i===0?'acerBark':lod===0?'acerNear':'acerFar',n:a.n.slice()}));
 }
+// Mature canopy models are separate from local Acer and original Sugi near
+// studies. Existing vegetation kind buckets keep exact physical semantics.
+function matureTree(kind,variant,lod,assets){
+ const v=variant-6,base=kind===0?'Conifer':'Broad',data=kind===0?assets.matureConifer:assets.matureBroad,names=lod===0?[base+'Wood'+v+'L0',base+'Leaves'+v+'L0']:[base+'All'+v+'L'+lod],nodes=names.map(n=>data?.[n]);
+ if(nodes.some(n=>!n||n.n?.length!==n.p.length))throw Error('Missing authored mature tree geometry or volume normals');
+ return nodes.map((a,i)=>({p:a.p.slice(),uv:a.uv.slice(),idx:a.idx.slice(),n:a.n.slice(),c:new Array(a.p.length).fill(1),mat:lod===0&&i===0?'bark':kind===0?(lod===0?'matureNeedleNear':'matureNeedle'):(lod===0?'matureBroadNear':'matureBroad')}));
+}
 export function form(kind,variant,lod,assets){
+ if((kind===0||kind===2)&&variant>=6)return matureTree(kind,variant,lod,assets);
  if(kind===2&&variant>=3)return approachAcer(variant,lod,assets);
  if(kind===0&&variant>=3)return approachSugi(variant,lod,assets);
  if(kind<=2&&lod!==0&&kind===0)return sugiLod(variant,lod);

@@ -1,0 +1,182 @@
+// Standalone native Three adapter. World 02 and the control course never import into their scenes.
+import {planEcology,SPECIES} from './layout.mjs';
+import {decodeGlb,form} from './forms.mjs';
+import {applyApproachStand} from './stand-apply.mjs';
+import {applyApproachAcer} from './acer-apply.mjs';
+import {applyMatureGroves} from './grove-apply.mjs';
+const file=n=>new URL('./'+n,import.meta.url).href;
+async function loadPinusAtlas(read,name,width=1024,height=width){
+ const raw=await read(file(name));
+ // CPU/native regression harnesses intentionally have no browser image API.
+ if(typeof Image!=='function')return null;
+ const href=URL.createObjectURL(new Blob([raw],{type:'image/webp'})),image=new Image();
+ try{
+  image.src=href;
+  if(typeof image.decode==='function')await image.decode();else await new Promise((ok,no)=>{if(image.complete&&image.naturalWidth)return ok();image.onload=ok;image.onerror=no});
+  if(image.naturalWidth!==width||image.naturalHeight!==height)throw Error('Unexpected ecology texture dimensions: '+name);
+  return {image,release:()=>URL.revokeObjectURL(href)}
+ }catch(e){URL.revokeObjectURL(href);throw e}
+}
+export async function loadEcologyAssets(read=async href=>{const r=await fetch(href);if(!r.ok)throw Error(href+' HTTP '+r.status);return r.arrayBuffer()},approach=typeof location==='undefined'||new URLSearchParams(location.search).get('sugi')!=='0',acer=typeof location==='undefined'||new URLSearchParams(location.search).get('acer')!=='0',mature=approach&&acer&&(typeof location==='undefined'||new URLSearchParams(location.search).get('groves')!=='0')){
+ const [cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData,acerModels,acerAtlas,acerBark,acerNormal,acerRough,acerData,matureConifer,matureBroad,matureNeedleAtlas,matureBroadAtlas,matureData]=await Promise.all([...['SugiGrove.glb','FernBank.glb','PinusGrove.glb'].map(async n=>decodeGlb(await read(file(n)))),loadPinusAtlas(read,'pinus-branchlets.webp'),loadPinusAtlas(read,'pinus-terminal.webp'),...(approach?[read(file('SugiApproach.glb')).then(decodeGlb),loadPinusAtlas(read,'sugi-stand.webp'),read(file('haruna-approach-stand.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null]),...(acer?[read(file('AcerApproach.glb')).then(decodeGlb),loadPinusAtlas(read,'acer-branchlets.webp'),...['acer-bark.webp','acer-bark-normal.webp','acer-bark-rough.webp'].map(n=>loadPinusAtlas(read,n,512,256)),read(file('haruna-acer-models.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[null,null,null,null,null,null]),...(mature?[read(file('MatureConifer.glb')).then(decodeGlb),read(file('MatureBroad.glb')).then(decodeGlb),loadPinusAtlas(read,'mature-needle-clusters.webp'),loadPinusAtlas(read,'mature-broadleaf.webp'),read(file('haruna-mature-groves.json')).then(b=>JSON.parse(new TextDecoder().decode(b)))]:[])]);return {cedar,fern,pine,pineAtlas,pineDetailAtlas,standModels,standAtlas,standData,acerModels,acerAtlas,acerBark,acerNormal,acerRough,acerData,matureConifer,matureBroad,matureNeedleAtlas,matureBroadAtlas,matureData};
+}
+function metrics(layout){
+ const counts=Object.fromEntries(SPECIES.map(k=>[k,0])),stages=[0,0,0];for(const p of layout){counts[SPECIES[p.kind]]++;if(p.kind<3)stages[p.stage]++}
+ return {total:layout.length,trees:counts.sugi+counts.pine+counts.maple,understory:counts.fern+counts.sedge,species:counts,canopyStages:stages,placement:'designed / native road-adjusted terrain',active:[0,0,0]};
+}
+export function buildEcology(T,args){
+ const {assets,net}=args;if(!(assets?.cedar?.Trunk0&&assets?.fern?.FernA&&assets?.pine?.PineNeedles0L0))throw Error('Ecology GLBs not ready');
+ if(!T.Instanced||!T.Matrix||!T.ecologyTexture)throw Error('Incomplete native ecology adapter');
+ const layout=applyMatureGroves(applyApproachAcer(applyApproachStand(planEcology(args),args,assets.standData),assets.acerData),args,assets.matureData),stats=metrics(layout),group=new T.Group();group.name='Shakemachi / summer forest and graded verge';
+ const pins={sugi:T.ecologyTexture(file('sugi-droop.webp')),fern:T.ecologyTexture(file('fern-scan.webp'))};
+ function readyPin(atlas,name,linear=false){
+  if(!atlas)return T.ecologyTexture(file(name)); // no DOM in numerical fixture
+  const source=pins.sugi;if(!source?.isTexture)throw Error('Missing native Three texture sampler');
+  const pin=new source.constructor(atlas.image);for(const k of ['colorSpace','wrapS','wrapT','anisotropy','minFilter','magFilter','flipY','generateMipmaps'])pin[k]=source[k];pin.repeat.copy(source.repeat);if(linear)pin.colorSpace='';pin.needsUpdate=true;return pin
+ }
+ pins.pine=readyPin(assets.pineAtlas,'pinus-branchlets.webp');
+ pins.pineMicro=readyPin(assets.pineDetailAtlas,'pinus-terminal.webp');
+ if(assets.standData)pins.stand=readyPin(assets.standAtlas,'sugi-stand.webp');
+ if(assets.acerData){
+  pins.acer=readyPin(assets.acerAtlas,'acer-branchlets.webp');pins.acerBark=readyPin(assets.acerBark,'acer-bark.webp');pins.acerNormal=readyPin(assets.acerNormal,'acer-bark-normal.webp',true);pins.acerRough=readyPin(assets.acerRough,'acer-bark-rough.webp',true);
+ }
+ if(assets.matureData){pins.matureNeedle=readyPin(assets.matureNeedleAtlas,'mature-needle-clusters.webp');pins.matureBroad=readyPin(assets.matureBroadAtlas,'mature-broadleaf.webp')}
+ // Hard coverage-preserving cutout remains valid even without MSAA.
+ // On the game's existing direct multisampled color framebuffer, the
+ // native Three shader enables sample alpha-to-coverage antialiasing.
+ let multisampled=false;
+ try{const canvas=globalThis.document?.getElementById?.('game'),gl=canvas?.getContext?.('webgl2');multisampled=!!gl?.getContextAttributes()?.antialias&&gl.getParameter(gl.SAMPLES)>1}catch{}
+ const materials={
+  opaque:new T.Material({vertexColors:true,roughness:.91,side:2}),
+  bark:new T.Material({...T.pbr('bark',1,1),vertexColors:true,roughness:.93,side:2}),
+  sugi:new T.Material({map:pins.sugi,vertexColors:true,side:2,alphaTest:.25,roughness:.94}),
+  pine:new T.Material({map:pins.pine,vertexColors:true,side:2,alphaTest:.34,alphaToCoverage:false,roughness:.92,metalness:0}),
+  pineMicro:new T.Material({map:pins.pineMicro,vertexColors:true,side:2,alphaTest:.37,alphaToCoverage:multisampled,roughness:.96,metalness:0}),
+  fern:new T.Material({map:pins.fern,vertexColors:true,side:2,alphaTest:.34,roughness:.85})
+ };
+ // The authored normals represent a local 3D envelope of thin needles,
+ // not the front/back plane of the support card. Keep the same outward
+ // field when seeing a support triangle from the reverse side.
+ const micro=materials.pineMicro;
+ // Native Three's alpha-to-coverage implementation uses smoothstep with
+ // one full fwidth of alpha. That is appropriate for a large, magnified
+ // individual needle edge, but in a minified 4-30px foliage card it erases
+ // a second large fraction of already filtered coverage. Keep the exact
+ // authored .37 threshold and fully cover samples that survive it at those
+ // scales. The common PBR color/roughness, UVs, depth, and envelope normals
+ // are unchanged. No blending or global opacity increase.
+ micro.onBeforeCompile=shader=>{
+  const marker='#include <normal_fragment_begin>',cut='#include <alphatest_fragment>';
+  if(!shader.fragmentShader.includes(marker)||!shader.fragmentShader.includes(cut))throw Error('Native foliage shader chunk absent');
+  shader.fragmentShader=shader.fragmentShader.replace(marker,marker+'\n#ifdef DOUBLE_SIDED\n normal *= faceDirection; nonPerturbedNormal=normal;\n#endif');
+  shader.fragmentShader=shader.fragmentShader.replace(cut,`
+#ifdef USE_ALPHATEST
+ #ifdef ALPHA_TO_COVERAGE
+   float needleAlpha = diffuseColor.a;
+   float alphaWidth = max(fwidth(needleAlpha),0.00001);
+   float texelFootprint = max(length(dFdx(vMapUv*1024.0)),length(dFdy(vMapUv*1024.0)));
+   // Fade the native edge smoothing over the 48-84-pixel sprite range.
+   float softenEdge = 1.0-smoothstep(6.0,10.5,texelFootprint);
+   if(needleAlpha < alphaTest)discard;
+   float antialiasedCoverage = smoothstep(alphaTest,alphaTest+alphaWidth,needleAlpha);
+   diffuseColor.a = mix(1.0,antialiasedCoverage,softenEdge);
+   if(diffuseColor.a <= 0.0)discard;
+ #else
+   if(diffuseColor.a < alphaTest)discard;
+ #endif
+#endif
+`);
+ };
+ micro.customProgramCacheKey=()=> 'pinus-terminal-envelope-r3-footprint-alpha';
+ if(assets.standData){
+  for(const [name,near] of [['sugiStandNear',true],['sugiStand',false]]){
+   const material=new T.Material({map:pins.stand,vertexColors:true,side:2,alphaTest:.40,alphaToCoverage:near&&multisampled,roughness:.94,metalness:0});
+   material.onBeforeCompile=micro.onBeforeCompile;
+   material.customProgramCacheKey=()=> near?'sugi-approach-volume-near-r1':'sugi-approach-volume-far-r1';
+   materials[name]=material
+  }
+ }
+ if(assets.acerData){
+  materials.acerBark=new T.Material({map:pins.acerBark,normalMap:pins.acerNormal,roughnessMap:pins.acerRough,roughness:1,metalness:0,vertexColors:true,side:2});
+  for(const [name,near] of [['acerNear',true],['acerFar',false]]){
+   const material=new T.Material({map:pins.acer,vertexColors:true,side:2,alphaTest:.34,alphaToCoverage:near&&multisampled,roughness:.86,metalness:0});
+   material.onBeforeCompile=micro.onBeforeCompile;
+   material.customProgramCacheKey=()=>near?'acer-summer-volume-near-v1':'acer-summer-volume-far-v1';materials[name]=material;
+  }
+ }
+ if(assets.matureData){for(const [name,atlas,threshold,near] of [['matureNeedleNear',pins.matureNeedle,.40,true],['matureNeedle',pins.matureNeedle,.40,false],['matureBroadNear',pins.matureBroad,.34,true],['matureBroad',pins.matureBroad,.34,false]]){
+  const material=new T.Material({map:atlas,vertexColors:true,side:2,alphaTest:threshold,alphaToCoverage:near&&multisampled,roughness:threshold===.40?.94:.89,metalness:0});material.onBeforeCompile=micro.onBeforeCompile;material.customProgramCacheKey=()=>name+'-rooted-volume-r1';materials[name]=material
+ }}
+ // Each L2 grove owns a bounded instance buffer. All groves of the same botanical
+ // form still share the exact geometry/material. No extra distance cutoff or fog.
+ const SECTOR=320,farCells=new Map(),forms=new Map(),count=new Map(),cells=new Map(),batches=new Map(),levels=new Int8Array(layout.length).fill(-1),offset=new Int32Array(layout.length).fill(-1);
+ const loc=(kind,variant)=>kind+':'+variant;
+ const sectorKey=(p,model)=>model+'@'+Math.floor(p.x/SECTOR)+','+Math.floor(p.z/SECTOR);
+ layout.forEach((p,i)=>{const key=loc(p.kind,p.variant);count.set(key,(count.get(key)||0)+1);
+  if(p.kind<3){
+   const k=sectorKey(p,key);let a=farCells.get(k);
+   if(!a){a={n:0,lx:Infinity,ly:Infinity,lz:Infinity,hx:-Infinity,hy:-Infinity,hz:-Infinity,mr:0,mh:0};farCells.set(k,a)}
+   a.n++;a.lx=Math.min(a.lx,p.x);a.hx=Math.max(a.hx,p.x);a.ly=Math.min(a.ly,p.y);a.hy=Math.max(a.hy,p.y);a.lz=Math.min(a.lz,p.z);a.hz=Math.max(a.hz,p.z);
+   a.mr=Math.max(a.mr,Math.abs(p.r));a.mh=Math.max(a.mh,Math.abs(p.h));
+  }
+  const x=Math.floor(p.x/28),z=Math.floor(p.z/28),ck=x+','+z;if(!cells.has(ck))cells.set(ck,{x:x*28+14,z:z*28+14,tree:99,low:99,ts:[],us:[]});cells.get(ck)[p.kind<3?'ts':'us'].push(i)});
+ let disposed=false;const geometries=[],M=new T.Matrix(),C=new T.Color();
+ function sourceFormData(p,lod){
+  const formKey=loc(p.kind,p.variant)+':'+lod;
+  if(!forms.has(formKey))forms.set(formKey,form(p.kind,p.variant,lod,assets).map(f=>{
+   const g=new T.Geometry();g.setAttribute('position',new T.Attr(f.p,3));g.setAttribute('uv',new T.Attr(f.uv,2));g.setAttribute('color',new T.Attr(f.c,3));g.setIndex(f.idx);if(f.n)g.setAttribute('normal',new T.Attr(f.n,3));else g.computeVertexNormals();g.computeBoundingSphere();geometries.push(g);
+   // Bounds from the actual float vertex data (including roots below y=0).
+   let radial=0,below=0,above=0;
+   if(lod===2){const xyz=g.attributes.position.array;for(let j=0;j<xyz.length;j+=3){radial=Math.max(radial,Math.hypot(xyz[j],xyz[j+2]));below=Math.max(below,-xyz[j+1]);above=Math.max(above,xyz[j+1])}}
+   return {g,mat:f.mat,radial,below,above}
+  }));
+  return forms.get(formKey);
+ }
+ function batch(p,lod){
+  const model=loc(p.kind,p.variant),formKey=model+':'+lod,key=lod===2?sectorKey(p,model):formKey;
+  if(batches.has(key))return batches.get(key);
+  sourceFormData(p,lod);
+  const a=lod===2?farCells.get(key):null;
+  const meshes=forms.get(formKey).map(({g,mat,radial,below,above})=>{
+   const mesh=new T.Instanced(g,materials[mat],a?a.n:count.get(model));mesh.name=SPECIES[p.kind]+' '+p.variant+' L'+lod+' '+mat;
+   mesh.count=0;mesh.frustumCulled=!!a;mesh.receiveShadow=true;mesh.castShadow=p.kind<3&&lod===0;
+   if(a){
+    // T's stock material has no wind displacement on L2. Horizontal radial
+    // bound is invariant under every yaw. Static bounds cover EVERY member
+    // ever assigned here, including one cycling back into this LOD later.
+    const pad=a.mr*radial,lo=a.ly-a.mh*below,hi=a.hy+a.mh*above;
+    const ball=g.boundingSphere.clone();ball.center.set((a.lx+a.hx)*.5,(lo+hi)*.5,(a.lz+a.hz)*.5);
+    // Outward 1cm also covers position/matrix quantisation across this 4km map.
+    ball.radius=Math.hypot(.5*(a.hx-a.lx)+pad,.5*(hi-lo),.5*(a.hz-a.lz)+pad)+.01;
+    mesh.boundingSphere=ball;
+    // Exact conservative world AABB for EVERY possible member. No cull
+    // buffer mutation or camera callback; same geometry and LOD transitions
+    // as the existing 384m batches. L2 has no vertex displacement.
+    mesh.userData.harunaStaticCullBox=[a.lx-pad-.01,lo-.01,a.lz-pad-.01,a.hx+pad+.01,hi+.01,a.hz+pad+.01];
+   }
+   group.add(mesh);return mesh
+  });
+  const b={meshes,members:[]};batches.set(key,b);return b
+ }
+ function move(i,lod){const prev=levels[i],p=layout[i];if(prev===lod)return;
+  if(prev>=0){const b=batch(p,prev),last=b.members.length-1,k=offset[i],other=b.members[last];if(k!==last){b.members[k]=other;offset[other]=k}
+   b.members.pop();for(const m of b.meshes){if(k!==last){m.instanceMatrix.array.copyWithin(16*k,16*last,16*last+16);if(m.instanceColor)m.instanceColor.array.copyWithin(3*k,3*last,3*last+3)}m.count=last;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.visible=last>0}stats.active[prev]--;
+  }
+  levels[i]=lod;if(lod<0){offset[i]=-1;return}
+  const b=batch(p,lod),k=b.members.length;b.members.push(i);offset[i]=k;
+  const c=Math.cos(p.rot)*p.r,s=Math.sin(p.rot)*p.r;M.set(c,0,s,p.x,0,p.h,0,p.y,-s,0,c,p.z,0,0,0,1);
+  C.setRGB(p.tone,p.tone*(p.kind===2?1.015:1),p.tone*(.97+.01*p.stage));
+  for(const m of b.meshes){m.setMatrixAt(k,M);m.setColorAt(k,C);m.count=k+1;m.visible=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}stats.active[lod]++;
+ }
+ function update(x,z){if(disposed||!Number.isFinite(x)||!Number.isFinite(z))return;
+  for(const cell of cells.values()){
+   const d=Math.hypot(Math.max(0,Math.abs(x-cell.x)-14),Math.max(0,Math.abs(z-cell.z)-14));
+   const tree=d<(cell.tree===0?70:61)?0:d<(cell.tree===1?196:178)?1:2,low=d<(cell.low===0?52:44)?0:-1;
+   if(tree!==cell.tree){cell.tree=tree;for(const i of cell.ts)move(i,tree)}
+   if(low!==cell.low){cell.low=low;for(const i of cell.us)move(i,low)}
+  }
+ }
+ update(net.origin[0],net.origin[2]);
+ function dispose(){if(disposed)return;disposed=true;for(const b of batches.values())for(const m of b.meshes)m.dispose?.();for(const g of geometries)g.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(pins))t?.dispose?.();assets.pineAtlas?.release();assets.pineDetailAtlas?.release();assets.standAtlas?.release();assets.acerAtlas?.release();assets.acerBark?.release();assets.acerNormal?.release();assets.acerRough?.release();assets.matureNeedleAtlas?.release();assets.matureBroadAtlas?.release();group.clear()}
+ return {group,layout,stats,update,dispose,shadowForms:(kind,variant,lod)=>sourceFormData({kind,variant},lod).map(x=>({geometry:x.g,material:materials[x.mat]}))};
+}

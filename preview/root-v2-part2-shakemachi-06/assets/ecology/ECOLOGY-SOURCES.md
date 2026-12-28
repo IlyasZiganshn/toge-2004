@@ -183,3 +183,66 @@ brightness control. The source archive includes the complete editable
 Blender geometry and deterministic normal fitting script. This numerical
 unoccluded irradiance proxy does not claim a measured leaf BRDF, actual
 frame acceptance or full self-shadowing.
+
+
+### Bounded mature upper-ridge landscape composition (R9 source)
+
+This authored composition is limited to four explicit canopy zones inferred
+from true running F1 terrain gaps at stations 55 and 645 m. The original
+12.02 km regional map does not expand. Only 321 new physically rooted stems
+in 4 upper forest zones, with minimum full crown clearance
+18.52 m beyond actual road, and source/terrain checks.
+Existing 114488 vegetation records retain their coordinates, radii,
+heights, age, rotation and all other attributes. 3083 older cone-like
+sugi form IDs within a 400m visual collar of the original 1150m inbound and
+first 350m lake approach, plus 109 old local Sugi model
+IDs only within the four zones, replace **model variant only**. No low willow
+regrowth, 1979–98/2013 settlement, clearcut, shore, real road cut, bridge,
+river, garden, building approach or current roadway is populated. Exact site
+masks guard roots, spacing, canopy clearance and real slope, once at build.
+No forest is regenerated while driving. `?groves=0` is an internal QA rollback
+to R9; disabling earlier `sugi` or `acer` QA overlays also disables this
+strictly dependent layer. The older regional kind 2 label 'maple' is the
+existing broadleaf runtime bucket; new variants 6..8 model mature oak/chestnut
+form studies and are not inferred Acer stems.
+
+**Habitat provenance:** Ministry of the Environment / Biodiversity Center
+Japan (環境省 自然環境局 生物多様性センター), historical actual vegetation map
+1:50,000 Gunma 1979–1998 (`veg50000_10gunma`, item `2093b85e5b72475aa1da1edc5aaeb62e`),
+[official FeatureServer](https://svr-moej.gisservice.jp/arcgis/rest/services/Hosted/veg50000_10gunma/FeatureServer);
+modern 1:25,000 actual vegetation map 2024, Kanto layer, local records surveyed
+2013 (`veg2024bk3`, item `490a48eaae6d464f8feacc50ad5bf6e5`),
+[official FeatureServer](https://svr-moej.gisservice.jp/arcgis/rest/services/Hosted/veg2024bk3/FeatureServer).
+Both item terms explicitly permit CC BY4.0 ([Biodiversity Center terms / PDL1.0](https://www.biodic.go.jp/copyright/terms_of_service.html)).
+Historical query SHA-256 `284f639ff8bf5d6673beaf3ca30e03c34e0319455323c9aa4d9d99c1b93247cc`, modern query SHA-256
+`ce89660e3f59609ddef27df67feb2624745ab3cc09fc0489f78578312b4b4281`. Derived/edited by the TŌGE 2004 developers;
+not an official map of individual stems and **not exact 2004 land cover**.
+Both mapped layers must describe forest at every source candidate centre and
+full crown boundary sample; an additional conservative 8m overlap interior
+margin on the design grid excludes mapped settlement and low willow/shrub.
+Contradictory forest type between dates is a deliberately uncertain mixed
+period-appropriate conifer/broadleaf artistic reconstruction, not a claim
+that a particular 2004 vegetation type was surveyed. Historic aerial imagery
+served only as a visual check, not texture or game artwork.
+
+New mature Broad (oak/chestnut-informed) and Conifer (local tall layered
+needle-bearing forest type, species uncertainty explicitly retained) original
+editable Blender 3D models use three distinct branching forms and common
+LOD sockets, actual UV alpha foliage, density-bearing multiple small sprays
+around physically rooted woody branch geometry, and local/whole 3D outward
+volume normals estimated from their real alpha-bearing original near canopy.
+No opaque sphere crown or whole camera-facing tree. Original broadleaf leaves
+are individual modeled alternate elliptical shallow-lobed or serrate blades,
+venation and twigs, baked in Blender. Conifer compact branchlet atlas derives
+from the project's exact original modeled sugi-droop source (multiple attached
+sprays); no borrowed vegetation photograph or reference photo is sampled.
+The same CC0 Chinese Cedar Bark (Charlotte Baglioni / Poly Haven,
+https://polyhaven.com/a/chinese_cedar_bark) is the reused project art donor for
+wood surfaces, not a verified Quercus/Castanea/Larix or Cryptomeria specimen.
+The new original models/author scripts are supplied CC0-1.0; derived vector
+habitat selection retains source CC BY4.0 attribution. All resources load and
+decode prior to scene construction, no late geometry spawn. The real shadow
+selector uses the new models' own actual forms and placements.
+Original ground canopy attribute field Tree SHA changes from `389f6c5b528aa6a37de3e0342e60e9eb834662a151c95b63a7b765dce8f35132`
+to `fba985214c4e5c1855b7af9f87527150f2c26d42e71d33833f5c183323775675`; precomputed ground/understory resources MUST be revalidated
+and recomputed against this exact final tree input before combined release.
