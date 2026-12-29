@@ -1,0 +1,331 @@
+{
+  "snapshot": "2017-01-01T00:00:00Z",
+  "ways": {
+    "197005604": {
+      "id": 197005604,
+      "version": 3,
+      "source": "https://www.openstreetmap.org/way/197005604/history/3",
+      "tags": {
+        "highway": "unclassified",
+        "name": "林道南榛名山線",
+        "source": "YahooJapan/ALPSMAP",
+        "yh:WIDTH": "3.0m〜5.5m"
+      },
+      "nodeCount": 829,
+      "firstNodes": [
+        922231002,
+        2072969088,
+        2072969086,
+        2072969085,
+        2072969080,
+        2082340964,
+        2072969069,
+        2072969050,
+        2082340962,
+        2082340961,
+        2072969016,
+        2072969010
+      ],
+      "lastNodes": [
+        2072965830,
+        2072965856,
+        2072965904,
+        2072965942,
+        2072965970,
+        2072965997
+      ]
+    },
+    "214311148": {
+      "id": 214311148,
+      "version": 4,
+      "source": "https://www.openstreetmap.org/way/214311148/history/4",
+      "tags": {
+        "highway": "primary",
+        "lanes": "2",
+        "maxspeed": "40",
+        "name": "渋川松井田線",
+        "name:ja": "渋川松井田線",
+        "ref": "33",
+        "source": "Bing"
+      },
+      "nodeCount": 49,
+      "firstNodes": [
+        922231002,
+        2082340965,
+        922230991,
+        922230980,
+        922230970,
+        922230960,
+        922230951,
+        922231007,
+        2082340963,
+        922230997,
+        2726902825,
+        922230986
+      ],
+      "lastNodes": [
+        922231009,
+        922230999,
+        2726902820,
+        922230988,
+        922230994,
+        922227109
+      ]
+    },
+    "215296699": {
+      "id": 215296699,
+      "version": 6,
+      "source": "https://www.openstreetmap.org/way/215296699/history/6",
+      "tags": {
+        "highway": "primary",
+        "lanes": "2",
+        "maxspeed": "40",
+        "name": "渋川松井田線",
+        "name:ja": "渋川松井田線",
+        "ref": "33",
+        "source": "Bing"
+      },
+      "nodeCount": 44,
+      "firstNodes": [
+        922090491,
+        2073163173,
+        3923779803,
+        922231000,
+        2074064025,
+        922230989,
+        2247002582,
+        922230978,
+        2085028134,
+        922230968,
+        2247002573,
+        922230958
+      ],
+      "lastNodes": [
+        922230985,
+        922230975,
+        922230965,
+        922230955,
+        922231011,
+        922231002
+      ]
+    }
+  },
+  "nodes": {
+    "922231002": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/922231002/history.json",
+      "sha256": "83ea16de58e0a20bbcc2c0fe36c80f89cf9ec30b3472c8bb59bbf9785b7f3e07",
+      "node": {
+        "id": 922231002,
+        "lat": 36.443843,
+        "lon": 138.843178,
+        "version": 2,
+        "timestamp": "2012-12-25T16:06:25Z"
+      },
+      "worldXZ": [
+        -429.9829587172306,
+        1022.5314946254456
+      ]
+    },
+    "2082340965": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/2082340965/history.json",
+      "sha256": "54865aef5907eaed284622fa2039ba3c6b48fcad9be080c16c0ce9bbacfbdaf6",
+      "node": {
+        "id": 2082340965,
+        "lat": 36.4437199,
+        "lon": 138.8431299,
+        "version": 1,
+        "timestamp": "2012-12-25T16:04:59Z"
+      },
+      "worldXZ": [
+        -434.29489039835863,
+        1036.1915841554046
+      ]
+    },
+    "922230991": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/922230991/history.json",
+      "sha256": "804a0d44588ad143f1dcb7fc86a622099182a41a478934b342438d877c7d2941",
+      "node": {
+        "id": 922230991,
+        "lat": 36.4435933,
+        "lon": 138.843019,
+        "version": 2,
+        "timestamp": "2012-12-25T16:06:25Z"
+      },
+      "worldXZ": [
+        -444.2365374589285,
+        1050.2400596580108
+      ]
+    },
+    "922230980": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/922230980/history.json",
+      "sha256": "5526833e304837b231eac095d7957287792cb478b05f67137528cb5f60ee11fb",
+      "node": {
+        "id": 922230980,
+        "lat": 36.4432513,
+        "lon": 138.8426376,
+        "version": 2,
+        "timestamp": "2012-12-25T16:06:25Z"
+      },
+      "worldXZ": [
+        -478.42719741071346,
+        1088.1909176528811
+      ]
+    },
+    "2072969088": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/2072969088/history.json",
+      "sha256": "2b3c5561c9c586a0c2ba211a659300438f9a4ad201189b65e9219dfe85600ee6",
+      "node": {
+        "id": 2072969088,
+        "lat": 36.4438129,
+        "lon": 138.8432493,
+        "version": 2,
+        "timestamp": "2012-12-25T16:06:16Z"
+      },
+      "worldXZ": [
+        -423.59125957048536,
+        1025.8716139990431
+      ]
+    },
+    "2072969086": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/2072969086/history.json",
+      "sha256": "80b4ce86f710905cfdb6294d99356933fdd73bb3856d1c1a17c13a8c46b47e3e",
+      "node": {
+        "id": 2072969086,
+        "lat": 36.4437703,
+        "lon": 138.84327,
+        "version": 2,
+        "timestamp": "2012-12-25T16:06:16Z"
+      },
+      "worldXZ": [
+        -421.7356049801523,
+        1030.598826135249
+      ]
+    },
+    "2072969085": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/2072969085/history.json",
+      "sha256": "b25677398c2e41f710a1c9beacecb1bdc237409e6e58a20e199aaf16eaa9258e",
+      "node": {
+        "id": 2072969085,
+        "lat": 36.4436618,
+        "lon": 138.8432442,
+        "version": 2,
+        "timestamp": "2012-12-25T16:06:16Z"
+      },
+      "worldXZ": [
+        -424.04844983290565,
+        1042.6387913172764
+      ]
+    },
+    "2072969080": {
+      "source": "https://api.openstreetmap.org/api/0.6/node/2072969080/history.json",
+      "sha256": "8fed550f22eb7b3288a779d86e8578bf33cbaf72770fd862276b5f63a55546a7",
+      "node": {
+        "id": 2072969080,
+        "lat": 36.443546,
+        "lon": 138.8431071,
+        "version": 2,
+        "timestamp": "2012-12-25T16:06:16Z"
+      },
+      "worldXZ": [
+        -436.33879980382846,
+        1055.488818673664
+      ]
+    }
+  },
+  "historicalCommonNodes": {
+    "197005604:214311148": [
+      922231002
+    ],
+    "197005604:215296699": [
+      922231002
+    ],
+    "214311148:215296699": [
+      922231002
+    ]
+  },
+  "currentLocalContext": {
+    "bounds": {
+      "minlat": 36.4403,
+      "minlon": 138.839,
+      "maxlat": 36.45,
+      "maxlon": 138.8495
+    },
+    "rawSHA256": "2d1187da9e6c8a1de9bf1d4a7579c300d3e092540163b6d7888fd97014ccf888",
+    "wayCount": 9,
+    "wayIntersections": [
+      {
+        "ways": [
+          197005604,
+          214311148
+        ],
+        "nodes": [
+          922231002
+        ]
+      },
+      {
+        "ways": [
+          197005604,
+          215296699
+        ],
+        "nodes": [
+          922231002
+        ]
+      },
+      {
+        "ways": [
+          197018220,
+          1527145510
+        ],
+        "nodes": [
+          13917023142
+        ]
+      },
+      {
+        "ways": [
+          214311148,
+          215296699
+        ],
+        "nodes": [
+          922231002
+        ]
+      },
+      {
+        "ways": [
+          215296699,
+          1527145511
+        ],
+        "nodes": [
+          2073048455
+        ]
+      },
+      {
+        "ways": [
+          1391507043,
+          1391507044
+        ],
+        "nodes": [
+          12880266232
+        ]
+      },
+      {
+        "ways": [
+          1391507043,
+          1391507045
+        ],
+        "nodes": [
+          12880266233
+        ]
+      },
+      {
+        "ways": [
+          1527145510,
+          1527145511
+        ],
+        "nodes": [
+          13917023141
+        ]
+      }
+    ]
+  },
+  "conclusion": "No bounded closed public car-drivable loop proved from these two historic outgoing ways. They meet the inherited Route33 at 922231002 only; nearby unclassified forest road runs separately and no second connection appears in local modern mapped road graph. This is evidence limitation, not proof of absence everywhere."
+}
