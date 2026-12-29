@@ -1,0 +1,529 @@
+{
+  "schema": 1,
+  "commit": "33b33214d4d9377f4e5ab52b628a49d9550b91f7",
+  "assetSourceManifestSHA256": "952c44bfb03b3d1a728cd58c92497ef8d1363ae67b428219c00c5185173e40cd",
+  "sourceTerrainManifestSHA256": "696e88ead141f05ca017c7070485099c3d070b1270981cf5a3df1a48d38de101",
+  "sourceTerrainMeshCount": 156,
+  "sourceMaterialNames": [
+    "",
+    "Haruna / supported lake forest litter and weathered mineral",
+    "Haruna / native mixed forest floor and mineral cutting"
+  ],
+  "sourceMaterialMap": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 1,
+    "6": 1,
+    "7": 2,
+    "8": 2,
+    "9": 0,
+    "10": 1,
+    "11": 2,
+    "12": 2,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "18": 0,
+    "19": 0,
+    "20": 0,
+    "21": 0,
+    "22": 1,
+    "23": 0,
+    "24": 0,
+    "25": 0,
+    "26": 1,
+    "27": 0,
+    "28": 0,
+    "29": 0,
+    "30": 0,
+    "31": 0,
+    "32": 0,
+    "33": 0,
+    "34": 0,
+    "35": 0,
+    "36": 0,
+    "37": 0,
+    "38": 0,
+    "39": 0,
+    "40": 0,
+    "41": 0,
+    "42": 0,
+    "43": 0,
+    "44": 0,
+    "45": 0,
+    "46": 0,
+    "47": 0,
+    "48": 0,
+    "49": 0,
+    "50": 0,
+    "51": 0,
+    "52": 0,
+    "53": 0,
+    "54": 0,
+    "55": 0,
+    "56": 0,
+    "57": 0,
+    "58": 0,
+    "59": 0,
+    "60": 0,
+    "61": 0,
+    "62": 0,
+    "63": 0,
+    "64": 0,
+    "65": 0,
+    "66": 0,
+    "67": 0,
+    "68": 0,
+    "69": 0,
+    "70": 0,
+    "71": 0,
+    "72": 0,
+    "73": 0,
+    "74": 0,
+    "75": 0,
+    "76": 0,
+    "77": 0,
+    "78": 0,
+    "79": 0,
+    "80": 0,
+    "81": 0,
+    "82": 0,
+    "83": 0,
+    "84": 0,
+    "85": 0,
+    "86": 0,
+    "87": 0,
+    "88": 0,
+    "89": 0,
+    "90": 0,
+    "91": 0,
+    "92": 0,
+    "93": 0,
+    "94": 0,
+    "95": 0,
+    "96": 0,
+    "97": 0,
+    "98": 0,
+    "99": 0,
+    "100": 0,
+    "101": 0,
+    "102": 0,
+    "103": 0,
+    "104": 0,
+    "105": 0,
+    "106": 0,
+    "107": 0,
+    "108": 0,
+    "109": 0,
+    "110": 0,
+    "111": 0,
+    "112": 0,
+    "113": 0,
+    "114": 0,
+    "115": 0,
+    "116": 0,
+    "117": 0,
+    "118": 0,
+    "119": 0,
+    "120": 0,
+    "121": 0,
+    "122": 0,
+    "123": 0,
+    "124": 0,
+    "125": 0,
+    "126": 0,
+    "127": 0,
+    "128": 0,
+    "129": 0,
+    "130": 0,
+    "131": 0,
+    "132": 0,
+    "133": 0,
+    "134": 0,
+    "135": 0,
+    "136": 0,
+    "137": 0,
+    "138": 0,
+    "139": 0,
+    "140": 0,
+    "141": 0,
+    "142": 0,
+    "143": 0,
+    "144": 0,
+    "145": 0,
+    "146": 0,
+    "147": 0,
+    "148": 0,
+    "149": 0,
+    "150": 0,
+    "151": 0,
+    "152": 0,
+    "153": 0,
+    "154": 0,
+    "155": 0
+  },
+  "variantCounts": [
+    147,
+    5,
+    4
+  ],
+  "sourceNativeRoadSHA": "3b3e943ced4a8d36dc0d9d0e0fbf5940468578b3244e4156b126f9ac714a3896",
+  "sourceForestLayoutGzipSHA256": "24989103fc21f1d8bc6ae2d974e9a9a3bf618216c7e2dfa0cca086e868bc2185",
+  "fields": {
+    "vergeAtlas": {
+      "filename": "native-material-fields-33b3/vergeAtlas-fd8d0f52b922f908.gz",
+      "width": 2772,
+      "height": 2706,
+      "alpha": false,
+      "filter": 1006,
+      "rawBytes": 30004128,
+      "rawSHA256": "99aed09173bfb408ebea03c42d2aa56450f0785ec6c926b96b3eb4d2577ef4b9",
+      "gzipBytes": 1486706,
+      "gzipSHA256": "3af6fa63516f341378f0b216d45f3e8ca587ae94ddde77444e59ff3b96f472c3",
+      "nativeCanvasReadbackCanonical": true,
+      "encoding": "rgb-planar-predictor-v1",
+      "predictors": [
+        "dy",
+        "dy",
+        "dx"
+      ],
+      "payloadBytes": 22503096,
+      "alphaOpaque": true
+    },
+    "vergeLookup": {
+      "filename": "native-material-fields-33b3/vergeLookup-18f25508ccd044b4.gz",
+      "width": 231,
+      "height": 273,
+      "alpha": false,
+      "filter": 1003,
+      "rawBytes": 252252,
+      "rawSHA256": "5a719a6ea1b852d31fafe7fee68207f384a3ca9ed02ce0d7e4865194d51377c4",
+      "gzipBytes": 6545,
+      "gzipSHA256": "9ffb2a0ac39ba5f6b868e8bd67b5f2bf950a287ef60b57ec98e076c115d4ab68",
+      "nativeCanvasReadbackCanonical": true
+    },
+    "forest": {
+      "filename": "native-material-fields-33b3/forest-5d8dd75516ffbc0a.gz",
+      "width": 374,
+      "height": 564,
+      "alpha": false,
+      "filter": 1006,
+      "rawBytes": 843744,
+      "rawSHA256": "a29772545b90054d34f23a5f7acf59be8c0d1299a16a93213e98fa9d023de66f",
+      "gzipBytes": 458156,
+      "gzipSHA256": "9f4c23ffb3a283376e63c6e7273e790da638697fc2ec044a629cbe07806b8b3f",
+      "nativeCanvasReadbackCanonical": true
+    },
+    "lake": {
+      "filename": "native-material-fields-33b3/lake-c7b27b3848a10dcc.gz",
+      "width": 195,
+      "height": 538,
+      "alpha": true,
+      "filter": 1006,
+      "rawBytes": 419640,
+      "rawSHA256": "687149fd0e67a2540050cd277561079c84add5847b20f4aa86e1886d93ac9424",
+      "gzipBytes": 45140,
+      "gzipSHA256": "8bb44bde295daa48b99c7b9eee3fad5aa8c18c2c00941ee83014f7e1a42144c1",
+      "nativeCanvasReadbackCanonical": true,
+      "encoding": "rgba-gzip-v1"
+    }
+  },
+  "verge": {
+    "bounds": [
+      -28,
+      -208,
+      231,
+      273
+    ],
+    "extent": [
+      2772,
+      2706,
+      -84.02150694200635,
+      395.6995069420064
+    ],
+    "stats": {
+      "tiles": 1682,
+      "pavedBoundarySegments": 18148,
+      "resolutionM": 0.25,
+      "atlas": [
+        2772,
+        2706
+      ]
+    }
+  },
+  "forest": {
+    "bounds": [
+      -222.75,
+      -9.75,
+      280.5,
+      423
+    ],
+    "stats": {
+      "stations": [
+        72,
+        376
+      ],
+      "stepM": 0.75,
+      "trees": 863,
+      "activeCells": 65433,
+      "underCanopyCells": 19265,
+      "openGroundCells": 31228,
+      "weightedAreaM2": 27350.741151662485,
+      "maxCanopy": 0.9491674066773967,
+      "minPavementClearanceM": 5.250329263821708,
+      "maxSupportZ": 387.375
+    }
+  },
+  "lake": {
+    "bounds": [
+      -152.5,
+      -847.5,
+      243.75,
+      672.5
+    ],
+    "stats": {
+      "stepM": 1.25,
+      "trees": 1676,
+      "activeCells": 12360,
+      "underCanopyCells": 6745,
+      "openSteepCells": 2928,
+      "nativeExclusions": 0,
+      "reservedParkingMaskCells": 7598,
+      "minPavementClearanceM": 6.118811756026553,
+      "activeExtent": [
+        -139.375,
+        -839.375,
+        78.125,
+        -206.875
+      ],
+      "windows": [
+        {
+          "s0": 270,
+          "s1": 450,
+          "cells": 2752,
+          "under": 1292,
+          "open": 811,
+          "steep": 458,
+          "weightedM2": 2451.5950612239835
+        },
+        {
+          "s0": 470,
+          "s1": 698,
+          "cells": 5521,
+          "under": 2965,
+          "open": 1454,
+          "steep": 1250,
+          "weightedM2": 4964.86276946584
+        },
+        {
+          "s0": 820,
+          "s1": 1000,
+          "cells": 4087,
+          "under": 2488,
+          "open": 663,
+          "steep": 947,
+          "weightedM2": 3585.1970902105663
+        }
+      ]
+    }
+  },
+  "offlineBake": {
+    "nativeLatticeMs": 684.1467020000018,
+    "vergeMs": 1330.911892,
+    "forestMs": 834.5559890000004,
+    "lakeMs": 1506.0090199999977
+  },
+  "proof": {
+    "nativeSources": [
+      {
+        "name": "Shakemachi survey DSM / road-adjusted cut and fill",
+        "positionSHA": "d35f0643cf86d612255886d2b68587cb0f9494b8cb6e3a65476089ebf3a8993f",
+        "indexSHA": "81c5019311fd146bc9f41f73214423397961d289296390d9ac5257aeb7887749",
+        "triangles": 124104
+      },
+      {
+        "name": "Shakemachi survey DSM / road-adjusted cut and fill 0:1",
+        "positionSHA": "de1826e241ed0ca5788b7ae7340ece350c9cb9948e031989e431ab0d739cb07d",
+        "indexSHA": "fb1e19eabcabf2ef2662d2c226a23ab4eb26bff130ff54ffd1fc2966b288d81b",
+        "triangles": 73140
+      }
+    ],
+    "fieldRects": [
+      [
+        -222.75,
+        -9.75,
+        57.75,
+        413.25
+      ],
+      [
+        -152.5,
+        -847.5,
+        91.25,
+        -175
+      ]
+    ],
+    "overlayBoxes": {
+      "upper": [
+        -87.42814636230469,
+        36.47624206542969,
+        -788.5875244140625,
+        -716.9928588867188
+      ],
+      "lower": [
+        -36.83150863647461,
+        8.020325660705566,
+        -715.9412231445312,
+        -587.5753784179688
+      ],
+      "woods": [
+        -109.78900909423828,
+        5.5446343421936035,
+        93.20588684082031,
+        319.938720703125
+      ],
+      "bridgeApproach": [
+        3.4896626472473145,
+        35.05830383300781,
+        -105.4443588256836,
+        -69.8772201538086
+      ]
+    },
+    "gsiRightMinZ": 459.14056396484375,
+    "southMeasuredMinZ": 767,
+    "parkBox": [
+      121.50503540039062,
+      -134,
+      158,
+      -95.11017608642578
+    ],
+    "terminalEndBounds": {
+      "inbound": {
+        "point": [
+          -429.983,
+          -81.972,
+          1022.531
+        ],
+        "conservativeBounds": [
+          -629.983,
+          822.531,
+          -229.983,
+          1222.531
+        ]
+      },
+      "r28north": {
+        "point": [
+          1118.754,
+          295.997,
+          -2753.091
+        ],
+        "conservativeBounds": [
+          918.7539999999999,
+          -2953.091,
+          1318.754,
+          -2553.091
+        ]
+      }
+    },
+    "farDesignQueries": 15689,
+    "maxFarDesignX": 2314.3054414440317,
+    "maxFarDesignZ": 1672.0980495775343,
+    "farSampleQueries": 0,
+    "localGroundProbes": 338329,
+    "crownCounts": {
+      "layout": 114809,
+      "renderLayout": 118946,
+      "shadowExtra": 49
+    },
+    "localRows": {
+      "layout": 7159,
+      "shadow": 10030
+    },
+    "scope": "Authoritative actual published33b3 native Canvas byte capture with exact identity/bounds/compiled callback signatures; no new art or geometry.",
+    "nativeCanvasComparison": {
+      "baseCommit": "33b33214d4d9377f4e5ab52b628a49d9550b91f7",
+      "sourceMapExact": true,
+      "boundsExact": true,
+      "materials": [
+        {
+          "name": "",
+          "cache": "onBeforeCompile(){}|haruna-summer-soil-1|native-verge-weather-v1|Haruna directional shadow edge v1",
+          "regionCarSun": false,
+          "shadowEdge": true,
+          "shaderHashesExact": true,
+          "textureContractExact": true
+        },
+        {
+          "name": "Haruna / supported lake forest litter and weathered mineral",
+          "cache": "onBeforeCompile(){}|haruna-summer-soil-1|native-verge-weather-v1|haruna-local-forest-material-v1|haruna-lake-moe-forest-pockets-v1-dsm|Haruna directional shadow edge v1",
+          "regionCarSun": false,
+          "shadowEdge": true,
+          "shaderHashesExact": true,
+          "textureContractExact": true
+        },
+        {
+          "name": "Haruna / native mixed forest floor and mineral cutting",
+          "cache": "onBeforeCompile(){}|haruna-summer-soil-1|native-verge-weather-v1|haruna-local-forest-material-v1|Haruna directional shadow edge v1",
+          "regionCarSun": false,
+          "shadowEdge": true,
+          "shaderHashesExact": true,
+          "textureContractExact": true
+        }
+      ],
+      "fields": {
+        "vergeAtlas": {
+          "offlineRawSHA256": "99aed09173bfb408ebea03c42d2aa56450f0785ec6c926b96b3eb4d2577ef4b9",
+          "nativeCanvasReadbackSHA256": "99aed09173bfb408ebea03c42d2aa56450f0785ec6c926b96b3eb4d2577ef4b9",
+          "nativeRawBytes": 30004128,
+          "nativeCanvasRoundtripIdempotent": true,
+          "exactOfflineRawBytes": true,
+          "changedBytes": 0,
+          "changedPixels": 0,
+          "changedAlphaBytes": 0,
+          "maxChannelDelta": 0,
+          "canonicalBytes": "actual native Canvas readback"
+        },
+        "vergeLookup": {
+          "offlineRawSHA256": "5a719a6ea1b852d31fafe7fee68207f384a3ca9ed02ce0d7e4865194d51377c4",
+          "nativeCanvasReadbackSHA256": "5a719a6ea1b852d31fafe7fee68207f384a3ca9ed02ce0d7e4865194d51377c4",
+          "nativeRawBytes": 252252,
+          "nativeCanvasRoundtripIdempotent": true,
+          "exactOfflineRawBytes": true,
+          "changedBytes": 0,
+          "changedPixels": 0,
+          "changedAlphaBytes": 0,
+          "maxChannelDelta": 0,
+          "canonicalBytes": "actual native Canvas readback"
+        },
+        "forest": {
+          "offlineRawSHA256": "a29772545b90054d34f23a5f7acf59be8c0d1299a16a93213e98fa9d023de66f",
+          "nativeCanvasReadbackSHA256": "a29772545b90054d34f23a5f7acf59be8c0d1299a16a93213e98fa9d023de66f",
+          "nativeRawBytes": 843744,
+          "nativeCanvasRoundtripIdempotent": true,
+          "exactOfflineRawBytes": true,
+          "changedBytes": 0,
+          "changedPixels": 0,
+          "changedAlphaBytes": 0,
+          "maxChannelDelta": 0,
+          "canonicalBytes": "actual native Canvas readback"
+        },
+        "lake": {
+          "offlineRawSHA256": "7a025739c4475b3c76f08895c9a9c16dea7d0c84884d6ea057a72d8922b43754",
+          "nativeCanvasReadbackSHA256": "687149fd0e67a2540050cd277561079c84add5847b20f4aa86e1886d93ac9424",
+          "nativeRawBytes": 419640,
+          "nativeCanvasRoundtripIdempotent": true,
+          "exactOfflineRawBytes": false,
+          "changedBytes": 12739,
+          "changedPixels": 8249,
+          "changedAlphaBytes": 0,
+          "maxChannelDelta": 1,
+          "canonicalBytes": "actual native Canvas readback"
+        }
+      }
+    }
+  }
+}

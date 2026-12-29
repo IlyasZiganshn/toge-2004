@@ -1,0 +1,68 @@
+{
+  "name": "2004 rental concession / mineral",
+  "path": "Haruna lakeshore | fictional 2004 boat concession/Dry packed maintenance terrace",
+  "filename": "supplemental-art-9.toge",
+  "sha256": "525bd09947a0d7ae3919114625327ac81b832c496824833a37cbd8884aa69a55",
+  "bytes": 23864,
+  "triangles": 204,
+  "materials": [
+    {
+      "name": "",
+      "type": "MeshStandardMaterial",
+      "props": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "roughness": 0.96,
+        "metalness": 0,
+        "opacity": 1,
+        "transparent": false,
+        "side": 2,
+        "alphaTest": 0,
+        "vertexColors": true,
+        "polygonOffset": false,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": 0,
+        "depthWrite": true,
+        "depthTest": true,
+        "emissiveIntensity": 1,
+        "toneMapped": true,
+        "flatShading": false
+      },
+      "mapProperties": {},
+      "shaderKey": "onBeforeCompile(){}|Haruna directional shadow edge v1",
+      "onBeforeCompile": "function(shader,renderer){prev.call(this,shader,renderer);shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',region)}"
+    }
+  ],
+  "matrix": [
+    0.8780576216473555,
+    0,
+    0.47855492168296565,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -0.47855492168296565,
+    0,
+    0.8780576216473555,
+    0,
+    1201.4169328095272,
+    269.0327451716471,
+    -1974.4668056516007,
+    1
+  ],
+  "castShadow": false,
+  "receiveShadow": true,
+  "layers": 1,
+  "renderOrder": 0,
+  "frustumCulled": true,
+  "visible": true
+}
