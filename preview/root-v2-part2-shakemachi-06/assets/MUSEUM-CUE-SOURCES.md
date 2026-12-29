@@ -1,0 +1,18 @@
+# Haruna folk history museum direction cue
+
+One original restrained paint-on-steel roadside board, on the existing approach to the native Shakemachi fork, not the museum building itself. The institution name 榛名歴史民俗資料館 is factual. The board's appearance, small-scale relative placement and typography are author-created period-informed scenery, **not** a measured or photographed August 2004 sign. The underlying road is the project's existing period-informed road model, not an exact 2004 survey. It adds no route, new destination, building, purchasable item or gameplay mechanic.
+
+## Historical evidence and exclusions
+
+- [Takasaki City, Haruna Museum](https://www.city.takasaki.gunma.jp/site/cultural-assets/4642.html): the institution opened October 1985; therefore a wayfinding cue to its name is appropriate to the game's year.
+- [Takashi Todokoro, 2007, pp. 37–38](https://dl.ndl.go.jp/view/prepareDownload?contentNo=1&itemId=info%3Andljp%2Fpid%2F8557773#page=3): near-period study depicts the shrine town along Route 33 and the shrine approach from the local history museum. Not a license to reproduce its maps/photos, and no artwork was copied. The native branch is checked mechanically: the bearing toward the shrine arm from the approach is ~46° ahead-right. A simple ↗ conveys that route; no invented distance or a precise museum location is promised.
+- [Takasaki City, 2006 merger addresses](https://www.city.takasaki.gunma.jp/page/4635.html): the locality was formerly 群馬郡榛名町. No present-day municipal crest or modern administrative name is printed.
+- [Takasaki museum precinct information](https://www.city.takasaki.gunma.jp/site/cultural-assets/4235.html) explicitly describes the later welcome tower, renewed stone-like paving, relocated bus stop and 2008 standardized cypress lodging plaques. None of those later elements is reproduced here. The simple enamel on steel is not a statutory sign or any documented exact 2004 design.
+
+## Geometry and material rights
+
+The metric board, slender posts, fasteners, frame and pictogram are original. One self-contained 1024×432 generated PNG texture incorporates typeset Japanese using [Noto Sans CJK JP](https://github.com/notofonts/noto-cjk) (SIL Open Font License 1.1). Only the rendered glyph pixels are included, not a redistributed font file. No commercial logo, map tiles, photos, protected music, signage artwork or outside network request. Geometry is 214 triangles, panel face approximately 1.54 × 0.67 m. In GLB +Y is up, +Z is the printed side. The posts extend below the planned native ground to avoid floating; no new foundation platform. No collision mesh is necessary because the complete board, including post bounds, is outside the drivable contact surface and road clear margins.
+
+## Scene safeguards
+
+A one-time deterministic site planner tests actual current road triangles, final ground heights, existing civil-work exclusions, three existing buildings and vegetation proxy clearance. It checks the native inbound driver-eye sight lines and native shrine bearing, skips the prop if the current map no longer provides the clear location, and never edits any underlying scene row. The existing road geometry, AI/driving, housing, terrain, GSI, ecology, and regional route behavior remain intact. The 2026-12-29 pinned computational check on `92c82939dd86e6fb07d2e2c0d527b5ea51410aae` retained 72,376 road triangles and the exact authored forest tables (114,199 original → 114,488 cedar → 114,809 mature layout), yielding one pre-fork site on inbound s28, approximately 0.87 m board centre above road level. QA-only `qa=1&museumCue=off` permits identical-scene baseline views. Component rendering is not a full-game visual or FPS sign-off.
