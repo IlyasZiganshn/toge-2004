@@ -1,0 +1,17 @@
+TŌGE 2004 — licensed vending machine source attribution (recovered receipt)
+
+Original model: Japanese Vending Machine (Game Ready)
+Author: erlangga da (@erlangga_darm)
+Source: https://sketchfab.com/3d-models/japanese-vending-machine-game-ready-ad6fbf4844504b4f8321a990fcc4d3bf
+Author profile: https://sketchfab.com/erlangga_darm
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Retained game source: models/roadside/japanese-vending-f4cab41768e9d8f5.glb
+Native verified source pin: SHA256 f4cab41768e9d8f593dac3c1f0c216d428f45399461f6f1906b38a4de5b09ef6; 1,809,580 bytes.
+Adaptation: retain the original 336-triangle source model and mapped photo atlas;
+fit to the original Mikage vending footprint. Runtime uses the original product
+shelf atlas as limited emissive illumination. No newly authored visual texture.
+The official source page identifies the author, the model and CC Attribution.
+This is a new attribution record prepared during recovery, not a claim to have
+recovered the lost original license receipt byte-for-byte.

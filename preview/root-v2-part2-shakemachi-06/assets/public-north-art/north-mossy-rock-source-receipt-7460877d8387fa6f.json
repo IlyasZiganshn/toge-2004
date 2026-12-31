@@ -1,0 +1,49 @@
+{
+  "donor": "Mossy Rock, Rob Tuytel; Poly Haven CC0 https://polyhaven.com/a/mossy_rock https://polyhaven.com/license",
+  "type": 1,
+  "scaleMeters": [
+    3,
+    3
+  ],
+  "sourceInfoSHA256": "a055e2f752712401cd58746f84b29cf5e5c54bd7cfb115180e7b126a8ee4cd4a",
+  "sourceFilesSHA256": "1e37d8f79fe2f8d43ef3a20814f0baad2fb93e48835617a4346d7ee37764ad41",
+  "sourceFiles": [
+    {
+      "kind": "map",
+      "file": "mossy_rock_diff_1k.jpg",
+      "size": 1124438,
+      "sha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+      "sourceMD5": "a57fbbf55269eb64f8d40708fe3af26c"
+    },
+    {
+      "kind": "normalMap",
+      "file": "mossy_rock_nor_gl_1k.jpg",
+      "size": 995727,
+      "sha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+      "sourceMD5": "59370f9b3d068271c2bccfb414dc325b"
+    },
+    {
+      "kind": "arm",
+      "file": "mossy_rock_arm_1k.jpg",
+      "size": 926941,
+      "sha256": "1c1b8da603c93e863ccb68a8f4fcc6ff02774b83d9a6e9422c7d4aa77397b6a3",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_arm_1k.jpg",
+      "sourceMD5": "aa606bf7dda9c12bfea7702ea0507d7b"
+    }
+  ],
+  "newPlacementSHA256": "a80ae7c2bc451771f6e10e474605131000a2c816759c0ed23ad307874205a910",
+  "originalPlacementSHA256": "13537b3061959cd4ed70b0405128175640e41af891cff7f3b1c5a07ba514fef2",
+  "sourceWorldGeometryChartM": 2.380000114440918,
+  "actualTextureRepeat": 0.793333371480306,
+  "selectionUnchanged": true,
+  "geometryAndUVExact": true,
+  "existingTrianglesOnly": 34,
+  "newMaterials": 0,
+  "newMapBindings": 0,
+  "newDraws": 0,
+  "noShaderChanges": true,
+  "officialAPI": "https://api.polyhaven.com/info/mossy_rock",
+  "filesAPI": "https://api.polyhaven.com/files/mossy_rock"
+}

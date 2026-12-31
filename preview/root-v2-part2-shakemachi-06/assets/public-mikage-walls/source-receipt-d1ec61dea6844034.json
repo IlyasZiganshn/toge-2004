@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "sourceOnly": true,
+  "artisticPixelOperations": 0,
+  "packing": "Direct official CC0 photographs, Lanczos technical resize512 only; diffuse RGB / roughness alpha; OpenGL normal RGB / AO alpha; exact periodic 32px edge collar and bit-exact lossless WebP roundtrip",
+  "size": [
+    1152,
+    576
+  ],
+  "slots": [
+    {
+      "asset": "concrete_slab_wall_02",
+      "name": "Concrete Slab Wall 02",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "sourcePage": "https://polyhaven.com/a/concrete_slab_wall_02",
+      "physicalTileM": [
+        2.102315902709961,
+        2.102315902709961
+      ],
+      "license": "CC0-1.0 https://polyhaven.com/license",
+      "sourceFiles": [
+        {
+          "asset": "concrete_slab_wall_02",
+          "channel": "Diffuse",
+          "path": "concrete_slab_wall_02/concrete_slab_wall_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_slab_wall_02/concrete_slab_wall_02_diff_1k.jpg",
+          "bytes": 595743,
+          "sha256": "9a8fa0596f3df64ed18f4e0b90c9fbb52af9ab189081fd91c4aaabda0a672724",
+          "md5": "5635b2eb7713d796007ed960c5be832b",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "concrete_slab_wall_02",
+          "channel": "nor_gl",
+          "path": "concrete_slab_wall_02/concrete_slab_wall_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_slab_wall_02/concrete_slab_wall_02_nor_gl_1k.jpg",
+          "bytes": 600256,
+          "sha256": "11d235fe63e790f07c489530f3b8a7232dcfbfbaf46c6165923d71d03914d3e2",
+          "md5": "9f2a3c1fdd22e9d2619a8adaec1a1579",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "concrete_slab_wall_02",
+          "channel": "arm",
+          "path": "concrete_slab_wall_02/concrete_slab_wall_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_slab_wall_02/concrete_slab_wall_02_arm_1k.jpg",
+          "bytes": 556241,
+          "sha256": "fd5a4999800ee8b631a42bd5f5b579be6cb89211eea63abeb905165de3daffa4",
+          "md5": "4787f42381713e0747ff025e6602c565",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        }
+      ],
+      "technicalResolutionPx": 512,
+      "sourceChannelsAfterResizeSHA256": [
+        "9c4be2610449449a2f9827dc3f79f5a2b9c7f5d06eca9066d9179267d6320f0f",
+        "06988e4e1fe53f0de070f7887e159a14d3e94df356ca35b8db1d4f5944433614"
+      ],
+      "meanBCrough": [
+        0.20412805105149553,
+        0.18584331743151603,
+        0.1606264084143093,
+        0.8621607911353018
+      ],
+      "meanNormalAO": [
+        0.49981792674345127,
+        0.4989211886536841,
+        0.9862721312279795,
+        0.9609200421501608
+      ],
+      "alphaMinimum": [
+        194,
+        31
+      ]
+    },
+    {
+      "asset": "wet_mossy_concrete_wall",
+      "name": "Wet Mossy Concrete Wall",
+      "authors": {
+        "Dario Barresi": "All"
+      },
+      "sourcePage": "https://polyhaven.com/a/wet_mossy_concrete_wall",
+      "physicalTileM": [
+        2.0,
+        2.0
+      ],
+      "license": "CC0-1.0 https://polyhaven.com/license",
+      "sourceFiles": [
+        {
+          "asset": "wet_mossy_concrete_wall",
+          "channel": "Diffuse",
+          "path": "wet_mossy_concrete_wall/wet_mossy_concrete_wall_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wet_mossy_concrete_wall/ph-aovyc35lxk66ecb6c4fk6zc6/wet_mossy_concrete_wall_diff_1k.jpg",
+          "bytes": 853770,
+          "sha256": "921a8ba7f3577383d9446756274122dc9b1d78ac57924afca947f267fe5038b1",
+          "md5": "c13e3fc37c6d61ed5bd03b23751c544f",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "wet_mossy_concrete_wall",
+          "channel": "nor_gl",
+          "path": "wet_mossy_concrete_wall/wet_mossy_concrete_wall_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wet_mossy_concrete_wall/ph-aovyc35lxk66ecb6c4fk6zc6/wet_mossy_concrete_wall_nor_gl_1k.jpg",
+          "bytes": 1172854,
+          "sha256": "c0e71d8e9281a1dbdcc1336ec8ac6e9dcdb96140c8323eaf2b0db38908887d86",
+          "md5": "b9d98e1d5f1bdebc6a397fe48497d0bc",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "wet_mossy_concrete_wall",
+          "channel": "arm",
+          "path": "wet_mossy_concrete_wall/wet_mossy_concrete_wall_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wet_mossy_concrete_wall/ph-aovyc35lxk66ecb6c4fk6zc6/wet_mossy_concrete_wall_arm_1k.jpg",
+          "bytes": 1226929,
+          "sha256": "9125e08ab37f062ac17f1aae0bd7406834e695559aece07133f4d5ebeea1c0cc",
+          "md5": "f453ba91595756311162492645631eb3",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        }
+      ],
+      "technicalResolutionPx": 512,
+      "sourceChannelsAfterResizeSHA256": [
+        "5eadff491a9195f314e172c58067453d94e4cb1fa1b1ae97bc43ef1b3e086790",
+        "96a810f4e7ca9a25e22848fb0e133e25746ae48e3e1c6a0ac235627d7f5cdc15"
+      ],
+      "meanBCrough": [
+        0.17298767165490112,
+        0.1403468199782601,
+        0.10937086579532412,
+        0.6636076384899663
+      ],
+      "meanNormalAO": [
+        0.5025605744006587,
+        0.5026563756606158,
+        0.9623732174144072,
+        0.9422196780934053
+      ],
+      "alphaMinimum": [
+        71,
+        74
+      ]
+    }
+  ],
+  "assets": {
+    "bcRough": {
+      "file": "ishi-public-slab-damp-bc-rough-c38fd658a37b71f6.webp",
+      "bytes": 920332,
+      "sha256": "c38fd658a37b71f66eca74230a073b130537f3595dd1ec8815569e5520d21b19",
+      "width": 1152,
+      "height": 576,
+      "decodedRGBA_SHA256": "1091ed975adea1189b299b7b611facb92f84ed75cd90d8645c93c98e500ca8d4",
+      "pixelPackingRoundTripExact": true
+    },
+    "normalAO": {
+      "file": "ishi-public-slab-damp-normal-ao-83f3bb6e0b028095.webp",
+      "bytes": 1084030,
+      "sha256": "83f3bb6e0b02809507a47bdcdafbe5fa02b89a304eea5a037f0702feae2c580b",
+      "width": 1152,
+      "height": 576,
+      "decodedRGBA_SHA256": "0a5e3372cd4573184f647c2d5df30bfbbd4bc73d5d33a899547604c74fc33c7e",
+      "pixelPackingRoundTripExact": true
+    }
+  }
+}

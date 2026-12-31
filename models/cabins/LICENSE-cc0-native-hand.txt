@@ -1,0 +1,43 @@
+TŌGE 2004 — adapted source hand and garment texture attribution
+
+Hand geometry: Blender Studio, Human Base Meshes v1.4.1, "Hand - Realistic",
+Dan Ulrich, realistic scan data model. CC0 1.0 Universal (Public Domain).
+Original official project: https://projects.blender.org/blender/blender-assets
+Official assets: https://www.blender.org/download/demo-files/#assets
+Official starter extraction commit:
+https://projects.blender.org/blender/blender/commit/4c4293010c2e21122b54681cd22556b727efbb11
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Adaptation: original scan topology/UV, source anatomical fit and four-bone
+weights on the existing native skeleton, trim hidden forearm under existing cuff.
+
+Original existing skeleton and original nails:
+"First Person hands rigged" by DavidFischer, CC BY 4.0.
+https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a6a88db
+https://creativecommons.org/licenses/by/4.0/
+Existing native GLB source SHA256:
+f262f890dc499104e0fca4fb6cb011a078e1dc5909ae10c1107520c7b1f2390e
+Adaptation: existing native rig, original nail topology and visual shape fitted
+to the actual CC0 anatomical scan. No new artificial nail art.
+
+Actual original downloaded skin textures: "Skin Human 002" by Katsukagi /
+3DTextures, CC0. https://3dtextures.me/2019/01/24/skin-human-002/
+https://3dtextures.me/about/
+Color original SHA256:
+126d76f4085e25c64790033879148df014440104923e3f602baeb842c6cf7f61
+Normal original SHA256:
+7f76b83ffd68cafe4c6f7ea59f46f566192bd7202eb723f058eb6e8bc7dc0fde
+
+Actual original downloaded cloth textures: "Denim Fabric 06", Poly Haven,
+Greg Zaal (photography) / Rico Cilliers (processing), CC0.
+https://polyhaven.com/a/denim_fabric_06
+Color original SHA256:
+9da7f6672e71a87135d5b4b6bdf4471ee9d250f88ae78ce51f36cd0a6ed5d78d
+Normal original SHA256:
+f94bbaa53003762c96624cabebb1a3fd334780c8c96548e9c14990f1e6920df2
+Packed ARM original SHA256:
+2e2c13b58629d9e6a84c9fa3b3d08ebeb279978856489bb92e8f9693f827060d
+
+Derived native source hand rig binary SHA256:
+01459cfbfd5a68541d90f29c5f906271ac6c72da2054b764437f0328df11e177
+Native driver sleeve geometry and actuator animation retained from original game.
+No new created skin/cloth visual textures.

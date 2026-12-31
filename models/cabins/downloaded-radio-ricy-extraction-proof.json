@@ -1,0 +1,453 @@
+{
+  "sourceSHA256": "894d75aafaf22d55d649d169c588a9e5f0049657aa9aefe488738f1df8b8ad83",
+  "sourceLicense": {
+    "author": "Ricy (https://sketchfab.com/ngon_3d)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/1990-mazda-miata-na-7acee5044310499f85df631b203227b5",
+    "title": "1990 Mazda Miata NA"
+  },
+  "file": "downloaded-radio-ricy-5a412b4fae305f5d.glb",
+  "sha256": "5a412b4fae305f5dff57ec22f51d40764c08b063d85cbddc0bcddea9374fb379",
+  "bytes": 170444,
+  "meshes": 16,
+  "triangles": 2812,
+  "materials": 5,
+  "textures": 0,
+  "uniformScale": 0.6,
+  "frontShiftM": 0.0075,
+  "rotationRadians": 0.2563439810595217,
+  "fitMatrixColumnMajor": [
+    -0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5803940452807916,
+    0.15212742094244008,
+    0.0,
+    0.0,
+    0.15212742094244008,
+    -0.5803940452807916,
+    0.0,
+    -0.5364407534430907,
+    -1.0005642401246042,
+    -0.79464633063372,
+    1.0
+  ],
+  "sourceBounds": [
+    [
+      -0.5132731739493911,
+      0.7353775896839563,
+      -0.26125406110727406
+    ],
+    [
+      -0.19386736419424475,
+      0.921656251002451,
+      -0.2156044536527486
+    ]
+  ],
+  "stockApertureBounds": [
+    [
+      -0.422509737,
+      -0.62024478,
+      -0.56927977
+    ],
+    [
+      -0.226087447,
+      -0.49301413,
+      -0.50491999
+    ]
+  ],
+  "fittedBounds": [
+    [
+      -0.4201203349265439,
+      -0.6134992574946966,
+      -0.5404094978542053
+    ],
+    [
+      -0.22847684907345606,
+      -0.4997596525053035,
+      -0.5187902621457947
+    ]
+  ],
+  "clearancesMm": [
+    [
+      2.389402073456115,
+      6.7455225053034695,
+      28.87027214579463
+    ],
+    [
+      2.3894020734560595,
+      6.745522505303525,
+      13.870272145794726
+    ]
+  ],
+  "stockScreen": {
+    "node": "DownloadedStockRadioScreen",
+    "sourceMesh": 180,
+    "sourceNode": 387,
+    "sourceUvs": [
+      [
+        0.377032071352005,
+        0.6465840935707092
+      ],
+      [
+        0.7368718385696411,
+        0.9152267575263977
+      ]
+    ],
+    "originalUvToFittedSurfaceXY": [
+      [
+        0.19164349882001186,
+        2.8022773933174655e-05
+      ],
+      [
+        -1.9248973026630978e-08,
+        0.05687445920870926
+      ],
+      [
+        -0.42012032940921595,
+        -0.5560095419991737
+      ]
+    ],
+    "actualFittedPositions": [
+      [
+        -0.34459581402243966,
+        -0.5039638279547602,
+        -0.526983114021788
+      ],
+      [
+        -0.34785035165554373,
+        -0.5039453863574572,
+        -0.5269817188350356
+      ],
+      [
+        -0.3478645977298046,
+        -0.5192203573661652,
+        -0.5279116666821683
+      ],
+      [
+        -0.3395679374107892,
+        -0.5039765822635442,
+        -0.5269838742889025
+      ],
+      [
+        -0.34459581402243966,
+        -0.5039638279547602,
+        -0.526983114021788
+      ],
+      [
+        -0.3478645977298046,
+        -0.5192203573661652,
+        -0.5279116666821683
+      ],
+      [
+        -0.3395679374107892,
+        -0.5039765822635442,
+        -0.5269838742889025
+      ],
+      [
+        -0.3478645977298046,
+        -0.5192203573661652,
+        -0.5279116666821683
+      ],
+      [
+        -0.3243019735326636,
+        -0.5192224841711456,
+        -0.5279051373176998
+      ],
+      [
+        -0.3395679374107892,
+        -0.5039765822635442,
+        -0.5269838742889025
+      ],
+      [
+        -0.3243019735326636,
+        -0.5192224841711456,
+        -0.5279051373176998
+      ],
+      [
+        -0.3243044403238323,
+        -0.5040155824215493,
+        -0.5269846352680446
+      ],
+      [
+        -0.27891264149855943,
+        -0.5041224422126069,
+        -0.5270434147519413
+      ],
+      [
+        -0.3243044403238323,
+        -0.5040155824215493,
+        -0.5269846352680446
+      ],
+      [
+        -0.3243019735326636,
+        -0.5192224841711456,
+        -0.5279051373176998
+      ],
+      [
+        -0.3243019735326636,
+        -0.5192224841711456,
+        -0.5279051373176998
+      ],
+      [
+        -0.27890364120067496,
+        -0.5192171426527095,
+        -0.5279286023492082
+      ],
+      [
+        -0.27891264149855943,
+        -0.5041224422126069,
+        -0.5270434147519413
+      ]
+    ],
+    "frontNormal": [
+      0.0004923518061709293,
+      -0.059856527902498964,
+      0.9982068691694905
+    ],
+    "zeroVertexColors": true,
+    "note": "Original UV preserved. Existing functional native display texture may be mapped to exact UV rect. Source COLOR_0 all four values zero (exporter artifact). Disable vertex colors only for dynamically bound existing functional screen material. No extra visual mesh or decorative bitmap."
+  },
+  "sourceRows": [
+    {
+      "sourceMesh": 125,
+      "sourceNode": 261,
+      "sourceName": "radio_Material #139_0",
+      "triangles": 82,
+      "material": 55,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "3dc463a76fc170607c07b104c3cb531362ce7d6e10c1a34e0c0f370aeae08ce8",
+        "NORMAL": "2eec3c947dc7fa59482e8dad30bb1858422083707eb8b2e7955619c21a749157",
+        "POSITION": "91a9a0c56fc5a7527bfe666f5426b5a0914bf29be0926f98d1fb2dc2c80435d8",
+        "TEXCOORD_0": "9de01d12313755699bdf2b334a95a29f2ea491b3c68b23937d3e166835cbaac5"
+      },
+      "indicesSHA256": "395feb6a709c669723c7d31850c6c93d76a7262fd03ec9e368e6a4a63020999e"
+    },
+    {
+      "sourceMesh": 166,
+      "sourceNode": 348,
+      "sourceName": "radio001_Material #159_0",
+      "triangles": 270,
+      "material": 75,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "e4331b4b5dff91084b34db4018c5905a016cdf9c0d74d02c0d5af88dabfc6bc6",
+        "NORMAL": "58cc7e649ae8c7372941675c5661dc7ddd281bf38f392e31ddf4fa39808406e5",
+        "POSITION": "2dbe0376bf17ba237abd2c683a638ddcf7b6383226a6f791ae0165689e6389b3",
+        "TEXCOORD_0": "4fdb21aae895b18a87072b76f88a5756dc428416af438245d9319e04e87a9f3c"
+      },
+      "indicesSHA256": "5c0fd903a1ac0a74ddbb9aa5910fcadc04ae895e76b314e90b10cfdc49d1bcc5"
+    },
+    {
+      "sourceMesh": 167,
+      "sourceNode": 350,
+      "sourceName": "button005__0",
+      "triangles": 428,
+      "material": 0,
+      "sourceColorAllZero": null,
+      "attributeSHA256": {
+        "NORMAL": "caaf8c0866ca9e8365e8688537c823a40b3a51917f24dedeafba78eac17f61d1",
+        "POSITION": "b86611311a333df536900fec3626ca5df920c106e6245edec28b3a67bd3338e1",
+        "TEXCOORD_0": "0fd6ef866c6ae9fad5fa5ac1456c377733dc09beb4bbee18c8d5c656f1181652"
+      },
+      "indicesSHA256": "2819574e8a5359d48bb71c2ea12c1ed14bdb2ebdcf62769e658fa149116e309e"
+    },
+    {
+      "sourceMesh": 168,
+      "sourceNode": 352,
+      "sourceName": "button006__0",
+      "triangles": 428,
+      "material": 0,
+      "sourceColorAllZero": null,
+      "attributeSHA256": {
+        "NORMAL": "caaf8c0866ca9e8365e8688537c823a40b3a51917f24dedeafba78eac17f61d1",
+        "POSITION": "b86611311a333df536900fec3626ca5df920c106e6245edec28b3a67bd3338e1",
+        "TEXCOORD_0": "0fd6ef866c6ae9fad5fa5ac1456c377733dc09beb4bbee18c8d5c656f1181652"
+      },
+      "indicesSHA256": "2819574e8a5359d48bb71c2ea12c1ed14bdb2ebdcf62769e658fa149116e309e"
+    },
+    {
+      "sourceMesh": 169,
+      "sourceNode": 355,
+      "sourceName": "radiobttn_Material #156_0",
+      "triangles": 172,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "d718e5d6300a8945e388a38dd85273c8e7afafaa0008b995a72c58cbe3032d7b",
+        "NORMAL": "c57abcfd01f9b825aa465422b6e0ba1cc373e9dceaae2b3d33cf71478c016c89",
+        "POSITION": "2bee788a1a81f1406cd7f0901cd89779b91d617718cd53ab8a504a3f9d5dc003",
+        "TEXCOORD_0": "bbb84da787d0214ccfbe1e1ffa6c819a87b7b1200417d44ddba5ee4e17b82c13"
+      },
+      "indicesSHA256": "d393ecc78e68d3b16c0db8f7938b745a3fccb1079c1449e4dc5f52a8e3527704"
+    },
+    {
+      "sourceMesh": 170,
+      "sourceNode": 358,
+      "sourceName": "radiobttn001_Material #156_0",
+      "triangles": 172,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "d718e5d6300a8945e388a38dd85273c8e7afafaa0008b995a72c58cbe3032d7b",
+        "NORMAL": "c57abcfd01f9b825aa465422b6e0ba1cc373e9dceaae2b3d33cf71478c016c89",
+        "POSITION": "2bee788a1a81f1406cd7f0901cd89779b91d617718cd53ab8a504a3f9d5dc003",
+        "TEXCOORD_0": "bbb84da787d0214ccfbe1e1ffa6c819a87b7b1200417d44ddba5ee4e17b82c13"
+      },
+      "indicesSHA256": "d393ecc78e68d3b16c0db8f7938b745a3fccb1079c1449e4dc5f52a8e3527704"
+    },
+    {
+      "sourceMesh": 171,
+      "sourceNode": 361,
+      "sourceName": "radiobttn002_Material #156_0",
+      "triangles": 172,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "d718e5d6300a8945e388a38dd85273c8e7afafaa0008b995a72c58cbe3032d7b",
+        "NORMAL": "c57abcfd01f9b825aa465422b6e0ba1cc373e9dceaae2b3d33cf71478c016c89",
+        "POSITION": "2bee788a1a81f1406cd7f0901cd89779b91d617718cd53ab8a504a3f9d5dc003",
+        "TEXCOORD_0": "bbb84da787d0214ccfbe1e1ffa6c819a87b7b1200417d44ddba5ee4e17b82c13"
+      },
+      "indicesSHA256": "d393ecc78e68d3b16c0db8f7938b745a3fccb1079c1449e4dc5f52a8e3527704"
+    },
+    {
+      "sourceMesh": 172,
+      "sourceNode": 364,
+      "sourceName": "radiobttn003_Material #156_0",
+      "triangles": 172,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "d718e5d6300a8945e388a38dd85273c8e7afafaa0008b995a72c58cbe3032d7b",
+        "NORMAL": "c57abcfd01f9b825aa465422b6e0ba1cc373e9dceaae2b3d33cf71478c016c89",
+        "POSITION": "2bee788a1a81f1406cd7f0901cd89779b91d617718cd53ab8a504a3f9d5dc003",
+        "TEXCOORD_0": "bbb84da787d0214ccfbe1e1ffa6c819a87b7b1200417d44ddba5ee4e17b82c13"
+      },
+      "indicesSHA256": "d393ecc78e68d3b16c0db8f7938b745a3fccb1079c1449e4dc5f52a8e3527704"
+    },
+    {
+      "sourceMesh": 173,
+      "sourceNode": 367,
+      "sourceName": "radiobttn004_Material #156_0",
+      "triangles": 130,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "bf75520ae2a2df40c3d8b29b71564bac7a99659315d2e1c83b750c96807a078d",
+        "NORMAL": "d7bfac99942353e5fd24c77c7330a1003a4f89cbdaf4d8294a4263fc5b6ccf5f",
+        "POSITION": "854adc8929bb1b007cf538a09ccfeb246440e4a60258225a84cdc2d6dad51440",
+        "TEXCOORD_0": "a6b94a7736db7f248a0467a1bc37797e57dcb8feb3c879156fba71ec26f61344"
+      },
+      "indicesSHA256": "5197d602a844834011a43992f02ffa12a6f6ffc873bbb66bdd39f8994460c3e5"
+    },
+    {
+      "sourceMesh": 174,
+      "sourceNode": 370,
+      "sourceName": "radiobttn005_Material #156_0",
+      "triangles": 130,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "bf75520ae2a2df40c3d8b29b71564bac7a99659315d2e1c83b750c96807a078d",
+        "NORMAL": "d7bfac99942353e5fd24c77c7330a1003a4f89cbdaf4d8294a4263fc5b6ccf5f",
+        "POSITION": "854adc8929bb1b007cf538a09ccfeb246440e4a60258225a84cdc2d6dad51440",
+        "TEXCOORD_0": "a6b94a7736db7f248a0467a1bc37797e57dcb8feb3c879156fba71ec26f61344"
+      },
+      "indicesSHA256": "5197d602a844834011a43992f02ffa12a6f6ffc873bbb66bdd39f8994460c3e5"
+    },
+    {
+      "sourceMesh": 175,
+      "sourceNode": 373,
+      "sourceName": "radiobttn006_Material #156_0",
+      "triangles": 130,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "bf75520ae2a2df40c3d8b29b71564bac7a99659315d2e1c83b750c96807a078d",
+        "NORMAL": "d7bfac99942353e5fd24c77c7330a1003a4f89cbdaf4d8294a4263fc5b6ccf5f",
+        "POSITION": "854adc8929bb1b007cf538a09ccfeb246440e4a60258225a84cdc2d6dad51440",
+        "TEXCOORD_0": "a6b94a7736db7f248a0467a1bc37797e57dcb8feb3c879156fba71ec26f61344"
+      },
+      "indicesSHA256": "5197d602a844834011a43992f02ffa12a6f6ffc873bbb66bdd39f8994460c3e5"
+    },
+    {
+      "sourceMesh": 176,
+      "sourceNode": 376,
+      "sourceName": "radiobttn007_Material #156_0",
+      "triangles": 130,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "bf75520ae2a2df40c3d8b29b71564bac7a99659315d2e1c83b750c96807a078d",
+        "NORMAL": "d7bfac99942353e5fd24c77c7330a1003a4f89cbdaf4d8294a4263fc5b6ccf5f",
+        "POSITION": "854adc8929bb1b007cf538a09ccfeb246440e4a60258225a84cdc2d6dad51440",
+        "TEXCOORD_0": "a6b94a7736db7f248a0467a1bc37797e57dcb8feb3c879156fba71ec26f61344"
+      },
+      "indicesSHA256": "5197d602a844834011a43992f02ffa12a6f6ffc873bbb66bdd39f8994460c3e5"
+    },
+    {
+      "sourceMesh": 177,
+      "sourceNode": 379,
+      "sourceName": "radiobttn008_Material #156_0",
+      "triangles": 130,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "bf75520ae2a2df40c3d8b29b71564bac7a99659315d2e1c83b750c96807a078d",
+        "NORMAL": "d7bfac99942353e5fd24c77c7330a1003a4f89cbdaf4d8294a4263fc5b6ccf5f",
+        "POSITION": "854adc8929bb1b007cf538a09ccfeb246440e4a60258225a84cdc2d6dad51440",
+        "TEXCOORD_0": "a6b94a7736db7f248a0467a1bc37797e57dcb8feb3c879156fba71ec26f61344"
+      },
+      "indicesSHA256": "5197d602a844834011a43992f02ffa12a6f6ffc873bbb66bdd39f8994460c3e5"
+    },
+    {
+      "sourceMesh": 178,
+      "sourceNode": 382,
+      "sourceName": "radiobttn009_Material #156_0",
+      "triangles": 130,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "bf75520ae2a2df40c3d8b29b71564bac7a99659315d2e1c83b750c96807a078d",
+        "NORMAL": "d7bfac99942353e5fd24c77c7330a1003a4f89cbdaf4d8294a4263fc5b6ccf5f",
+        "POSITION": "854adc8929bb1b007cf538a09ccfeb246440e4a60258225a84cdc2d6dad51440",
+        "TEXCOORD_0": "a6b94a7736db7f248a0467a1bc37797e57dcb8feb3c879156fba71ec26f61344"
+      },
+      "indicesSHA256": "5197d602a844834011a43992f02ffa12a6f6ffc873bbb66bdd39f8994460c3e5"
+    },
+    {
+      "sourceMesh": 179,
+      "sourceNode": 385,
+      "sourceName": "radiobttn010_Material #156_0",
+      "triangles": 130,
+      "material": 71,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "bf75520ae2a2df40c3d8b29b71564bac7a99659315d2e1c83b750c96807a078d",
+        "NORMAL": "d7bfac99942353e5fd24c77c7330a1003a4f89cbdaf4d8294a4263fc5b6ccf5f",
+        "POSITION": "854adc8929bb1b007cf538a09ccfeb246440e4a60258225a84cdc2d6dad51440",
+        "TEXCOORD_0": "a6b94a7736db7f248a0467a1bc37797e57dcb8feb3c879156fba71ec26f61344"
+      },
+      "indicesSHA256": "5197d602a844834011a43992f02ffa12a6f6ffc873bbb66bdd39f8994460c3e5"
+    },
+    {
+      "sourceMesh": 180,
+      "sourceNode": 387,
+      "sourceName": "radioscreen_Material #68_0",
+      "triangles": 6,
+      "material": 76,
+      "sourceColorAllZero": true,
+      "attributeSHA256": {
+        "COLOR_0": "2d5565fb483d8ea4525a7a9229677d1038ad34b6e22c8d5152e1d7f7b9817597",
+        "NORMAL": "b97c3e4fc370dd6c2c910ad189f092610aa806167b820b788754b91d50fd914b",
+        "POSITION": "a1127870aab27641e17392c23ff7c6a628aff2b8eea30fcd5c40f49d4917f1ac",
+        "TEXCOORD_0": "530f04ab1ef948dd3b48844d508b32bc599380f199f0eb23e1c55de5a19983c1"
+      },
+      "indicesSHA256": "0c71fc3f18400ecf8fa74830da62797b5b360ef3c5d4b43ac52c7eab57233865"
+    }
+  ]
+}

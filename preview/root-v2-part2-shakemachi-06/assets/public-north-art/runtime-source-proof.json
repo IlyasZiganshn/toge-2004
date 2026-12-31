@@ -1,0 +1,435 @@
+{
+  "scope": "Download source meshes and materials unchanged. Runtime optimization only: source image downsampling Lanczos and lossless WebP, each output pixel exactly standard resized source; no repaint/recolor/alpha modification. Original assets archived separately.",
+  "models": [
+    {
+      "family": "pine",
+      "file": "north-public-pine-92b4e634d5602207.glb",
+      "sha256": "92b4e634d5602207fc2ec14df5f50b3695d557fbc2f0f26fb5dd4dff8fd52262",
+      "sourcePackedSHA256": "45ac2c830032c9490163767f75a4fd5164fdf61c66f33fb3d3224bdf696de047",
+      "sourcePackedBytes": 24237604,
+      "runtimeBytes": 7295896,
+      "exactUnchangedGeometryViews": 76,
+      "imageProof": [
+        {
+          "sourceImage": 0,
+          "oldSHA256": "8bfd4b4dcbee4e991841ec307a03970b5858426d2dc8bbf58300b98e65a0ee2e",
+          "newSHA256": "f536a75a3e7e6cdb71e540681c67de0c26756e229b7886118ace664808e4be96",
+          "originalSize": [
+            1024,
+            1024
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            678833,
+            274408
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 1,
+          "oldSHA256": "2645aa78d0e84335dd90ed8f292d2533ac293579d0b9a017dfcad005eeb2dd5f",
+          "newSHA256": "373899e32a092d6c303f6ec65ad40768fa0eac59ec6349f84e676e49a95e83dd",
+          "originalSize": [
+            1024,
+            1024
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            625353,
+            156400
+          ],
+          "oldAlphaArea50": 0.1854419708251953,
+          "newAlphaArea50": 0.18671035766601562,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 2,
+          "oldSHA256": "f0f09705333a5b9b28c320b60ff41335e2a6100d9565a585b000f069ad75d456",
+          "newSHA256": "80ae3fa29637c9142c71fab1ed42daa4cfa6b50222d79aa1e51a40f17fef6bb3",
+          "originalSize": [
+            1024,
+            2048
+          ],
+          "runtimeSize": [
+            512,
+            1024
+          ],
+          "bytes": [
+            4922228,
+            1153298
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 3,
+          "oldSHA256": "5ef8df62ce1de20d17f6ac6b7890a8b392718574f766f6fee8a70afabfaf2518",
+          "newSHA256": "3aa93ed4451b910ca3f239990ead375abff06f40a61f92111a6a0488557d4a1f",
+          "originalSize": [
+            1024,
+            2048
+          ],
+          "runtimeSize": [
+            512,
+            1024
+          ],
+          "bytes": [
+            2630350,
+            548484
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 4,
+          "oldSHA256": "881345052e358afe26ed5076bd0d0b9210cf2f847705cc344aca7b5eb183cb7a",
+          "newSHA256": "6c45f8ad94210b3e0b7a678aab86d6b502b5371a324f2a393ea0df4b9aacbf50",
+          "originalSize": [
+            1024,
+            2048
+          ],
+          "runtimeSize": [
+            512,
+            1024
+          ],
+          "bytes": [
+            3631687,
+            711390
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 5,
+          "oldSHA256": "c5181e518ee312442e07b0f142ac06b637e1224b740f6e45ad27e9e3ed6e59b3",
+          "newSHA256": "6d54a764199b4a62fc065d035917a18c80d7ca6d0c16919fabbf022744000044",
+          "originalSize": [
+            2048,
+            2048
+          ],
+          "runtimeSize": [
+            1024,
+            1024
+          ],
+          "bytes": [
+            3566249,
+            1421058
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 6,
+          "oldSHA256": "121a67ea7a14e6a609f5020735095a1b802bb3bc4d46b1fb48964eeabcf1d05c",
+          "newSHA256": "920adfd8c7003a4b245667fe39eee8d13f7cc67f1fcc07b7a7aa3b7fa536d0b9",
+          "originalSize": [
+            2048,
+            2048
+          ],
+          "runtimeSize": [
+            1024,
+            1024
+          ],
+          "bytes": [
+            2208092,
+            573374
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 7,
+          "oldSHA256": "1dc736908778ed52bcff58a34624ff985b7da1eabdd1ac9f18270fdb2668e6d4",
+          "newSHA256": "7c3d50e35ef354b3492aeaa8a88d7f088857878c3e1aa59b1b503eabb7f80362",
+          "originalSize": [
+            2048,
+            2048
+          ],
+          "runtimeSize": [
+            1024,
+            1024
+          ],
+          "bytes": [
+            3637808,
+            981550
+          ],
+          "oldAlphaArea50": 0.22950243949890137,
+          "newAlphaArea50": 0.21941661834716797,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 8,
+          "oldSHA256": "05d83600f3cabb26d5a23fa9fb61026b83c6d3a0e5b765b591fd7530106406fd",
+          "newSHA256": "97625ba37deefa6c12685daf4ba84bc04e3e1bec5b6cfcc7dbc46a8c7e2aeaab",
+          "originalSize": [
+            1024,
+            1024
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            673408,
+            274168
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 9,
+          "oldSHA256": "8eff1699954b9c3b6ffa902ba37a35fb0d88108778c952012d9d6c7062d6c9bc",
+          "newSHA256": "011f4a674e509a49f25f4424aaa1edf8377f1b0fb98693475eeaaa59ae0ed4ab",
+          "originalSize": [
+            1024,
+            1024
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            614202,
+            152028
+          ],
+          "oldAlphaArea50": 0.17653942108154297,
+          "newAlphaArea50": 0.17745590209960938,
+          "decodedPixelsExactlyLanczosSource": true
+        }
+      ]
+    },
+    {
+      "family": "oak",
+      "file": "north-public-oak-fd0f34342ad8cddd.glb",
+      "sha256": "fd0f34342ad8cddd98ad485874f89f7f0b07fe61f5b8d4f15a65ef681b08c37f",
+      "sourcePackedSHA256": "6686e51d019aacc45bf53a17f6193a3b4397bdb70d6ae49e1dc77d5b915d4cfc",
+      "sourcePackedBytes": 9314884,
+      "runtimeBytes": 6227496,
+      "exactUnchangedGeometryViews": 69,
+      "imageProof": [
+        {
+          "sourceImage": 0,
+          "oldSHA256": "a43498ac2daa28f71e9b7bf70bab9d4210ea2925c74b5459fb3425559457cd28",
+          "newSHA256": "e367a3524e0b660ea5f51170569655a92a60eec13fa84cc9585b17567388b33d",
+          "originalSize": [
+            512,
+            512
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            12848,
+            109096
+          ],
+          "oldAlphaArea50": 0.20737075805664062,
+          "newAlphaArea50": 0.20737075805664062,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 1,
+          "oldSHA256": "9a2f4775356d9a707c9d0e42d78f5ea654a3c94abe76a05417b64cd347c6de11",
+          "newSHA256": "795a86734806cd62e1a98ccb73d94ddab8b2d9cbb3556422370efb1f87faa1a7",
+          "originalSize": [
+            512,
+            512
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            122442,
+            123410
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 2,
+          "oldSHA256": "e88c3e0da24c4aa4ac43a71509d8da9f138ad489987abd426a9e544ee153c913",
+          "newSHA256": "f0bd97c52492dcfa2dbe5c7a484c9383827bfc078c5c8f29b82ecca6018e9735",
+          "originalSize": [
+            1024,
+            2048
+          ],
+          "runtimeSize": [
+            512,
+            1024
+          ],
+          "bytes": [
+            636778,
+            678288
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 3,
+          "oldSHA256": "90517cf2f643e388a2eff005f2c161a016cc0ee653c57a75e8f8a769666f8d39",
+          "newSHA256": "e2ed6c4509849b733e45ecae8355165dadac916c0846d3957f7f897c4b8ad309",
+          "originalSize": [
+            1024,
+            2048
+          ],
+          "runtimeSize": [
+            512,
+            1024
+          ],
+          "bytes": [
+            976534,
+            617976
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 4,
+          "oldSHA256": "1b9a719b1a9a0980e5857eebb52a45c65684420a0d9f6126787e3b9e677d8034",
+          "newSHA256": "e015718a172a0739722c898912aa1713fbbeee26b03ae67c350a04ccb681f04b",
+          "originalSize": [
+            1024,
+            2048
+          ],
+          "runtimeSize": [
+            512,
+            1024
+          ],
+          "bytes": [
+            2540248,
+            1300908
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 5,
+          "oldSHA256": "7670b57c5f6e1e847e5a0a71fb68a9a8692af876373f338b8fb0ec0102d9205e",
+          "newSHA256": "5670a356b606b0bf542134c0169afb4e23d01a72885b9f3a22d9e7496b5b1945",
+          "originalSize": [
+            2048,
+            2048
+          ],
+          "runtimeSize": [
+            1024,
+            1024
+          ],
+          "bytes": [
+            835546,
+            754586
+          ],
+          "oldAlphaArea50": 0.22161173820495605,
+          "newAlphaArea50": 0.2217540740966797,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 6,
+          "oldSHA256": "10e290275577557ee153d1fcc2d37d0876ab44a48fcbd8059a124218130afdbe",
+          "newSHA256": "f0a9f634fc3b489dab7624486f81560275b23f115d0745090306fec4cdcb095a",
+          "originalSize": [
+            2048,
+            2048
+          ],
+          "runtimeSize": [
+            1024,
+            1024
+          ],
+          "bytes": [
+            1249372,
+            590064
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 7,
+          "oldSHA256": "9f8eb7aa44f4dbd930eb265416416a87925b478cf50bacfd0147367f96e16d61",
+          "newSHA256": "3c40d28f2e81a289124bf483ccaa1bc3fb92fc592f02ebc4343a1dc7b1489d62",
+          "originalSize": [
+            2048,
+            2048
+          ],
+          "runtimeSize": [
+            1024,
+            1024
+          ],
+          "bytes": [
+            2189908,
+            1211458
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 8,
+          "oldSHA256": "5bff55614beb81eef9e0215caf3307e407b404e560d2888b91fbee171c03228d",
+          "newSHA256": "8a09cbf9f1a5b7e07fba3a7b7b58bbd0db04632e5228875f6241e5ae3dcd0367",
+          "originalSize": [
+            512,
+            512
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            11378,
+            100420
+          ],
+          "oldAlphaArea50": 0.12724685668945312,
+          "newAlphaArea50": 0.12724685668945312,
+          "decodedPixelsExactlyLanczosSource": true
+        },
+        {
+          "sourceImage": 9,
+          "oldSHA256": "1e78672bad4855611bec15dcdfacb59847457b4b73fbfc1e342c973ce8e68893",
+          "newSHA256": "cfe7a75597a819cff5f203ad04b2c33db2ba14082784d88e836930a90f5a893f",
+          "originalSize": [
+            512,
+            512
+          ],
+          "runtimeSize": [
+            512,
+            512
+          ],
+          "bytes": [
+            86016,
+            87476
+          ],
+          "oldAlphaArea50": 1.0,
+          "newAlphaArea50": 1.0,
+          "decodedPixelsExactlyLanczosSource": true
+        }
+      ]
+    },
+    {
+      "family": "fern",
+      "file": "north-public-fern-b22dd750020f24f7.glb",
+      "sha256": "b22dd750020f24f7df279e35165058971b95bed9b32edea9375a0e9d2ffa148a",
+      "runtimeBytes": 1143612,
+      "sourcePackedBytes": 1143612,
+      "allSourceImageBytesUnchanged": true
+    }
+  ]
+}

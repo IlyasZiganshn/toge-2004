@@ -1,0 +1,53 @@
+[
+  {
+    "title": "Kloppenheim 03 (Pure Sky)",
+    "authors": {
+      "Greg Zaal": "Original",
+      "Jarod Guest": "Sky Edits"
+    },
+    "source": "https://polyhaven.com/a/kloppenheim_03_puresky",
+    "license": "CC0 1.0 https://polyhaven.com/license",
+    "officialFile": {
+      "size": 5324445,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_03_puresky_2k.hdr",
+      "md5": "06abf490739e537e9339d619a2a3c941"
+    },
+    "path": "assets/hdr/visible-sky/kloppenheim_03_puresky-cf28b37889826b2c.hdr",
+    "sha256": "cf28b37889826b2c9af5059b67110d11fff159d6cef31226ba117034e27c7287",
+    "storage": "Original downloaded 2K RGBE bytes unchanged; native shader uses faithful exact RGB9_E5 upper-hemisphere storage, masks source solar core, keeps original native analytic solar disc. No authored texture."
+  },
+  {
+    "title": "Overcast Soil (Pure Sky)",
+    "authors": {
+      "Jarod Guest": "Sky Edits",
+      "Sergej Majboroda": "Original"
+    },
+    "source": "https://polyhaven.com/a/overcast_soil_puresky",
+    "license": "CC0 1.0 https://polyhaven.com/license",
+    "officialFile": {
+      "size": 4568000,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/overcast_soil_puresky_2k.hdr",
+      "md5": "877caf0680d7269037995f6567a67103"
+    },
+    "path": "assets/hdr/visible-sky/overcast_soil_puresky-5414e1ac0c35e451.hdr",
+    "sha256": "5414e1ac0c35e451d28595b2a2cba05e2ca301fdeb755b0a469408443093dafc",
+    "storage": "Original downloaded 2K RGBE bytes unchanged; native shader uses faithful exact RGB9_E5 upper-hemisphere storage, masks source solar core, keeps original native analytic solar disc. No authored texture."
+  },
+  {
+    "title": "Kloppenheim 01 (Pure Sky)",
+    "authors": {
+      "Greg Zaal": "Original",
+      "Jarod Guest": "Sky edits"
+    },
+    "source": "https://polyhaven.com/a/kloppenheim_01_puresky",
+    "license": "CC0 1.0 https://polyhaven.com/license",
+    "officialFile": {
+      "size": 3187954,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_01_puresky_2k.hdr",
+      "md5": "6b67f5415b20db8649d68e238a376a8c"
+    },
+    "path": "assets/hdr/visible-sky/kloppenheim_01_puresky-93ca2257ab8e20f7.hdr",
+    "sha256": "93ca2257ab8e20f71c1ae4680b015e6748af27c909bd3228fb7cd0fdd369611e",
+    "storage": "Original downloaded 2K RGBE bytes unchanged; native shader uses faithful exact RGB9_E5 upper-hemisphere storage, masks source solar core, keeps original native analytic solar disc. No authored texture."
+  }
+]

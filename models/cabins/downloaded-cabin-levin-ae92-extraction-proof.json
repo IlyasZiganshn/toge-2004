@@ -1,0 +1,2268 @@
+{
+  "sourceSHA256": "3c1b5d3d0a08cab96085406c52693d03966f3eb11eaf7ddfc895f68a65cf460e",
+  "sourceLicense": {
+    "author": "Nix_Dektara (https://sketchfab.com/Nix_Dektara)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703",
+    "title": "Toyota Corolla Levin AE92 GT APEX Kouki"
+  },
+  "output": "downloaded-cabin-levin-ae92-92a53544e39aab55.glb",
+  "sha256": "92a53544e39aab55d66caab097d9182260e2e9fae14597c0692657813ee2c1bb",
+  "bytes": 13425632,
+  "triangles": 75260,
+  "meshes": 73,
+  "materials": 12,
+  "sourceMaterials": {
+    "19": 0,
+    "27": 1,
+    "29": 2,
+    "31": 3,
+    "28": 4,
+    "33": 5,
+    "34": 6,
+    "21": 7,
+    "1": 8,
+    "2": 9,
+    "20": 10,
+    "30": 11
+  },
+  "sourceTextures": {
+    "13": 0,
+    "12": 1,
+    "21": 2,
+    "20": 3,
+    "22": 4,
+    "24": 5,
+    "25": 6,
+    "15": 7,
+    "2": 8,
+    "1": 9,
+    "14": 10
+  },
+  "images": 11,
+  "sourceImageSHA256": {
+    "13": "d273b15470d7a1e487fca289b3a94c39070195b05743de8cec417a69fa5a64e1",
+    "12": "6eee9038afb78ff2ccb93ef5226d18a59e198d5d724a4e49d1256af7da44039c",
+    "21": "a7d7b7bf9bf50329b234a63a4a867208307f39fa74b1ea9cc2cff4e80ea320f2",
+    "20": "c8261368245ad1cc1f8562a39d1e015b848948b24db1f1b4acb268aa1219dc20",
+    "22": "dc51482ca7d3f0098500dc6c3995763b94e85ea3ca56abd00f8f1adf67870ffc",
+    "24": "2c6572555ea77b773bc6296261463c9e82503be6d182a57ee37ebee7d7446035",
+    "25": "cb48969c90c4285f580d946d684e892dab814877b94243127b9e402604add236",
+    "15": "076dd93f21b609838d599b07c7d765525187557d8fd9e18f7a14af99cc8084f7",
+    "2": "d05e4f7f9b2c7ee62b620de582c73b59544264a22a03057d3f703b38159c0789",
+    "1": "ed98fa881aa3e2578b9bae419e5167e59cc21fb3603e78214427432d21f83cc6",
+    "14": "be1e08b294a8da09fce2b502dce7cb34fc46d2054b6dcff58d915eb728d5ac22"
+  },
+  "groups": {
+    "DownloadedCabinStatic": 61,
+    "DownloadedCabinWheel": 3,
+    "DownloadedCabinSelector": 3,
+    "DownloadedCabinRPM": 2,
+    "DownloadedCabinSpeed": 2,
+    "DownloadedCabinTemp": 1,
+    "DownloadedCabinFuel": 1
+  },
+  "fitMatrixColumnMajor": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -1.0,
+    0.0,
+    -0.32056423715273796,
+    -1.0793782198067,
+    0.4763031911775117,
+    1.0
+  ],
+  "nativeWheelPivot": [
+    4.46624756e-06,
+    -0.346100140381,
+    -0.445938657379
+  ],
+  "nativeWheelQuaternion": [
+    -0.162209797364315,
+    7.895812976e-07,
+    7.16930963e-08,
+    0.9867562929307313
+  ],
+  "sourceWheelPivot": [
+    -0.32056870340029797,
+    0.7332780794256999,
+    0.9222418485565117
+  ],
+  "sourceWheelDiameterM": 0.3269,
+  "sourceEyeAtExistingNativeEye": [
+    -0.280564237152738,
+    1.0673782198067,
+    0.3493031911775117
+  ],
+  "sourceNeedleGroups": {
+    "RPM": {
+      "sourceNode": 296,
+      "sourceModelMatrix": [
+        -0.3588617171567164,
+        -0.9230499346691408,
+        -0.13855080695386565,
+        0.0,
+        0.9333902186568743,
+        -0.35488589949426275,
+        -0.0532700636219903,
+        0.0,
+        1.2009952916957596e-06,
+        -0.14843863744873897,
+        0.988921296242074,
+        0.0,
+        -0.3674323774703059,
+        0.7946928825548244,
+        1.083481518574867,
+        1.0
+      ],
+      "fittedWorldMatrix": [
+        0.3588617171567164,
+        -0.9230499346691408,
+        0.13855080695386565,
+        0.0,
+        -0.9333902186568743,
+        -0.35488589949426275,
+        0.0532700636219903,
+        0.0,
+        -1.2009952916957596e-06,
+        -0.14843863744873897,
+        -0.988921296242074,
+        0.0,
+        0.04686814031756792,
+        -0.2846853372518755,
+        -0.6071783273973552,
+        1.0
+      ],
+      "sourceMeshIds": [
+        143,
+        144
+      ],
+      "positiveAxis": "original source local +Z"
+    },
+    "Speed": {
+      "sourceNode": 307,
+      "sourceModelMatrix": [
+        -0.34785420357157226,
+        -0.9271620570412719,
+        -0.13916870458943706,
+        0.0,
+        0.9375483929984617,
+        -0.344000641639899,
+        -0.051633785419789364,
+        0.0,
+        -1.2369724952971112e-06,
+        -0.1484384456611922,
+        0.9889215058467089,
+        0.0,
+        -0.2610811830815407,
+        0.7946928825548244,
+        1.083481518574867,
+        1.0
+      ],
+      "fittedWorldMatrix": [
+        0.34785420357157226,
+        -0.9271620570412719,
+        0.13916870458943706,
+        0.0,
+        -0.9375483929984617,
+        -0.344000641639899,
+        0.051633785419789364,
+        0.0,
+        1.2369724952971112e-06,
+        -0.1484384456611922,
+        -0.9889215058467089,
+        0.0,
+        -0.05948305407119725,
+        -0.2846853372518755,
+        -0.6071783273973552,
+        1.0
+      ],
+      "sourceMeshIds": [
+        147,
+        148
+      ],
+      "positiveAxis": "original source local +Z"
+    },
+    "Temp": {
+      "sourceNode": 301,
+      "sourceModelMatrix": [
+        0.4491754324053936,
+        -0.8824438844516589,
+        -0.13976429373960653,
+        0.0,
+        0.8934434351720486,
+        0.44364523346281715,
+        0.07026700400368993,
+        0.0,
+        -9.252360538273285e-07,
+        -0.15643372476521727,
+        0.9876883748644918,
+        0.0,
+        -0.44404827555906135,
+        0.7708165140021683,
+        1.0829484185338658,
+        1.0
+      ],
+      "fittedWorldMatrix": [
+        -0.4491754324053936,
+        -0.8824438844516589,
+        0.13976429373960653,
+        0.0,
+        -0.8934434351720486,
+        0.44364523346281715,
+        -0.07026700400368993,
+        0.0,
+        9.252360538273285e-07,
+        -0.15643372476521727,
+        -0.9876883748644918,
+        0.0,
+        0.12348403840632338,
+        -0.30856170580453157,
+        -0.6066452273563541,
+        1.0
+      ],
+      "sourceMeshIds": [
+        145
+      ],
+      "positiveAxis": "original source local +Z"
+    },
+    "Fuel": {
+      "sourceNode": 304,
+      "sourceModelMatrix": [
+        0.5466701024083777,
+        -0.8270385881266855,
+        -0.13099027193524557,
+        0.0,
+        0.8373478636495438,
+        0.5399395116412034,
+        0.08551956435907944,
+        0.0,
+        -1.156306303149452e-06,
+        -0.1564354168665481,
+        0.9876878051233556,
+        0.0,
+        -0.19093529453273195,
+        0.7708183021410056,
+        1.0829455575106892,
+        1.0
+      ],
+      "fittedWorldMatrix": [
+        -0.5466701024083777,
+        -0.8270385881266855,
+        0.13099027193524557,
+        0.0,
+        -0.8373478636495438,
+        0.5399395116412034,
+        -0.08551956435907944,
+        0.0,
+        1.156306303149452e-06,
+        -0.1564354168665481,
+        -0.9876878051233556,
+        0.0,
+        -0.12962894262000602,
+        -0.30855991766569435,
+        -0.6066423663331775,
+        1.0
+      ],
+      "sourceMeshIds": [
+        146
+      ],
+      "positiveAxis": "original source local +Z"
+    }
+  },
+  "selector": {
+    "bootIndicesCount": 2496,
+    "knobIndicesCount": 1300,
+    "knobRows": [
+      [
+        782,
+        790
+      ],
+      [
+        806,
+        1124
+      ],
+      [
+        1362,
+        1584
+      ],
+      [
+        1908,
+        2052
+      ],
+      [
+        2982,
+        3174
+      ],
+      [
+        3372,
+        3788
+      ]
+    ],
+    "fittedRestKnobCenter": [
+      -0.322364237152738,
+      -0.5030782198066999,
+      -0.3504968088224883
+    ],
+    "sourceShiftPattern": 161,
+    "sourceShaft": 190,
+    "attachment": "Group is in cabin coordinates; add to cabin then selector.attach preserving rest position. For grip locate actual mesh bound center transformed via selector.worldToLocal; do not move physics pivot."
+  },
+  "excludedSourceBrochure": {
+    "sourceMesh": 170,
+    "sourceNode": 355,
+    "sourceMaterial": 32,
+    "sourceImage": 23,
+    "sourceTexture": 23,
+    "trianglesExcluded": 3401,
+    "reason": "whole Toyota printed brochure photographed in original texture; no independently verified rights. Excluded bytes and entire dependent radio stack mesh.",
+    "nativeCabinBounds": [
+      [
+        -0.42252023715273795,
+        -0.6203782198066998,
+        -0.5696968088224883
+      ],
+      [
+        -0.22666423715273798,
+        -0.49337821980669994,
+        -0.5046968088224884
+      ]
+    ]
+  },
+  "regions": [
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 261,
+      "sourceMesh": 126,
+      "sourceName": "UnderBody_UnderBody_UnderBody.002_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 34,
+      "attributeHashes": {
+        "NORMAL": "33ce2a548297b47ee8d1c3a323e0bf7c5af710f313254d0ae45a603e9c131fe6",
+        "POSITION": "aab5d0750ef088ee67ecb517013024dd5a21099a51369443984c4d9cfe610d7e",
+        "TANGENT": "5c9e9433e371e05484a09c2b02ef287c070a3530e076cfa86826971aa3f593f4",
+        "TEXCOORD_0": "b1054341f8383cf94a09a619117f0b1c52263ed000166190c2e064960e5801a3"
+      },
+      "indicesSHA256": "9997c61497fa6eb27c6616a24adeb99fe5b26fddc0a6742296c6c727c317ec9e",
+      "sourcePositionBounds": [
+        [
+          -6.212221145629883,
+          1.9952490329742432,
+          -9.659218788146973
+        ],
+        [
+          6.212221145629883,
+          6.8527631759643555,
+          10.902389526367188
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 263,
+      "sourceMesh": 127,
+      "sourceName": "RoofHatch.012_Door.017_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 14687,
+      "attributeHashes": {
+        "NORMAL": "6205387c7af90d50e2dfabb2f2aa3d977f28e1cd219450a690887f361ff9c133",
+        "POSITION": "ac7770f39fac789b4c0f0b3a9676f0389cc0d7275ba073b179ae2b4e4a522bed",
+        "TANGENT": "25c3325b647d20bceef3641750d3108a9a7b979fb9b3651baafba0d39e0bfe26",
+        "TEXCOORD_0": "8db54a290d62184cba654c7c33c864233c0eddc85be1fd7ab252720f446e2641"
+      },
+      "indicesSHA256": "e9718c7be49f5277923e34d8b904cc8cd82ec856c682f7a9960fe8e218c27c29",
+      "sourcePositionBounds": [
+        [
+          -5.625851154327393,
+          2.050908088684082,
+          1.6614079475402832
+        ],
+        [
+          5.625851154327393,
+          7.033801078796387,
+          11.506230354309082
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 265,
+      "sourceMesh": 128,
+      "sourceName": "RoofHatch_Door.031_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 1128,
+      "attributeHashes": {
+        "NORMAL": "2c2f2742eaea7b8dfe49854e0612f20c9ced4c7b97b96687dd83d57c6bddd385",
+        "POSITION": "6a07f9ac4cd7016b635d85cc49877042ff57360a04b48091361c34d3eed89be4",
+        "TANGENT": "8115d6a504aaaabc2db5a54fa951019e3a9ebf1255425ba6aed49c73e79f5f72",
+        "TEXCOORD_0": "19998603d9b171819e39c28a2bcff6749c334111f9d42b264776461d03a4cafe"
+      },
+      "indicesSHA256": "c2aabf8c97acdd9249695cf5401b345d0019b46fbb12b7ac72526dd8dc0919ff",
+      "sourcePositionBounds": [
+        [
+          -5.740821838378906,
+          2.280052900314331,
+          -8.55673599243164
+        ],
+        [
+          5.740821838378906,
+          7.124532222747803,
+          -0.03985434025526047
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 267,
+      "sourceMesh": 129,
+      "sourceName": "UnderBody_UnderBody_UnderBody.004_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 1248,
+      "attributeHashes": {
+        "NORMAL": "23422471b36abaffd8fb6b5e5bba35c8903a5dcf0d0a56137abe2b35b7b77093",
+        "POSITION": "18680f61499e35c32336f26a9540c16b06f157afca7dec1bd24fbbc89e1bea31",
+        "TANGENT": "b39d1fd29ccf522840493e48185516eb65563eb65d893e48bb36e2249fa1da67",
+        "TEXCOORD_0": "8a0b14aa1abd30d7762a0c61f8993260aa7093ef43d26daab9512284fae8402c"
+      },
+      "indicesSHA256": "f6edc51dada3154294a1f41ba911e42e514a7532c90a25d60026169edb5958d9",
+      "sourcePositionBounds": [
+        [
+          -3.967194080352783,
+          6.878101825714111,
+          0.4132974147796631
+        ],
+        [
+          3.967194080352783,
+          8.755549430847168,
+          1.382086992263794
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 269,
+      "sourceMesh": 130,
+      "sourceName": "UnderBody_UnderBody_UnderBody.007_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 2560,
+      "attributeHashes": {
+        "NORMAL": "e9e8efd9faedd097ce599072fb26d3bde9cf1f8ca3ee6625bb154436dea0b511",
+        "POSITION": "4d4a2c38ed9f752303b5494ee053d529c8fa2b1bbca76bf90949fe6249a64cd3",
+        "TANGENT": "e2f33712a290171f61b94dbb55c9438801de81a8869d1cdee8ef8eddb74919a8",
+        "TEXCOORD_0": "bc9d1ed96203911f833e52daf3073c258718db1b2e339d33944c8a59e5c15943"
+      },
+      "indicesSHA256": "0f50d0c4afae0b15872041ba5ddc8e61fddcadd948ecb5eb2101d618f2e1bd93",
+      "sourcePositionBounds": [
+        [
+          -4.615711212158203,
+          2.24065899848938,
+          0.3759459853172302
+        ],
+        [
+          4.615711212158203,
+          6.712041854858398,
+          6.507009983062744
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 271,
+      "sourceMesh": 131,
+      "sourceName": "UnderBody_UnderBody_UnderBody.009_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 1912,
+      "attributeHashes": {
+        "NORMAL": "fffecca36fc5ac4c0113d70d4cd7a1b4c0d902b3813bf6dc0ac97ec7c92ccd75",
+        "POSITION": "c4b7d73c75217058a0a31231864e4a057cd7df752a4c2242214ebf51213730b1",
+        "TANGENT": "af9ddfd81cd076dc5776e126a219d0b6e631a59adce694588653afc49b1956a8",
+        "TEXCOORD_0": "ef2e2b1af41aa905637f1e465df97522dc2ec4b12e2c720d7e75af52e5250c90"
+      },
+      "indicesSHA256": "a5bb226b6bd8cc0b9b309ce26e24d3366116e4ffb03ae0adacdd124d81e724bf",
+      "sourcePositionBounds": [
+        [
+          -4.540887832641602,
+          2.086353063583374,
+          -4.317127227783203
+        ],
+        [
+          4.540887832641602,
+          6.561276912689209,
+          0.48770448565483093
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 273,
+      "sourceMesh": 132,
+      "sourceName": "UnderBody_UnderBody_UnderBody.010_int2_0",
+      "sourceMaterial": 27,
+      "triangleCount": 1272,
+      "attributeHashes": {
+        "NORMAL": "63f53b363e3b01d876296478b9b9240f7ec1b60b13f33cb8d41dde68166081a7",
+        "POSITION": "dc6863fae8954af16c8d1b39842c284193104b6dc233204e0361b6775164e250",
+        "TANGENT": "afe679b416f8658956904c6d0ecbc513cd8fd04457986f096e8723b26052e1d7",
+        "TEXCOORD_0": "6b513acac5041e472ae7ea586ce3c29a0ab3473d77fe90269526f9e2de1a5aaf"
+      },
+      "indicesSHA256": "b3ffe7d8269f3ae7df89529dad70ae69f9dcb8edfe7bb5fbbffff149ca203d7e",
+      "sourcePositionBounds": [
+        [
+          -4.055817127227783,
+          2.2344019412994385,
+          -3.513901948928833
+        ],
+        [
+          4.055817127227783,
+          6.55511999130249,
+          0.4306941032409668
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 275,
+      "sourceMesh": 133,
+      "sourceName": "UnderBody_UnderBody_UnderBody.008_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 576,
+      "attributeHashes": {
+        "NORMAL": "4dde7cf82928c64ad1a2761de49da9652d9f6246d512e766ab8ef7313f781d80",
+        "POSITION": "989ea6957bc5a42a69575fe249100514a6f618e7e6f2ea12efd71f3c9a0292c4",
+        "TANGENT": "0d0466f1e7474bbd9fb9c52de632b1eedfc4190e6ca471418c3f2d70d8a4b77f",
+        "TEXCOORD_0": "52d419120b080df767515df462f8576fa64d478922190245a63f52a47a8c3508"
+      },
+      "indicesSHA256": "c0fb724a2fa515c4fd65e98dd40a4121d8ad1f9e4ce04ef3237069193b19452b",
+      "sourcePositionBounds": [
+        [
+          -0.8298360109329224,
+          2.1016640663146973,
+          -4.3171281814575195
+        ],
+        [
+          0.8298360109329224,
+          6.263525009155273,
+          0.3558047115802765
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 283,
+      "sourceMesh": 137,
+      "sourceName": "UnderBody_UnderBody_UnderBody.011_int2_0",
+      "sourceMaterial": 27,
+      "triangleCount": 1952,
+      "attributeHashes": {
+        "NORMAL": "0519f9682fc86a4e3d9f02a80aec14cdfe28d25657cdafb606be7b74a2b39f36",
+        "POSITION": "fd76150d6dce2fbfee22886888c3d44ad84e45688a8e5e30a0619c05860dbb7f",
+        "TANGENT": "2f4032ac02666a866482e4a519350f394ba87f874ae5e0351a7ef4286e70deef",
+        "TEXCOORD_0": "c9886c6214b807e1500c6ff3fdfee73bbf35f59fc8b77d8842271d172db4b016"
+      },
+      "indicesSHA256": "253c563b1611ccdd2f5563b5fa9d9cd5b1c148ccdd49eb4b5646c07df4752e4f",
+      "sourcePositionBounds": [
+        [
+          -4.073960781097412,
+          2.483304023742676,
+          0.37502768635749817
+        ],
+        [
+          4.073960781097412,
+          7.342121124267578,
+          6.528223991394043
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 285,
+      "sourceMesh": 138,
+      "sourceName": "RoofHatch_Door.036_int2_0",
+      "sourceMaterial": 27,
+      "triangleCount": 32,
+      "attributeHashes": {
+        "NORMAL": "f8c28c4239ac20118264d0952a60525fcc293640baa5a6ac2cc0a9e5baad200c",
+        "POSITION": "f5841a629660c7687bbbc1584555ffc80f1ce644b24994bb5ad05af643e1a32c",
+        "TANGENT": "ef5142a1b63789d0d495afb05a39db93b41248e3664bf429fcc7700afa0fe1bb",
+        "TEXCOORD_0": "08fa7cb8db060a715ff6e2d2cee3e46bd17369311086d2352160b7cb6980a211"
+      },
+      "indicesSHA256": "2e955aaa2256448de023afe6b7f02a3ed7ce12db8f5363fe847a084166ca397b",
+      "sourcePositionBounds": [
+        [
+          -5.63630485534668,
+          4.4671220779418945,
+          -2.9345059394836426
+        ],
+        [
+          5.63630485534668,
+          5.881868839263916,
+          -0.5617660284042358
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 287,
+      "sourceMesh": 139,
+      "sourceName": "LED_LIGHT_INT_details_AT_0",
+      "sourceMaterial": 29,
+      "triangleCount": 6,
+      "attributeHashes": {
+        "NORMAL": "50ada0816f8fdfd353a639b1845e0a796b90bd15a31cdac64bee3c1a43f7d417",
+        "POSITION": "e4e21efb3918abb6c7b36a87999e58ebc5293d06d31a26437b55d2fad6917856",
+        "TEXCOORD_0": "c58f6b69a34ea6e4aa58fa03b9c5d4091836c6d6e7daa28879455d868bbc39b1"
+      },
+      "indicesSHA256": "0c71fc3f18400ecf8fa74830da62797b5b360ef3c5d4b43ac52c7eab57233865",
+      "sourcePositionBounds": [
+        [
+          -0.4101373851299286,
+          -0.5820689797401428,
+          0.6394699811935425
+        ],
+        [
+          -0.3945198953151703,
+          -0.580961287021637,
+          0.6458061933517456
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 313,
+      "sourceMesh": 149,
+      "sourceName": "GAUGE_LIGHT_INT_details_SW_metal_0",
+      "sourceMaterial": 31,
+      "triangleCount": 68,
+      "attributeHashes": {
+        "NORMAL": "b8718ecfe05897a10a312bd9cab47387a910211be5b81cea032f636dd2c83b34",
+        "POSITION": "7c000765856f59359729c00578d2d73066c2784d971a935b6732251ec7bc9086",
+        "TEXCOORD_0": "76ba5c27406202cd7373ff211cc85c58b5e712b558c2aea222bae86bd0328d06"
+      },
+      "indicesSHA256": "2c16449a7c3beaeec7cd7bc837ab6734902ca5757344802fc13a5cb51de8b358",
+      "sourcePositionBounds": [
+        [
+          -0.4605739116668701,
+          -0.5957090854644775,
+          0.6358503103256226
+        ],
+        [
+          -0.17423729598522186,
+          -0.5803949236869812,
+          0.7213150858879089
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 315,
+      "sourceMesh": 150,
+      "sourceName": "RoofHatch.012_Door.018_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 4481,
+      "attributeHashes": {
+        "NORMAL": "446e2f47865e6e2766bb23254ffeed01306cf015c3013a0b1060fd36d6d6e15b",
+        "POSITION": "6d8f62b23c4b6dac11ce3dd3a6e02e3b0a34d2ce2d1725823ebef15a73b2f1d9",
+        "TANGENT": "12aa2ca667d22df8fd522ae983c29e56e4f3c8e20dd9f22fe7254ee816c12d4d",
+        "TEXCOORD_0": "f6dbab6749633fd0f49a31dfa61c2aa0ce7d3c2fb43be0059c1cf5df15e50b00"
+      },
+      "indicesSHA256": "94780666150a1e8a7eb3fff7016068da1ff6e120d2aee3ca9385a6dc14d33e79",
+      "sourcePositionBounds": [
+        [
+          -5.309348106384277,
+          5.404366970062256,
+          7.864864826202393
+        ],
+        [
+          0.8226559162139893,
+          6.992340087890625,
+          8.8408842086792
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 319,
+      "sourceMesh": 152,
+      "sourceName": "RoofHatch.012_Door.021_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 480,
+      "attributeHashes": {
+        "NORMAL": "5836012d39642c70873fa040d9adf9475eda9bd8f18a1e9282ee58dde9a58ce0",
+        "POSITION": "bc624e23d8621402158cde88638d7d62a0c8eb3b3217cabdc5a615c53dace325",
+        "TEXCOORD_0": "c197289d1ae8dd122ef9dfc41389eb80740801a8a4d63e225810ca18e2560306"
+      },
+      "indicesSHA256": "bdf346bd41bc3a5a344502103b10ec503a1f9897f411fb6fffd7728557bbea16",
+      "sourcePositionBounds": [
+        [
+          -0.7893363237380981,
+          5.6380181312561035,
+          7.909134864807129
+        ],
+        [
+          -0.1329243928194046,
+          6.0606818199157715,
+          8.322641372680664
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 321,
+      "sourceMesh": 153,
+      "sourceName": "RoofHatch.012_Door.022_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 30,
+      "attributeHashes": {
+        "NORMAL": "ed1aa06bec92e626f43c73411637a9a8b482ec8f7d389f4fc925cf26e38820fd",
+        "POSITION": "f3b0a0825958466ce4de8e8c3fc5a18493735f974fd515377600616f9537ab15",
+        "TEXCOORD_0": "0169738bcecce40953e797c933b191c9ca6f22836d4e39ad87eb4fac7e97114a"
+      },
+      "indicesSHA256": "92bad8859caa046253e26d8049851fb3be81715e0d3a00b210e8ebe8eaa3de98",
+      "sourcePositionBounds": [
+        [
+          -0.5019515156745911,
+          5.854916095733643,
+          7.9048848152160645
+        ],
+        [
+          -0.4298115074634552,
+          5.883419036865234,
+          7.963146209716797
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 323,
+      "sourceMesh": 154,
+      "sourceName": "RoofHatch.012_Door.023_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 480,
+      "attributeHashes": {
+        "NORMAL": "5c7d0a3d54c9d376186088a826e13e3ade4a0b17ee99483f86c5a22d0484c310",
+        "POSITION": "113e0d8f10c8addbd0477b09f84d0d7aa015d7a631be1bc99c208b25ce3aa5a4",
+        "TEXCOORD_0": "4dbb0bcf3390d2add55bda00cf523d93fa3fb62239d0955be9db9d7c261879b8"
+      },
+      "indicesSHA256": "bdf346bd41bc3a5a344502103b10ec503a1f9897f411fb6fffd7728557bbea16",
+      "sourcePositionBounds": [
+        [
+          0.0046720951795578,
+          5.6380181312561035,
+          7.909134864807129
+        ],
+        [
+          0.661083996295929,
+          6.0606818199157715,
+          8.322641372680664
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 325,
+      "sourceMesh": 155,
+      "sourceName": "RoofHatch.012_Door.024_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 30,
+      "attributeHashes": {
+        "NORMAL": "6a9111e8ad4e331eb484eb00c3aaead9eacefb636a465caddf8f860954359534",
+        "POSITION": "0ff6561b19fd72e7beb61ff59a9a0c9ba7fa9a641ac9b5f35afca41b73b5cbc3",
+        "TEXCOORD_0": "5f2011d4b2f4b319514e49899cc45ba813218dedb91889bcd78036188916e9e0"
+      },
+      "indicesSHA256": "92bad8859caa046253e26d8049851fb3be81715e0d3a00b210e8ebe8eaa3de98",
+      "sourcePositionBounds": [
+        [
+          0.2920568883419037,
+          5.854916095733643,
+          7.9048848152160645
+        ],
+        [
+          0.3641968071460724,
+          5.883419036865234,
+          7.963146209716797
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 327,
+      "sourceMesh": 156,
+      "sourceName": "RoofHatch.012_Door.025_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 832,
+      "attributeHashes": {
+        "NORMAL": "4d4283110e48244a93f0df93df65d2c42aa0d657043cf715af07f4ee4bdfe3c6",
+        "POSITION": "c1fe81d59492d096174458f7ba3996ad0b69801faa4f2fb43eebd6e13b09abaf",
+        "TANGENT": "8f6e0a476f3a860edd4ecdf5b082d78cb48be870cf5f9731975a42d1ec0f8b1a",
+        "TEXCOORD_0": "80c34695f9a33cca46177d3e0b0f8a100b48ce05e024c6bcb969d5563732a72c"
+      },
+      "indicesSHA256": "887cc8d1c909ead5f5dcde4d7e4e31606648bb5fc63827740fba7f1ebdbd6580",
+      "sourcePositionBounds": [
+        [
+          -1.4929569959640503,
+          5.644043922424316,
+          7.911444187164307
+        ],
+        [
+          -1.2195279598236084,
+          5.924691200256348,
+          7.952054023742676
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 329,
+      "sourceMesh": 157,
+      "sourceName": "RoofHatch.012_Door.026_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 479,
+      "attributeHashes": {
+        "NORMAL": "8f44a062e9f33444219878c811144d070a685866d8b2dac5e1c2aba62eaa7eac",
+        "POSITION": "ede2e04aa7365f44aae7c1718b0091fe60a9b68e947e771238ec624592022532",
+        "TEXCOORD_0": "7c447a85b864228078b1b81eaf82085c81c047e90f7e16e8b743afe101e1ac72"
+      },
+      "indicesSHA256": "4013b5ab644e42cb3c50161ec1c5af6378274bd6b333ed5653bb607ad8e23fbc",
+      "sourcePositionBounds": [
+        [
+          -5.03554105758667,
+          5.6380181312561035,
+          7.922595977783203
+        ],
+        [
+          -4.321572780609131,
+          6.0606818199157715,
+          8.405065536499023
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 331,
+      "sourceMesh": 158,
+      "sourceName": "RoofHatch.012_Door.027_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 30,
+      "attributeHashes": {
+        "NORMAL": "8fec38ea2ee51d7e720fb5c7dc1c384dad7ddce376028af9791162e7aef0f1d6",
+        "POSITION": "e1d404f1b612340a28c8332a870c061c9f9587dc5c047e56a50be89b03991305",
+        "TEXCOORD_0": "302dedc4a95a9a0fb79633f0e57fd1c5bfe14ee4b46de9bb8f0ef0ae8e907c2f"
+      },
+      "indicesSHA256": "d075733c876184e7641f684b75f9f30e4228d9b4b51835fb4cf65976a6a7e068",
+      "sourcePositionBounds": [
+        [
+          -4.692831039428711,
+          5.854916095733643,
+          7.953711986541748
+        ],
+        [
+          -4.613135814666748,
+          5.883419036865234,
+          8.023118019104004
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 333,
+      "sourceMesh": 159,
+      "sourceName": "RoofHatch.012_Door.029_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 480,
+      "attributeHashes": {
+        "NORMAL": "93be0cf27a9f9e1e5ccd119e060c4902422e4aa4598d19a604396f66239187ee",
+        "POSITION": "dd28673e8b018a38ae65270b7a2a185867ef1716f03277cd9525e4e4a04245cd",
+        "TEXCOORD_0": "189920b99d19cb0c0b476b90f04a19b45f780b0ec87ac503deae965f178d8587"
+      },
+      "indicesSHA256": "7a8a81ae6709017023e857b34f4cbc793edb48e0b08d4ef4cd63fdbe12fec208",
+      "sourcePositionBounds": [
+        [
+          4.3769850730896,
+          5.6380181312561035,
+          7.833349227905273
+        ],
+        [
+          5.058905124664307,
+          6.0606818199157715,
+          8.290220260620117
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 335,
+      "sourceMesh": 160,
+      "sourceName": "RoofHatch.012_Door.030_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 30,
+      "attributeHashes": {
+        "NORMAL": "317fa145b3f4002d9f00e8bcc37dd6d6a2b61d766b50143d3524c9ac7bda8305",
+        "POSITION": "c49a66b2e7ea023adfad68b22f8a601612cea86d6f296efe9292a5a0b3cd536d",
+        "TEXCOORD_0": "16bad5cf7b29c36fc3f89f74f0e1660216bf06c53ec17336feb8f014f64ff7b7"
+      },
+      "indicesSHA256": "e8b1490e0f28f61b8d0c3126603cc5872cd35d412fd67e154e24dd79f924b774",
+      "sourcePositionBounds": [
+        [
+          4.662086009979248,
+          5.854916095733643,
+          7.8516011238098145
+        ],
+        [
+          4.737813949584961,
+          5.883419036865234,
+          7.914970874786377
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 339,
+      "sourceMesh": 162,
+      "sourceName": "RoofHatch.012_Door.031_INT_details_AT_0",
+      "sourceMaterial": 29,
+      "triangleCount": 4,
+      "attributeHashes": {
+        "NORMAL": "b672830a17d7cbaf041e254c10e7f39e9d08da84decffb3a1c5f90a993748ee7",
+        "POSITION": "51a332fca9e5da35a63296c024b34763b0a6811ba805c31e7245f63111e45bad",
+        "TEXCOORD_0": "99c06680a8d52f97eb2a4af4e8d39a4cf1c47b5bf251ff808ac88628e039379c"
+      },
+      "indicesSHA256": "90d1549cd04da803208d13bd3987616d9453b95b5686e7aa81ef5ab855ede819",
+      "sourcePositionBounds": [
+        [
+          -4.290791988372803,
+          6.685275077819824,
+          8.118334770202637
+        ],
+        [
+          -0.7053638100624084,
+          6.768046855926514,
+          8.134384155273438
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 341,
+      "sourceMesh": 163,
+      "sourceName": "RoofHatch.012_Door.032_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 188,
+      "attributeHashes": {
+        "NORMAL": "785c378744cb862a2b31d6a66a43f93efe888a2c0c69afffe1dc651f7ff039e2",
+        "POSITION": "36321837098638ee6805b73041ea9b5be409c2f54fd86ef8871786f505e7b2ce",
+        "TEXCOORD_0": "99fdb5b4f6776e48666634141c0ac330a73f915a58d28ce63b975f51be5a1cf8"
+      },
+      "indicesSHA256": "c3c2c74263f83a3a90d69bdee36e0dc72ab3c05a0210a90a8dd27a6b43c9b216",
+      "sourcePositionBounds": [
+        [
+          -0.8785474896430969,
+          6.04678201675415,
+          8.035870552062988
+        ],
+        [
+          0.7779695987701416,
+          6.434422969818115,
+          8.677876472473145
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 343,
+      "sourceMesh": 164,
+      "sourceName": "RoofHatch.012_Door.033_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 4128,
+      "attributeHashes": {
+        "NORMAL": "f03e15ebf20eba75a68bc7224cd2c919e64ec39d075ea9555a6657f676ac4174",
+        "POSITION": "ee7fb03da4aa60d5bc7786ecc24e8a6c57a4cbf3a1084a2bf4db93a01c20a0c1",
+        "TEXCOORD_0": "373a954361698073f7a864e88735d3c2588329036a351003120b0fed89a9b907"
+      },
+      "indicesSHA256": "f563b79bf27902a210760ac7a9709f5f471873bac696f60d3992f44dcc5304bb",
+      "sourcePositionBounds": [
+        [
+          -0.6805446147918701,
+          5.117553234100342,
+          7.825366020202637
+        ],
+        [
+          0.6613442897796631,
+          5.282937049865723,
+          8.030854225158691
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 345,
+      "sourceMesh": 165,
+      "sourceName": "RoofHatch.012_Door.034_INT_details_AT_0",
+      "sourceMaterial": 29,
+      "triangleCount": 16,
+      "attributeHashes": {
+        "NORMAL": "7aea20c2fea92bc7808efb73346ae4ccf00b1a8574e9b15e84100a57735b0a92",
+        "POSITION": "3010ac12532d51f71b24a19422f07a773636f1875b81c278960d4589724f00f9",
+        "TEXCOORD_0": "3ef0f4bc60904c350d63fc7fe2d42fe8866e9df37a7bece9e4604a7b61d6e8bd"
+      },
+      "indicesSHA256": "4351173d013e0eba8b6e1807d00163bdf057794b30f290150699fb0d4601de18",
+      "sourcePositionBounds": [
+        [
+          -0.5084096193313599,
+          5.156565189361572,
+          7.824391841888428
+        ],
+        [
+          0.6153504252433777,
+          5.244688034057617,
+          7.914637088775635
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 347,
+      "sourceMesh": 166,
+      "sourceName": "RoofHatch.012_Door.035_INT_details_AT_0",
+      "sourceMaterial": 29,
+      "triangleCount": 18,
+      "attributeHashes": {
+        "NORMAL": "a91dd0ed4d1fbcb67728f33e81c9d3548d1acc11f2dc0f79e85c083e482d0d5f",
+        "POSITION": "ec4eda76322df5fe47e3610510d0aa611f58b0b404a64b101bedf9b2b65d0db3",
+        "TEXCOORD_0": "4e7971f8f37443dfad238f062b9839e212343efb8e958108979c15d4c3d1137c"
+      },
+      "indicesSHA256": "c1b8258058710cb1dda53f126da593715a721df3f052765fb23acdc86b231ff4",
+      "sourcePositionBounds": [
+        [
+          -0.47819098830223083,
+          4.932888031005859,
+          7.834774971008301
+        ],
+        [
+          0.41356968879699707,
+          4.98887300491333,
+          7.8964152336120605
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 349,
+      "sourceMesh": 167,
+      "sourceName": "RoofHatch.012_Door.036_INT_details_AT_0",
+      "sourceMaterial": 29,
+      "triangleCount": 10,
+      "attributeHashes": {
+        "NORMAL": "9936b31f11c20b8aa7d2c4c5c8857362ac0ef8d2ebe4a5f4c8a93eed75f9926b",
+        "POSITION": "392c99e1d8757f082a8aeeb5d09553030a1c3e207dd5ddb662b857a6c8cf1f63",
+        "TEXCOORD_0": "a8a37f76102666620d4d4e5739377a5abdda609775e8ec4e8a72e067d27fbb3c"
+      },
+      "indicesSHA256": "f378c11bf98dcd3077bf907dea90ab3a751828763754dfdec5ceb05f39759205",
+      "sourcePositionBounds": [
+        [
+          -0.719569981098175,
+          5.030716896057129,
+          7.8386030197143555
+        ],
+        [
+          0.6912875175476074,
+          5.112246990203857,
+          7.952688217163086
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 351,
+      "sourceMesh": 168,
+      "sourceName": "GAUGE_LIGHT.005_INT_details_SW_metal_0",
+      "sourceMaterial": 31,
+      "triangleCount": 2,
+      "attributeHashes": {
+        "NORMAL": "a2c13a6664d722c56963a749169a01afc6987a16931cdc5215d4e73601294f09",
+        "POSITION": "a571ee3424eaf7c7e08f1742ce4497c784e6a7aba3ebd75d24411df4f4ffffac",
+        "TEXCOORD_0": "3a6487ddd8e3d6c663fcf7632aadf1bc881119b23a17e2f2e3fd39e25e4165ed"
+      },
+      "indicesSHA256": "db96679c1d0c73505ad9af543cb906f56e002fe26a9e2cd34da2ff02f61ebb53",
+      "sourcePositionBounds": [
+        [
+          -0.3336730897426605,
+          -0.5962265133857727,
+          0.7093902230262756
+        ],
+        [
+          -0.31625860929489136,
+          -0.5935618877410889,
+          0.7243806719779968
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 353,
+      "sourceMesh": 169,
+      "sourceName": "GAUGE_LIGHT.006_INT_details_SW_metal_0",
+      "sourceMaterial": 31,
+      "triangleCount": 2,
+      "attributeHashes": {
+        "NORMAL": "2191ec5dd6cb5a71519636487bc95541b759d7408f2e56b78848fad1c8921f8d",
+        "POSITION": "4bb5319e1ef85e3706797eefb82868a5b9d1f12306ce883ab6aa0e1cb30dcadb",
+        "TEXCOORD_0": "e208038c93a42e7b9d0e4281cd8d19fd6946547f279d184f5142913497cd4533"
+      },
+      "indicesSHA256": "fe78c65211dd0b56a97024fb61111e686ef1fe054aa132ba58e2891ac496f1ee",
+      "sourcePositionBounds": [
+        [
+          -0.3149645924568176,
+          -0.5962216258049011,
+          0.7104939818382263
+        ],
+        [
+          -0.2974492013454437,
+          -0.5937603116035461,
+          0.7243527770042419
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 357,
+      "sourceMesh": 171,
+      "sourceName": "RoofHatch.012_Door.038_int4_0",
+      "sourceMaterial": 33,
+      "triangleCount": 2,
+      "attributeHashes": {
+        "NORMAL": "1428115d7b286f6094eefb21c61cc34048496a50ef95be8ff235e48f5e0d8e77",
+        "POSITION": "81badfca653435f28e2a03c651248b8df5c391195a5f7282e4747c3bf0995cff",
+        "TEXCOORD_0": "ada8968d02d3d34b1a7a9426dc6fe5badf1c2904aafb7effff6d770692aa1994"
+      },
+      "indicesSHA256": "db96679c1d0c73505ad9af543cb906f56e002fe26a9e2cd34da2ff02f61ebb53",
+      "sourcePositionBounds": [
+        [
+          0.29113540053367615,
+          6.183028221130371,
+          8.1353759765625
+        ],
+        [
+          0.5455852746963501,
+          6.287615776062012,
+          8.18876838684082
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 359,
+      "sourceMesh": 172,
+      "sourceName": "RoofHatch.012_Door.039_int4_0",
+      "sourceMaterial": 33,
+      "triangleCount": 2,
+      "attributeHashes": {
+        "NORMAL": "d08dec33d0efeca59d27ee83a62dde11494e59a47ecc7ade88be64f45b14658b",
+        "POSITION": "7f25efef9421e0c8ceb64d56f8bad4f09e28a7744b35adf0de3fe4dbff5cb27f",
+        "TEXCOORD_0": "fd70947f7d765cf43d9b92133d2077aa5c89398cbfc931bdaf2a483f5e25a6d7"
+      },
+      "indicesSHA256": "fe78c65211dd0b56a97024fb61111e686ef1fe054aa132ba58e2891ac496f1ee",
+      "sourcePositionBounds": [
+        [
+          -0.5800067782402039,
+          6.164606094360352,
+          8.216949462890625
+        ],
+        [
+          -0.023973269388079643,
+          6.286357879638672,
+          8.277180671691895
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 361,
+      "sourceMesh": 173,
+      "sourceName": "RoofHatch.012_Door.040_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 190,
+      "attributeHashes": {
+        "NORMAL": "76443d1e41e4b46a73d77e8360e7a4918512e759610c47e9a557ba162a61f244",
+        "POSITION": "04b4295354344b7eb89e6cd94228dd3fe449e2c5ebb311b9ccc172773857797e",
+        "TEXCOORD_0": "da4713268893abb4bc3d51131cd7e76f944eca4df44d5cc195f66b70e1be3d88"
+      },
+      "indicesSHA256": "07250e370894aba3bacc5670ec2530e5fbc12155078920e26e9dc9a837b0465c",
+      "sourcePositionBounds": [
+        [
+          0.095566026866436,
+          5.6955060958862305,
+          7.934418201446533
+        ],
+        [
+          0.5797452926635742,
+          6.042826175689697,
+          7.983764171600342
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 363,
+      "sourceMesh": 174,
+      "sourceName": "RoofHatch.012_Door.041_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 140,
+      "attributeHashes": {
+        "NORMAL": "ae51bac9fea996cbf37a34177252a6023276d648b6861c46fc29e9cb2f7709d9",
+        "POSITION": "7540ea2e5fb4142a330ca8d478e15226327d8f073a957b8863925bc8f22d2171",
+        "TEXCOORD_0": "5443c509746099d360fbe6f7d765c617ff35d8fab86a6be1a8ac2428e8d4df07"
+      },
+      "indicesSHA256": "d300f0067b0be89f39315b9dc4245b5e5fd8903a65c0108222b93a73d62fed0e",
+      "sourcePositionBounds": [
+        [
+          -0.697943389415741,
+          5.6955060958862305,
+          7.934418201446533
+        ],
+        [
+          -0.21376410126686096,
+          6.042826175689697,
+          7.983764171600342
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 365,
+      "sourceMesh": 175,
+      "sourceName": "RoofHatch.012_Door.042_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 170,
+      "attributeHashes": {
+        "NORMAL": "09452341ac4c7564d47fc493297cc548eff56f51b3c90b743a90cd1b709ea228",
+        "POSITION": "6997bb57dabe7ef9c9b19598473516914d07daacf1ceb4aa1a454402d6ea3bf2",
+        "TEXCOORD_0": "47a3217facd06176f301c0c4f2cf387dee3a1900a247296efc95f38796f0aa35"
+      },
+      "indicesSHA256": "eae20edbad2a610b285fd2024220c5f4d84db1eeaaf5330413f3e8331bd030c0",
+      "sourcePositionBounds": [
+        [
+          -4.883101940155029,
+          5.6955060958862305,
+          8.031218528747559
+        ],
+        [
+          -4.398920059204102,
+          6.042826175689697,
+          8.080565452575684
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 367,
+      "sourceMesh": 176,
+      "sourceName": "RoofHatch.012_Door.043_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 170,
+      "attributeHashes": {
+        "NORMAL": "6c7b966e7f59c62ac7dc437e806357790d7dd91d9df1e15936bdc2ee9c4a4cae",
+        "POSITION": "c51782ece94cc0e17ca04c5b4c3733e7d6988357c1d58971bd8a174c32e34b0d",
+        "TEXCOORD_0": "01d31152c071a019d3be78ff1f63bf7928412ee4f400dae130576736747c85ec"
+      },
+      "indicesSHA256": "24592d35514ebe38d13fd486be3b45620fef7600406510dbda29097fa7259daa",
+      "sourcePositionBounds": [
+        [
+          4.470512866973877,
+          5.6955060958862305,
+          7.8946309089660645
+        ],
+        [
+          4.954695224761963,
+          6.042826175689697,
+          7.943976879119873
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 369,
+      "sourceMesh": 177,
+      "sourceName": "RoofHatch.012_Door.044_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 296,
+      "attributeHashes": {
+        "NORMAL": "21f8e4cb84e7976d9967f1b3b4c67112a5ba7ecf48b8a1b17ebf2c99104f2cab",
+        "POSITION": "0701f9a8e1cb51b8ec8d47cba435d592a8f6af5bec1e746daa6a331ee4ffcc90",
+        "TEXCOORD_0": "12153bf6357180acff43799c68212f5d3d65f0de888253b4acb1bd81495026f2"
+      },
+      "indicesSHA256": "5bb3cde99df9a67738c9a3d03cd6b62ced47cdff5a76d084c53b3086a8ae5486",
+      "sourcePositionBounds": [
+        [
+          -1.8579410314559937,
+          3.5421559810638428,
+          9.715936660766602
+        ],
+        [
+          -1.5303699970245361,
+          4.361431121826172,
+          9.874488830566406
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 371,
+      "sourceMesh": 178,
+      "sourceName": "RoofHatch.012_Door.045_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 192,
+      "attributeHashes": {
+        "NORMAL": "ad4db8a0371d542e12e2e97cf6b0a34b03cf28d7551857873a9310eebeae2299",
+        "POSITION": "d981c7cbe8e8699a137ab2b7a7352fd7e9af559d266e47e82edbda030fd30e0a",
+        "TEXCOORD_0": "0085557fa7821e91125cb22296e88879dd831fe0dc9654513932783e55842865"
+      },
+      "indicesSHA256": "ac8584177b6e276b90227d1946b683b3fa3d2d210edee0a0d89e50984fae38df",
+      "sourcePositionBounds": [
+        [
+          -2.0491559505462646,
+          3.210059881210327,
+          9.588155746459961
+        ],
+        [
+          -1.66606605052948,
+          3.796509027481079,
+          9.70427131652832
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 373,
+      "sourceMesh": 179,
+      "sourceName": "RoofHatch.012_Door.046_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 192,
+      "attributeHashes": {
+        "NORMAL": "598f761d97d3787330b08239a752af659aac46c7372bb5715bb25668ce825068",
+        "POSITION": "54a05ee79a030ec7827ab8175c255427f508e2578592d7d8c6e8447fedf28268",
+        "TEXCOORD_0": "3716fbdcb677948c30cce00fed6ab8699c1e21d0e59be6c7a122257b5889d90b"
+      },
+      "indicesSHA256": "f76f777c96b0c87ab224e93950a69fb611d35b645abc129f7f7d37ba6a547b48",
+      "sourcePositionBounds": [
+        [
+          -3.182197093963623,
+          3.478132963180542,
+          9.733906745910645
+        ],
+        [
+          -3.1037850379943848,
+          4.35274076461792,
+          9.832194328308105
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 375,
+      "sourceMesh": 180,
+      "sourceName": "RoofHatch.012_Door.047_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 192,
+      "attributeHashes": {
+        "NORMAL": "6b0d9a4f85e87e165733353ca217248282f15db25c29b4d7f2bf10355fd4dea5",
+        "POSITION": "10f53247e13e7006a46e69995f0107457a8728cdbc4a3c4c5c45703e8a48ce4a",
+        "TEXCOORD_0": "e85c5d6eb8f04e6c9fa6778475c9057e73b848eda8ba3113851f81205a15cc6b"
+      },
+      "indicesSHA256": "932024c380247745a8b9d4726bf58df19cbfd82e4d5dc90d252df71b1eedf90e",
+      "sourcePositionBounds": [
+        [
+          -3.3635799884796143,
+          3.2565999031066895,
+          9.588397026062012
+        ],
+        [
+          -2.921427011489868,
+          3.7965140342712402,
+          9.704030990600586
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 377,
+      "sourceMesh": 181,
+      "sourceName": "RoofHatch.012_Door.048_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 296,
+      "attributeHashes": {
+        "NORMAL": "161ad08628c35e78f6655c91b9cbc770e632eb16928a9d9610ccc53b617db642",
+        "POSITION": "9880614d89eceada06cc7e3820561651d0b91594bee65470f0d5513fc6f0fb5d",
+        "TEXCOORD_0": "41d79a50d5fbf75ff54afa35abc81d95a1a05d306d17aa5f4d0995b8dfe4b062"
+      },
+      "indicesSHA256": "bb8ee5c4ce179275ad94fe4710ae0c44864f725d99873a6810621a13302f5dc4",
+      "sourcePositionBounds": [
+        [
+          -4.177099227905273,
+          3.4249320030212402,
+          9.50864028930664
+        ],
+        [
+          -4.093316078186035,
+          4.3528947830200195,
+          9.85804557800293
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 379,
+      "sourceMesh": 182,
+      "sourceName": "RoofHatch.012_Door.049_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 192,
+      "attributeHashes": {
+        "NORMAL": "770e79a807c6e8755909fe87887588314a15ba2d12a625c959c6f832473cef86",
+        "POSITION": "f9e2654b8d83d60e5ae41e8339b658c3ea8a190ca2b5120265d5909c9f1d9ca7",
+        "TEXCOORD_0": "a9e44e7fe9bc724f15e4cb7c9f4c353d8768b3e5655db56ad89f0cdb46ea74b3"
+      },
+      "indicesSHA256": "02346177383ba3600af3119510268efda1fd0ab133f55a9d16e3a4a292ff5e2f",
+      "sourcePositionBounds": [
+        [
+          -4.27800989151001,
+          3.223407030105591,
+          9.348731994628906
+        ],
+        [
+          -3.927683115005493,
+          3.8213160037994385,
+          9.576644897460938
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 381,
+      "sourceMesh": 183,
+      "sourceName": "RoofHatch.012_Door.050_INT_details_AT_0",
+      "sourceMaterial": 29,
+      "triangleCount": 8,
+      "attributeHashes": {
+        "NORMAL": "1807c9216f566206813f33799bcd83a7a874ed1488e682aeec4c1519e3708f86",
+        "POSITION": "b94b92d79fc7cac2b1899696ec69ff4b367df54364db203f7d9eb33eb0e8b7e0",
+        "TEXCOORD_0": "677e6ce3c457534a521d8d29da67423178def72293ed6c274e5bdc6409a0c6b8"
+      },
+      "indicesSHA256": "74aebdf2784626e43900d7f12a847b42e44fd82eab98481557bbe2a7c8d18844",
+      "sourcePositionBounds": [
+        [
+          -0.5375115275382996,
+          3.3313450813293457,
+          8.015178680419922
+        ],
+        [
+          -0.3204245865345001,
+          3.5218100547790527,
+          8.061065673828125
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 383,
+      "sourceMesh": 184,
+      "sourceName": "RoofHatch.012_Door.052_int4_0",
+      "sourceMaterial": 33,
+      "triangleCount": 2,
+      "attributeHashes": {
+        "NORMAL": "64ec35435dcde4535ad0a361e4860e2348cc27062dc7d7d27bf9f2094bc9890d",
+        "POSITION": "4402a3b7fca188852f27a32f8a7066ae50992d10817ca182050d9231695544c7",
+        "TEXCOORD_0": "45746cbc38b79ca4029452d0cee25b03ce10c3dbc2f660125f459ddbaa8a2277"
+      },
+      "indicesSHA256": "db96679c1d0c73505ad9af543cb906f56e002fe26a9e2cd34da2ff02f61ebb53",
+      "sourcePositionBounds": [
+        [
+          -0.6596528887748718,
+          5.162623882293701,
+          7.918979167938232
+        ],
+        [
+          -0.5541328191757202,
+          5.240328788757324,
+          7.927774906158447
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 385,
+      "sourceMesh": 185,
+      "sourceName": "RoofHatch.012_Door.051_int4_0",
+      "sourceMaterial": 33,
+      "triangleCount": 5,
+      "attributeHashes": {
+        "NORMAL": "ae3d1d69347a6c93b427e8fba0e28da872abc77dbe5f36ac5f110cdfed1f62d8",
+        "POSITION": "865cfd2288c6c0b23ca7abd9b1510c2656c8230de6adbae3260e78932b5e9379",
+        "TEXCOORD_0": "417376e0f3860df81ffa360bf1f7bc632157688e6d93140fa63593f51df9b4cc"
+      },
+      "indicesSHA256": "034d0a8a78fe8fc1d350c1fc2149b2bc6d33dabb77c0994f4f8fe9ddc2c89210",
+      "sourcePositionBounds": [
+        [
+          -0.8157616853713989,
+          6.50839900970459,
+          8.084281921386719
+        ],
+        [
+          -0.3637278974056244,
+          6.649825096130371,
+          8.119348526000977
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 387,
+      "sourceMesh": 186,
+      "sourceName": "RoofHatch.012_Door.053_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 2228,
+      "attributeHashes": {
+        "NORMAL": "6949de29de0a91fb287b15e4f06fa075ca97f81d7717574dc1342a2a9994e4d8",
+        "POSITION": "a6e60fddb2c31c6df6b965e9e7142b5ef681e2b2b9cdb7279ce9e032cb5dbf0d",
+        "TEXCOORD_0": "b49c88f873d291c3178130448b96e1bd20166fed17df0eb0ca3cb6c6a6a996a2"
+      },
+      "indicesSHA256": "3aaee61bdd8e21c7d619e15ff504a78b1f4ed858536f492d6033fbd6fdf0e0c9",
+      "sourcePositionBounds": [
+        [
+          -0.7700598239898682,
+          4.811919212341309,
+          7.837745189666748
+        ],
+        [
+          0.7615438103675842,
+          5.338336944580078,
+          8.092084884643555
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 389,
+      "sourceMesh": 187,
+      "sourceName": "RoofHatch.012_Door.054_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 1870,
+      "attributeHashes": {
+        "NORMAL": "9055f52897abcd3080620817e10e44c1e1a89ebd27f9d6251af0d63d75eb8e61",
+        "POSITION": "f9aea1362b56639fb660dc922d67c035ec947673b43edd7c1dbb83c91b2e8d5b",
+        "TEXCOORD_0": "bda5d6d1873aa8ed75fc0062d25ea0fb6a277e8519fa88351365e3536d1435c3"
+      },
+      "indicesSHA256": "4b0f2c733b553ed86f5a6d2153b7a4ee44e11d0e8656419c2d83515038f81505",
+      "sourcePositionBounds": [
+        [
+          -0.6838386058807373,
+          3.086215019226074,
+          7.984504222869873
+        ],
+        [
+          0.6808897852897644,
+          3.5959279537200928,
+          8.337519645690918
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 391,
+      "sourceMesh": 188,
+      "sourceName": "RoofHatch.012_Door.055_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 1252,
+      "attributeHashes": {
+        "NORMAL": "ad8a88843b8bf4dbea8330d5b8d79416b37da75c3ecd59077bac02d838880675",
+        "POSITION": "dbcb3bcef20701754c183f3da98dbbbe643d9b5d0adc2280d0e672a6fc86be89",
+        "TEXCOORD_0": "16cad9ba61dbf731cb51ec08ab3e8dee1d2f95a94f21466926c03d4072f4ad76"
+      },
+      "indicesSHA256": "22d19e2c1e5c93e0f33717f5e632a24ab5d32baf93def04aa848f2a6b5f1fdd3",
+      "sourcePositionBounds": [
+        [
+          -4.647843837738037,
+          6.501488208770752,
+          8.102444648742676
+        ],
+        [
+          -0.3817647099494934,
+          6.783565998077393,
+          8.301788330078125
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 393,
+      "sourceMesh": 189,
+      "sourceName": "RoofHatch.012_Door.056_int1.001_0",
+      "sourceMaterial": 28,
+      "triangleCount": 16,
+      "attributeHashes": {
+        "NORMAL": "5d1c2f29d38ec9239bc1bd0084893cdd4f84d38194595d7ed646fa582c3c35f1",
+        "POSITION": "c4c96dca0221940984953e4737ae6a660e6a68124c23b8b49a22d68e2f9b7cee",
+        "TEXCOORD_0": "0613ca05f7a01532b6a8e0d05ee5b783e187d88d8d58836dd6182a59ff9b795e"
+      },
+      "indicesSHA256": "1b825942521899106a303188a3eed3ddce69cde47988800436ae2c87c351418d",
+      "sourcePositionBounds": [
+        [
+          -5.306410789489746,
+          5.95620584487915,
+          8.639738082885742
+        ],
+        [
+          -0.8375527858734131,
+          6.814302921295166,
+          8.84225845336914
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 397,
+      "sourceMesh": 191,
+      "sourceName": "UnderBody_UnderBody_UnderBody.005_floor_0",
+      "sourceMaterial": 34,
+      "triangleCount": 2432,
+      "attributeHashes": {
+        "NORMAL": "a2405d99d87f055f7693d3f50d0bcb5456960e85e4a7e16f001fa72288f75d4c",
+        "POSITION": "d0876cc7fdd95d87636c6c1f5a25391484c719eeb405a7c0b66fcb3bde44a47b",
+        "TEXCOORD_0": "ee2c666212eb084a292229730ac3c2dccf5934080afeb708aec6d56f37f117d5"
+      },
+      "indicesSHA256": "00d84c30953392359f2bf5db103a12cfe4a428f91667fb7b4be1c0b60685168b",
+      "sourcePositionBounds": [
+        [
+          -5.718496799468994,
+          1.9141279458999634,
+          6.170013904571533
+        ],
+        [
+          5.718496799468994,
+          2.7477169036865234,
+          10.647109985351562
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 175,
+      "sourceMesh": 85,
+      "sourceName": "RoofHatch.008_Door.005_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 390,
+      "attributeHashes": {
+        "NORMAL": "2f5765e7f7a1a2ed4f37c5abdac5c2d101a9e47f6dca54ed47ead20bb483ec15",
+        "POSITION": "bf33eeada7a2603999948bb0f39b50a783b2426761f1ea04555a12d89dec93a1",
+        "TANGENT": "d1f74cc44330f0323fbb40af6efe839107c4c14d9795b0a179ff9cb524f8d40d",
+        "TEXCOORD_0": "977b487c923d13b0f8424512cced235e8e4b3c3baf0378f7c0374c749608acdf"
+      },
+      "indicesSHA256": "b7076baea16a8dd33f368f999712175cf3fd3c5a55eaeeffab5fee9c100e00c7",
+      "sourcePositionBounds": [
+        [
+          -5.517886161804199,
+          6.629024982452393,
+          -6.118894100189209
+        ],
+        [
+          5.517886161804199,
+          9.486308097839355,
+          -1.8409680128097534
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 217,
+      "sourceMesh": 106,
+      "sourceName": "steer_001.003_int1.002_0",
+      "sourceMaterial": 21,
+      "triangleCount": 1268,
+      "attributeHashes": {
+        "NORMAL": "4b8382fae6f5c2355d842c788f8599b76b1c40c90b539bc7e2bd517d3c56f4a4",
+        "POSITION": "4996375f1ef17a3baf9a685a3ff88b3488a89f7ad4d21fbae9ddf7d4dd6dd76a",
+        "TANGENT": "4f25e1773ec77caf7be5736dcca58a143c3a814ee5785f51372cfb95fe7e11d1",
+        "TEXCOORD_0": "1faff31f90ac80e7babea469922e360226e2a669a1671068aca1ae286e78e57b"
+      },
+      "indicesSHA256": "3c978435bbacc9b796fd9f660b66e7cc456692ca25c43d43baa3d20e6c9d3c5b",
+      "sourcePositionBounds": [
+        [
+          -0.429313987493515,
+          -1.1181830167770386,
+          0.5878115296363831
+        ],
+        [
+          -0.21182310581207275,
+          -0.8801367878913879,
+          0.7694565057754517
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 227,
+      "sourceMesh": 111,
+      "sourceName": "steer_001.004_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 805,
+      "attributeHashes": {
+        "NORMAL": "b828dae54a5ab641e652aaebe2f54b863cfaedac9709234ad48feebc578b97b8",
+        "POSITION": "4e45bdf1b6171e1ac11fe65af32c3cb146687fafdf8884b5863b27fd00f8e299",
+        "TANGENT": "c8c9cd9bf1f7e36e524df85f362072a67fe5b70433fe200a9baf294db6d52863",
+        "TEXCOORD_0": "dffed52efa704c48395a3f4d4a7850ae1abc83ea4fc56f8a6f315acac865bfa5"
+      },
+      "indicesSHA256": "537741ef95399a330626ca3e6036e26435a954ccc4cd6d2a05e9bb6b25021c69",
+      "sourcePositionBounds": [
+        [
+          -0.4572809934616089,
+          -1.0070929527282715,
+          0.6871982216835022
+        ],
+        [
+          -0.39385470747947693,
+          -0.9457092881202698,
+          0.7573813796043396
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 229,
+      "sourceMesh": 112,
+      "sourceName": "steer_001.005_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 102,
+      "attributeHashes": {
+        "NORMAL": "d3a489811788e93ff602fb616c08dfe2352140a8963227bcb00972a1ab167dd3",
+        "POSITION": "399a74cd9e4cef86e5aabf0e92e3169d7bbcdb217d2f0353fb383140323c724f",
+        "TANGENT": "613ee42521f57ed27b2ce2da9e94e486adfada0537a4f54cfde570dd2a708021",
+        "TEXCOORD_0": "96371fe9724273ef161b2e9a4d82f30d7c078798dcca8f931f3577f2ae3c3ea1"
+      },
+      "indicesSHA256": "04578b8561dda446ea2a610c31fe1bf74b52c11b77c6c5162217926ae497e062",
+      "sourcePositionBounds": [
+        [
+          -0.4487251043319702,
+          -0.9843068718910217,
+          0.7115641832351685
+        ],
+        [
+          -0.4122616946697235,
+          -0.9521124958992004,
+          0.7527254223823547
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 231,
+      "sourceMesh": 113,
+      "sourceName": "steer_001.006_mekki_0",
+      "sourceMaterial": 1,
+      "triangleCount": 46,
+      "attributeHashes": {
+        "NORMAL": "2d5c1ff56a82eaab7df68f2ac06b990c818b20cd18978e701b7d295499b3ce91",
+        "POSITION": "9ec41d511de6616687ff2985a3f2c605af9f4b6475c53f76c79f6734a77217e9",
+        "TANGENT": "c1c46ebec33d6b15ac179f25e53d992950456fb95447b05ceee6872dc0bec4f2",
+        "TEXCOORD_0": "892a4f2213998e72eafda05647a8b11422e715107c0d4896c2222932ea389670"
+      },
+      "indicesSHA256": "679049852c5516f5c26a8b09ff8ee66f7097c438bcd5cb0017d1a5ddb41c420a",
+      "sourcePositionBounds": [
+        [
+          -0.4416123032569885,
+          -0.9676231741905212,
+          0.7245565056800842
+        ],
+        [
+          -0.42256960272789,
+          -0.955971896648407,
+          0.742932915687561
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 233,
+      "sourceMesh": 114,
+      "sourceName": "steer_001.007_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 1464,
+      "attributeHashes": {
+        "NORMAL": "adfdd0f8ef4fd4cf55b39adc631dee165ea593a201f3b1aae24feae585b19534",
+        "POSITION": "64983acd55064876377dffb2571f06fde7306855c8398a304b73d3611922997f",
+        "TANGENT": "0198cdcde64be5dc8805f9dbda622d4a01dfded64da7200b787f184e3d6f1d18",
+        "TEXCOORD_0": "7c49cdd678684c3639a979df51fd837a82d3615695d4fdbb25f050dc3ce9ed30"
+      },
+      "indicesSHA256": "994ea2f5536c1384a55f8f8fa09514350ff140aa3805de3aae028286c2c260c0",
+      "sourcePositionBounds": [
+        [
+          -0.5103781819343567,
+          -0.9523338079452515,
+          0.7242416143417358
+        ],
+        [
+          -0.13132280111312866,
+          -0.926139771938324,
+          0.7676771283149719
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 467,
+      "sourceMesh": 226,
+      "sourceName": "RoofHatch.002_Door.018_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 180,
+      "attributeHashes": {
+        "NORMAL": "5382f9cde5bc80892cd24786b07fca1a6afe4a5241d2ea9916a02017f43d3b00",
+        "POSITION": "153695338716ab3f89610bfaa309b9b3e41e2bdfbbfd6e4582ba612b7d724ab4",
+        "TANGENT": "650bedffbac0683fd12fd1b5c682b85ef3ac493e54b13fb3aa7bf8fe1da31e39",
+        "TEXCOORD_0": "60f86847cb997724febee2f86448be34980eb305cce9d846e69358ebd301452f"
+      },
+      "indicesSHA256": "2b23ea723c49747b6e9aeef0d2ca092a78ad60c6e91ff5419e145c62d75a5785",
+      "sourcePositionBounds": [
+        [
+          5.376932144165039,
+          6.353822231292725,
+          7.331387996673584
+        ],
+        [
+          5.91222620010376,
+          7.4824371337890625,
+          8.889222145080566
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 532,
+      "sourceMesh": 254,
+      "sourceName": "RoofHatch_Door.008_int2_0",
+      "sourceMaterial": 27,
+      "triangleCount": 48,
+      "attributeHashes": {
+        "NORMAL": "ff462b89e9e6809bea8ff24693509b703ad36f273e33a16496be23449a7da5f9",
+        "POSITION": "3d737698b75e902378e383928cb15f29fd42e725b1d760983a193261a4778114",
+        "TANGENT": "99805460e8ad02a9add68413e1723345a0ccb424769ffc93825313917e7fbcff",
+        "TEXCOORD_0": "fe5849387a688eb7ee54c83a176091f81ec4d08790d89869ab8e0280003e16ab"
+      },
+      "indicesSHA256": "c3dd3c77ee27357a58b2e472426c8f20f920d2c77aa807a6cd7b6f490ca3f7dd",
+      "sourcePositionBounds": [
+        [
+          -5.696723937988281,
+          4.611084938049316,
+          0.5717720985412598
+        ],
+        [
+          5.696723937988281,
+          6.138765811920166,
+          5.476036071777344
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 534,
+      "sourceMesh": 255,
+      "sourceName": "RoofHatch_Door.025_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 11287,
+      "attributeHashes": {
+        "NORMAL": "57a9274c3eec0318d90e8b3eeb834c2e81bcd50a0702d62fe28b2be65d04b54d",
+        "POSITION": "fc8372cb9887a55a428c8b5636601a765935800110471207036b405418579f26",
+        "TANGENT": "bca44cd90dca199c36188e908061a21b8d14763d878c8f8f432aec07a4642477",
+        "TEXCOORD_0": "3c102d6c98f9cd249a7dabfbdd3a2408488e50114f9675d03420bfcdcbe40898"
+      },
+      "indicesSHA256": "a9a5cce6869d63f0b2046eb993ac54c192da82e91455c5978b4851bcee00ed83",
+      "sourcePositionBounds": [
+        [
+          -6.071987152099609,
+          1.9033399820327759,
+          -0.21821530163288116
+        ],
+        [
+          6.071987152099609,
+          9.586856842041016,
+          10.432129859924316
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 536,
+      "sourceMesh": 256,
+      "sourceName": "RoofHatch_Door.002_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 4048,
+      "attributeHashes": {
+        "NORMAL": "5d8e644a587ba89ab357ccd7ab9ae0202efdbff7eef1bff2797e20b6eb09d3d3",
+        "POSITION": "235d5d0b00f472d4b9a6a642738bba3e8de275dee2cd89af5a2e765600251205",
+        "TANGENT": "3585b617344a987fbb970235ff6d5363f993a22100d316ff47e322c748fe9317",
+        "TEXCOORD_0": "6e0a17458b31f72942f6d343c33ea4419c521eccbec8f8e22e4666d9005950e3"
+      },
+      "indicesSHA256": "85a8c6731e050efba1c267fad808402e81fd2b11ac9fff6116c7616075bbd3b0",
+      "sourcePositionBounds": [
+        [
+          -5.42781400680542,
+          5.274199962615967,
+          3.932063102722168
+        ],
+        [
+          5.427812099456787,
+          5.814187049865723,
+          4.9439311027526855
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinStatic",
+      "sourceNode": 317,
+      "sourceMesh": 151,
+      "sourceName": "RoofHatch.012_Door.019_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 2496,
+      "attributeHashes": {
+        "NORMAL": "41cc6bb3d224e4a9673d650f4627c6938d861f645d60b720d2dce91583cdbf5b",
+        "POSITION": "82ae0e4b38e5a9f126eb4e642c337c0819d0a73f512532f5c321712d58617a03",
+        "TANGENT": "6330479eaa35fc11ef67a18519f843c156d7acef6b406af00049dea93f0a2c3c",
+        "TEXCOORD_0": "9a8a4e8ea7eb3f4b81b37e9bc4fb8dcfef7ee173f456af05c23aa28958395a82"
+      },
+      "indicesSHA256": "a808b6009c2d08cdab80ace2a35a0e9d584f6aa4736251225b4f98e8188bd055",
+      "sourcePositionBounds": [
+        [
+          -0.4609988033771515,
+          3.097417116165161,
+          6.308547019958496
+        ],
+        [
+          0.44271421432495117,
+          4.133749961853027,
+          7.453702926635742
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinSelector",
+      "sourceNode": 317,
+      "sourceMesh": 151,
+      "sourceName": "RoofHatch.012_Door.019_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 1300,
+      "attributeHashes": {
+        "NORMAL": "41cc6bb3d224e4a9673d650f4627c6938d861f645d60b720d2dce91583cdbf5b",
+        "POSITION": "82ae0e4b38e5a9f126eb4e642c337c0819d0a73f512532f5c321712d58617a03",
+        "TANGENT": "6330479eaa35fc11ef67a18519f843c156d7acef6b406af00049dea93f0a2c3c",
+        "TEXCOORD_0": "9a8a4e8ea7eb3f4b81b37e9bc4fb8dcfef7ee173f456af05c23aa28958395a82"
+      },
+      "indicesSHA256": "e5e8d947be87ffe5f47e51ebdf117fd043cc0a7843f5dd8bf1af6e8257ef66ea",
+      "sourcePositionBounds": [
+        [
+          -0.1967114955186844,
+          4.365451812744141,
+          6.441826820373535
+        ],
+        [
+          0.17795169353485107,
+          4.886734962463379,
+          6.843236923217773
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinSelector",
+      "sourceNode": 337,
+      "sourceMesh": 161,
+      "sourceName": "RoofHatch.012_Door.028_INT_details_AT_0",
+      "sourceMaterial": 29,
+      "triangleCount": 32,
+      "attributeHashes": {
+        "NORMAL": "f122443d9b4482a561b5b60ad96e3fa1732d2845dc074399ed6ae407b84dfb5b",
+        "POSITION": "c99db12d4c648a26145ca9536556fb79b7e3cfaf4acaf5d4401d6bc7df426284",
+        "TEXCOORD_0": "7b86383ffba8a9145060abdb27b8269d3061bcf03989c0dc3b81dfbbeb3e9b36"
+      },
+      "indicesSHA256": "cc64a1ece71e361154035c09ddfad3c6e89e2ad76d9c829e90bd97cd8b49dc73",
+      "sourcePositionBounds": [
+        [
+          -0.09131129831075668,
+          4.807127952575684,
+          6.536416053771973
+        ],
+        [
+          0.0724133625626564,
+          4.8455119132995605,
+          6.712213039398193
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinSelector",
+      "sourceNode": 395,
+      "sourceMesh": 190,
+      "sourceName": "RoofHatch.012_Door.057_prastic_0",
+      "sourceMaterial": 2,
+      "triangleCount": 128,
+      "attributeHashes": {
+        "NORMAL": "a406ef9780fd65d690b92c8ac68a19c4c521d4167844092ba96d8f8457c5c444",
+        "POSITION": "e34abcae368929acfae898010ad4b4c02c32d625e3dff7fc3db4d2c74ba2998a",
+        "TEXCOORD_0": "d5dd1c037526ef62ded172ca6c85e69670cfc21f363ce4a35d4e601ad447a42d"
+      },
+      "indicesSHA256": "40b36c5cff0dfac23b0024fb11bac5f5c1fecfb0648a865a83d3538725bacfbc",
+      "sourcePositionBounds": [
+        [
+          -0.06273029744625092,
+          4.11129093170166,
+          6.6662797927856445
+        ],
+        [
+          0.04511231929063797,
+          4.39039421081543,
+          6.828551769256592
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinWheel",
+      "sourceNode": 291,
+      "sourceMesh": 140,
+      "sourceName": "steer_001_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 2336,
+      "attributeHashes": {
+        "NORMAL": "6b009f94c50bdea56e8d5e49f328cff32cb8f05409d6c37fbf03a7d37f126fdf",
+        "POSITION": "d15d2f90692044808e32c7cad6c25a771ac5f412889d36802f6f65f3c8ea6ec9",
+        "TANGENT": "8eab53e432a0fbd618cb6568f62130ddf584f9cc7d5e672398951d962083dd6a",
+        "TEXCOORD_0": "2537312634f33b3480ddc5c103a83b68e8c7deb1f4283e3c3198bb21b48d2d0f"
+      },
+      "indicesSHA256": "8cad09599a0eef87d9c4a951c04b895cae2b4680eb6d552630b64fd0c574ddbe",
+      "sourcePositionBounds": [
+        [
+          -0.48402830958366394,
+          -0.9564750790596008,
+          0.5896927118301392
+        ],
+        [
+          -0.15710900723934174,
+          -0.8348273038864136,
+          0.8993086814880371
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinWheel",
+      "sourceNode": 293,
+      "sourceMesh": 141,
+      "sourceName": "steer_001.001_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 1892,
+      "attributeHashes": {
+        "NORMAL": "a5fc262e0ffcbc9431b6a8e17cebe4b5dcd31fbccfc7f0ca6c18f952b4c88a87",
+        "POSITION": "f5cea993b53e1a26616d170fc341bca523747b01f1a747c817ce41e56abefe29",
+        "TANGENT": "37030a626edf22740096bd699f15cc708e9e95d72412c55b1248c3236194a997",
+        "TEXCOORD_0": "7fc8f6eab94d5c20df3c4bb2e4dc1f46f57fab4b9a1a8a77aa181114ae15d33b"
+      },
+      "indicesSHA256": "db359967f5f455670fc1f33189c31a385b392b435f242b6d7f0ac587ffda591a",
+      "sourcePositionBounds": [
+        [
+          -0.4084608852863312,
+          -0.9153670072555542,
+          0.6466372013092041
+        ],
+        [
+          -0.2326764017343521,
+          -0.8669795989990234,
+          0.7898995280265808
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinWheel",
+      "sourceNode": 295,
+      "sourceMesh": 142,
+      "sourceName": "steer_001.002_mekki.001_0",
+      "sourceMaterial": 20,
+      "triangleCount": 40,
+      "attributeHashes": {
+        "NORMAL": "19141514f5a80d1511b5aa80aae328acdd4e1156bdfc5f17e03ab2dc5fbedc84",
+        "POSITION": "cc19128aba40071864a3f981838595c1b848d8e033a4f49ba9c3c7d73edc20de",
+        "TEXCOORD_0": "1746400d7cfa8648182586991ef7992003ce73749615a30f20e6d388fa78ea87"
+      },
+      "indicesSHA256": "408b053a998db3a6b099d42c1570a76be88b93b7331457b866708726d28edbe3",
+      "sourcePositionBounds": [
+        [
+          -0.3375711143016815,
+          -0.8910958766937256,
+          0.7320306897163391
+        ],
+        [
+          -0.3035663068294525,
+          -0.8862801194190979,
+          0.7409332990646362
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinRPM",
+      "sourceNode": 298,
+      "sourceMesh": 143,
+      "sourceName": "GAUGE_LIGHT.002_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 158,
+      "attributeHashes": {
+        "NORMAL": "8db1c2f3588cf7ac26d38f1401687af7ca9be3cb545f67e0bc3f93937467c22c",
+        "POSITION": "b980dbccde9ced1619044c9a38f1a885ce7c69c076e19b521cee0164cf4f203a",
+        "TANGENT": "dc9352f64ac07a1b0ff1d8525b302c955f951882e54dc44d0fdfe42d1a6dd8e3",
+        "TEXCOORD_0": "c860982084f97bd3490ed4041f5a9bf87c89ea1ffbb107fcee69d38b271ca819"
+      },
+      "indicesSHA256": "8109f97ec4aed308bc6f28e5f7114dd057cbe620c6c3f834e5e837d142c629fd",
+      "sourcePositionBounds": [
+        [
+          -0.004328161012381315,
+          -0.0004914999008178711,
+          -0.004030048847198486
+        ],
+        [
+          0.004573107231408358,
+          0.003641009097918868,
+          0.0045413970947265625
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinRPM",
+      "sourceNode": 300,
+      "sourceMesh": 144,
+      "sourceName": "GAUGE_LIGHT.004_INT_details_PLASTIC_0",
+      "sourceMaterial": 30,
+      "triangleCount": 10,
+      "attributeHashes": {
+        "NORMAL": "87a6c8f9ebdcd579f9be6d9d2c2e0f145ada18670c25958db20deaa2af7c9092",
+        "POSITION": "41bfbd7d3e96b2604243a00d90f3ddb06dfcada9990153a7aff87e43ef47577f",
+        "TEXCOORD_0": "1456aaae91d56c8b7376aa50dd6610b791099c0f65019af2b6d2b3012018e53e"
+      },
+      "indicesSHA256": "bbeaf54513fb36779b71e0b863a5f6e9c3a022e99fac8558878bf91bb32fe1ab",
+      "sourcePositionBounds": [
+        [
+          0.0031144320964813232,
+          0.002219319110736251,
+          -0.019728360697627068
+        ],
+        [
+          0.039598941802978516,
+          0.005028963088989258,
+          -5.662440889864229e-05
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinSpeed",
+      "sourceNode": 309,
+      "sourceMesh": 147,
+      "sourceName": "GAUGE_LIGHT.001_int1_0",
+      "sourceMaterial": 19,
+      "triangleCount": 158,
+      "attributeHashes": {
+        "NORMAL": "96ceeea2271fbd8b3058bc2c782c33546fd53ad2c80dc9e1564c7b2a447db039",
+        "POSITION": "cf6b54e46f5e30264bb9d918323b917eed7e33f11303e816bfcf64155e4a9f49",
+        "TANGENT": "e8c62ce54f8d0a95d221aa583eb2eed30f058e02d49c9aaf75f78ff8dacf3da3",
+        "TEXCOORD_0": "cad6878839ab2ac443b556997013a445d9967ad363feb5a7084543db43623e76"
+      },
+      "indicesSHA256": "cbf42e66c6bc3166826d514a2c554e8fd6db2abfa65e8539677c9f2a660629ce",
+      "sourcePositionBounds": [
+        [
+          -0.004294008016586304,
+          -0.0006030797958374023,
+          -0.003986775875091553
+        ],
+        [
+          0.0045585329644382,
+          0.003697990905493498,
+          0.0045678019523620605
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinSpeed",
+      "sourceNode": 311,
+      "sourceMesh": 148,
+      "sourceName": "GAUGE_LIGHT.003_INT_details_PLASTIC_0",
+      "sourceMaterial": 30,
+      "triangleCount": 10,
+      "attributeHashes": {
+        "NORMAL": "bf32ac5ac3d8290dd12824596b91df09ed7b31241880ac94d79162105e452225",
+        "POSITION": "2e0728a5b038abd3147f0e385559cf1680dd87e8ff92bb42e10204913014102a",
+        "TEXCOORD_0": "1456aaae91d56c8b7376aa50dd6610b791099c0f65019af2b6d2b3012018e53e"
+      },
+      "indicesSHA256": "bbeaf54513fb36779b71e0b863a5f6e9c3a022e99fac8558878bf91bb32fe1ab",
+      "sourcePositionBounds": [
+        [
+          0.003071158891543746,
+          0.002292514080181718,
+          -0.020451489835977554
+        ],
+        [
+          0.03909742832183838,
+          0.006688714027404785,
+          -8.308886754093692e-05
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinTemp",
+      "sourceNode": 303,
+      "sourceMesh": 145,
+      "sourceName": "GAUGE_LIGHT.008_INT_details_PLASTIC_0",
+      "sourceMaterial": 30,
+      "triangleCount": 10,
+      "attributeHashes": {
+        "NORMAL": "c514695ceedb1dae700c3f698e68fda03c2af80e8775a2c1a899c9ac06547152",
+        "POSITION": "e70270a90e18e4d39763c3b570f6e690c89c9f39649d2e77bc704992410f394b",
+        "TEXCOORD_0": "801a92631db17f72d218897adbdb788e25f7ff094f0e77f009ab7b9cabe869d4"
+      },
+      "indicesSHA256": "cc7ba7c60c51ca42f34e7b4ceb135e5e87b6eb237c52f1b228044f0e2ed7d75a",
+      "sourcePositionBounds": [
+        [
+          -0.0018966960487887263,
+          -0.007762146182358265,
+          -0.0022552378941327333
+        ],
+        [
+          0.0018969130469486117,
+          0.007761825807392597,
+          0.002255832077935338
+        ]
+      ]
+    },
+    {
+      "group": "DownloadedCabinFuel",
+      "sourceNode": 306,
+      "sourceMesh": 146,
+      "sourceName": "GAUGE_LIGHT.007_INT_details_PLASTIC_0",
+      "sourceMaterial": 30,
+      "triangleCount": 10,
+      "attributeHashes": {
+        "NORMAL": "c514695ceedb1dae700c3f698e68fda03c2af80e8775a2c1a899c9ac06547152",
+        "POSITION": "e70270a90e18e4d39763c3b570f6e690c89c9f39649d2e77bc704992410f394b",
+        "TEXCOORD_0": "801a92631db17f72d218897adbdb788e25f7ff094f0e77f009ab7b9cabe869d4"
+      },
+      "indicesSHA256": "cc7ba7c60c51ca42f34e7b4ceb135e5e87b6eb237c52f1b228044f0e2ed7d75a",
+      "sourcePositionBounds": [
+        [
+          -0.0018966960487887263,
+          -0.007762146182358265,
+          -0.0022552378941327333
+        ],
+        [
+          0.0018969130469486117,
+          0.007761825807392597,
+          0.002255832077935338
+        ]
+      ]
+    }
+  ]
+}

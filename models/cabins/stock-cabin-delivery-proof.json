@@ -1,0 +1,38 @@
+{
+  "scope": "New recovery verification receipt, not the lost original stock-cabin-delivery-proof.json bytes. Rechecked exact archived source and recovered transport identity. No new model, geometry, source texture, network fetch or rendered performance claim.",
+  "sourceArchive": "TOGE stock-clean-source-qa-checkpoint.zip / qa-source/downloaded-cabin-levin-ae92-92a53544e39aab55.glb",
+  "sourceOriginal": {
+    "author": "Nix_Dektara (https://sketchfab.com/Nix_Dektara)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703",
+    "title": "Toyota Corolla Levin AE92 GT APEX Kouki",
+    "sourceSHA256": "3c1b5d3d0a08cab96085406c52693d03966f3eb11eaf7ddfc895f68a65cf460e",
+    "modifications": "Preserved original licensed native geometry, UV, maps, materials; original cockpit subset only, rigid metric alignment to native Wheel, split original selector source indices into complete connected components; omit complete third-party brochure texture23 and its sole mesh170. No custom visual art."
+  },
+  "packedAsset": {
+    "path": "models/cabins/downloaded-cabin-levin-ae92-92a53544e39aab55.glb.gz",
+    "sha256": "e83c4c497e4b10013963993cb672648b442e2589bfe39877675ebc5c666e4e6d",
+    "gitBlob": "672f8f6f5370864e9242c154980e69a81f9df072",
+    "bytes": 8843151
+  },
+  "rawVerifiedSource": {
+    "sha256": "92a53544e39aab55d66caab097d9182260e2e9fae14597c0692657813ee2c1bb",
+    "gitBlob": "d72f520646d6581c20bf123b2d75e1512739189b",
+    "bytes": 13425632,
+    "glTFVersion": 2,
+    "meshes": 73,
+    "nodes": 80,
+    "originalImages": 11,
+    "originalTextures": 11
+  },
+  "decompressedBytesIdenticalToArchivedSource": true,
+  "nativeCurrentCabinModule": {
+    "path": "preview/root-v2-part2-shakemachi-06/assets/downloaded-stock-levin-cabin-99c6e941447546da.mjs",
+    "sha256": "99c6e941447546da7d6e1e65c98e31a4f91cf4f5699977ab2b39b8bfc7579f37",
+    "gitBlob": "c8a18f8fa519db20facac7c1910e13ed7f039d5b",
+    "configuredPackedAndRawPinsVerified": true,
+    "configuredNativeGzipDecoder": "DecompressionStream('gzip')"
+  },
+  "transportSavingsBytes": 4582481,
+  "newProofOfActualNativeRendering": false
+}

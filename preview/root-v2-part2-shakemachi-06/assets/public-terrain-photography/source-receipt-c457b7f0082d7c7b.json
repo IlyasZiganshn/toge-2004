@@ -1,0 +1,336 @@
+{
+  "schema": 1,
+  "sourcesOnly": true,
+  "artisticPixelChanges": 0,
+  "packing": "BC RGB retains original sRGB; alpha source linear roughness; normal RGB original GL normal unchanged, alpha original AO; periodic source edge collar, lossless pixel transfer",
+  "tileInnerSizes": [
+    1024,
+    512,
+    512,
+    512
+  ],
+  "gutter": 32,
+  "atlasSize": 1664,
+  "slots": [
+    {
+      "asset": "forest_ground_04",
+      "slot": 0,
+      "name": "Forest Ground 04",
+      "authors": {
+        "Rob Tuytel": "Photography, Processing",
+        "Rico Cilliers": "Minor adjustment"
+      },
+      "dimensionsMm": [
+        3150.0000953674316,
+        3150.0000953674316
+      ],
+      "license": "CC0-1.0 https://polyhaven.com/license",
+      "sourcePage": "https://polyhaven.com/a/forest_ground_04",
+      "sources": [
+        {
+          "path": "preview/root-v2-10/textures/ground_diff.jpg",
+          "bytes": 240951,
+          "sha256": "7e8090430648c10a335e5f96633f40bf9d2fcf259712deddc926d7682c80bafa",
+          "channel": "diff",
+          "publicProjectPath": "preview/root-v2-10/textures/ground_diff.jpg",
+          "provenanceGitManifest": "5c7544df4f1cdbdc0aa5e5e4f975b0b5ee74a1b9",
+          "provenanceGitLicense": "61dbfe3c8e087ee8b0112495fd2e0021142a2a57",
+          "slug": "forest_ground_04"
+        },
+        {
+          "path": "preview/root-v2-10/textures/ground_nor.jpg",
+          "bytes": 370782,
+          "sha256": "c12c0a8241c2df8b205d4fd941b84a08ee514e1f5d3a744a44a8814672e349a6",
+          "channel": "nor",
+          "publicProjectPath": "preview/root-v2-10/textures/ground_nor.jpg",
+          "provenanceGitManifest": "5c7544df4f1cdbdc0aa5e5e4f975b0b5ee74a1b9",
+          "provenanceGitLicense": "61dbfe3c8e087ee8b0112495fd2e0021142a2a57",
+          "slug": "forest_ground_04"
+        },
+        {
+          "path": "preview/root-v2-10/textures/ground_rough.jpg",
+          "bytes": 101903,
+          "sha256": "60310001c9ca89393cdc7e8e6cbe2078aa086bca95543cdfdb6afa4a36e442f0",
+          "channel": "rough",
+          "publicProjectPath": "preview/root-v2-10/textures/ground_rough.jpg",
+          "provenanceGitManifest": "5c7544df4f1cdbdc0aa5e5e4f975b0b5ee74a1b9",
+          "provenanceGitLicense": "61dbfe3c8e087ee8b0112495fd2e0021142a2a57",
+          "slug": "forest_ground_04"
+        },
+        {
+          "path": "preview/root-v2-10/textures/ground_ao.jpg",
+          "bytes": 197865,
+          "sha256": "169d001593e1ba5467cd2df76f9e7297279844aa118f8cfe131755f433a0b13a",
+          "channel": "ao",
+          "publicProjectPath": "preview/root-v2-10/textures/ground_ao.jpg",
+          "provenanceGitManifest": "5c7544df4f1cdbdc0aa5e5e4f975b0b5ee74a1b9",
+          "provenanceGitLicense": "61dbfe3c8e087ee8b0112495fd2e0021142a2a57",
+          "slug": "forest_ground_04"
+        }
+      ],
+      "physicalTileM": [
+        3.1500000953674316,
+        3.1500000953674316
+      ],
+      "meanColorLinear": [
+        0.15166627941023234,
+        0.10779024861159409,
+        0.06326026218024224
+      ],
+      "meanNormalRGBEncoded": [
+        0.4945555144665288,
+        0.4995970707313687,
+        0.92295301100787
+      ],
+      "meanRoughness": 0.9046797658882889,
+      "meanAO": 0.8633969998827168,
+      "exactSourceRGBA_SHA256": "d56ecdbaee69e2a72a9a8edcd75fe8b8c3edee9e82f0b2bd8980d7057b9bb635",
+      "exactSourceNormalAO_SHA256": "1384728c443948b224667b2202e03781cf3078652ea9b92fbb0f72dee36c8209",
+      "tileInnerBox": [
+        32,
+        32,
+        1056,
+        1056
+      ],
+      "sourceTileResolutionPx": 1024,
+      "technicalResize": false
+    },
+    {
+      "asset": "rock_face_04",
+      "slot": 1,
+      "name": "Rock Face 04",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "dimensionsMm": [
+        2000,
+        2000
+      ],
+      "license": "CC0-1.0 https://polyhaven.com/license",
+      "sourcePage": "https://polyhaven.com/a/rock_face_04",
+      "sources": [
+        {
+          "asset": "rock_face_04",
+          "channel": "Diffuse",
+          "path": "rock_face_04/rock_face_04_diff_1k.jpg",
+          "bytes": 954689,
+          "sha256": "c6be671d52946f04a270ba721b0dc5b00a3cd0ad88bd812c205fadcf642b1a75",
+          "md5": "4f125d5914b417c740ad798a5803cb7f",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_04/rock_face_04_diff_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "rock_face_04",
+          "channel": "nor_gl",
+          "path": "rock_face_04/rock_face_04_nor_gl_1k.jpg",
+          "bytes": 1152864,
+          "sha256": "11bff093f11f837fdb7667a40098d7b9ace0413cd480114c1063c5c48cb6fd47",
+          "md5": "970fb920f2a55fb5e9389685efadcf74",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_04/rock_face_04_nor_gl_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "rock_face_04",
+          "channel": "arm",
+          "path": "rock_face_04/rock_face_04_arm_1k.jpg",
+          "bytes": 635406,
+          "sha256": "2e1d9e433ced812c6a8331a0b1a26ff0d05edd96d492337759911a9d2a0f7338",
+          "md5": "a4535a77141e048378fa389fba201a0d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_04/rock_face_04_arm_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        }
+      ],
+      "physicalTileM": [
+        2.0,
+        2.0
+      ],
+      "meanColorLinear": [
+        0.09658537603076142,
+        0.06797187138979861,
+        0.042901462436352455
+      ],
+      "meanNormalRGBEncoded": [
+        0.5051205354578355,
+        0.5036031386431525,
+        0.9534920935537301
+      ],
+      "meanRoughness": 0.9578546561446845,
+      "meanAO": 0.9468564650591682,
+      "exactSourceRGBA_SHA256": "d4c6e534c14bcc0012351c2837614d216401350601136a49e5845a313c9eb39f",
+      "exactSourceNormalAO_SHA256": "ddb9bd304b95d79b5b3b552fed9250bba507b51fd8bb606e2ff5565d3afd526f",
+      "tileInnerBox": [
+        1120,
+        32,
+        1632,
+        544
+      ],
+      "sourceTileResolutionPx": 512,
+      "technicalResize": true
+    },
+    {
+      "asset": "grass_ground",
+      "slot": 2,
+      "name": "Grass Ground",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "dimensionsMm": [
+        2509.999990463257,
+        2509.999990463257
+      ],
+      "license": "CC0-1.0 https://polyhaven.com/license",
+      "sourcePage": "https://polyhaven.com/a/grass_ground",
+      "sources": [
+        {
+          "asset": "grass_ground",
+          "channel": "Diffuse",
+          "path": "grass_ground/grass_ground_diff_1k.jpg",
+          "bytes": 876584,
+          "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b",
+          "md5": "299047258586c762735b7284d3c662c3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "grass_ground",
+          "channel": "nor_gl",
+          "path": "grass_ground/grass_ground_nor_gl_1k.jpg",
+          "bytes": 1310516,
+          "sha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826",
+          "md5": "d518c5b2af6f2c0297bc807b351f511f",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "grass_ground",
+          "channel": "arm",
+          "path": "grass_ground/grass_ground_arm_1k.jpg",
+          "bytes": 896135,
+          "sha256": "b8c13e5972827dda6465fc98bbb8b3a0e67215bf8e864c729072fc9c1cc502ef",
+          "md5": "e0499d084eaddc110671ebfee26bd941",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_arm_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        }
+      ],
+      "physicalTileM": [
+        2.509999990463257,
+        2.509999990463257
+      ],
+      "meanColorLinear": [
+        0.15755810483071434,
+        0.11855775575078523,
+        0.04876455216807085
+      ],
+      "meanNormalRGBEncoded": [
+        0.4998401567047718,
+        0.5000865711885341,
+        0.8796828774844899
+      ],
+      "meanRoughness": 0.9366950240789675,
+      "meanAO": 0.797844337014591,
+      "exactSourceRGBA_SHA256": "98f26e9279a39174491ce3b910c21abcd0f33f6acaffa6719948a2f963baafe6",
+      "exactSourceNormalAO_SHA256": "2b11250d7ec4672b62a16c412d12b137622721c9ed5147f3153b73410473d842",
+      "tileInnerBox": [
+        1120,
+        608,
+        1632,
+        1120
+      ],
+      "sourceTileResolutionPx": 512,
+      "technicalResize": true
+    },
+    {
+      "asset": "aerial_grass_rock",
+      "slot": 3,
+      "name": "Aerial Grass Rock",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "dimensionsMm": [
+        15000,
+        15000
+      ],
+      "license": "CC0-1.0 https://polyhaven.com/license",
+      "sourcePage": "https://polyhaven.com/a/aerial_grass_rock",
+      "sources": [
+        {
+          "asset": "aerial_grass_rock",
+          "channel": "Diffuse",
+          "path": "aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+          "bytes": 666655,
+          "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d",
+          "md5": "e920ce36afd0abff000b8366d3d768d3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "aerial_grass_rock",
+          "channel": "nor_gl",
+          "path": "aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+          "bytes": 904956,
+          "sha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78",
+          "md5": "c8aa4c4f09b113cc7edef89ddeaccad9",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        },
+        {
+          "asset": "aerial_grass_rock",
+          "channel": "arm",
+          "path": "aerial_grass_rock/aerial_grass_rock_arm_1k.jpg",
+          "bytes": 216829,
+          "sha256": "95d8f5180bafaab3f76c394cee3dca9b4f8ca6531281c00c4a06e4485d0ab956",
+          "md5": "1f37fdb9b46b7fe34932ed9aa77df0bf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_arm_1k.jpg",
+          "license": "CC0-1.0 https://polyhaven.com/license"
+        }
+      ],
+      "physicalTileM": [
+        15.0,
+        15.0
+      ],
+      "meanColorLinear": [
+        0.17010326834835165,
+        0.12231997836736147,
+        0.027456239790082135
+      ],
+      "meanNormalRGBEncoded": [
+        0.4990640827253753,
+        0.5004916770785462,
+        0.9623558642817479
+      ],
+      "meanRoughness": 0.8087788151759727,
+      "meanAO": 0.5354225607479319,
+      "exactSourceRGBA_SHA256": "fdf3173d6c916c0cfbfcfd6d648b0838b0aa873ac328e57a21267b7124005c3f",
+      "exactSourceNormalAO_SHA256": "84b92423ba88c13f216d6805b33b18ac429380706ea0d46bb4e4cdc6d67b6c21",
+      "tileInnerBox": [
+        32,
+        1120,
+        544,
+        1632
+      ],
+      "sourceTileResolutionPx": 512,
+      "technicalResize": true
+    }
+  ],
+  "assets": {
+    "bcRough": {
+      "file": "native-public-bc-rough-9b3f987709920b99.webp",
+      "sha256": "9b3f987709920b9968fd3a031492bdc6881b90e08efa9f419226c8ecff7525c0",
+      "bytes": 3394470,
+      "width": 1664,
+      "height": 1664,
+      "rgbaSHA256": "254a9d9ea696c7bcaca7845b592ea644ee83a5ab2a8cba1337bb6c85f15cd173",
+      "exactDecodedPixels": true
+    },
+    "normalAO": {
+      "file": "native-public-normal-ao-983ae5082820f32c.webp",
+      "sha256": "983ae5082820f32cb0493f7655d66667fd5587456df54845f8650d198f63cbe5",
+      "bytes": 4953264,
+      "width": 1664,
+      "height": 1664,
+      "rgbaSHA256": "203403a8b84b0636370f56e3146af8f948bccfd6f1a33fdbf610d73ff550e157",
+      "exactDecodedPixels": true
+    }
+  },
+  "copyVerification": "Original stock 1K direct pixels exact; downloaded source photos technically Lanczos-resized to512px, packed channel bytes and periodic gutter bit-exact after lossless atlas round trip. No generated imagery or artistic color operations."
+}

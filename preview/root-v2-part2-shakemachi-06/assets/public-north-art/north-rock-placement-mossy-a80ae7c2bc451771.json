@@ -1,0 +1,153 @@
+{
+  "maps": [
+    {
+      "kind": "map",
+      "file": "mossy_rock_diff_1k.jpg",
+      "size": 1124438,
+      "sha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+      "sourceMD5": "a57fbbf55269eb64f8d40708fe3af26c"
+    },
+    {
+      "kind": "normalMap",
+      "file": "mossy_rock_nor_gl_1k.jpg",
+      "size": 995727,
+      "sha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+      "sourceMD5": "59370f9b3d068271c2bccfb414dc325b"
+    },
+    {
+      "kind": "arm",
+      "file": "mossy_rock_arm_1k.jpg",
+      "size": 926941,
+      "sha256": "1c1b8da603c93e863ccb68a8f4fcc6ff02774b83d9a6e9422c7d4aa77397b6a3",
+      "sourceURL": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_arm_1k.jpg",
+      "sourceMD5": "aa606bf7dda9c12bfea7702ea0507d7b"
+    }
+  ],
+  "records": [
+    {
+      "kind": "terrain",
+      "key": "2,-6",
+      "sha256": "de07d991ac64a05bebc09fc37334206b61f8bfdfe8096fb542ec7f0d1a13a4f8",
+      "material": 0,
+      "sourceFaces": 8403,
+      "sourceVertexCount": 4821,
+      "sourcePosSHA": "afb39d43c30ef6db37a1cb837cc904535d745cb5e6ca30ea00af71076c242ad3",
+      "sourceIndexSHA": "3a37c48c55573aa3dfd3476cbef7d5e459ba94a25d5219a4f2025a2fe9dde135",
+      "fullFaces": 9107,
+      "fullVertices": 5271,
+      "fullPosSHA": "cf70e689ff606906f1a6b1b158a20b1f170a3e36ed597fc4861819d9bfbeadf2",
+      "fullIndexSHA": "9675358584188a894608b0ea176e3559fb41110b17f6b5f2f74af98823e72e29",
+      "selectedFaces": [
+        8039,
+        8084,
+        8085,
+        8134,
+        8137,
+        8186,
+        8187,
+        8232,
+        8233,
+        8278,
+        8279,
+        8324,
+        8325,
+        8374,
+        8375
+      ]
+    },
+    {
+      "kind": "terrain",
+      "key": "2,-7",
+      "sha256": "ad97ade2c8b84f9708902237b8f04990fb4a3a6c8982789771fe10406b9c37ce",
+      "material": 0,
+      "sourceFaces": 8323,
+      "sourceVertexCount": 4679,
+      "sourcePosSHA": "78b64cc0b6ff2db5e7fb9ee3ca400334164ba257e1888c1cd9ba395840d8c190",
+      "sourceIndexSHA": "b7300992a582673a6616827eabfe7ee5fea0851558b9117b74d92629fa294266",
+      "fullFaces": 8323,
+      "fullVertices": 4679,
+      "fullPosSHA": "78b64cc0b6ff2db5e7fb9ee3ca400334164ba257e1888c1cd9ba395840d8c190",
+      "fullIndexSHA": "b7300992a582673a6616827eabfe7ee5fea0851558b9117b74d92629fa294266",
+      "selectedFaces": [
+        6468,
+        6469,
+        6513,
+        6514,
+        6559,
+        6562,
+        6987,
+        6988,
+        7033,
+        7036,
+        7085,
+        7086,
+        7131
+      ]
+    },
+    {
+      "kind": "coarse",
+      "key": "2,-6",
+      "sha256": "1b3436e07885a715c60261a9d1594f6915f70b82bfd351c467036942154f8b47",
+      "material": 0,
+      "sourceFaces": 1967,
+      "sourceVertexCount": 1603,
+      "sourcePosSHA": "291a10af8d6a0bcfa9c2794849b21f961f925cfa662682ea9f42ab857357e463",
+      "sourceIndexSHA": "34813e7e748262f255a9bc4b032155b42eb03348374cccf7500a1c18af5da268",
+      "fullFaces": 2671,
+      "fullVertices": 2053,
+      "fullPosSHA": "214fa309b9dc8884f8f63db042d0573c84988d07ca3f531f993d77c23e5f8d40",
+      "fullIndexSHA": "e264deba455e4f4218a21528862a7daabac4a8f2ec468fc8ae2a9e6a16d2eea4",
+      "selectedFaces": [
+        1893,
+        1943,
+        1945
+      ]
+    },
+    {
+      "kind": "coarse",
+      "key": "2,-7",
+      "sha256": "d90a0b61af22e3cbd7ceff7824acd2dd04eb23966dacbe82b85b8772e799a3b1",
+      "material": 0,
+      "sourceFaces": 1629,
+      "sourceVertexCount": 1332,
+      "sourcePosSHA": "5bf33eb18798e8fb3360196a992150b9061a3419d8acd6ddbc02e3034407fcda",
+      "sourceIndexSHA": "54eb6ca0cf7c6c66ca9169eb7cd8d295d254d438093abf3025cbf6dd8ce2aba3",
+      "fullFaces": 1629,
+      "fullVertices": 1332,
+      "fullPosSHA": "5bf33eb18798e8fb3360196a992150b9061a3419d8acd6ddbc02e3034407fcda",
+      "fullIndexSHA": "54eb6ca0cf7c6c66ca9169eb7cd8d295d254d438093abf3025cbf6dd8ce2aba3",
+      "selectedFaces": [
+        1174,
+        1176,
+        1372
+      ]
+    }
+  ],
+  "physicalTileM": 2.380000114440918,
+  "source": "Mossy Rock, Rob Tuytel; Poly Haven CC0 https://polyhaven.com/a/mossy_rock https://polyhaven.com/license",
+  "proofSHA256": "3744de2ae5d34de1ee8b2b1017d87210949894252baf1395923df7bcb902a7cb",
+  "rayCoverage": {
+    "sampledDryTerrainRays": 2411,
+    "selectedSourceFacesRays": 2134,
+    "coverage": 0.8851099128992119,
+    "actualEye": [
+      1091.3368820003284,
+      274.5822630814689,
+      -2250.150959927705
+    ],
+    "coarseDry": 2480,
+    "coarseSelected": 1663,
+    "coarseCoverage": 0.6705645161290322,
+    "detailHorizontalArea": 500.5696761161089,
+    "coarseOverlapHorizontalArea": 402.2430922277272,
+    "detailCoveredByCoarse": 0.8035706344593384
+  },
+  "textureTileM": 3,
+  "textureAssetType": 1,
+  "sourceOriginalGeometryChartM": 2.380000114440918,
+  "textureAPIInfoSHA256": "a055e2f752712401cd58746f84b29cf5e5c54bd7cfb115180e7b126a8ee4cd4a",
+  "textureAPIFilesSHA256": "1e37d8f79fe2f8d43ef3a20814f0baad2fb93e48835617a4346d7ee37764ad41",
+  "originalExactSourceGeometryReceiptSHA256": "13537b3061959cd4ed70b0405128175640e41af891cff7f3b1c5a07ba514fef2"
+}

@@ -1,0 +1,57 @@
+TŌGE 2004 — adapted original source stock cockpit and radio attribution
+
+Original stock cockpit: “Toyota Corolla Levin AE92 GT APEX Kouki”
+Author: Nix_Dektara
+https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703
+https://sketchfab.com/Nix_Dektara
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Original downloaded SHA256:
+3c1b5d3d0a08cab96085406c52693d03966f3eb11eaf7ddfc895f68a65cf460e
+Fitted source model SHA256:
+92a53544e39aab55d66caab097d9182260e2e9fae14597c0692657813ee2c1bb
+Adaptations: selected original cockpit and source needles/steering/gear components;
+rigid metric fitting to existing AE86 native control pivots; omitted
+original external shell, separate mirrors and the source brochure-image atlas
+whose underlying independent rights could not be verified. Original source
+geometry, UVs and mapped textures retained for selected parts. The actual
+original dials/needles display native simulation signals; material trim
+dielectric response and functional source-chart backlight calibrated for
+existing physical lighting. The fitted interior is an AE92 donor adaptation,
+not a claim of factory-original AE86 trim.
+
+Original stock-era radio component: “1990 Mazda Miata NA”
+Author: Ricy / ngon_3d
+https://sketchfab.com/3d-models/1990-mazda-miata-na-7acee5044310499f85df631b203227b5
+https://sketchfab.com/ngon_3d
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Original downloaded SHA256:
+894d75aafaf22d55d649d169c588a9e5f0049657aa9aefe488738f1df8b8ad83
+Fitted source radio SHA256:
+5a412b4fae305f5dff57ec22f51d40764c08b063d85cbddc0bcddea9374fb379
+Adaptation: exact original radio source mesh subset, uniform metric fit
+and rigid rotation into the source stock aperture; real source screen
+displays the existing game's radio state using measured original UVs; actual
+zero COLOR_0 exporter placeholder corrected to dark radio polymer material.
+
+The existing separately licensed AE86 exterior, roof/glass, mirrors, native
+controls, driver and all their existing credits and permissions are retained.
+
+Original source parking brake lever (separate visual mesh): “1990 Mazda Miata NA”
+Author: Ricy / ngon_3d, CC BY 4.0, same source original as radio above.
+Fitted lever SHA256: 082afef36931add4d4d9a64580200f44296d676719ff56b7c754a159c32fac48
+Adaptation: exact original source mesh/node393, original normals/UV/index and
+source material, rigid orientation and .72 longitudinal source fit to actual
+stock console; unchanged native Handbrake control actuator. True source grasp
+datum visual-only [0,.11394,-.2395], distinct from source geometric center.
+
+Further source cockpit adaptation: omitted 1918 exact redundant upper donor
+trim triangles (same door material/vertices/UV retained) next to the licensed
+native AE86 roof; restored 120 exact original native windshield-contact seal
+triangles. Preserved original source chart/trim textures, calibrated alpha
+coverage and source dielectric color factors and true native day/night lighting.
+
+Original source digital clock functional adaptation: genuine source node357
+photo texture and physical face retained, only existing game-time luminous
+digit field updates, using original source photographed glyph pixels and source
+unlit lens. No decorative visual texture fabricated. Original source adjacent
+auxiliary photo panel is retained (static donor detail, not a live instrument).
