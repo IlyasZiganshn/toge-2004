@@ -1,0 +1,22 @@
+TŌGE 2004 / Mikage interior source attribution
+
+"Toyota AE86 Black Limited Kouki" by Martin Trafas (Bexxie / TinoD2)
+Original source: https://sketchfab.com/3d-models/toyota-ae86-black-limited-kouki-80854ba302034431b517f523db328129
+Author: https://sketchfab.com/Bexxie
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Original downloaded GLB SHA-256:
+601a260186d8378a243f0a59323c2c0b8bc021f9d6c2b4fa841ec59a8c6e1134
+Modified runtime GLB SHA-256:
+266a40e1379bb6ff89c40fc912d8eaea0a6cb0c7af0b04709d8f5026d4018a84
+
+Modifications: isolated licensed source cabin meshes only, removed source mirror,
+digital instrument cluster and static gear selector to retain existing functional
+native counterparts, fitted the source cabin in the existing vehicle, reduced
+mesh detail using weighted decimation, resampled source normal and roughness/
+metalness maps for web. Original dashboard base-color images retained; the seat/cloth/floor source atlas was resampled from 4096 to 2048 in linear light. Source geometry
+was sampled for a separate cabin light-transport distance table. No source code,
+models, textures, or recordings from the -34° Endless Rally reference are included.
+
+Existing analog instrument and vehicle controls from Nix_Dektara and radio/
+handbrake from Ricy remain separately credited in LICENSE-source-cockpit.txt.
