@@ -1,0 +1,96 @@
+{
+  "originalDownload": {
+    "author": "Elena FF",
+    "source": "https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Rigged hand by Elena FF; modified material derivatives must retain CC BY-SA 4.0.",
+    "files": [
+      {
+        "file": "ElenaFF-rigged-hand-original.zip",
+        "size": 6159399,
+        "sha256": "9328778681013cd31bd5304169e4855b250802b0e72a9ad8cb2ccb5e923b95b2",
+        "origin": "official Sketchfab download from authenticated owner-authorized browser"
+      },
+      {
+        "file": "ElenaFF-rigged-hand-2k.glb",
+        "size": 3812288,
+        "sha256": "19c5e80132138c94c3ae886ce6c30038369df1dab17f7475bcd7cfbad43a9cea",
+        "origin": "official Sketchfab download from authenticated owner-authorized browser"
+      }
+    ],
+    "note": "Original FBX author confirms converted GLB rig problems; source FBX actual import inspected. The material includes original high-resolution color/normal/specular/roughness. Existing DavidFischer source has only flat colors; target preserving original skin/animation using source texture transfer if geometry/UV proves valid. No runtime changes."
+  },
+  "cpuTransfer": {
+    "scope": "QA-only source texture adaptation via exact native hand UV and actual donor FBX barycentric source UV. Original packed target geometry, weights, normals, indices and native animation unchanged. Existing native hand UV, no new geometry or cosmetic paint. Source CC BY-SA 4.0 derivative.",
+    "source": "Elena FF https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e",
+    "license": "CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
+    "validTexels": 366727,
+    "sourceConfidenceTexels": 361682,
+    "confidenceCoverage": 0.986243172714308,
+    "overlappedTexels": 0,
+    "sourceDistanceP95PalmLength": 0.09608206152915955,
+    "sourceNormalMedian": 0.9495240449905396,
+    "colorMedianRGB": [
+      152.0,
+      103.0,
+      79.0
+    ],
+    "roughnessPercentiles": [
+      166.0,
+      190.0,
+      209.0,
+      223.0,
+      239.0
+    ],
+    "paddedLowConfidenceTexels": 5045,
+    "output": [
+      {
+        "filename": "ElenaFF-source-skin-native-albedo.png",
+        "sha256": "797cdf8a045483205c965945e603c3243233d0430f164b55d185a8bce279e3a3",
+        "bytes": 451397
+      },
+      {
+        "filename": "ElenaFF-source-skin-native-roughness.png",
+        "sha256": "1bdeba4198ffacc618ce76c30439ac902022259e50cb3b11487f5823f4758add",
+        "bytes": 302522
+      }
+    ]
+  },
+  "mode": "colorRoughNormal",
+  "linearReflectanceGain": 1.65,
+  "outputFiles": [
+    {
+      "path": "models/cabins/elenaff-native-skin-albedo-797cdf8a04548320.png",
+      "sha256": "797cdf8a045483205c965945e603c3243233d0430f164b55d185a8bce279e3a3",
+      "gitBlob": "7d9a9921b1f4af524cbda391c84f6b09d5399be4",
+      "size": 451397
+    },
+    {
+      "path": "models/cabins/elenaff-native-skin-roughness-1bdeba4198ffacc6.png",
+      "sha256": "1bdeba4198ffacc618ce76c30439ac902022259e50cb3b11487f5823f4758add",
+      "gitBlob": "8cb87e01e3a4b8d6ad5ed037f33acd6521b3d2c8",
+      "size": 302522
+    },
+    {
+      "path": "models/cabins/elenaff-native-skin-normal-c9b94bbea7705e1a.png",
+      "sha256": "c9b94bbea7705e1a1effedc056b47ba04feccd5023bc9243fa4f20c5cb85f427",
+      "gitBlob": "06eeeb8854bb88d865f764d8fdab301477ffb01b",
+      "size": 537468
+    }
+  ],
+  "scope": "actual source texture derivatives CC BY-SA 4.0; no new art or changed geometry/animation",
+  "normalTransfer": {
+    "scope": "QA-only source normal atlas tangent rotation from actual donor UV mapping; no new texture art, geometry or animation. OpenGL +Y assumption based on original Blender FBX normal material; must native A/B and reject if bumps inverted.",
+    "source": "Elena FF CC BY-SA 4.0",
+    "sourceSourceNormalSHA": "2bb9994b034dfff05412aea3a3d632b0bbaa8ddbdc63abbf9b2720233e865d90",
+    "targetAtlasSHA": "c9b94bbea7705e1a1effedc056b47ba04feccd5023bc9243fa4f20c5cb85f427",
+    "bytes": 537468,
+    "orientationConfidence": 0.9163055897166011,
+    "orientationValidTexels": 336034,
+    "occupied": 366727,
+    "uvJacobianRatioMedian": 1.5291951814904847,
+    "uvJacobianRatioP95": 5.504239522372875,
+    "reflectedTexels": 349
+  }
+}

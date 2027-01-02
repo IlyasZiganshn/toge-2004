@@ -47,3 +47,10 @@ Cockpit meshes and original textures extracted from the downloadable Sketchfab m
 ## Recorded vehicle and roadside effects
 
 CC0 Freesound recordings are listed by clip, author and source in AUDIO_SOURCES.md.
+
+## Native anatomical skin texture adaptation
+
+Rigged hand by Elena FF, CC BY-SA 4.0 International.
+https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e
+https://creativecommons.org/licenses/by-sa/4.0/
+The derived native UV skin texture maps are CC BY-SA 4.0. Credit and transformation details in models/cabins/LICENSE-elenaff-native-skin.txt.

@@ -1,0 +1,7 @@
+Rigged hand by Elena FF — CC Attribution-ShareAlike 4.0 International.
+Original: https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e
+Author: https://sketchfab.com/elenaferfor
+License: https://creativecommons.org/licenses/by-sa/4.0/
+Adaptation: source texture resampled through original native UV from the actual downloaded FBX via anatomical joint alignment and source surface barycentric projection. The derived maps distributed here remain CC BY-SA 4.0. Game geometry, rig, physical controls and animation are unchanged. Other original game code and assets retain their individual licenses.
+The actual native material reflectance is calibrated to the existing character appearance; no global graphics or lighting settings changed.
+Source receipts and hashes: elenaff-native-skin-source-receipt.json
