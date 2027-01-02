@@ -1,0 +1,28 @@
+{
+  "sourceTitle": "Toyota Corolla Levin AE92 GT Apex Kouki",
+  "author": "Nix_Dektara",
+  "sourceURL": "https://sketchfab.com/3d-models/toyota-corolla-levin-ae92-gt-apex-kouki-66dcbaf822ae47468655a604a83af703",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "derived": "Exact retained source nodes and unmodified encoded source images; no replacement models, texture downscale, geometry simplification or changed source calibration. Original exact full model remains fallback.",
+  "sourceSHA256": "92a53544e39aab55d66caab097d9182260e2e9fae14597c0692657813ee2c1bb",
+  "compactRawSHA256": "766c8355d2a36c64ffdf542ff07bf81cb1ba272237bea78004c6e35d5724f3b4",
+  "compactGzipSHA256": "55cbd143b0f89aad4a8a6e2860bb0f241bf41aef3da809ca0d5c6fb8062da187",
+  "originalGzipBytes": 8843151,
+  "compactGzipBytes": 1359304,
+  "retainedSourceStaticIDs": [
+    287,
+    313,
+    345,
+    347,
+    349,
+    351,
+    353,
+    357,
+    359,
+    391,
+    393
+  ],
+  "retainedEncodedImageCount": 5,
+  "retainedMaterialCount": 8
+}

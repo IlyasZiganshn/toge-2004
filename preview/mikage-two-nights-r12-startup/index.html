@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="ru">
+    <base href="/toge-2004/preview/root-v2-10/">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="icon" href="data:," /><title>峠 TŌGE 2004</title>
+  <link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="low" href="/toge-2004/models/cabins/trafas-functional-source-color2k-8c7110c8ffb67eab.glb.gzip.bin">
+<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="low" href="/toge-2004/models/cabins/trafas-functional-baffle-81542491fd873343.bin">
+<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="low" href="/toge-2004/models/cabins/trafas-source-collapse-shadow-0b47687fbe9fe37d.bin">
+<script>(()=>{if(new URLSearchParams(location.search).get("cockpit")==="original")return;const l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.fetchPriority="low";l.href="/toge-2004/models/cabins/nix-retained-functional-exact-766c8355d2a36c64.glb.gz";document.head.append(l)})();</script>
+<script type="importmap">{"imports":{},"scopes":{"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-mikage-two-nights-r12-startup-c9704cc96f53f021.js":{"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/astra-optics.mjs":"/toge-2004/preview/root-v2-part2-shakemachi-06/assets/astra-optics-edge-aa-8a9ee00479c70e51.mjs"}}}</script>
+<script>(()=>{const p=["models/gunma/driver-hands-rig.f262f890dc499104.glb", "models/gunma/trueno-zenki-cockpit-trim-full.36bb109cd214c04d.glb", "models/gunma/din-receiver.92e665c22c5760c8.glb", "models/gunma/cockpit-controls-and-bonnet.d3cb5015e7af2af5.glb"];for(const u of p){if(u.includes('/trueno-zenki-')&&new URLSearchParams(location.search).get('cockpit')==='original')continue;const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='./'+u+(typeof DecompressionStream==='function'?'.gz':'');document.head.append(l)}})()</script>
+  <script type="module" crossorigin src="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/game-mikage-two-nights-r12-startup-c9704cc96f53f021.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bh-Q94NT.css">
+
+  <body>
+    <style>#races,.departures [data-mode="endless"]{display:none!important}#passBoot{z-index:9000;color:#eee7d9;background:#111b20;place-items:center;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#passBoot[hidden]{display:none}#passBoot>div{width:min(82vw,35rem)}#passBoot small{color:#8bb7b5;letter-spacing:.15em}#passBoot strong,#passBoot span{margin:1rem 0;display:block}#passBoot progress{accent-color:#db9c60;width:100%}#passBoot button{color:#fff;background:#26363c;border:1px solid #84999c;min-height:42px;margin-top:1rem;padding:.5rem 1rem}</style>
+    <aside id="passBoot" hidden aria-busy="false" aria-label="Подготовка поездки"><div><small>峠　TŌGE 2004</small><strong id="bootPhase" role="status"></strong><progress id="bootBar" max="7" value="7"></progress><span id="bootDetail"></span><button id="bootMenu" type="button" hidden>В меню</button> <button id="bootControl" type="button"></button></div></aside>
+    <script>
+    (() => {
+      const overlay = document.getElementById("passBoot");
+      const title = document.getElementById("bootPhase");
+      const info = document.getElementById("bootDetail");
+      const bar = document.getElementById("bootBar");
+      const retry = document.getElementById("bootControl");
+      const back = document.getElementById("bootMenu");
+      back.onclick=()=>window.passBoot.finish();
+      retry.textContent = "Повторить";
+      retry.onclick = () => location.reload();
+      window.passBoot = {
+        metrics: {},
+        claimGestureAudio:()=>null,
+        offerMenu(){back.hidden=false},
+        again() {
+          back.hidden=true;
+          overlay.hidden = false;
+          overlay.setAttribute("aria-busy","true");
+          retry.hidden = true;
+          bar.removeAttribute("value");
+          title.textContent = "Загрузка";
+          info.textContent = "";
+        },
+        phase(n,label,detail) { bar.value=n; title.textContent=label; info.textContent=detail || ""; },
+        detail(text) { info.textContent=text; },
+        gate: () => Promise.resolve(),
+        finish() { overlay.hidden=true; overlay.setAttribute("aria-busy","false"); },
+        fail(message) {
+          overlay.hidden=false;
+          overlay.setAttribute("aria-busy","false");
+          info.textContent=message;
+          retry.hidden=false;
+        }
+      };
+      window.passBoot.again();
+      window.addEventListener("error", event => {
+        if (!overlay.hidden && event.message) window.passBoot.fail(event.message);
+      });
+    })();
+    </script>
+    <canvas id="game"></canvas>
+    <div id="hud"></div><small role="status" id="audioStatus" hidden></small>
+    <div id="pacenote" hidden><span id="paceArrow"></span><div><b id="paceDist"></b><small id="paceSpd"></small></div></div>
+    <div id="topActions" hidden>
+      <button id="btnRec" title="Запись видео (MP4/WebM)">●</button>
+      <button id="btnMute" data-muted="0" title="Звук / Музыка" aria-label="Звук / Музыка"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/><path class="muteX" d="M22 9l-6 6M16 9l6 6"/></svg></button>
+      <button id="btnStats" title="Телеметрия" aria-label="Телеметрия"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button id="btnFullHud" title="Полный экран" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+      <button id="btnPause" title="Пауза" aria-label="Пауза"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+    </div>
+    <div id="directionPod" hidden><button id="directionButton" type="button"></button><span id="directionHelp" role="status" aria-live="polite"></span></div>
+    <div id="gaugeCluster" hidden><span id="hudGear">1</span><b id="hudSpeed">0</b><small id="hudUnit" data-i18n="kmh">км/ч</small></div>
+    <div id="driftBox" hidden><em data-i18n="drift">ЗАНОС</em><span id="driftVal">0° · 0.0 м</span></div>
+    <div id="telemetry" hidden></div>
+    <div id="touchPad" hidden>
+      <div class="touchL"><button data-touch="left">◀</button><button data-touch="right">▶</button></div>
+      <div class="touchR"><button data-touch="handbrake">HB</button><button data-touch="brake">■</button><button data-touch="gas">▲</button></div>
+    </div>
+    <main>
+      <header>
+        <span class="region-mark"><b lang="ja">群馬県</b> Gunma</span
+        ><div class="tools"><label class="gear-choice"><input id="manualMode" type="checkbox"><span data-i18n="manualMode">Механика</span></label><button id="help" data-i18n="help"></button>
+<select id="language"><option value="ru">RU</option><option value="en">EN</option><option value="ja">日本語</option></select><button id="full" title="Полный экран" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button></div>
+      </header>
+      <section>
+        <div class="brand">
+          <strong>峠</strong>
+          <div>Tōge <small>2004</small></div>
+        </div>
+        <nav id="menu">
+          <button id="resume" data-i18n="resume" hidden>Продолжить</button>
+          <div class="departures">
+            <button data-mode="free">
+              <svg viewBox="0 0 90 52" aria-hidden="true"><path d="M7 43 34 12l13 16 10-11 26 26M22 43l19-13 11 7-10 6"/><circle cx="70" cy="11" r="6"/></svg>
+              <span data-i18n="free"></span>
+            </button>
+            <button data-mode="endless">
+              <svg viewBox="0 0 90 52" aria-hidden="true"><path d="M9 44C11 22 74 34 65 18Q62 12 40 7M43 44C43 32 85 34 74 17Q68 9 40 7M25 44l4-4m7-4 6-2m7-2 6-2"/></svg>
+              <span data-i18n="endless"></span>
+            </button>
+            <button id="races">
+              <svg viewBox="0 0 90 52" aria-hidden="true"><circle cx="45" cy="29" r="18"/><path d="M45 11V5m-6 0h12M59 17l6-6m-3-3 6 6M45 29l8-10M32 29h3m20 0h3M45 39v4"/></svg>
+              <span data-i18n="challenges"></span>
+            </button>
+          </div>
+          <button id="history" data-i18n="history">Журнал поездок</button>
+          <button id="music" data-i18n="music">Магнитола</button>
+          <button id="options" data-i18n="options">Настройки</button>
+        </nav>
+        <nav id="events" hidden>
+          <h2 data-i18n="driveMenu">Выбрать поездку</h2>
+          <fieldset id="modePicker" hidden style="display:none!important">
+            <legend data-i18n="driveMode">Режим</legend>
+            <label><input type="radio" name="drive-mode" value="free" checked><span data-i18n="free"></span></label>
+            <label><input type="radio" name="drive-mode" value="endless"><span data-i18n="endless"></span></label>
+            <label><input type="radio" name="drive-mode" value="sprint"><span data-i18n="sprint"></span><small>2 km</small></label>
+            <label><input type="radio" name="drive-mode" value="up"><span data-i18n="up"></span><small>+134 m</small></label>
+            <label><input type="radio" name="drive-mode" value="down"><span data-i18n="down"></span><small>-134 m</small></label>
+            <label><input type="radio" name="drive-mode" value="daily"><span data-i18n="daily"></span><small id="dayId"></small></label>
+          </fieldset>
+          <div class="drive-actions">
+            <button id="beginDrive" data-mode="free" data-i18n="beginDrive">Начать поездку</button>
+            <button class="close" data-i18n="close"></button>
+          </div>
+          <p id="brief"></p>
+        </nav>
+        <nav id="stereo" hidden>
+          <div class="deckHead"><span>AOZORA  DEH-2004</span><em id="track"></em></div>
+          <div class="deckTransport">
+            <button id="previous" data-i18n="previous">Назад ◂</button>
+            <button id="playPause" data-i18n="pausePlay">⏯</button>
+            <button id="next" data-i18n="next">Следующая ▸</button>
+          </div>
+          <div class="seekRow"><span id="seekCur">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0" /><span id="seekDur">0:00</span></div>
+          <details class="sound-settings">
+          <summary data-i18n="options">Настройки</summary>
+          <div class="eqPresets">
+            <button data-preset="flat">FLAT</button>
+            <button data-preset="bass">BASS</button>
+            <button data-preset="club">CLUB</button>
+            <button data-preset="night">NIGHT</button>
+            <button data-preset="vocal">VOCAL</button>
+            <button data-preset="cabin">CABIN</button>
+          </div>
+          <div class="cdMemory"><button id="eqStore" data-i18n="saveEQ"></button><button id="eqRecall" data-i18n="recallEQ"></button><small id="eqFeedback" aria-live="polite"></small></div>
+          <div class="eqBands">
+            <label><span>60</span><input data-band="0" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>230</span><input data-band="1" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>910</span><input data-band="2" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>3.6k</span><input data-band="3" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+            <label><span>14k</span><input data-band="4" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+          </div>
+          <div class="mixerGrid">
+            <label data-i18n="volume">Громкость <input id="volume" type="range" min="0" max="100" /></label>
+            <label data-i18n="subwoofer">Сабвуфер <input id="sub" type="range" min="0" max="100" value="35" /></label>
+            <label data-i18n="fader">Фейдер <input id="fader" type="range" min="-100" max="100" value="-18" /></label>
+            <label data-i18n="balance">Баланс L/R <input id="balance" type="range" min="-100" max="100" value="0" /></label>
+            <label data-i18n="mixEngine">Двигатель <input id="mixEngine" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixExhaust">Выхлоп <input id="mixExhaust" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixTires">Шины / дорога <input id="mixTires" type="range" min="0" max="100" value="80" /></label>
+            <label data-i18n="mixRain">Дождь <input id="mixRain" type="range" min="0" max="100" value="85" /></label>
+            <label data-i18n="mixAmbience">Окружение <input id="mixAmbience" type="range" min="0" max="100" value="80" /></label>
+            <label data-i18n="mixMusic">Музыка <input id="mixMusic" type="range" min="0" max="100" value="90" /></label>
+          </div>
+          </details>
+          <div id="playlistChips"></div>
+          <div class="pair">
+            <button id="import" data-i18n="import">Мои записи</button>
+            <button class="close" data-i18n="close">В меню</button>
+          </div>
+          <input type="file" id="files" accept="audio/*" multiple hidden />
+        </nav>
+<style id="toge-radio-switchdeck-style">
+/* TŌGE 2004: period DIN-style control panel. No renderer or audio changes. */
+#stereo.toge-switchdeck:not([hidden]){
+  --deck-case:#16191a;--deck-key:#303537;--deck-edge:#656d6d;
+  --deck-amber:#e2b277;--deck-lcd:#b9e1bc;--deck-dim:#9fa8a5;
+  box-sizing:border-box;width:min(94vw,660px);max-height:min(72vh,640px);
+  padding:clamp(12px,2vw,20px);gap:12px;
+  background:linear-gradient(160deg,#242829 0,#171b1c 46%,#121616 100%);
+  border:1px solid #4b5151;border-top:2px solid var(--deck-amber);
+  color:#e3e5e3;box-shadow:inset 0 1px 0 #ffffff0d,0 13px 28px #0009;
+  border-radius:4px;
+}
+#stereo.toge-switchdeck .deckHead{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;
+  align-items:start;padding:10px 12px;min-height:66px;border:1px solid #060c0a;
+  border-radius:3px;background:linear-gradient(180deg,#08110f,#11241b);
+  box-shadow:inset 0 2px 7px #000a,0 1px 0 #73807955;
+  color:var(--deck-lcd);letter-spacing:.04em;overflow:hidden;
+}
+#stereo.toge-switchdeck .deckHead>span{font-size:10px;letter-spacing:.16em;color:#a4b5ab;line-height:1.3}
+#stereo.toge-switchdeck .deckHead em{
+  grid-column:1/-1;grid-row:2;max-width:none;min-width:0;min-height:18px;
+  color:var(--deck-lcd);font-family:ui-monospace,Consolas,monospace;font-size:13px;
+  font-style:normal;text-transform:uppercase;letter-spacing:.045em;
+  text-shadow:0 0 8px #a6debb28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#stereo.toge-switchdeck .toge-deck-state{font:700 10px ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--deck-amber);text-align:right;white-space:nowrap}
+#stereo.toge-switchdeck .deckTransport{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:8px}
+#stereo.toge-switchdeck button.toge-deck-key,
+#stereo.toge-switchdeck .deckTransport>button,
+#stereo.toge-switchdeck .eqPresets>button,
+#stereo.toge-switchdeck .cdMemory>button,
+#stereo.toge-switchdeck #playlistChips button{
+  box-sizing:border-box;border:1px solid #0b1010;border-top-color:var(--deck-edge);
+  border-radius:3px;background:linear-gradient(180deg,#464d4e 0,#343b3c 43%,#252b2d 47%,#1e2526 100%);
+  box-shadow:inset 0 0 0 1px #ffffff09,0 2px 0 #080c0d;
+  color:#eef0ec;letter-spacing:.02em;text-transform:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;min-width:0;
+  line-height:1.15;transition:background .12s,color .12s,box-shadow .12s;
+}
+#stereo.toge-switchdeck .deckTransport>button{height:auto;min-height:46px;padding:8px 5px;font-size:12px}
+#stereo.toge-switchdeck .deckTransport>#playPause{
+  position:relative;flex-direction:column;gap:4px;font-weight:700;
+  padding:5px 6px;min-height:50px;color:var(--deck-amber);
+  background:linear-gradient(180deg,#515959 0,#373f40 48%,#212728 52%,#1a2020 100%);
+}
+#stereo.toge-switchdeck #playPause::after{
+  content:"OFF";font:700 10px ui-monospace,Consolas,monospace;
+  letter-spacing:.17em;border:1px solid #111817;background:#0b1110;
+  padding:2px 8px;color:#98a29f;border-radius:2px;line-height:1;
+}
+#stereo.toge-switchdeck #playPause[data-toge-playing="1"]::after{
+  content:"ON";color:var(--deck-lcd);border-color:#608465;box-shadow:inset 0 0 6px #7abf6f45;
+}
+#stereo.toge-switchdeck button.toge-deck-key:hover,
+#stereo.toge-switchdeck .deckTransport>button:hover,
+#stereo.toge-switchdeck .eqPresets>button:hover,
+#stereo.toge-switchdeck .cdMemory>button:hover,
+#stereo.toge-switchdeck #playlistChips button:hover{
+  color:#fff;background:linear-gradient(180deg,#505a5b,#2e3536);border-top-color:#a2adab;
+}
+#stereo.toge-switchdeck button.toge-deck-key:active,
+#stereo.toge-switchdeck .deckTransport>button:active,
+#stereo.toge-switchdeck .eqPresets>button:active,
+#stereo.toge-switchdeck .cdMemory>button:active,
+#stereo.toge-switchdeck #playlistChips button:active{
+  box-shadow:inset 0 2px 6px #000b;transform:translateY(1px);
+}
+#stereo.toge-switchdeck button.toge-deck-key:focus-visible,
+#stereo.toge-switchdeck .deckTransport>button:focus-visible,
+#stereo.toge-switchdeck .eqPresets>button:focus-visible,
+#stereo.toge-switchdeck .cdMemory>button:focus-visible,
+#stereo.toge-switchdeck #playlistChips button:focus-visible{outline:2px solid var(--deck-amber);outline-offset:3px}
+#stereo.toge-switchdeck button.toge-deck-key:disabled{
+  color:#8a9691;background:#252a29;border-color:#252a29;box-shadow:none;opacity:.62;cursor:default;transform:none
+}
+#stereo.toge-switchdeck input.toge-native-range[hidden]{display:none!important}
+#stereo.toge-switchdeck .toge-primary,
+#stereo.toge-switchdeck .toge-control{
+  min-width:0;display:flex;flex-direction:column;gap:6px;
+  padding:8px;background:#1a2021;border:1px solid #0a1010;
+  border-radius:3px;box-shadow:inset 0 1px 0 #ffffff0c;
+}
+#stereo.toge-switchdeck .toge-primary{padding:0;border:0;background:transparent;box-shadow:none}
+#stereo.toge-switchdeck .toge-primary .toge-control{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,1.12fr);align-items:center;
+  gap:8px 12px;padding:8px 10px;
+}
+#stereo.toge-switchdeck .toge-control>label{
+  color:var(--deck-dim);font-size:11px;line-height:1.35;min-height:0;height:auto;
+  display:block;white-space:normal;letter-spacing:.045em;overflow-wrap:anywhere;text-transform:none;
+}
+#stereo.toge-switchdeck .toge-primary .toge-control>label{font-size:13px;font-weight:700;color:#e9d3b8}
+#stereo.toge-switchdeck .toge-control .toge-rocker,
+#stereo.toge-switchdeck .toge-seek{
+  min-width:0;display:grid;grid-template-columns:minmax(36px,1fr) minmax(46px,1.2fr) minmax(36px,1fr);gap:3px;align-items:stretch;
+}
+#stereo.toge-switchdeck .toge-rocker .toge-deck-key,
+#stereo.toge-switchdeck .toge-seek .toge-deck-key{
+  min-height:40px;height:auto;font:700 17px ui-monospace,Consolas,monospace;padding:4px 6px;
+  user-select:none;touch-action:manipulation;
+}
+#stereo.toge-switchdeck .toge-rocker .toge-deck-key:first-child,
+#stereo.toge-switchdeck .toge-seek .toge-deck-key:first-child{border-radius:5px 2px 2px 5px}
+#stereo.toge-switchdeck .toge-rocker .toge-deck-key:last-child,
+#stereo.toge-switchdeck .toge-seek .toge-deck-key:last-child{border-radius:2px 5px 5px 2px}
+#stereo.toge-switchdeck .toge-rocker output,
+#stereo.toge-switchdeck .toge-seek .toge-seek-time{
+  min-width:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  box-sizing:border-box;text-align:center;font:700 12px ui-monospace,Consolas,monospace;
+  font-variant-numeric:tabular-nums;color:var(--deck-lcd);
+  background:linear-gradient(180deg,#0d1711,#15231a);border:1px solid #080f0b;
+  box-shadow:inset 0 1px 5px #0009;border-radius:2px;padding:0 5px;
+}
+#stereo.toge-switchdeck .toge-seek{grid-template-columns:minmax(56px,1fr) minmax(95px,2fr) minmax(56px,1fr)}
+#stereo.toge-switchdeck .toge-seek .toge-seek-time{gap:3px;font-size:12px}
+#stereo.toge-switchdeck .toge-seek .toge-deck-key{font-size:12px;min-height:38px}
+#stereo.toge-switchdeck .sound-settings{border-block:1px solid #595f5e66}
+#stereo.toge-switchdeck .sound-settings>summary{font-weight:700;color:#dbc0a2;font-size:13px}
+#stereo.toge-switchdeck .eqBands{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  padding:0;border:0;background:none;
+}
+#stereo.toge-switchdeck .eqBands .toge-control>label{color:#e2b277;font-weight:700;text-align:center}
+#stereo.toge-switchdeck .mixerGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#stereo.toge-switchdeck .eqPresets,
+#stereo.toge-switchdeck #playlistChips{display:flex;flex-wrap:wrap;gap:6px}
+#stereo.toge-switchdeck .eqPresets>button,
+#stereo.toge-switchdeck #playlistChips button{font-size:11px;min-height:36px;height:auto;padding:7px 10px;letter-spacing:.035em}
+#stereo.toge-switchdeck .eqPresets>button.active,
+#stereo.toge-switchdeck #playlistChips button.active{
+  color:#f8d0a0;border-color:#b18e5f;background:linear-gradient(180deg,#554a39,#302c25);
+  box-shadow:inset 0 0 0 1px #dbc59b22,0 1px 0 #090b0a;
+}
+#stereo.toge-switchdeck .cdMemory>button{min-height:36px;height:auto;padding:6px 8px}
+#stereo.toge-switchdeck #playlistChips .cdItem{min-width:0;max-width:100%;gap:3px}
+#stereo.toge-switchdeck #playlistChips .cdItem>button:first-child{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:520px){
+  #stereo.toge-switchdeck:not([hidden]){gap:9px;padding:11px;max-height:72vh}
+  #stereo.toge-switchdeck .deckTransport{gap:5px}
+  #stereo.toge-switchdeck .deckTransport>button{font-size:11px;min-height:44px}
+  #stereo.toge-switchdeck .eqBands{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #stereo.toge-switchdeck .toge-control{padding:6px}
+  #stereo.toge-switchdeck .toge-rocker .toge-deck-key{min-height:42px;padding:3px;font-size:16px}
+  #stereo.toge-switchdeck .toge-rocker{grid-template-columns:minmax(29px,1fr) minmax(42px,1.25fr) minmax(29px,1fr);gap:2px}
+  #stereo.toge-switchdeck .toge-rocker output{font-size:11px;padding:0 3px}
+  #stereo.toge-switchdeck .toge-primary .toge-control{grid-template-columns:minmax(0,1fr) minmax(130px,1.5fr)}
+}
+@media(prefers-reduced-motion:reduce){#stereo.toge-switchdeck button{transition:none!important}}
+</style>
+<script id="toge-radio-switchdeck-ui">
+/* TŌGE 2004 original radio: physical controls backed by existing native ranges.
+   No audio API, fetch, source URL, settings write or gameplay handler replacement. */
+(() => {
+  function install() {
+    const stereo = document.getElementById('stereo');
+    const nativeRadio = document.getElementById('radio');
+    const play = document.getElementById('playPause');
+    const seek = document.getElementById('seekBar');
+    const cur = document.getElementById('seekCur');
+    const dur = document.getElementById('seekDur');
+    const mixer = stereo?.querySelector('.mixerGrid');
+    const bands = stereo?.querySelector('.eqBands');
+    const transport = stereo?.querySelector('.deckTransport');
+    const header = stereo?.querySelector('.deckHead');
+    const details = stereo?.querySelector('.sound-settings');
+    if (!stereo || stereo.classList.contains('toge-switchdeck')) return;
+    // Fail closed on a different menu. Preserve canonical IDs, labels and
+    // existing native [data-band] references/property/event handlers.
+    const ids = ['volume','sub','fader','balance','mixEngine','mixExhaust','mixTires','mixRain','mixAmbience','mixMusic'];
+    const ranges = ids.map(id => document.getElementById(id));
+    const eq = Array.from(bands?.querySelectorAll('input[type="range"][data-band]') || []);
+    if (!nativeRadio || !play || !seek || !cur || !dur || !mixer || !transport || !header || !details ||
+        eq.length !== 5 || ranges.some(input => !input || input.type !== 'range' || !mixer.contains(input)) ||
+        !stereo.contains(play) || !stereo.contains(seek)) return;
+    const controls = [...ranges, ...eq];
+    const number = (n, decimals=0) => String(Number(n.toFixed(decimals))).replace('-', '−');
+    const signed = (n, decimals=0) => n > 0 ? '+'+number(n,decimals) : number(n,decimals);
+    const text = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+    const nativeStep = input => Math.max(.000001, Number(input.step) || 1);
+    const bounds = input => [Number(input.min || 0), Number(input.max || 100)];
+    const labelText = input => input.parentElement?.textContent.trim() || input.id || 'EQ';
+    const open = () => !stereo.hidden;
+    // Native input/change dispatch is intentionally preserved. Current
+    // original runtime binds oninput; change also supports older listeners.
+    const commit = (input, value) => {
+      if (input.disabled || !open()) return false;
+      const [lo,hi] = bounds(input), old = Number(input.value), step = nativeStep(input);
+      const rounded = Math.round((Math.min(hi,Math.max(lo,value))-lo)/step)*step+lo;
+      input.value = String(Math.min(hi,Math.max(lo,rounded)));
+      if (Number(input.value) === old) return false;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    };
+    const create = (tag,cls,value) => {
+      const el = document.createElement(tag); if (cls) el.className=cls; if (value!==undefined) el.textContent=value; return el;
+    };
+    const rockers = [];
+    const stoppers = new Set();
+    function keyButton(symbol,adjust,otherActions) {
+      const b=create('button','toge-deck-key',symbol); b.type='button';
+      let delay=0, repeat=0, held=false;
+      const clear = () => { clearTimeout(delay); clearInterval(repeat); delay=repeat=0; };
+      stoppers.add(clear);
+      b.addEventListener('pointerdown',e=>{
+        if(e.button!==0 || b.disabled)return;
+        held=false;clear();
+        // Native pointer click remains authoritative for a simple tap.
+        // Momentary rocker auto-repeat only while this visible key is held.
+        delay=setTimeout(()=>{held=true;if(!adjust()){clear();return;}repeat=setInterval(()=>{if(!adjust())clear();},85);},360);
+        try{b.setPointerCapture(e.pointerId)}catch{}
+      });
+      b.addEventListener('pointerup',clear);
+      b.addEventListener('lostpointercapture',clear);
+      b.addEventListener('pointercancel',()=>{clear();held=false});
+      b.addEventListener('blur',()=>{clear();held=false});
+      b.addEventListener('click',e=>{ e.preventDefault(); if(!held)adjust();held=false;clear();});
+      b.addEventListener('keydown',e=>{
+        if(!otherActions[e.key])return;
+        e.preventDefault();e.stopPropagation();otherActions[e.key]();
+      });
+      return b;
+    }
+    function updateOne(rec) {
+      const {input,minus,plus,out,group,label,format}=rec;
+      const [lo,hi]=bounds(input),v=Number(input.value),title=label.textContent.trim();
+      const value=format(v);
+      text(out,value);
+      group.setAttribute('aria-label',title);
+      minus.setAttribute('aria-label',title+' −');
+      plus.setAttribute('aria-label',title+' +');
+      minus.title=title+' −';plus.title=title+' +';
+      minus.disabled=input.disabled||v<=lo;
+      plus.disabled=input.disabled||v>=hi;
+    }
+    function attachRange(input) {
+      const label=input.parentElement;
+      if(label?.tagName!=='LABEL')throw Error('TŌGE radio native range label mismatch');
+      const row=create('div','toge-control'),group=create('div','toge-rocker'),out=create('output','toge-rocker-value');
+      group.setAttribute('role','group');out.setAttribute('for',input.id||'');out.setAttribute('aria-live','off');
+      const isEq=input.hasAttribute('data-band');
+      if(isEq && !input.id)input.id='toge-eq-native-'+input.dataset.band;
+      out.setAttribute('for',input.id);
+      const format = isEq ? v=>signed(v,1)+' dB' :
+        input.id==='balance' ? v=>v===0?'C':(v<0?'L ':'R ')+number(Math.abs(v)) :
+        input.id==='fader' ? v=>v===0?'C':(v<0?'F ':'R ')+number(Math.abs(v)) :
+        v=>number(v)+'%';
+      const move = dir => { const changed=commit(input,Number(input.value)+dir*nativeStep(input)); refresh();return changed; };
+      const set = value => {const changed=commit(input,value);refresh();return changed;};
+      const keys={'ArrowLeft':()=>move(-1),'ArrowDown':()=>move(-1),'ArrowRight':()=>move(1),'ArrowUp':()=>move(1),'Home':()=>set(bounds(input)[0]),'End':()=>set(bounds(input)[1])};
+      const minus=keyButton('−',()=>move(-1),keys),plus=keyButton('+',()=>move(1),keys);
+      // No nested interactive elements in a label. Keep the canonical range
+      // and data-i18n label intact; the two visible buttons are siblings.
+      label.before(row); row.append(label,group); group.append(minus,out,plus);
+      input.classList.add('toge-native-range');input.hidden=true;
+      const rec={input,minus,plus,out,group,label,format,row};rockers.push(rec);updateOne(rec);
+      return rec;
+    }
+    const state=create('small','toge-deck-state','OFF');
+    // Original #track is still the original actual source/track title.
+    header.append(state);
+    // Volume is available immediately, no need to open advanced settings.
+    const primary=create('div','toge-primary');
+    details.before(primary);
+    for(const input of controls){const r=attachRange(input);if(input.id==='volume')primary.append(r.row);}
+    const seekRow=seek.parentElement;seekRow.classList.add('toge-seek');
+    const times=create('span','toge-seek-time');times.append(cur,create('span','',' / '),dur);
+    seekRow.replaceChildren(seek);seek.hidden=true;seek.classList.add('toge-native-range');
+    const duration=()=>{const a=dur.textContent.trim().split(':').map(Number);return a.length>=2&&a.every(Number.isFinite)?a.reduce((n,k)=>60*n+k,0):0;};
+    const seekMove = dir => {
+      const d=duration();if(!d)return false;const [lo,hi]=bounds(seek);
+      const result=commit(seek,Number(seek.value)+dir*Math.max(nativeStep(seek),10*(hi-lo)/d));
+      refresh();return result;
+    };
+    // Native domain remains 0..1000. Keyboard can use exact original step or
+    // Home/End; momentary seek rocker skips ten seconds on imported tracks.
+    const seekSet = v=>{const result=commit(seek,v);refresh();return result};
+    const seekKeys={'ArrowLeft':()=>seekSet(Number(seek.value)-nativeStep(seek)),'ArrowDown':()=>seekSet(Number(seek.value)-nativeStep(seek)),'ArrowRight':()=>seekSet(Number(seek.value)+nativeStep(seek)),'ArrowUp':()=>seekSet(Number(seek.value)+nativeStep(seek)),'Home':()=>seekSet(bounds(seek)[0]),'End':()=>seekSet(bounds(seek)[1])};
+    const rewind=keyButton('−10s',()=>seekMove(-1),seekKeys),forward=keyButton('+10s',()=>seekMove(1),seekKeys);
+    seekRow.append(rewind,times,forward);
+    function refresh() {
+      for(const rec of rockers)updateOne(rec);
+      const lang=document.documentElement.lang || 'ru';
+      const jp=lang.toLowerCase().startsWith('ja'),en=lang.toLowerCase().startsWith('en');
+      const t=jp?['10秒戻る','10秒進む']:en?['Back 10 seconds','Forward 10 seconds']:['Назад на 10 секунд','Вперёд на 10 секунд'];
+      rewind.setAttribute('aria-label',t[0]);forward.setAttribute('aria-label',t[1]);rewind.title=t[0];forward.title=t[1];
+      const [lo,hi]=bounds(seek),v=Number(seek.value),ready=!seek.disabled&&duration()>0;
+      rewind.disabled=!ready||v<=lo;forward.disabled=!ready||v>=hi;
+      // This text is written by BOTH native radio sync and native playback
+      // refresh, including pause/resume, keyboard, stations and next/prev.
+      // No localStorage guess: use the game's actual current playing status.
+      const raw = nativeRadio.textContent.trim();
+      const found = raw.match(/(?:^|\s|\/)(ON|OFF)\s*$/);
+      if(found){
+        const playing=found[1]==='ON';
+        play.dataset.togePlaying=playing?'1':'0';
+        play.setAttribute('aria-pressed',String(playing));
+        text(state,found[1]);
+      }
+      // Existing actual preset/station active states remain authoritative.
+      for(const b of stereo.querySelectorAll('[data-preset],#playlistChips button:not(.cdEject)'))
+        b.setAttribute('aria-pressed',String(b.classList.contains('active')));
+    }
+    function clearTimers(){for(const stop of stoppers)stop();}
+    let tick=0;
+    function visibility(){
+      if(open()){refresh();if(!tick)tick=setInterval(refresh,150);}
+      else{clearInterval(tick);tick=0;clearTimers();}
+    }
+    stereo.classList.add('toge-switchdeck');
+    // No per-frame work and no polling while driving/menu is closed.
+    new MutationObserver(visibility).observe(stereo,{attributes:true,attributeFilter:['hidden']});
+    new MutationObserver(()=>{if(open())refresh()}).observe(nativeRadio,{subtree:true,characterData:true,childList:true});
+    window.addEventListener('blur',clearTimers);
+    stereo.addEventListener('click',()=>{if(open())queueMicrotask(refresh)});
+    visibility();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();
+</script>
+        <nav id="log" hidden>
+          <h2 data-i18n="history">Журнал поездок</h2>
+          <div class="pair">
+            <button id="trips" data-i18n="trips">Поездки</button
+            ><button id="ranking" data-i18n="ranking">Рекорды</button>
+          <button id="distanceRank" data-i18n="shortEndless"></button>
+          </div>
+          <div class="journal-table"><div class="columns">
+            <span data-i18n="run">Заезд</span><span data-i18n="route">Маршрут</span><span data-i18n="distance">Путь</span
+            ><span data-i18n="time">Время</span><span data-i18n="impacts">Удары</span>
+          </div>
+          <div id="rows"></div></div>
+          <button class="close" data-i18n="close">В меню</button>
+        </nav>
+        <nav id="controls" hidden><div id="keyNotice" aria-live="polite"></div><div id="keys"></div>
+<details id="padSetup"><summary data-i18n="padSetup">Геймпад и руль</summary><select id="padDevice" aria-label="Gamepad"></select><small id="padState" aria-live="polite"></small><div id="padBindings"></div><button id="padReset" data-i18n="padReset"></button></details><div class="pair"><button id="resetKeys" data-i18n="resetKeys">Сброс клавиш</button><button class="close" data-i18n="close"></button></div></nav>
+<nav id="panel" hidden>
+          <h2 data-i18n="options">Настройки</h2>
+          <details name="settings-category"><summary><span lang="ru">&#1055;&#1086;&#1089;&#1072;&#1076;&#1082;&#1072; &#1080; &#1086;&#1073;&#1079;&#1086;&#1088;</span><span lang="en">Seat and view</span><span lang="ja">&#30528;&#24231;&#20301;&#32622;&#12392;&#35222;&#28857;</span></summary>
+          <label data-i18n="hands">Руки водителя<input type="checkbox" id="hands" /></label>
+          <label data-i18n="brightness"
+            >Подсветка приборов<input
+              type="range"
+              min="25"
+              max="160"
+              id="brightness"
+          /></label>
+          <label data-i18n="seat"
+            >Высота посадки
+            <input id="seat" type="range" min="-6" max="7" step="1"
+          /></label>
+          <label data-i18n="seatX"
+            >Посадка X (лево/право)
+            <input id="seatX" type="range" min="-8" max="8" step="1"
+          /></label>
+          <label data-i18n="seatZ"
+            >Посадка Z (ближе/дальше)
+            <input id="seatZ" type="range" min="-10" max="10" step="1"
+          /></label>
+          <label data-i18n="lookPitch"
+            >Наклон взгляда
+            <input id="lookPitch" type="range" min="-8" max="8" step="1"
+          /></label>
+          <label data-i18n="horizon"
+            >Стабилизация горизонта
+            <input id="horizon" type="range" min="0" max="100" step="5"
+          /></label>
+          <label data-i18n="motion"
+            >Движение камеры <input id="motion" type="range" min="0" max="100"
+          /></label>
+          <label data-i18n="fov"
+            >Поле зрения <input id="fov" type="range" min="50" max="80"
+          /></label>
+          </details>
+          <details name="settings-category"><summary><span lang="ru">&#1059;&#1087;&#1088;&#1072;&#1074;&#1083;&#1077;&#1085;&#1080;&#1077;</span><span lang="en">Driving controls</span><span lang="ja">&#36939;&#36578;&#25805;&#20316;</span></summary>
+          <label data-i18n="autoClutch">Автосцепление в МКПП <input id="autoClutch" type="checkbox"></label>
+          <label data-i18n="assist">Помощь в поворотах <input id="assist" type="checkbox"></label>
+          <label data-i18n="steering"
+            >Руль <input id="steering" type="range" min="50" max="150"
+          /></label>
+          <label data-i18n="touchOn"
+            >Сенсорные кнопки <input id="touchOn" type="checkbox"
+          /></label>
+          <label data-i18n="padDeadzone"
+            >Мёртвая зона геймпада <input id="padDeadzone" type="range" min="0" max="25" value="5"
+          /></label>
+          <label data-i18n="padCurve"
+            >Кривая руля геймпада <input id="padCurve" type="range" min="60" max="220" value="120"
+          /></label>
+          </details>
+          <details name="settings-category"><summary><span lang="ru">&#1043;&#1088;&#1072;&#1092;&#1080;&#1082;&#1072;</span><span lang="en">Graphics</span><span lang="ja">&#12464;&#12521;&#12501;&#12451;&#12483;&#12463;</span></summary>
+          <label for="mikageNightWeather"><span lang="ru">Погода ночью</span><span lang="en">Night weather</span><span lang="ja">夜の天気</span>
+<select id="mikageNightWeather"><option value="0">Дождливая ночь</option><option value="1">Ясная ночь</option></select></label>
+<label data-i18n="quality"
+            >Рендер
+            <select id="quality">
+              <option value=".65">Low (65%)</option>
+              <option value=".85">Medium (85%)</option>
+              <option value="1">High (100%)</option>
+              <option value="1.25">Ultra (125%)</option>
+            </select></label
+          >
+          <label data-i18n="optics"
+            >Оптика камеры (bloom/CA)
+            <input id="optics" type="checkbox"
+          /></label>
+          <label data-i18n="mirrorsOn"
+            >Зеркала (рендер) <input id="mirrorsOn" type="checkbox"
+          /></label>
+          <label data-i18n="fpsCap"
+            >Лимит FPS
+            <select id="fpsCap">
+              <option value="0">Без лимита</option>
+              <option value="60">60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+            </select></label
+          >
+          </details>
+          <details name="settings-category"><summary><span lang="ru">&#1052;&#1072;&#1088;&#1096;&#1088;&#1091;&#1090; &#1080; &#1087;&#1080;&#1083;&#1086;&#1090;</span><span lang="en">Route and driver</span><span lang="ja">&#12467;&#12540;&#12473;&#12392;&#12489;&#12521;&#12452;&#12496;&#12540;</span></summary>
+          <label data-i18n="pilot"
+            >Имя пилота <input id="playerName" type="text" maxlength="20" placeholder="Takumi"
+          /></label>
+          <label data-i18n="route"
+            >Маршрут <input id="seed" type="number" min="1" max="999999"
+          /></label>
+          <button id="shareRoute" data-i18n="shareRoute">Скопировать ссылку</button>
+          </details>
+          <details name="settings-category"><summary><span lang="ru">&#1058;&#1077;&#1083;&#1077;&#1084;&#1077;&#1090;&#1088;&#1080;&#1103;</span><span lang="en">Telemetry</span><span lang="ja">&#12486;&#12524;&#12513;&#12488;&#12522;&#12540;</span></summary>
+          <label data-i18n="telemetryOn"
+            >Телеметрия FPS
+            <input id="telemetryOn" type="checkbox"
+          /></label>
+          <div><button type="button" id="download-csv" disabled>↓ CSV</button> <button type="button" id="download-json" disabled>↓ JSON</button></div>
+          </details>
+          <p style="margin:.9rem 0;font-size:.8em"><a href="/toge-2004/preview/root-v2-11/LICENSES.md" target="_blank" rel="noopener noreferrer" style="color:inherit">AE86: Martin Trafas · CC BY 4.0 · Credits</a><br><a href="/toge-2004/preview/root-v2-part2-shakemachi-06/credits/COPERNICUS-NOTICE.txt" target="_blank" rel="noopener noreferrer" style="color:inherit">Copernicus WorldDEM-30 · Рельеф / Terrain data notice</a><br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color:inherit">© OpenStreetMap contributors (ODbL)</a><br><a href="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/DATA-LICENCES.md" target="_blank" rel="noopener noreferrer" style="color:inherit">Источники географии · модель местности, не точная съёмка 2004 г.</a><br><a href="/toge-2004/models/cabins/LICENSE-source-cockpit.txt" target="_blank" rel="noopener noreferrer" style="color:inherit">Кабина, радио и ручник: Nix_Dektara, Ricy · CC BY 4.0</a><br><a href="/toge-2004/models/cabins/LICENSE-trafas-ae86-kouki-interior.txt" target="_blank" rel="noopener noreferrer" style="color:inherit">Салон AE86: Martin Trafas · CC BY 4.0</a><br><a href="/toge-2004/models/cabins/LICENSE-cc0-native-hand.txt" target="_blank" rel="noopener noreferrer" style="color:inherit">Руки и ткани: Blender Studio, DavidFischer, 3DTextures, Poly Haven · CC0 / CC BY 4.0</a><br><a href="/toge-2004/models/cabins/LICENSE-elenaff-native-skin.txt" target="_blank" rel="noopener noreferrer" style="color:inherit">Текстура кожи кистей: Elena FF · CC BY-SA 4.0</a><br><a href="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/public-north-art/SOURCE-RECEIPT.md" target="_blank" rel="noopener noreferrer" style="color:inherit">Лес: LOLIPOP · CC BY 4.0 / Poly Haven · CC0</a><br><a href="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/public-north-art/north-mossy-rock-source-receipt-7460877d8387fa6f.json" target="_blank" rel="noopener noreferrer" style="color:inherit">Скалы с мхом: Rob Tuytel · Poly Haven · CC0</a><br><a href="/toge-2004/assets/hdr/visible-sky/SOURCE-RECEIPT.json" target="_blank" rel="noopener noreferrer" style="color:inherit">HDRI неба: Poly Haven · CC0</a><br><a href="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/public-terrain-photography/source-receipt-japan-forest-soil-2e32b2d847628896.json" target="_blank" rel="noopener noreferrer" style="color:inherit">Текстуры земли: Poly Haven · CC0</a><br><a href="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/public-mikage-walls/source-receipt-d1ec61dea6844034.json" target="_blank" rel="noopener noreferrer" style="color:inherit">Текстуры подпорных стен: Poly Haven · CC0</a><br><a href="/toge-2004/models/roadside/LICENSE-japanese-vending.txt" target="_blank" rel="noopener noreferrer" style="color:inherit">Торговый автомат: erlangga da · CC BY 4.0</a><br><a href="/toge-2004/models/roadside/LICENSE-fridblend-old-japanese-store.txt" target="_blank" rel="noopener noreferrer" style="color:inherit">Японский закрытый магазин: Frid.blend · CC BY 4.0</a><br><a href="/toge-2004/preview/root-v2-part2-shakemachi-06/assets/public-north-art/fern02-source-alpha-receipt-18d486d03c901dcc.json" target="_blank" rel="noopener noreferrer" style="color:inherit">Fern 02: Rob Tuytel, Rico Cilliers · Poly Haven · CC0</a><br><a href="/toge-2004/models/roadside/concrete-pole-source-receipt.json" target="_blank" rel="noopener noreferrer" style="color:inherit">Японские столбы: Erik Kinč · CC BY 4.0</a><br><a href="/toge-2004/models/roadside/official-speed40-receipt.json" target="_blank" rel="noopener noreferrer" style="color:inherit">Японский знак 40: MLIT / Monaneko · PD-Japan-exempt</a></p>
+          <div class="pair"><button id="back" data-i18n="back">Назад</button></div></nav>
+      </section>
+      <footer>
+        <button id="weather"></button><button id="radio"></button
+        ><span id="record"></span>
+      </footer>
+    </main>
+    <div id="tips" data-i18n="tips">
+      WASD - движение　 SPACE - ручник　 L - свет　 V - дворники　 M - радио　 [
+      ] - треки　 ESC - меню
+    </div>
+
+  </body>
+</html>
