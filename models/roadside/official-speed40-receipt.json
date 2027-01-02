@@ -1,0 +1,12 @@
+{
+  "source": "https://commons.wikimedia.org/wiki/File:Japan_road_sign_323_(40).svg",
+  "sourceURL": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Japan_road_sign_323_%2840%29.svg",
+  "sourceAuthor": "Monaneko after Japanese MLIT Road Sign Regulation Annex 2",
+  "license": "PD-Japan-exempt (road signs), source national regulation under Article13; preserve attribution",
+  "sourceSHA256": "e777e3b222ce8b4c15d39eb3a56d0e4dc98ca5f9bae447daa15eaab5f136ec05",
+  "sourceBytes": 5296,
+  "conversion": "Inkscape rasterize exact source SVG to 512x512 without changing or drawing new art; alpha preserved",
+  "png": "japan-road-sign-323-40-source-04acc1938a809ea3.png",
+  "pngSHA256": "04acc1938a809ea3ad57d047a56f8f306a21cac6ab62b07f391f74a67a73a513",
+  "pngBytes": 48644
+}

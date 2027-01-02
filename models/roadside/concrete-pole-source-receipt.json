@@ -1,0 +1,118 @@
+{
+  "source": "https://sketchfab.com/3d-models/japanese-traffic-assets-1a4833770ace4df6aecfdabb76e36d60",
+  "author": "Erik Kin\u010d",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "sourceGLBSHA256": "82529d2cf466e45242bbabd52d576b06ca9f9395b6f795672635143387076c77",
+  "sourceNode": 133,
+  "sourceMesh": 66,
+  "sourceMaterial": {
+    "doubleSided": true,
+    "name": "TrafficPoles",
+    "normalTexture": {
+      "index": 73,
+      "scale": 0.5
+    },
+    "pbrMetallicRoughness": {
+      "baseColorTexture": {
+        "index": 71
+      },
+      "metallicRoughnessTexture": {
+        "index": 72
+      }
+    }
+  },
+  "sourceLocalBounds": [
+    -401.66949462890625,
+    -0.19567090272903442,
+    -7.930089473724365
+  ],
+  "triangles": 56,
+  "exactSourceAccessorBytes": [
+    {
+      "semantic": "NORMAL",
+      "sourceAccessor": 345,
+      "targetAccessor": 0,
+      "bytes": 1440,
+      "sha256": "013e8aa13131f5c4fc8162400fa3954b9b56b4f8a2b8bb1ef6febe71e3afe337"
+    },
+    {
+      "semantic": "POSITION",
+      "sourceAccessor": 344,
+      "targetAccessor": 1,
+      "bytes": 1440,
+      "sha256": "5a80bcb991afd236de2adfbac66d1a276eaac51cf86c93270186f03518918e17"
+    },
+    {
+      "semantic": "TANGENT",
+      "sourceAccessor": 346,
+      "targetAccessor": 2,
+      "bytes": 1920,
+      "sha256": "a9b88d6e582aa3e14097d354ca8b1060dfe71256188712e3b1c8b94b08c09276"
+    },
+    {
+      "semantic": "TEXCOORD_0",
+      "sourceAccessor": 347,
+      "targetAccessor": 3,
+      "bytes": 960,
+      "sha256": "ed849963e40de013a09a0fc53d438a319d07ee9b27ab3c6a871d15f46750a1a2"
+    },
+    {
+      "semantic": "INDEX",
+      "sourceAccessor": 348,
+      "targetAccessor": 4,
+      "bytes": 672,
+      "sha256": "a696a5dc8f2371f77803aad330923bcab10f223d057f93ee5869f3d52d416a7b"
+    }
+  ],
+  "textures": [
+    {
+      "semantic": "baseColor",
+      "sourceTexture": 71,
+      "originalSHA256": "fe8663719c39fb41b0083da3a59bac4a1e599e5e19e5cd9a494f67f1aa239a1e",
+      "originalBytes": 913840,
+      "exactDecodedRGBA": true,
+      "webpSHA256": "eb8c1a3ca7368d5b2003c7848e32909797670052c478d8914ca83c4d79eb5d26",
+      "webpBytes": 585546,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "semantic": "metalRough",
+      "sourceTexture": 72,
+      "originalSHA256": "65c194b2d5e3570d0154ac2aa364c5b0b9c9ffbd5373d9df57b14ea3569dfa64",
+      "originalBytes": 716763,
+      "exactDecodedRGBA": true,
+      "webpSHA256": "8feac7a21fb473cd485df90ac44777f8946d8da553c22c27cc252b0fabe09b44",
+      "webpBytes": 502936,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "semantic": "normal",
+      "sourceTexture": 73,
+      "originalSHA256": "5caf77fdd73a8ed8d240e56ff260e3623bee8534510b13729be65941d4256e7d",
+      "originalBytes": 1099594,
+      "exactDecodedRGBA": true,
+      "webpSHA256": "ba85ec303b33cf3e4f2f364e541621b647c73fe48ecdacd61c4e0a51972ff3ce",
+      "webpBytes": 857426,
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "modelFile": "japanese-concrete-pole-source-b05530e344801818.glb",
+  "modelBytes": 1955048,
+  "modelSHA256": "b05530e3448018180c575ec62c9d4abb06aa5dfc7c2fe9b232fe16c48f19e0ab",
+  "notes": "Source GLB isolates one authored thin concrete pole. Mesh position/normal/tangent/UV/index bytes exact; original texture RGBA decoded lossless, no authored art. Runtime fitting only to current native original pole cylinder envelope; no new placements/collision/wire changes.",
+  "nativeHazardBandsCompatibility": {
+    "sourceBaseColorUVTriangleSamples": 26040,
+    "yellowPigmentHits": 0,
+    "nativeExistingBandsRetained": true,
+    "test": "Sampled source UV per each exact authored triangle, 30 subdivisions, RGB>=130 red, green>=80, red>1.8 blue, green>1.5 blue. No overlapping yellow stripes in selected thin concrete donor."
+  }
+}

@@ -64,3 +64,7 @@ Adaptation and source notice: models/roadside/LICENSE-fridblend-old-japanese-sto
 - Source: https://polyhaven.com/a/fern_02 — Rob Tuytel (scanning), Rico Cilliers (modeling), CC0 https://polyhaven.com/license.
 - Exact original mesh accessor bytes and source normal/ARM/color photographs; official alpha PNG included in lossless RGBA repack (16-bit to 8-bit). Existing native fern placement and material/shadow identity unchanged.
 - Source and repack proof: preview/root-v2-part2-shakemachi-06/assets/public-north-art/fern02-source-alpha-receipt-18d486d03c901dcc.json
+
+### Japanese concrete utility pole and official 40 km/h sign
+- Japanese Traffic Assets, Erik Kinč, CC BY 4.0, https://sketchfab.com/3d-models/japanese-traffic-assets-1a4833770ace4df6aecfdabb76e36d60 . Exact source node133 geometry/UV and lossless source photo maps; fit existing native pole envelope and original placements only.
+- Japan road sign 323 (40), Monaneko after official MLIT road sign regulation, PD-Japan-exempt, https://commons.wikimedia.org/wiki/File:Japan_road_sign_323_(40).svg . Exact source SVG rasterization replaces procedural face only. Original retroreflective material and places remain.
