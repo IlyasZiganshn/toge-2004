@@ -1,0 +1,16 @@
+Alpine 7385R Cassette Car Radio
+Original model and authored material art: UolterUait
+Source: https://sketchfab.com/3d-models/alpine-7385r-cassette-car-radio-177e8636391047b19669eb0d5f25a675
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Official source metadata: https://api.sketchfab.com/v3/models/177e8636391047b19669eb0d5f25a675
+Official authorized 2K GLB download SHA-256:
+27d21535a04b22690b7d8b07c4aaf1a5601c8fce10ab8dbd47198689f33bf869
+TŌGE modifications: remove explicitly identified edited-photo display texture (uncertain underlying photo provenance) and mathematically zero-amplitude normal texture; every source mesh/node/geometry accessor data byte and the three retained original texture bytes preserved. Rigidly fit the source to actual original upper 1-DIN slot, keep existing lower Ricy source panel, bind existing TŌGE functional telemetry to original source screen with aspect-preserving UV texture transform. Original source emission maps drive actual source controls under native headlamp/rheostat; optional QA-only source printed glyph local bounce (default zero). No new artwork, labels, tracks or audio. The original model credited here remains the source for further downloads, rather than redistributing the unchanged model publicly.
+Derived asset SHA-256:
+8c026ffa8f45ee43a32318b4af59c2744f56441dee85b94afbbd0b0caaceeee6
+
+Existing lower panel/current QA comparison radio model: Ricy, 1990 Mazda Miata NA, CC BY 4.0
+https://sketchfab.com/3d-models/1990-mazda-miata-na-7acee5044310499f85df631b203227b5
+Source SHA-256: 5a412b4fae305f5dff57ec22f51d40764c08b063d85cbddc0bcddea9374fb379
+The existing project provenance remains unchanged.
