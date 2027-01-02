@@ -1,0 +1,102 @@
+{
+  "schema": 2,
+  "sourcesOnly": true,
+  "artisticPixelChanges": 0,
+  "parentReceipt": "source-receipt-c457b7f0082d7c7b.json",
+  "parentReceiptSHA": "c457b7f0082d7c7b7242ce52745f9fd515baec200882528780a5dcc3b7644500",
+  "originalSlotsPreservedExactly": true,
+  "oldAtlasUntouchedOutsidePreviouslyUnusedTiles": true,
+  "atlasSize": 1664,
+  "gutter": 32,
+  "newSlots": [
+    {
+      "slot": 5,
+      "name": "forest_ground_05",
+      "innerXYBottomLeft": [
+        1120,
+        32
+      ],
+      "size": 448,
+      "spanM": [
+        2.0,
+        2.0
+      ],
+      "meanBC": [
+        0.09888429827138052,
+        0.058663694784428164,
+        0.02811206252569038,
+        0.9605176836359544
+      ],
+      "meanNA": [
+        0.5011479396446078,
+        0.500823649772409,
+        0.9948893424557324,
+        0.8593167345063025
+      ],
+      "sourceReceipt": {
+        "asset": "forest_ground_05",
+        "author": "Charlotte Baglioni",
+        "sourcePage": "https://polyhaven.com/a/forest_ground_05",
+        "sourceTechnique": "Source page states scanned near Ichikawa Zoo, Japan",
+        "license": "CC0 1.0 https://polyhaven.com/license",
+        "dimensionsM": [
+          2,
+          2
+        ],
+        "files": [
+          {
+            "path": "forest_ground_05_diff_1k.jpg",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_05/forest_ground_05_diff_1k.jpg",
+            "sha256": "9a2c6d085f05cee45d9dbc4b771829d2ad2116ed8a8dd528c5dee62bdbb00558",
+            "bytes": 655934
+          },
+          {
+            "path": "forest_ground_05_nor_gl_1k.jpg",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_05/forest_ground_05_nor_gl_1k.jpg",
+            "sha256": "49f9495b475f74f415345049b702d560205f4e51ebb60ce76ed2cd605fa52ed8",
+            "bytes": 1167042
+          },
+          {
+            "path": "forest_ground_05_rough_1k.jpg",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_05/forest_ground_05_rough_1k.jpg",
+            "sha256": "de5afeb3c663c43a0c6a4a3ad622eba06acb53c46e2d72154af7678cd02b93d2",
+            "bytes": 330104
+          },
+          {
+            "path": "forest_ground_05_ao_1k.jpg",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_05/forest_ground_05_ao_1k.jpg",
+            "sha256": "798b4f77278991addc32addcabab676c74034e500d2c8ce754fc7e19473a0fca",
+            "bytes": 849001
+          }
+        ]
+      },
+      "linearLightColorResample": true,
+      "normalRenormalized": true,
+      "noArtisticTint": true,
+      "tileDecodedBCRGBA_SHA256": "fd012bd3d3ba01f39faf5d55ab89523c3bd9f326b53e903b45f1285c666350b6",
+      "tileDecodedNARGBA_SHA256": "d3b196953fae02aef9e3583a5f206bb72953dce9064f31c3380ebf09e02519ee"
+    }
+  ],
+  "files": {
+    "bcRough": {
+      "file": "native-public-japan-forest-soil-bc-rough-cc3306f2ef4de189.webp",
+      "sha256": "cc3306f2ef4de18966071aa4949c33eef55e233d07d6f85660928bb13aff56b9",
+      "bytes": 3693912,
+      "width": 1664,
+      "height": 1664,
+      "rgbaSHA256": "717668b9e096210aad4496d1b1bd60dc1c7be3c69ff658d178d7def375216f51",
+      "exactDecodedPixels": true,
+      "color": true
+    },
+    "normalAO": {
+      "file": "native-public-japan-forest-soil-normal-ao-583961d454b15923.webp",
+      "sha256": "583961d454b15923c883f85d658916515e7b2f3a95fccfda5823add5db6a3f59",
+      "bytes": 5353674,
+      "width": 1664,
+      "height": 1664,
+      "rgbaSHA256": "b0d4848dec92e801ea3e6c3522ff0475c18d092d2813d8cf46fbdf8609c7d7c3",
+      "exactDecodedPixels": true,
+      "color": false
+    }
+  }
+}

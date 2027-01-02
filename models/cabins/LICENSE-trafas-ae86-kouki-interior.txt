@@ -20,3 +20,6 @@ models, textures, or recordings from the -34° Endless Rally reference are inclu
 
 Existing analog instrument and vehicle controls from Nix_Dektara and radio/
 handbrake from Ricy remain separately credited in LICENSE-source-cockpit.txt.
+
+Optional local sun depth-only proxy derived by geometry-only source collapse
+(65,376 triangles) from the same CC BY 4.0 source geometry.
