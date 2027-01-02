@@ -1,0 +1,5 @@
+Old Japanese Store by Frid.blend (https://sketchfab.com/Fridqeir), CC BY 4.0 International.
+Original: https://sketchfab.com/3d-models/old-japanese-store-d3442a89f7ff43ed9867d305b8951be0
+License: https://creativecommons.org/licenses/by/4.0/
+Adaptation: RGB source texture JPEG94 4:4:4; native original decorative parcel fit by object transform, weathered front material roughness .78, geometry/UV unchanged. Not a new location, functioning fuel or shop.
+Source receipt: old-japanese-store-source-receipt.json

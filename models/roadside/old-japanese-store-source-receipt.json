@@ -1,0 +1,32 @@
+{
+  "scope": "CPU only genuine source texture repack, all nonimage bufferViews byte-exact, no placement or runtime change",
+  "sourceSHA": "4012c308b2f0870c9e391ab5a5aa67a3c0590c2da00df9ba9a312206c6f7f377",
+  "sourceSize": 2913364,
+  "newSHA": "0ba765c2829dd5bf3fed6806cfa658918f0c5d9e5dfdb4743602962caf0911ff",
+  "newSize": 717860,
+  "source": "https://sketchfab.com/3d-models/old-japanese-store-d3442a89f7ff43ed9867d305b8951be0",
+  "license": "CC BY 4.0",
+  "author": "Frid.blend",
+  "images": [
+    {
+      "image": 0,
+      "sourceSHA256": "3d8763e44c14f52ac5573105b0cc5ce9debd0b26d7149e4f081779df3852fbe5",
+      "sourceBytes": 1268767,
+      "newSHA256": "e67e0c6b5eef4d9ee42f861df3a8a814695c7ff0dec9f4c31ba6065bb5f0fd60",
+      "newBytes": 350839,
+      "psnr": 42.288193136372044,
+      "meanAbsRGB": 1.2927480936050415
+    },
+    {
+      "image": 1,
+      "sourceSHA256": "fff6693f678675f81eeab393b8fde845e23776f03c869fbb2efe90534db9ecf1",
+      "sourceBytes": 1615977,
+      "newSHA256": "0c1188f849f4ce661ee551753781e6dc2777f28da1c4e61ce61531c59c4b9d7b",
+      "newBytes": 338231,
+      "psnr": 42.34410257129645,
+      "meanAbsRGB": 1.3692560195922852
+    }
+  ],
+  "model": "Fridblend-old-japanese-store-source-0ba765c2829dd5bf.glb",
+  "unchangedNonImageBufferViews": 3
+}

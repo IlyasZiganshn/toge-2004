@@ -54,3 +54,7 @@ Rigged hand by Elena FF, CC BY-SA 4.0 International.
 https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e
 https://creativecommons.org/licenses/by-sa/4.0/
 The derived native UV skin texture maps are CC BY-SA 4.0. Credit and transformation details in models/cabins/LICENSE-elenaff-native-skin.txt.
+
+## Old Japanese Store
+Frid.blend, CC BY 4.0. https://sketchfab.com/3d-models/old-japanese-store-d3442a89f7ff43ed9867d305b8951be0
+Adaptation and source notice: models/roadside/LICENSE-fridblend-old-japanese-store.txt
