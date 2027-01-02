@@ -58,3 +58,9 @@ The derived native UV skin texture maps are CC BY-SA 4.0. Credit and transformat
 ## Old Japanese Store
 Frid.blend, CC BY 4.0. https://sketchfab.com/3d-models/old-japanese-store-d3442a89f7ff43ed9867d305b8951be0
 Adaptation and source notice: models/roadside/LICENSE-fridblend-old-japanese-store.txt
+
+
+### Fern 02 (restored original source alpha)
+- Source: https://polyhaven.com/a/fern_02 — Rob Tuytel (scanning), Rico Cilliers (modeling), CC0 https://polyhaven.com/license.
+- Exact original mesh accessor bytes and source normal/ARM/color photographs; official alpha PNG included in lossless RGBA repack (16-bit to 8-bit). Existing native fern placement and material/shadow identity unchanged.
+- Source and repack proof: preview/root-v2-part2-shakemachi-06/assets/public-north-art/fern02-source-alpha-receipt-18d486d03c901dcc.json

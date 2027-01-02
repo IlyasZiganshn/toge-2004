@@ -1,0 +1,171 @@
+{
+  "previousGLBSHA": "b22dd750020f24f7df279e35165058971b95bed9b32edea9375a0e9d2ffa148a",
+  "all16AccessorBytesExact": [
+    {
+      "accessor": 0,
+      "bytes": 19920,
+      "sha256": "9df872d55db8fe61a9f4ff00d4094f3bc282ffe4cba34a066387c6e329040b0b"
+    },
+    {
+      "accessor": 1,
+      "bytes": 19920,
+      "sha256": "60ae6051da6385d53849d8cdc05c6fcf9ad292ccdbdd8861f75de009d5aab021"
+    },
+    {
+      "accessor": 2,
+      "bytes": 13280,
+      "sha256": "829f97440aac02d95b8c042bf6fd1a622fb85c5d621e4dd759a785c6b4671a58"
+    },
+    {
+      "accessor": 3,
+      "bytes": 14304,
+      "sha256": "0e7211d49365e48fc448fac009f87c15756d72527f06ae7d5fe9373347805562"
+    },
+    {
+      "accessor": 4,
+      "bytes": 18816,
+      "sha256": "7155e146f564b0a3719a09456ed33ff6a90d4f465d6814cba863a4897639c13a"
+    },
+    {
+      "accessor": 5,
+      "bytes": 18816,
+      "sha256": "fd4fcd748b4aa4ecdc51dd8994f6a492686532b61e7ed0e9f7fd0feac714467d"
+    },
+    {
+      "accessor": 6,
+      "bytes": 12544,
+      "sha256": "5c0585b43040ae64a76e334e28abaf45c4254fc06c133b2bfa45216817ddca81"
+    },
+    {
+      "accessor": 7,
+      "bytes": 13488,
+      "sha256": "4ce2f5a0882c1b519d7859eb6a1c5317a01e6765115873de0a121d8f4412dd6c"
+    },
+    {
+      "accessor": 8,
+      "bytes": 6528,
+      "sha256": "0ecfe975adfc3cbf9fc74fd357bfb3efb22bfc7599289696b9a876b3edb47c94"
+    },
+    {
+      "accessor": 9,
+      "bytes": 6528,
+      "sha256": "4f1eccbb352cc465ce02010336afac94b0176cd473d2a8a4f704d3122762b7fe"
+    },
+    {
+      "accessor": 10,
+      "bytes": 4352,
+      "sha256": "d3bcf9b5c4a20f90a763e951e7e26c60effe703f3a554a011722209b457c3888"
+    },
+    {
+      "accessor": 11,
+      "bytes": 4704,
+      "sha256": "88277e2c4928926b773a3f67f77c5884f113466707082d0371f2a84aee31d896"
+    },
+    {
+      "accessor": 12,
+      "bytes": 6780,
+      "sha256": "805f2d40289b8b4defe0b98e5d143a5305d479ba3643b8d379024eee09c82243"
+    },
+    {
+      "accessor": 13,
+      "bytes": 6780,
+      "sha256": "520cd0ad204b483260474fbdcc03e3c5d121eebdd83fbd97f1505205d0609d17"
+    },
+    {
+      "accessor": 14,
+      "bytes": 4520,
+      "sha256": "dcccec91025f8460d6b506fd72323196f09a62f49b432ab84637f42749986742"
+    },
+    {
+      "accessor": 15,
+      "bytes": 4896,
+      "sha256": "53acbb741a899a53c3904d86f168f9684d6a2266d2c0da8bca8cde0684f87569"
+    }
+  ],
+  "all3SourceImagesExact": [
+    {
+      "name": "fern_02_nor_gl",
+      "mime": "image/jpeg",
+      "sourceFile": "textures/fern_02_nor_gl_1k.jpg",
+      "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621"
+    },
+    {
+      "name": "fern_02_diff-fern_02_alpha",
+      "mime": "image/jpeg",
+      "sourceFile": "textures/fern_02_diff_1k.jpg",
+      "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029"
+    },
+    {
+      "name": "fern_02_rough",
+      "mime": "image/jpeg",
+      "sourceFile": "textures/fern_02_arm_1k.jpg",
+      "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7"
+    }
+  ],
+  "defect": "old original-source glTF RGB JPEG no alpha, alphaTest=0.5 cannot mask; official separate alpha was omitted",
+  "repair": {
+    "file": "fern-02-source-alpha-fec5ce6112e058e4.glb",
+    "sha256": "fec5ce6112e058e40c0d6e146d51b44e7093ed96ca6435f3e8cd4ce583960792",
+    "bytes": 1723204,
+    "originalGeometryBytes": 176176,
+    "originalGeometrySHA256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+    "geometryExact": true,
+    "sourceRGBExactDecoded": true,
+    "alphaSource": "official PNG 16bit rounded to 8bit",
+    "alphaCoverageAtCutoff": 0.15347671508789062,
+    "originalTexturesByteExactExceptSourceRGBARepack": true,
+    "sourceReceipt": {
+      "source": "https://polyhaven.com/a/fern_02",
+      "license": "CC0",
+      "licenseURL": "https://polyhaven.com/license",
+      "authors": {
+        "Rob Tuytel": "scanning",
+        "Rico Cilliers": "modeling"
+      },
+      "files": [
+        {
+          "path": "fern_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fern_02/fern_02_1k.gltf",
+          "bytes": 6899,
+          "md5": "cf276874d37bfb73c299504a6b355b77",
+          "sha256": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f"
+        },
+        {
+          "path": "textures/fern_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+          "bytes": 280359,
+          "md5": "1bbb2b22951f450720d28e17d93a2987",
+          "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7"
+        },
+        {
+          "path": "textures/fern_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+          "bytes": 315705,
+          "md5": "82c18a6cfd5ae91c37c0e078f591181c",
+          "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029"
+        },
+        {
+          "path": "textures/fern_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+          "bytes": 367222,
+          "md5": "43aed63dff79554f6064627515afd9d7",
+          "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621"
+        },
+        {
+          "path": "fern_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+          "bytes": 176176,
+          "md5": "c061e9255f7d36ae9ce0e92ef3e100b2",
+          "sha256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c"
+        },
+        {
+          "path": "textures/fern_02_alpha_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/fern_02/fern_02_alpha_1k.png",
+          "bytes": 114589,
+          "md5": "1421e5e36946c23a7ddcc907de89025c",
+          "sha256": "ea3c64284c7ebdeedf484d2d816eae92825ec526140c3bb83859ddc7a64001f9"
+        }
+      ]
+    }
+  }
+}
